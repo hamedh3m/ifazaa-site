@@ -1,6 +1,6 @@
 # Fazaa (فزعة)
 
-> Fazaa is a smart personal assistant for people in Saudi Arabia and the Gulf, in Arabic (Saudi dialect by default, other dialects on request) and English. People talk to it in plain language by text, voice or photo on the Fazaa app (https://ifazaa.com/app/) or Telegram. It saves appointments and reminders, tracks document expiry dates (Istimara, Iqama, passport, license), writes messages and emails, searches the web with sources, plans trips and budgets, estimates meal calories from photos, and runs background agents (morning brief, price and flight tracking). Businesses can get an assistant on WhatsApp that answers customers and takes bookings.
+> Fazaa is a smart personal assistant for people in Saudi Arabia and the Gulf, in Arabic (Saudi dialect by default, other dialects on request) and English. People talk to it in plain language by text, voice or photo on the Fazaa app (https://ifazaa.com/app/). It saves appointments and reminders, tracks document expiry dates (Istimara, Iqama, passport, license), writes messages and emails, searches the web with sources, plans trips and budgets, estimates meal calories from photos, and runs background agents (morning brief, price and flight tracking). Businesses can get an assistant on WhatsApp that answers customers and takes bookings.
 
 ## Plans
 - Free forever, no card: 100 messages and 10 reminders a month, 3 AI images, 70 voice-call replies, document expiry tracking and a medicine log.

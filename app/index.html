@@ -975,14 +975,19 @@ html.i18n-wait body{visibility:hidden}
 </style>
 </head>
 <body>
-<!-- شاشة الفتح: شعار فزعة و«من نابيكس». مرة وحدة في اليوم (أول فتحة). 1.2 ثانية ثابتة، وبعدها الشعار يكبر كأنك تدخل فيه (0.5 ثانية) = 1.7 ثانية. وأقصاها 3 ثواني لو التطبيق بطيء -->
+<!-- شاشة الفتح: شعار فزعة و«من نابيكس». تطلع لما يفتح التطبيق أو يرجع له بعد غيبة أكثر من ساعتين. 1.2 ثانية، وبعدها الشعار يكبر كأنك تدخل فيه (0.5 ثانية) = 1.7 ثانية -->
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#c8102e"/><path fill="#fff" transform="translate(9.34 51.39) scale(0.06366 -0.06366)" d="M682 198Q682 154 670.0 110.5Q658 67 634 29Q591 12 518.5 2.5Q446 -7 352 -7Q203 -7 30 20Q43 119 72 202Q151 194 232.0 187.5Q313 181 374 179Q375 225 396.5 274.0Q418 323 456.0 355.0Q494 387 542 387Q606 387 644.0 332.0Q682 277 682 198ZM515 189Q560 189 603 201Q586 216 559.5 226.0Q533 236 509 236Q470 236 463 213Q456 189 515 189ZM427 519Q430 532 442.5 554.5Q455 577 471.0 595.5Q487 614 499 616Q510 618 532.5 606.0Q555 594 574.5 576.5Q594 559 596 549Q600 534 573.5 496.5Q547 459 529 447Q508 455 474.0 478.5Q440 502 427 519Z"/></svg><div class="by"><span></span><b>NABIX</b></div></div>
 <script>(function(){var e=document.getElementById("splash");if(!e)return;var en=window.FZ_LANG==="en";e.querySelector(".by span").textContent=en?"from":"من";if(!en)e.querySelector(".by b").textContent="نابيكس";
-var today=new Date().toISOString().slice(0,10);
-var force=/[?&]splash=1/.test(location.search);try{if(!force&&(sessionStorage.getItem("fz-splash")||localStorage.getItem("fz-splash-day")===today)){e.remove();return}sessionStorage.setItem("fz-splash","1");localStorage.setItem("fz-splash-day",today)}catch(_){}
-var t0=Date.now(),done=false;function hide(){if(done)return;done=true;e.classList.add("out");setTimeout(function(){e.remove()},520)}
-function ready(){setTimeout(hide,Math.max(0,1200-(Date.now()-t0)))}
-if(document.readyState==="complete")ready();else window.addEventListener("load",ready,{once:true});setTimeout(hide,2500)})();</script>
+var K="fz-last-seen",GAP=72e5,force=/[?&]splash=1/.test(location.search),done=true,t0=0,tm=0;
+function last(){try{return +localStorage.getItem(K)||0}catch(_){return 0}}
+function mark(){try{localStorage.setItem(K,String(Date.now()))}catch(_){}}
+function hide(){if(done)return;done=true;clearTimeout(tm);e.classList.add("out");setTimeout(function(){if(done)e.style.display="none"},520)}
+function start(wait){done=false;t0=Date.now();e.classList.remove("out");e.style.display="";tm=setTimeout(hide,2500);if(!wait)setTimeout(hide,1200)}
+var l=last();
+if(force||!l||Date.now()-l>GAP){start(true);var ready=function(){setTimeout(hide,Math.max(0,1200-(Date.now()-t0)))};if(document.readyState==="complete")ready();else window.addEventListener("load",ready,{once:true})}else e.style.display="none";
+mark();
+document.addEventListener("visibilitychange",function(){if(document.hidden){mark();return}if(Date.now()-last()>GAP)start(false);mark()});
+window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hidden)mark()},60000)})();</script>
 <div id="imgv" hidden role="dialog" aria-label="الصورة"><button class="x" type="button" id="imgv-x" aria-label="سكّر">✕</button><img id="imgv-img" alt=""><div class="acts"><button class="pri" type="button" id="imgv-share">احفظ أو شارك</button><button type="button" id="imgv-edit">عدّل عليها</button></div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

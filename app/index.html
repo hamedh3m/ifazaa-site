@@ -1981,16 +1981,14 @@ html.i18n-wait body{visibility:hidden}
     });
     msgs.appendChild(el); msgs.scrollTop = msgs.scrollHeight;
   }
+  // التحية والأمثلة: لمحادثة فاضية بس، وتختفي أول ما يبدأ يكتب
+  function syncEmpty() { const e = $("#empty"); if (e) e.style.display = S.msgs.length || S.thread || inp.value.trim() ? "none" : ""; }
   function renderChat() {
     $$("#msgs .m, #msgs .typing, #msgs .sess, #msgs .ccard, #msgs .qr, #msgs .worked").forEach(x => x.remove());
-    $("#empty").style.display = S.msgs.length || S.thread ? "none" : "";   // محادثة جديدة: صفحة فاضية للمحادثة بس
+    syncEmpty();
     try { syncSugg(); } catch {}
     S.msgs.forEach(bubble);
-    if (S.msgs.length && fresh()) {   // رجعت بعد غيبة: تحية وبطاقات يومك تحت آخر المحادثة
-      const d = document.createElement("div"); d.className = "home sess";
-      d.innerHTML = `<h2 class="hi">${esc(greeting())}</h2><div class="hcards"></div><div class="cpills"></div>`;
-      msgs.appendChild(d); drawCards(d.querySelector(".hcards"));
-    }
+    // التحية والأمثلة ما تطلع وسط محادثة فيها كلام (29 نوفمبر): بس لمحادثة فاضية ما كتب فيها شي
     syncSugg();
     msgs.scrollTop = S.msgs.length ? msgs.scrollHeight : 0;
   }
@@ -2103,7 +2101,7 @@ html.i18n-wait body{visibility:hidden}
   }
   const grow = () => { inp.style.height = "auto"; inp.style.height = Math.min(120, inp.scrollHeight) + "px"; };
   const syncSend = () => { const has = !!inp.value.trim() || !!pend; send.classList.toggle("go", has); $("#send-ic").innerHTML = `<use href="#${has ? "i-send" : "i-mic"}"/>`; send.setAttribute("aria-label", has ? L("أرسل", "Send") : L("فويس", "Voice")); };
-  inp.addEventListener("input", () => { grow(); syncSend(); syncSugg(); });
+  inp.addEventListener("input", () => { grow(); syncSend(); syncSugg(); syncEmpty(); });
   // «Enter» ينزل سطر جديد بس، والإرسال من زر الإرسال (طلب حامد)
   send.addEventListener("click", () => pend ? sendPend() : inp.value.trim() ? submit() : (rec ? stopRec(true) : startRec()));
 

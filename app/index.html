@@ -3513,7 +3513,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       t = setTimeout(async () => { const my = ++seq;
         try { const r = await api(`/airports/suggest?q=${encodeURIComponent(q)}&lang=${EN ? "en" : "ar"}`); if (my !== seq) return;
           const list = r.cities || []; if (!list.length) { hide(); return; }
-          box.innerHTML = list.map(c => `<button type="button" data-cty="${esc(c.name)}">${esc(c.name)}<small>${esc(c.iata)}</small></button>`).join(""); box.hidden = false;
+          box.innerHTML = list.map(c => `<button type="button" data-cty="${esc(c.name)}">${esc(c.name)}<small>${esc(c.alt || c.iata)}</small></button>`).join(""); box.hidden = false;
           box.querySelectorAll("[data-cty]").forEach(b => b.onpointerdown = e => { e.preventDefault(); inp.value = b.dataset.cty; hide(); inp.closest(".field")?.classList.remove("bad"); });
         } catch { hide(); } }, 120); });
     inp.addEventListener("blur", () => setTimeout(hide, 150));

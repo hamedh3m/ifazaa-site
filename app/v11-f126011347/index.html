@@ -1016,9 +1016,23 @@ html.i18n-wait body{visibility:hidden}
 .sw-pulse{font-size:44px;margin:6px auto 8px;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(224,33,59,.12);animation:swp 1.8s ease-in-out infinite}.sw-pulse.ok{background:rgba(37,194,110,.15);animation:none}@keyframes swp{50%{transform:scale(1.08);box-shadow:0 0 0 14px rgba(224,33,59,.06)}}
 @media (prefers-reduced-motion:reduce){.sw-v .shot .row.hi::after,.sw-pulse{animation:none}}
 .row2>p,.row2>.note{grid-column:1/-1;order:2}#ag-list>p{grid-column:1/-1}#agf-fields>:not(.field){grid-column:1/-1}
+#splash{visibility:visible;position:fixed;inset:0;z-index:9999;background:var(--bg,#09090a);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .25s ease}
+#splash svg{width:84px;height:84px;animation:spl-in .5s cubic-bezier(.2,.8,.2,1) both}
+#splash .by{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#9d9da4;font-size:13px;letter-spacing:.2px;animation:spl-fade .5s .1s both}
+#splash .by b{display:block;color:#f5f5f2;font-size:15px;font-weight:800;margin-top:2px;letter-spacing:.6px}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes spl-in{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes spl-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash svg,#splash .by{animation:none}}
 </style>
 </head>
 <body>
+<!-- شاشة الفتح: شعار فزعة و«من نابيكس». تطلع بس أول ما ينفتح التطبيق من الصفر، وما تأخر أحد: تختفي أول ما يجهز التطبيق، وأقصاها 0.8 ثانية -->
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#c8102e"/><path fill="#fff" transform="translate(9.34 51.39) scale(0.06366 -0.06366)" d="M682 198Q682 154 670.0 110.5Q658 67 634 29Q591 12 518.5 2.5Q446 -7 352 -7Q203 -7 30 20Q43 119 72 202Q151 194 232.0 187.5Q313 181 374 179Q375 225 396.5 274.0Q418 323 456.0 355.0Q494 387 542 387Q606 387 644.0 332.0Q682 277 682 198ZM515 189Q560 189 603 201Q586 216 559.5 226.0Q533 236 509 236Q470 236 463 213Q456 189 515 189ZM427 519Q430 532 442.5 554.5Q455 577 471.0 595.5Q487 614 499 616Q510 618 532.5 606.0Q555 594 574.5 576.5Q594 559 596 549Q600 534 573.5 496.5Q547 459 529 447Q508 455 474.0 478.5Q440 502 427 519Z"/></svg><div class="by"><span></span><b>NABIX</b></div></div>
+<script>(function(){var e=document.getElementById("splash");if(!e)return;var en=window.FZ_LANG==="en";e.querySelector(".by span").textContent=en?"from":"من";if(!en)e.querySelector(".by b").textContent="نابيكس";
+try{if(sessionStorage.getItem("fz-splash")){e.remove();return}sessionStorage.setItem("fz-splash","1")}catch(_){}
+var done=false;function hide(){if(done)return;done=true;e.classList.add("out");setTimeout(function(){e.remove()},300)}
+if(document.readyState==="complete")setTimeout(hide,350);else window.addEventListener("load",hide,{once:true});setTimeout(hide,800)})();</script>
 <div id="imgv" hidden role="dialog" aria-label="الصورة"><button class="x" type="button" id="imgv-x" aria-label="سكّر">✕</button><img id="imgv-img" alt=""><div class="acts"><button class="pri" type="button" id="imgv-share">احفظ أو شارك</button><button type="button" id="imgv-edit">عدّل عليها</button></div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

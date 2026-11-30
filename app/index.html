@@ -163,6 +163,14 @@ body.kb .tabs,body.kb .demo-note{display:none}
 @keyframes recp{50%{box-shadow:0 0 0 8px rgba(224,33,59,.18)}}
 .recbar{display:flex;align-items:center;gap:8px;flex:1;min-height:40px;padding:0 10px;color:#e0213b;font-weight:700;font-variant-numeric:tabular-nums}
 .recbar button{margin-inline-start:auto;color:var(--mut,#9d9da4);font-size:14px}
+.recbar{min-width:0}
+.reclvl{flex:none;width:9px;height:9px;border-radius:50%;background:#e0213b;transition:transform 90ms linear}
+.rechint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13px;color:var(--mut,#9d9da4)}
+.recbar.wait{color:var(--mut,#9d9da4)}
+.recspin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;animation:recspin .8s linear infinite}
+@keyframes recspin{to{transform:rotate(1turn)}}
+.send:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){.recspin{animation:none}.reclvl{transition:none}}
 .pushbar{margin:0 12px 6px;padding:10px 12px;border-radius:16px;background:rgba(224,33,59,.12);border:1px solid rgba(224,33,59,.3);display:flex;align-items:center;gap:10px;font-size:14px}
 .pushbar[hidden]{display:none}
 .pushbar span{flex:1}
@@ -1048,7 +1056,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -2283,34 +2291,92 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     }
     if (add.length) setPend({ items: have.concat(add) });
   });
-  let rec = null, recChunks = [], recT0 = 0, recTimer = null;
+  // ---------- الفويس من خانة الكتابة: يتحول كتابة، وتراجعه وتعدّل عليه قبل ما ترسله ----------
+  // الصوت ما يروح لفزعة: السيرفر يحوّله كتابة بس. القصير والصامت ما يطلع من الجوال أصلاً، والفاضي ما ينحسب عليك.
+  let rec = null, recChunks = [], recT0 = 0, recTimer = null, recLvl = null, recConv = null;
+  const REC_TALK = 0.02;        // مستوى صوت فوقه لأكثر من 3 لقطات ورا بعض = فيه كلام
+  const recNothing = () => toast(L("ما سمعت كلام، فما انرسل شي ولا انحسب عليك", "I didn't hear anything, so nothing was sent or counted"));
+  function recLevel(stream, ctx) {
+    // مستوى الصوت: يحرّك النقطة الحمرا، ونعرف منه لو التسجيل صامت. لو ما اشتغل نخلي القرار للسيرفر
+    try {
+      const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
+      const a = new Uint8Array(an.fftSize), m = { live: false, spoke: false, n: 0, loud: 0, raf: 0 };
+      const tick = () => {
+        an.getByteTimeDomainData(a); let s = 0;
+        for (const v of a) { const x = (v - 128) / 128; s += x * x; if (v !== 128) m.live = true; }
+        const lv = Math.sqrt(s / a.length); m.n++;
+        if (lv > REC_TALK) { if (++m.loud > 3) m.spoke = true; } else m.loud = 0;
+        const d = $("#reclvl"); if (d) d.style.transform = `scale(${1 + Math.min(1, lv * 6)})`;
+        m.raf = requestAnimationFrame(tick);
+      };
+      m.raf = requestAnimationFrame(tick);
+      m.stop = () => { cancelAnimationFrame(m.raf); try { const p = ctx.close(); if (p && p.catch) p.catch(() => {}); } catch {} };
+      return m;
+    } catch { return null; }
+  }
   async function startRec() {
-    if (busy) return;
+    if (busy || rec || recConv) return;
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast(L("جوالك ما يدعم التسجيل هنا", "Recording isn't supported here")); return; }
+    if (!(await aiOk())) return;
+    let ctx = null;
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ctx = new AC(); ctx.resume().catch(() => {}); } } catch { ctx = null; }
+    const drop = () => { try { if (ctx) ctx.close().catch(() => {}); } catch {} };
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast(errText(new Error("mic"))); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { drop(); toast(errText(new Error("mic"))); return; }
+    if (rec || recConv) { stream.getTracks().forEach(t => t.stop()); drop(); return; }
     const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
     rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined); recChunks = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
     rec.start(); recT0 = Date.now();
-    send.classList.add("rec"); send.setAttribute("aria-label", L("أوقف وأرسل", "Stop and send")); $("#send-ic").innerHTML = `<use href="#i-send"/>`;
+    recLvl = ctx ? recLevel(stream, ctx) : null; if (!recLvl) drop();
+    send.classList.add("rec"); send.setAttribute("aria-label", L("خلصت، حوّله لكتابة", "Done, turn it into text")); $("#send-ic").innerHTML = `<use href="#i-ok"/>`;
     inp.style.display = "none"; $("#att").style.display = "none";
     const bar = document.createElement("div"); bar.className = "recbar"; bar.id = "recbar";
-    bar.innerHTML = `<span id="rect">0:00</span><button type="button" id="reccancel">${L("إلغاء", "Cancel")}</button>`;
+    bar.innerHTML = `<i class="reclvl" id="reclvl"></i><span id="rect">0:00</span><span class="rechint">${L("تكلّم، وتعدّل الكلام قبل ما ترسله", "Speak, then edit it before sending")}</span><button type="button" id="reccancel">${L("إلغاء", "Cancel")}</button>`;
     send.before(bar); $("#reccancel").onclick = () => stopRec(false);
     recTimer = setInterval(() => { const t = Math.floor((Date.now() - recT0) / 1000); $("#rect").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); if (t >= 120) stopRec(true); }, 250);
   }
+  function recDone() {
+    recConv = null; const b = $("#recbar"); if (b) b.remove();
+    send.disabled = false; inp.style.display = ""; $("#att").style.display = ""; syncSend();
+  }
   function stopRec(go) {
     if (!rec) return;
-    const r = rec; rec = null; clearInterval(recTimer);
+    const r = rec, lv = recLvl, dur = Date.now() - recT0; rec = null; recLvl = null; clearInterval(recTimer);
+    const ac = go ? new AbortController() : null;
     r.onstop = () => {
       r.stream.getTracks().forEach(t => t.stop());
+      if (lv) lv.stop();
+      if (!ac || recConv !== ac) return;                      // انلغى
       const blob = new Blob(recChunks, { type: r.mimeType || "audio/mp4" });
-      if (go && Date.now() - recT0 > 700 && blob.size > 1000) sendMedia("voice", blob, "🎙️ " + L("رسالة صوتية", "Voice note"));
+      if (dur < 700 || blob.size < 1000 || (lv && lv.live && lv.n > 20 && !lv.spoke)) { recDone(); recNothing(); return; }
+      toText(blob, ac);
     };
     try { r.stop(); } catch {}
     send.classList.remove("rec"); const b = $("#recbar"); if (b) b.remove();
-    inp.style.display = ""; $("#att").style.display = ""; syncSend();
+    if (!ac) { recDone(); return; }
+    recConv = ac; send.disabled = true; $("#send-ic").innerHTML = `<use href="#i-mic"/>`;
+    const bar = document.createElement("div"); bar.className = "recbar wait"; bar.id = "recbar";
+    bar.innerHTML = `<i class="recspin" aria-hidden="true"></i><span class="rechint" role="status">${L("أحوّل كلامك لكتابة…", "Turning your words into text…")}</span><button type="button" id="reccancel">${L("إلغاء", "Cancel")}</button>`;
+    send.before(bar); $("#reccancel").onclick = () => { recDone(); ac.abort(); };
+  }
+  async function toText(blob, ac) {
+    try {
+      const r = await api("/transcribe", { method: "POST", signal: ac.signal, body: JSON.stringify({ audio: await toB64(blob), name: S.name || "", client: PLAT }) });
+      if (recConv !== ac) return;
+      recDone();
+      if (r.notice) { const bot = { me: false, text: r.notice, ts: Date.now() }; S.msgs.push(bot); bubble(bot); save(); syncEmpty(); msgs.scrollTop = msgs.scrollHeight; return; }
+      const t = String(r.text || "").trim();
+      if (!t) { recNothing(); return; }
+      const cur = inp.value.trim(); inp.value = cur ? cur + " " + t : t;
+      inp.dispatchEvent(new Event("input"));
+      // على الجوال ما نركّز الخانة بنفسنا (الكيبورد ما يطلع ويختفي شريط التبويبات)، يضغط على الكلام لو يبي يعدّل
+      try { if (!matchMedia("(pointer: coarse)").matches) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); } } catch {}
+    } catch (e) {
+      if (recConv !== ac) return;
+      recDone();
+      toast(e.message === "type" || e.message === "server" ? L("ما قدرت أحوّل التسجيل لكتابة، جرب مرة ثانية", "Couldn't turn that recording into text, try again") : errText(e));
+    }
   }
 
   // ---------- today (stories) ----------
@@ -4803,7 +4869,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v97".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v98".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

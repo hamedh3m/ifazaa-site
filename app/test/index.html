@@ -164,13 +164,14 @@ body.kb .tabs,body.kb .demo-note{display:none}
 .recbar{display:flex;align-items:center;gap:8px;flex:1;min-height:40px;padding:0 10px;color:#e0213b;font-weight:700;font-variant-numeric:tabular-nums}
 .recbar button{margin-inline-start:auto;color:var(--mut,#9d9da4);font-size:14px}
 .recbar{min-width:0}
-.reclvl{flex:none;width:9px;height:9px;border-radius:50%;background:#e0213b;transition:transform 90ms linear}
+.reclvl{flex:none;width:9px;height:9px;border-radius:50%;background:#e0213b;animation:reclvl 1.2s ease-in-out infinite}
+@keyframes reclvl{50%{opacity:.35}}
 .rechint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13px;color:var(--mut,#9d9da4)}
 .recbar.wait{color:var(--mut,#9d9da4)}
 .recspin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;animation:recspin .8s linear infinite}
 @keyframes recspin{to{transform:rotate(1turn)}}
 .send:disabled{opacity:.4}
-@media (prefers-reduced-motion:reduce){.recspin{animation:none}.reclvl{transition:none}}
+@media (prefers-reduced-motion:reduce){.recspin,.reclvl{animation:none}}
 .pushbar{margin:0 12px 6px;padding:10px 12px;border-radius:16px;background:rgba(224,33,59,.12);border:1px solid rgba(224,33,59,.3);display:flex;align-items:center;gap:10px;font-size:14px}
 .pushbar[hidden]{display:none}
 .pushbar span{flex:1}
@@ -2237,42 +2238,20 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   });
   // ---------- الفويس من خانة الكتابة: يتحول كتابة، وتراجعه وتعدّل عليه قبل ما ترسله ----------
   // الصوت ما يروح لفزعة: السيرفر يحوّله كتابة بس. القصير والصامت ما يطلع من الجوال أصلاً، والفاضي ما ينحسب عليك.
-  let rec = null, recChunks = [], recT0 = 0, recTimer = null, recLvl = null, recConv = null;
-  const REC_TALK = 0.02;        // مستوى صوت فوقه لأكثر من 3 لقطات ورا بعض = فيه كلام
+  let rec = null, recChunks = [], recT0 = 0, recTimer = null, recConv = null;
   const recNothing = () => toast(L("ما سمعت كلام، فما انرسل شي ولا انحسب عليك", "I didn't hear anything, so nothing was sent or counted"));
-  function recLevel(stream, ctx) {
-    // مستوى الصوت: يحرّك النقطة الحمرا، ونعرف منه لو التسجيل صامت. لو ما اشتغل نخلي القرار للسيرفر
-    try {
-      const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
-      const a = new Uint8Array(an.fftSize), m = { live: false, spoke: false, n: 0, loud: 0, raf: 0 };
-      const tick = () => {
-        an.getByteTimeDomainData(a); let s = 0;
-        for (const v of a) { const x = (v - 128) / 128; s += x * x; if (v !== 128) m.live = true; }
-        const lv = Math.sqrt(s / a.length); m.n++;
-        if (lv > REC_TALK) { if (++m.loud > 3) m.spoke = true; } else m.loud = 0;
-        const d = $("#reclvl"); if (d) d.style.transform = `scale(${1 + Math.min(1, lv * 6)})`;
-        m.raf = requestAnimationFrame(tick);
-      };
-      m.raf = requestAnimationFrame(tick);
-      m.stop = () => { cancelAnimationFrame(m.raf); try { const p = ctx.close(); if (p && p.catch) p.catch(() => {}); } catch {} };
-      return m;
-    } catch { return null; }
-  }
+  const recShort = () => toast(L("التسجيل قصير، فما انرسل شي ولا انحسب عليك", "That was too short, so nothing was sent or counted"));
   async function startRec() {
     if (busy || rec || recConv) return;
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast(L("جوالك ما يدعم التسجيل هنا", "Recording isn't supported here")); return; }
     if (!(await aiOk())) return;
-    let ctx = null;
-    try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ctx = new AC(); ctx.resume().catch(() => {}); } } catch { ctx = null; }
-    const drop = () => { try { if (ctx) ctx.close().catch(() => {}); } catch {} };
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { drop(); toast(errText(new Error("mic"))); return; }
-    if (rec || recConv) { stream.getTracks().forEach(t => t.stop()); drop(); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast(errText(new Error("mic"))); return; }
+    if (rec || recConv) { stream.getTracks().forEach(t => t.stop()); return; }
     const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
     rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined); recChunks = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
     rec.start(); recT0 = Date.now();
-    recLvl = ctx ? recLevel(stream, ctx) : null; if (!recLvl) drop();
     send.classList.add("rec"); send.setAttribute("aria-label", L("خلصت، حوّله لكتابة", "Done, turn it into text")); $("#send-ic").innerHTML = `<use href="#i-ok"/>`;
     inp.style.display = "none"; $("#att").style.display = "none";
     const bar = document.createElement("div"); bar.className = "recbar"; bar.id = "recbar";
@@ -2286,14 +2265,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   }
   function stopRec(go) {
     if (!rec) return;
-    const r = rec, lv = recLvl, dur = Date.now() - recT0; rec = null; recLvl = null; clearInterval(recTimer);
+    const r = rec, dur = Date.now() - recT0; rec = null; clearInterval(recTimer);
     const ac = go ? new AbortController() : null;
     r.onstop = () => {
       r.stream.getTracks().forEach(t => t.stop());
-      if (lv) lv.stop();
       if (!ac || recConv !== ac) return;                      // انلغى
       const blob = new Blob(recChunks, { type: r.mimeType || "audio/mp4" });
-      if (dur < 700 || blob.size < 1000 || (lv && lv.live && lv.n > 20 && !lv.spoke)) { recDone(); recNothing(); return; }
+      if (dur < 700 || blob.size < 1000) { recDone(); recShort(); return; }      // ضغطة بالغلط: ما يطلع من الجوال
       toText(blob, ac);
     };
     try { r.stop(); } catch {}
@@ -4818,7 +4796,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v98".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v99".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

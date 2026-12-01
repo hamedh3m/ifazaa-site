@@ -909,8 +909,66 @@ html.i18n-wait body{visibility:hidden}
 .pf-ls .pv.ok svg{width:15px;height:15px}
 .pf-in.t-elite .pf-ls .pv:not(.ok):not(.need){color:#f1d9a6}
 .pf-ls li.off .pi,.pf-ls li.off .pt{opacity:.45}
-.pf-ls .pv.need{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--s2);color:var(--muted)}
+.pf-ls .pv.need{white-space:nowrap;max-width:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--s2);color:var(--muted)}
 .pl3 .pc.free{cursor:pointer}
+/* ---- صفحة الباقات (v110) ---- */
+#s-plans .body{padding-top:0}
+.ph{position:relative;margin:0 -20px;padding:34px 20px 22px;text-align:center;overflow:hidden;isolation:isolate}
+.ph-bg{position:absolute;inset:-40% -30% -10%;z-index:-1;pointer-events:none}
+.ph-bg i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.75;mix-blend-mode:screen}
+.ph-bg .b1{width:70%;height:70%;left:5%;top:15%;background:var(--pa);animation:phOrbit 14s linear infinite}
+.ph-bg .b2{width:60%;height:60%;right:0;top:5%;background:var(--pb);animation:phOrbit 18s linear infinite reverse}
+.ph-bg .b3{width:45%;height:45%;left:30%;top:40%;background:var(--pc);animation:phPulse 7s ease-in-out infinite}
+.ph-bg .sw{position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 55%,transparent 0 12%,var(--pd) 18%,transparent 28% 46%,var(--pd) 54%,transparent 64% 80%,var(--pd) 88%,transparent 96%);filter:blur(22px);opacity:.55;animation:phSpin 22s linear infinite}
+.ph-bg .st{position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 72% 18%,#fff9,transparent),radial-gradient(1.2px 1.2px at 38% 68%,#fff7,transparent),radial-gradient(1px 1px at 86% 62%,#fff8,transparent),radial-gradient(1.3px 1.3px at 58% 38%,#fff6,transparent),radial-gradient(1px 1px at 22% 82%,#fff7,transparent);animation:phDrift 16s linear infinite}
+.ph::after{content:"";position:absolute;inset:auto 0 0;height:60%;z-index:-1;background:linear-gradient(transparent,var(--bg))}
+@keyframes phOrbit{0%{transform:rotate(0) translateX(9%) rotate(0)}100%{transform:rotate(360deg) translateX(9%) rotate(-360deg)}}
+@keyframes phPulse{0%,100%{transform:scale(.9);opacity:.45}50%{transform:scale(1.15);opacity:.8}}
+@keyframes phSpin{to{transform:rotate(360deg)}}
+@keyframes phDrift{from{transform:translateY(0)}to{transform:translateY(-12%)}}
+@media (prefers-reduced-motion:reduce){.ph-bg *{animation:none!important}}
+.ph.t-free{--pa:#4b5563;--pb:#1f2937;--pc:#9ca3af;--pd:rgba(156,163,175,.35)}
+.ph.t-prime{--pa:#e0213b;--pb:#7a0f22;--pc:#ff6b7e;--pd:rgba(255,107,126,.45)}
+.ph.t-elite{--pa:#c9a45c;--pb:#6b4e1c;--pc:#f1d9a6;--pd:rgba(231,201,138,.45)}
+.ph-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.7)}
+.ph-t{margin:4px 0 6px;font-size:58px;line-height:1.05;font-weight:900;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,rgba(255,255,255,.72));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ph.t-prime .ph-t{background-image:linear-gradient(120deg,#fff 10%,#ffb3bd 55%,#ff6b7e)}
+.ph.t-elite .ph-t{background-image:linear-gradient(120deg,#fff6df 10%,#f1d9a6 50%,#c9a45c)}
+.ph-s{margin:0 auto;max-width:300px;font-size:14.5px;color:rgba(255,255,255,.78)}
+.ph-cur{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(52,199,123,.18);color:#5ee6a0}
+.ph-tabs{display:flex;justify-content:center;gap:6px;margin-top:22px}
+.ph-tabs button{position:relative;min-width:84px;padding:10px 16px;border-radius:999px;font-size:15px;font-weight:800;color:rgba(255,255,255,.62);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);transition:transform 160ms var(--ease),background 200ms ease,color 200ms ease}
+.ph-tabs button:active{transform:scale(.96)}
+.ph-tabs button[aria-selected="true"]{background:#fff;color:#0b0b0c;border-color:#fff}
+.ph-tabs button .dot{position:absolute;top:6px;inset-inline-end:8px;width:7px;height:7px;border-radius:50%;background:#3ddc8a}
+.pf-hd{display:flex;align-items:center;gap:12px;padding:12px 14px 6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.pf-hd span:first-child{flex:1}
+.pf-hd .cn,.pf-ls .pn{width:58px;text-align:center;flex:none}
+.pf-hd .ct{min-width:72px;text-align:end;color:var(--text)}
+.pf-in.t-prime .pf-hd .ct{color:#ff8a98}.pf-in.t-elite .pf-hd .ct{color:#e7c98a}
+.pf-ls .pn{font-size:13px;font-weight:600;color:var(--muted)}
+.pf-ls .pn .pv.ok{margin:0 auto;opacity:.6}
+.pf-ls .tc{min-width:72px;flex:none;display:flex;justify-content:flex-end}
+.pf-ls .pn .pv.ok{display:grid}
+.bcs{display:grid;gap:10px;margin-top:18px}
+.bc{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border-radius:20px;background:var(--s1);border:1.5px solid var(--line);text-align:start;transition:transform 160ms var(--ease),border-color 200ms ease}
+.bc:active{transform:scale(.985)}
+.bc .bl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bc .bl b{font-size:16px;font-weight:800}
+.bc .bl small{font-size:12.5px;color:var(--muted);line-height:1.4}
+.bc .bp{text-align:end;display:flex;flex-direction:column;gap:2px}
+.bc .bp b{font-size:24px;font-weight:900;letter-spacing:-.01em}
+.bc .bp small{font-size:12px;color:var(--muted)}
+.bc .apl{font-size:12px;color:var(--muted)}
+.bc.on{border-color:transparent;background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(120deg,var(--g1),var(--g2)) border-box}
+.bcs.t-prime{--g1:#ff6b7e;--g2:#e0213b}.bcs.t-elite{--g1:#f1d9a6;--g2:#c9a45c}
+.bc .bt{position:absolute;top:-11px;inset-inline-start:16px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#120a00;background:linear-gradient(120deg,var(--g1),var(--g2))}
+.bcs.t-prime .bc .bt{color:#fff}
+.bc.free{justify-content:space-between}
+#buy.pbuy{margin-top:16px;height:56px;border-radius:999px;font-size:16.5px;font-weight:800;transition:transform 160ms var(--ease)}
+#buy.pbuy:active{transform:scale(.98)}
+#buy.pbuy[data-t="prime"]{background:linear-gradient(120deg,#ff6b7e,#e0213b 60%,#b5122b);color:#fff;box-shadow:0 10px 30px -10px rgba(224,33,59,.7)}
+#buy.pbuy[data-t="elite"]{background:linear-gradient(120deg,#fff0c9,#e7c98a 45%,#c9a45c);color:#1a1100;box-shadow:0 10px 30px -10px rgba(201,164,92,.7)}
 .pl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .pl3 .pc{padding:16px 6px 12px;cursor:pointer;transition:transform 140ms var(--ease),border-color 140ms}
 .pl3 .pc:active{transform:scale(.97)}
@@ -1381,13 +1439,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1>الباقات</h1><span style="width:42px"></span></header>
   <div class="body">
     <div id="plans-top"></div>
-    <button class="btn btn-red" id="buy">اشترك في برايم</button>
+    <div id="plans-cmp"></div>
+    <div id="plans-price"></div>
+    <button class="btn btn-red pbuy" id="buy" data-t="prime">اشترك في برايم</button>
     <div class="iap-legal">
       <p>اشتراك سنوي يتجدد تلقائياً بنفس السعر، إلا لو ألغيته قبل نهاية المدة بـ24 ساعة على الأقل من إعدادات حساب أبل. الدفع يكون من حساب أبل حقك.</p>
       <p><a href="https://ifazaa.com/terms.html" target="_blank" rel="noopener">الشروط</a> · <a href="https://ifazaa.com/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <button type="button" class="linkish" id="iap-restore">استرجاع المشتريات</button> · <button type="button" class="linkish" id="iap-manage">إدارة الاشتراك</button></p>
     </div>
     <p class="note" id="msg-def">تنحسب رسالة كل ما ترسل لفزعة شي: كتابة أو فويس أو صورة أو ملف. ردوده عليك وتذكيراتك ونتائج طاقم عملك ما تنحسب. وفي إيليت، رسايلك ورسايل الفرد اللي معك من العائلة تنحسب سوا.</p>
-    <div id="plans-cmp"></div>
     <p class="note" data-en='For organizations and companies: pricing based on your needs. <a href="#" id="biz" style="text-decoration:underline">Talk to us</a>'>للمؤسسات والشركات: السعر حسب احتياجك. <a href="#" id="biz" style="text-decoration:underline">كلمنا</a></p>
   </div>
 </section>
@@ -4572,57 +4631,70 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const CK = '<i class="ck" role="cell" aria-label="✓"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
   const NO = '<i class="no" role="cell" aria-label="—">—</i>';
   const TX = (t, sub) => `<i class="tx" role="cell">${t}${sub ? `<small>${sub}</small>` : ""}</i>`;
+  // ---------- صفحة الباقات (v110): خلفية متحركة بلون الباقة، تبويبات، قائمة «الآن ← الباقة»، بطاقة السعر ----------
+  const PL_MONTH = false;                       // الشهري يطلع بس في النسخ اللي فيها اشتراك شهري
+  const PL_PRICE = { prime: ["199.99", "29.99"], elite: ["299.99", "59.99"] };
+  const plMonth = () => PL_MONTH && billing === "month";
+  const tierOf = t => (t === "family" ? "elite" : t);
   function drawPlans() {
-    const top = $("#plans-top"), cmp = $("#plans-cmp"); if (!top || !cmp) return;
-    const cur = t => (myTier === t || (t === "elite" && myTier === "family")) ? `<span class="cur-b">${L("باقتك الحالية", "Your plan")}</span>` : "";
-    top.innerHTML = `<h2 class="h2 pl-h">${L("اختر باقتك", "Choose your plan")}</h2>
-      <div class="pl3">
-        <div class="pc free${planPick === "free" ? " sel" : ""}" id="tier-free" data-pick="free" role="button" tabindex="0">${cur("free")}<b class="nm">${L("مجاني", "Free")}</b><div class="pr"><b class="sm">${L("بلا رسوم", "SAR 0")}</b><small>${L("دائماً", "forever")}</small></div><p class="tg">${L("للبداية وتنظيم يومك", "To get started")}</p></div>
-        <div class="pc prime${planPick === "prime" ? " sel" : ""}" id="tier-prime" data-pick="prime" role="button" tabindex="0">${cur("prime")}<b class="nm">${L("برايم", "Prime")}</b><div class="pr"><b dir="ltr">199<span class="dec">.99</span></b><small>${L("ريال بالسنة شامل الضريبة", "SAR a year, VAT included")}</small></div><p class="tg">${L("كل شي تحتاجه لك", "Everything you need")}</p></div>
-        <div class="pc elite${planPick === "elite" ? " sel" : ""}" id="tier-elite" data-pick="elite" role="button" tabindex="0">${cur("elite")}${myTier === "elite" || myTier === "family" ? "" : `<span class="best">${L("الأكثر قيمة", "Best value")}</span>`}<b class="nm">${L("إيليت", "Elite")}</b><div class="pr"><b dir="ltr">299<span class="dec">.99</span></b><small>${L("ريال بالسنة شامل الضريبة", "SAR a year, VAT included")}</small></div><p class="tg">${L("لك ولفرد من العائلة", "For you and a family member")}</p></div>
-      </div>`;
-    top.querySelectorAll("[data-pick]").forEach(c => c.onclick = () => { planPick = c.dataset.pick; drawPlans(); syncBuy(); });
-    // «وش في الباقة»: قائمة واضحة للباقة المختارة (بدل الجدول). اللي مو فيها يطلع باهت ومكتوب في أي باقة
+    const top = $("#plans-top"), cmp = $("#plans-cmp"), prc = $("#plans-price"); if (!top || !cmp) return;
     const T = { free: L("مجاني", "Free"), prime: L("برايم", "Prime"), elite: L("إيليت", "Elite") };
+    const TAG = { free: L("للبداية وتنظيم يومك، ودائماً بلا رسوم", "To get started and organize your day, free forever"),
+      prime: L("كل اللي تحتاجه لك: رسائل أكثر، وتذكيرات بلا حد، وطاقم أكبر", "Everything you need: more messages, unlimited reminders and a bigger crew"),
+      elite: L("أقصى شي في فزعة، لك ولفرد من عائلتك", "The most of Fazaa, for you and a family member") };
+    const mine = tierOf(myTier), isMine = planPick === mine;
+    top.innerHTML = `<div class="ph t-${planPick}"><div class="ph-bg" aria-hidden="true"><span class="sw"></span><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="st"></span></div>
+      <p class="ph-k">${L("فزعة", "Fazaa")}</p><h2 class="ph-t">${T[planPick]}</h2><p class="ph-s">${TAG[planPick]}</p>${isMine ? `<span class="ph-cur">${L("باقتك الحالية", "Your current plan")}</span>` : ""}
+      <div class="ph-tabs" role="tablist" aria-label="${L("الباقات", "Plans")}">${["free", "prime", "elite"].map(t => `<button type="button" role="tab" id="tier-${t}" data-pick="${t}" aria-selected="${planPick === t}">${T[t]}${t === mine ? `<span class="dot" aria-label="${L("باقتك", "Your plan")}"></span>` : ""}</button>`).join("")}</div></div>`;
+    top.querySelectorAll("[data-pick]").forEach(c => c.onclick = () => { planPick = c.dataset.pick; drawPlans(); syncBuy(); });
     const F = [
-      ["💬", L("الرسائل", "Messages"), L("كتابة أو فويس أو صورة أو ملف", "Text, voice, photo or file"), [L("100 بالشهر", "100 a month"), L("300 بالشهر", "300 a month"), L("600 بالشهر لك وللعائلة", "600 a month, shared with family")]],
-      ["⏰", L("المواعيد والتذكيرات", "Appointments and reminders"), L("الجديدة كل شهر", "New ones each month"), [L("10 بالشهر", "10 a month"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")]],
-      ["📞", L("المكالمات الصوتية", "Voice calls"), "", [L("محدودة", "Limited"), true, true]],
-      ["🖼️", L("الصور", "Images"), L("يصممها لك أو يعدّلها، أو لموقعك", "Designed, edited or for your website"), [L("3 بالشهر", "3 a month"), L("20 بالشهر", "20 a month"), L("40 بالشهر", "40 a month")]],
-      ["🧑‍💼", L("طاقم عملك", "Your crew"), L("موظفين يتابعون لك أسعار وأخبار ٢٤ ساعة", "Members who track prices and news for you 24/7"), ["2", "4", "10"]],
+      ["💬", L("الرسائل", "Messages"), L("كتابة أو فويس أو صورة أو ملف", "Text, voice, photo or file"), [L("100 بالشهر", "100 a month"), L("300 بالشهر", "300 a month"), L("600 بالشهر لك وللعائلة", "600 a month, shared with family")], ["100", "300", "600"]],
+      ["⏰", L("المواعيد والتذكيرات", "Appointments and reminders"), L("الجديدة كل شهر", "New ones each month"), [L("10 بالشهر", "10 a month"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")], ["10", "∞", "∞"]],
+      ["📞", L("المكالمات الصوتية", "Voice calls"), "", [L("محدودة", "Limited"), true, true], [L("محدودة", "Limited"), true, true]],
+      ["🖼️", L("الصور", "Images"), L("يصممها لك أو يعدّلها، أو لموقعك", "Designed, edited or for your website"), [L("3 بالشهر", "3 a month"), L("20 بالشهر", "20 a month"), L("40 بالشهر", "40 a month")], ["3", "20", "40"]],
+      ["🧑‍💼", L("طاقم عملك", "Your crew"), L("موظفين يتابعون لك أسعار وأخبار ٢٤ ساعة", "Members who track prices and news for you 24/7"), ["2", "4", "10"], ["2", "4", "10"]],
       ["✨", L("مساعدك الذكي", "Your smart assistant"), L("يكتب لك، ويبحث، ويحسب سعرات أكلك", "Writes for you, searches, and counts your calories"), [true, true, true]],
       ["🔗", L("ربط تطبيقاتك", "Connect your apps"), L("التقويم والإيميل وNotion وSlack وغيرها", "Calendar, email, Notion, Slack and more"), [true, true, true]],
       ["📄", L("مستنداتك وبطايقك", "Your documents and cards"), L("ينبهك قبل ما تنتهي", "Reminds you before they expire"), [true, true, true]],
       ["💊", L("سجل أدويتك", "Medicine log"), "", [true, true, true]],
       ["📍", L("أماكنك المحفوظة", "Saved places"), L("يحفظ المكان اللي دوّرت عليه، ويعطيك موقعه وقت ما تحتاجه", "Saves places you looked up and gives you the map when you need it"), [true, true, true]],
       ["🚑", L("الطوارئ", "Emergency"), L("أقرب المراكز الصحية، وجهة اتصال الطوارئ", "Nearest health centers and an emergency contact"), [true, true, true]],
-      ["🌐", L("موقع لمشروعك", "A website for your business"), "", [L("موقع واحد", "1 site"), L("موقعين", "2 sites"), L("3 مواقع", "3 sites")]],
+      ["🌐", L("موقع لمشروعك", "A website for your business"), "", [L("موقع واحد", "1 site"), L("موقعين", "2 sites"), L("3 مواقع", "3 sites")], ["1", "2", "3"]],
       ["📧", L("قراءة Gmail وتلخيصه", "Read and summarize Gmail"), "", [false, true, true]],
       ["👨‍👩‍👧", L("فرد من العائلة معك", "A family member with you"), L("بنفس الاشتراك، وتذكّره عنك", "On the same plan, and you can remind them"), [false, false, true]],
     ];
-    const ix = { free: 0, prime: 1, elite: 2 }[planPick] ?? 1;
-    const first = v => v.findIndex(x => x !== false);
-    cmp.innerHTML = `<div class="pf-in t-${planPick}"><p class="pf-ih">${L("وش في ", "What's in ")}<b>${T[planPick]}</b></p><ul class="pf-ls">` + F.map(([ic, h, sub, v]) => {
-      const x = v[ix], off = x === false, need = ["free", "prime", "elite"][first(v)];
-      const val = off ? `<span class="pv need">${L("مع ", "With ")}${T[need]}</span>` : x === true ? `<span class="pv ok" aria-label="${L("موجود", "Included")}"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : `<span class="pv">${esc(x)}</span>`;
-      return `<li class="${off ? "off" : ""}"><i class="pi" aria-hidden="true">${ic}</i><div class="pt"><b>${h}</b>${sub ? `<small>${sub}</small>` : ""}</div>${val}</li>`;
+    const IX = { free: 0, prime: 1, elite: 2 }, ix = IX[planPick] ?? 1, nx = IX[mine] ?? 0;
+    const compare = planPick !== "free" && !isMine && ix > nx;          // ترقية: نعرض «الآن» جنب الباقة الجديدة
+    const okI = `<span class="pv ok" aria-label="${L("موجود", "Included")}"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    const cell = x => x === true ? okI : x === false ? "—" : esc(x);
+    cmp.innerHTML = `<div class="pf-in t-${planPick}${compare ? " cmp" : ""}">` + (compare ? `<div class="pf-hd"><span>${L("المميزات", "Features")}</span><span class="cn">${L("الآن", "Now")}</span><span class="ct">${T[planPick]}</span></div>` : `<p class="pf-ih">${L("وش في ", "What's in ")}<b>${T[planPick]}</b></p>`) + `<ul class="pf-ls">` + F.map(([ic, h, sub, v, short]) => {
+      const x = v[ix], off = x === false, need = ["free", "prime", "elite"][v.findIndex(y => y !== false)];
+      const val = off ? `<span class="pv need">${L("مع ", "With ")}${T[need]}</span>` : x === true ? okI : `<span class="pv">${esc(compare && short ? short[ix] : x)}</span>`;
+      const now = compare ? `<span class="pn">${cell(short ? short[nx] : v[nx])}</span>` : "";
+      return `<li class="${off ? "off" : ""}"><i class="pi" aria-hidden="true">${ic}</i><div class="pt"><b>${h}</b>${sub ? `<small>${sub}</small>` : ""}</div>${now}${compare ? `<span class="tc">${val}</span>` : val}</li>`;
     }).join("") + `</ul></div>`;
+    if (!prc) return;
+    if (planPick === "free") { prc.innerHTML = `<div class="bcs"><div class="bc free"><span class="bl"><b>${L("مجاني", "Free")}</b><small>${L("مو تجربة وتنتهي، وبدون بطاقة", "Not a trial, no card needed")}</small></span><span class="bp"><b>${L("0 ريال", "SAR 0")}</b><small>${L("دائماً", "forever")}</small></span></div></div>`; return; }
+    const [y, m] = PL_PRICE[planPick], perMonth = (parseFloat(y) / 12).toFixed(2);
+    const card = (b, on) => b === "year"
+      ? `<button type="button" class="bc${on ? " on" : ""}" data-bill="year" aria-pressed="${on}">${PL_MONTH ? `<span class="bt">${L("الأوفر", "Best value")}</span>` : ""}<span class="bl"><b>${L("سنوي", "Yearly")}</b><small>${L(`يعني ${perMonth} ريال بالشهر`, `That's SAR ${perMonth} a month`)}</small><small class="apl" data-apl="${planPick}"></small></span><span class="bp"><b dir="ltr">${y}</b><small>${L("ريال بالسنة شامل الضريبة", "SAR a year, VAT included")}</small></span></button>`
+      : `<button type="button" class="bc${on ? " on" : ""}" data-bill="month" aria-pressed="${on}"><span class="bl"><b>${L("شهري", "Monthly")}</b><small>${L("تلغيه وقت ما تبي", "Cancel anytime")}</small><small class="apl" data-apl="${planPick}_m"></small></span><span class="bp"><b dir="ltr">${m}</b><small>${L("ريال بالشهر شامل الضريبة", "SAR a month, VAT included")}</small></span></button>`;
+    prc.innerHTML = `<div class="bcs t-${planPick}">${PL_MONTH ? card("month", plMonth()) : ""}${card("year", !plMonth())}</div>`;
+    prc.querySelectorAll("[data-bill]").forEach(c => c.onclick = () => { if (PL_MONTH) { billing = c.dataset.bill; drawPlans(); syncBuy(); } });
   }
-  // التطبيق: السعر في البطاقة دايماً سعرنا بالريال (199.99 / 299.99). ولو متجر أبل حق المستخدم بعملة ثانية، نكتب تحته سعر أبل له عشان يعرف وش بيندفع
+  // التطبيق: لو متجر أبل حق المستخدم بعملة ثانية، نكتب في البطاقة سعر أبل له عشان يعرف وش بيندفع
   function fillIapPrices() {
-    const month = typeof billing !== "undefined" && billing === "month";
-    $$("#plans-top .pc[data-pick]").forEach(c => {
-      const t = c.dataset.pick, p = (typeof iapProducts !== "undefined" ? iapProducts : {})[t + (month ? "_m" : "")];
-      c.classList.toggle("has-iap", !!p);
-      const old = c.querySelector(".apl"); if (old) old.remove();
-      if (!p) return;
-      const sar = month ? (t === "elite" ? "59.99" : "29.99") : (t === "elite" ? "299.99" : "199.99");
-      if (!String(p.price).includes(sar)) { const pr = c.querySelector(".pr"); if (pr) pr.insertAdjacentHTML("beforeend", `<small class="apl">${L("في متجر أبل حقك: ", "Your App Store: ")}<span dir="ltr">${esc(p.price)}</span></small>`); }
+    $$("#plans-price [data-apl]").forEach(e => {
+      const k = e.dataset.apl, p = (typeof iapProducts !== "undefined" ? iapProducts : {})[k];
+      const sar = PL_PRICE[k.replace("_m", "")] ? PL_PRICE[k.replace("_m", "")][k.endsWith("_m") ? 1 : 0] : "";
+      e.textContent = p && sar && !String(p.price).includes(sar) ? L("في متجر أبل حقك: ", "Your App Store: ") + p.price : "";
+      e.hidden = !e.textContent;
     });
   }
   function syncBuy() {
     if (NATIVE) fillIapPrices();
     const b = $("#buy"); if (!b) return;
+    b.dataset.t = planPick;
     const owned = planPick === "free" || (planPick === "prime" && (myTier === "prime" || myTier === "elite" || myTier === "family")) || (planPick === "elite" && (myTier === "elite" || myTier === "family"));
     b.hidden = owned;
     const pr = iapProducts[planPick];
@@ -4963,7 +5035,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v109".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v110".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -341,7 +341,7 @@ html[dir="ltr"] .drawer .dp{--din:-100%}
 .dp .newth{display:flex;align-items:center;gap:8px;justify-content:center;height:46px;border-radius:999px;background:var(--ink);color:#111;font-weight:800;margin-bottom:12px;transition:transform 140ms var(--ease)}
 .dp .newth:active{transform:scale(.97)}
 .dp .newth svg{width:18px;height:18px}
-.thl{flex:1;overflow-y:auto;display:grid;gap:4px;align-content:start}
+.thl{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}.thl>.th{min-width:0}.dp{overflow-x:hidden}
 .dprof{display:flex;align-items:center;gap:10px;padding:8px 4px 14px;text-align:start}
 .dprof .dav{width:40px;height:40px;border-radius:50%;background:var(--red2);display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;flex:none}
 .dprof .dn{flex:1;min-width:0}.dprof .dn b{display:block;font-size:17px;font-weight:800}.dprof .dn small{color:var(--muted);font-size:13px}
@@ -2840,7 +2840,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     const all = TH.length ? TH : [{ id: 0, title: "", last: "", updated: "" }];
     const list = q ? all.filter(t => (thTitle(t.id) + " " + (t.last || "")).toLowerCase().includes(q)) : all;
     const SQ = ["#e0213b", "#3d8bfd", "#22c58b", "#c9a45c", "#c2416b", "#7c5cff"];
-    $("#th-list").innerHTML = (q && !list.length) ? `<p class="thnone">${L("ما لقيت محادثة فيها هالكلمة", "No chat matches that")}</p>` : list.map(t => `<div class="th${t.id === S.thread ? " on" : ""}" role="button" tabindex="0" data-th="${t.id}"><span class="tsq" style="background:${SQ[Math.abs(t.id) % SQ.length]}"></span><div class="tt"><b>${esc(thTitle(t.id))}</b><span>${esc(String(t.last || "").replace(/^🎙️ /, "").slice(0, 70)) || L("ما فيه رسائل للحين", "No messages yet")}</span></div>${t.pinned ? `<span class="tpin" aria-label="${L("مثبّتة", "Pinned")}"><svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-5V20l-.5 1-.5-1v-6.5H6.5V12L10 8.5z" fill="currentColor"/></svg></span>` : ""}</div>`).join("");
+    $("#th-list").innerHTML = (q && !list.length) ? `<p class="thnone">${L("ما لقيت محادثة فيها هالكلمة", "No chat matches that")}</p>` : list.map(t => `<div class="th${t.id === S.thread ? " on" : ""}" role="button" tabindex="0" data-th="${t.id}"><span class="tsq" style="background:${SQ[Math.abs(t.id) % SQ.length]}"></span><div class="tt"><b>${esc(thTitle(t.id))}</b><span>${esc(String(t.last || "").replace(/^🎙️ /, "").replace(/[*_#`>]+/g, "").replace(/\s+/g, " ").trim().slice(0, 70)) || L("ما فيه رسائل للحين", "No messages yet")}</span></div>${t.pinned ? `<span class="tpin" aria-label="${L("مثبّتة", "Pinned")}"><svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-5V20l-.5 1-.5-1v-6.5H6.5V12L10 8.5z" fill="currentColor"/></svg></span>` : ""}</div>`).join("");
     // ضغطة = تفتح المحادثة. ضغط مطوّل = تثبيت أو حذف
     $$("#th-list [data-th]").forEach(el => {
       let t = 0, long = false;
@@ -5091,7 +5091,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v116".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v117".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

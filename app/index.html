@@ -4045,7 +4045,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     box.innerHTML = items.map((i, k) => { const p = pctOf(i);
       return `<button type="button" class="pf-u${p >= 100 ? " full" : p >= 75 ? " warn" : ""}" data-lim="${k}" aria-expanded="false"><div class="r"><b>${esc(EN ? i.en : i.ar)}</b><span>${AR(i.used)} ${L("من", "of")} ${AR(i.limit)}${i.monthly ? L(" بالشهر", " a month") : ""}</span></div><div class="pf-bar"><i style="width:0%" data-w="${p}"></i></div><div class="more"><div>${tip(i)}</div></div><span class="hint"><span class="hs">${L("اضغط للتفاصيل", "Tap for details")}</span><span class="hh">${L("إخفاء", "Hide")}</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`; }).join("");
     // الرأس: أعلى حد وصلت له، بدائرة
-    const hi = items.reduce((a, i) => (pctOf(i) > (a ? pctOf(a) : -1) ? i : a), null);
+    // الدائرة = الاستهلاك الشهري بس (الرسائل والصور…)، مو عدد الطاقم أو المواقع اللي هي خانات مو استهلاك
+    const mon = items.filter(i => i.monthly), hi = (mon.length ? mon : items).reduce((a, i) => (pctOf(i) > (a ? pctOf(a) : -1) ? i : a), null);
     if (hi) {
       const p = pctOf(hi), C = 2 * Math.PI * 35;
       const msg = p >= 100 ? L(`خلص حد ${hi.ar}. ${hi.monthly ? `يرجع بعد ${AR(d)} ${d > 2 && d < 11 ? "أيام" : "يوم"}.` : ""}`, `You've used all your ${hi.en.toLowerCase()}. ${hi.monthly ? `Back in ${d} day${d > 1 ? "s" : ""}.` : ""}`)
@@ -4941,7 +4942,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v107".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v108".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

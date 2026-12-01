@@ -1909,10 +1909,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     : [["وش عندي اليوم؟", "وش عندي اليوم؟"], ["⏰ ذكّرني…", "ذكرني "], ["✍️ اكتب لي رسالة", "اكتب لي رسالة "], ["🎨 سوّ لي صورة", "سوّ لي صورة "], ["📄 مستنداتي", "@papers"]];
   $("#chips").innerHTML = sugg.map(([a, b]) => `<button type="button" data-say="${esc(b)}">${esc(a)}</button>`).join("");
   $$("#chips button").forEach(c => c.addEventListener("click", () => {
-    // الأزرار تكتب بداية الطلب ويكمله المستخدم بنفسه (ما ترسل شي باسمه)، إلا «وش عندي اليوم؟» سؤال كامل
+    // الأزرار تكتب الطلب في الخانة والمستخدم يرسله بنفسه (ما ترسل شي باسمه)
     const t = c.dataset.say;
     if (t === "@papers") { go("papers"); return; }
-    if (/ $/.test(t)) { inp.value = t; grow(); syncSend(); inp.focus(); } else submit(t);
+    inp.value = t; grow(); syncSend(); inp.focus();
   }));
   const STALE = 6 * 3600e3;   // بعد 6 ساعات من آخر رسالة نرجع نعرض التحية والبطاقات
   const fresh = () => !S.msgs.length || Date.now() - S.msgs[S.msgs.length - 1].ts > STALE;
@@ -2615,7 +2615,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (t === "@meds") { openSheet("s-meds"); drawMeds(); loadMeds(); return; }
     if (/^@med:\d+$/.test(t)) { medTake("", +t.slice(5)).then(() => toast(L("تم التسجيل ✅", "Logged ✅"))).catch(() => toast(L("ما قدرت أسجله", "Couldn't log it"))); return; }
     if (t === "@photo") { const b = $("#att-btn") || $("#plus") || $("[data-att]"); if (b) b.click(); else toast(L("اضغط + تحت وأرسل الصورة", "Tap + below and send the photo")); return; }
-    if (/[ :]$/.test(t)) { inp.value = t; grow(); syncSend(); inp.focus(); } else submit(t);
+    inp.value = t; grow(); syncSend(); inp.focus();   // الأمثلة تنكتب في خانة الكتابة، والمستخدم يقرر يرسلها
   }
   function animCards(el, C) {
     const pills = el.parentElement.querySelector(".cpills");
@@ -5155,7 +5155,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v115".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v116".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

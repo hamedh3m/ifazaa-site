@@ -4705,7 +4705,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["img", L("20 صورة بالشهر", "20 images a month"), L("يصممها لك فزعة أو يعدّلها، أو لموقعك", "Designed or edited by Fazaa, or for your website")],
         ["mail", L("يقرا إيميلك ويلخّصه", "Reads and sums up your email"), L("Gmail: يدوّر لك ويختصر لك المهم", "Gmail: finds and summarizes what matters")],
         ["web", L("موقعين لمشروعك", "2 websites for your business"), L("يبنيها لك فزعة بالكلام", "Built by Fazaa from a conversation")]],
-      elite: [["fam", L("شارك فرد من أفراد عائلتك", "Share with a family member"), L("فزعة كامل له، وتقدر تذكّره بمواعيده", "The full Fazaa for them, and you can remind them of their appointments")],
+      elite: [["fam", L("شارك فرد من أفراد عائلتك", "Share with a family member"), ""],
         ["msg", L("600 رسالة بالشهر", "600 messages a month"), ""],
         ["crew", L("طاقم من 10 موظفين", "A crew of 10"), L("يشتغلون لك على كل اللي يهمك", "Working on everything you care about")],
         ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
@@ -5091,7 +5091,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v114".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v115".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

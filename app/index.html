@@ -959,6 +959,7 @@ html.i18n-wait body{visibility:hidden}
 .pw-ben svg{width:22px;height:22px;flex:none;margin-top:1px;color:var(--acc)}
 .pw-ben b{display:block;font-size:15.5px;font-weight:700}
 .pw-ben small{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--muted)}
+.pw-note{margin:6px 2px 0;font-size:13px;line-height:1.6;color:var(--muted)}
 .pw-price{width:100%;text-align:start;display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:22px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--s1)}
 .pw-price.on{border-color:transparent;background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(120deg,var(--o1),var(--o2)) border-box}
 .pw-price .l b{display:block;font-size:15px;font-weight:800}.pw-price .l small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -4765,14 +4766,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["img", L("20 صورة بالشهر", "20 images a month"), L("يصممها لك فزعة أو يعدّلها، أو لموقعك", "Designed or edited by Fazaa, or for your website")],
         ["mail", L("يقرا إيميلك ويلخّصه", "Reads and sums up your email"), L("Gmail: يدوّر لك ويختصر لك المهم", "Gmail: finds and summarizes what matters")],
         ["web", L("موقعين لمشروعك", "2 websites for your business"), L("يبنيها لك فزعة بالكلام", "Built by Fazaa from a conversation")]],
-      elite: [["fam", L("فرد من عائلتك معك", "A family member with you"), L("فزعة كامل له بنفس الاشتراك، وتذكّره بمواعيده", "The full Fazaa for them on the same plan, and you can remind them")],
-        ["msg", L("600 رسالة بالشهر", "600 messages a month"), L("لك وله سوا", "Shared between you")],
+      elite: [["fam", L("شارك فرد من أفراد عائلتك", "Share with a family member"), L("فزعة كامل له، وتقدر تذكّره بمواعيده", "The full Fazaa for them, and you can remind them of their appointments")],
+        ["msg", L("600 رسالة بالشهر", "600 messages a month"), ""],
         ["crew", L("طاقم من 10 موظفين", "A crew of 10"), L("يشتغلون لك على كل اللي يهمك", "Working on everything you care about")],
         ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
         ["web", L("3 مواقع لمشروعك", "3 websites for your business"), ""],
         ["star", L("وكل اللي في برايم", "And everything in Prime"), L("تذكيرات بلا حد، وقراءة Gmail، وغيرها", "Unlimited reminders, Gmail and more")]],
     };
-    cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`;
+    cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`
+      + (planPick === "elite" ? `<p class="pw-note">${L("لو شاركت فرد من عائلتك، الرسائل تنحسب بينكم سوا.", "If you share with a family member, your messages are counted together.")}</p>` : "");
     // السعر
     if (prc) {
       if (mine === "elite" || (mine === planPick)) prc.innerHTML = `<div class="pw-mine">${L("هذي باقتك الحالية ✓", "This is your current plan ✓")}</div>`;
@@ -5151,7 +5153,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v112".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v113".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1562,10 +1562,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const titles = EN ? { chat: "Fazaa", crew: "Your crew", today: "Your day", papers: "My documents", tasks: "Reminders", me: "Account" } : { chat: "فزعة", crew: "طاقم عملك", today: "يومك", papers: "مستنداتي", tasks: "تذكيراتي", me: "حسابي" };
   // ---------- الضيف: المحادثة بس. باقي الميزات والشراء تحتاج دخول بقوقل أو أبل ----------
   const signedIn = () => !!S.email;
+  // تطبيق الآيفون: الدخول اختياري (شرط أبل 5.1.1)، فالضيف يشترك ويستخدم كل الميزات. الموقع يبقى يطلب الدخول.
+  const guestOK = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios"); } catch { return false; } };
+  const canUse = () => signedIn() || guestOK();
   const GATED_VIEWS = new Set(["crew", "today", "tasks", "papers"]);
   const GATED_SHEETS = new Set(["s-connect", "s-family", "s-papers", "s-meds", "s-care", "s-invite", "s-threads"]);
   function needSignin(why) {
-    if (signedIn()) return false;
+    if (canUse()) return false;
     closeSheetsSafe(); go("me", true);
     setTimeout(() => { const g = $("#g-in"); if (!g) return; g.scrollIntoView({ behavior: "smooth", block: "center" }); g.classList.add("pulse"); setTimeout(() => g.classList.remove("pulse"), 1800); }, 250);
     toast(noApple(why || L("سجّل دخولك بقوقل أو أبل عشان تستخدم هذي الميزة 🔐", "Sign in with Google or Apple to use this 🔐")));
@@ -1647,7 +1650,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (r.status === 402) throw new Error("prime");
     if (r.status === 413) throw new Error("size");
     if (r.status === 415) throw new Error("type");
-    if (r.status === 400 || r.status === 409) { let j = {}; try { j = await r.json(); } catch {} if (j.error === "not_live" || j.error === "hold") { const e = new Error(j.error); e.info = j; throw e; } if (j.error === "limit" || j.error === "soon" || j.error === "kind_full" || j.error === "label") throw new Error(j.error); if (j.error === "bad" && j.field) { const e = new Error("bad"); e.field = j.field; throw e; } if (j.error === "dup_label") { const e = new Error("dup_label"); e.info = j; throw e; } if (j.error === "no_airport" || j.error === "same_airport") { const e = new Error(j.error); e.info = j; throw e; } }
+    if (r.status === 400 || r.status === 409) { let j = {}; try { j = await r.json(); } catch {} if (j.error === "not_live" || j.error === "hold") { const e = new Error(j.error); e.info = j; throw e; } if (j.error === "signin") throw new Error("signin"); if (j.error === "limit" || j.error === "soon" || j.error === "kind_full" || j.error === "label") throw new Error(j.error); if (j.error === "bad" && j.field) { const e = new Error("bad"); e.field = j.field; throw e; } if (j.error === "dup_label") { const e = new Error("dup_label"); e.info = j; throw e; } if (j.error === "no_airport" || j.error === "same_airport") { const e = new Error(j.error); e.info = j; throw e; } }
     if (!r.ok) throw new Error(r.status === 503 ? "offline" : "server");
     return r.json();
   }
@@ -2564,10 +2567,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     rtimer = setTimeout(() => { if (!$("#radar").hidden) ri + 1 < RI.length ? showRadar(ri + 1) : closeRadar(); }, ms); };
   function syncRadar(auto) {
     RI = radarItems();
-    if (calLinked === null && signedIn()) { calLinked = false; api("/connections").then(r => { calLinked = !!r.calendar; }).catch(() => { calLinked = null; }); }
+    if (calLinked === null && canUse()) { calLinked = false; api("/connections").then(r => { calLinked = !!r.calendar; }).catch(() => { calLinked = null; }); }
     const b = $("#radar-btn"), n = $("#radar-n"), unseen = RI.filter(x => !seen().includes(x.key));
     b.hidden = false; n.hidden = !unseen.length; n.textContent = AR(unseen.length);
-    if (auto && unseen.length && signedIn() && S.onb && $("#onb").hidden && $("#intro-c").hidden && (EN || introSeen() || introShown) && $("#v-chat").classList.contains("on") && !$(".sheet.on")) openRadar(RI.indexOf(unseen[0]));
+    if (auto && unseen.length && canUse() && S.onb && $("#onb").hidden && $("#intro-c").hidden && (EN || introSeen() || introShown) && $("#v-chat").classList.contains("on") && !$(".sheet.on")) openRadar(RI.indexOf(unseen[0]));
   }
   // بطاقة «اربط» المغبّشة: توريه تذكيره الجاي مغبّش وتعرض ربط تقويم الجوال، مرة كل 7 أيام بالكثير
   var calLinked = null;
@@ -3481,7 +3484,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let stTried = false;
   function drawStarters() {
     const el = $("#starters"); if (!el) return;
-    if (!agLoaded) { el.innerHTML = ""; if (!stTried && signedIn()) { stTried = true; loadAgents(); } return; }
+    if (!agLoaded) { el.innerHTML = ""; if (!stTried && canUse()) { stTried = true; loadAgents(); } return; }
     if (AG.length) { el.innerHTML = ""; return; }
     el.innerHTML = `<div class="st-h">${L("ابدأ بوحدة من هذي", "Start with one of these")}</div>` + STARTERS.map(([w, h], i) => `<button type="button" class="idea" data-st="${i}"><small>${esc(w)}</small><b>${esc(h)}</b><i aria-hidden="true">+</i></button>`).join("");
     $$("#starters [data-st]").forEach(b => b.onclick = () => runIdea(STARTERS[+b.dataset.st][2], false));
@@ -3700,7 +3703,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-l-h").textContent = kind === "appt" ? L("يبدأ الساعة", "Starts at") : L("الساعة", "Time");
     $("#ap-end-w").hidden = kind !== "appt"; $("#ap-end").value = pre.end || ""; syncApEnd();
     apQuick(); apCal();
-    if (calLinked === null && signedIn()) api("/connections").then(r => { calLinked = !!r.calendar; apCal(); }).catch(() => {});
+    if (calLinked === null && canUse()) api("/connections").then(r => { calLinked = !!r.calendar; apCal(); }).catch(() => {});
     openSheet("s-appt");
     if (!pre.title) setTimeout(() => $("#ap-title").focus(), 350);
     else setTimeout(() => { const i = $("#ap-title"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350);
@@ -4561,7 +4564,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     IAP.addListener("transaction", d => { iapSend([d.jws]).then(() => renderMe()).catch(() => {}); });
     $("#iap-restore").onclick = async () => {
       try { const r = await IAP.restore(); const x = await iapSend(r.jws); toast(x && x.active ? L("رجع اشتراكك ✅", "Your subscription is back ✅") : L("ما لقينا اشتراك على حساب أبل هذا", "No subscription found on this Apple account")); renderMe(); }
-      catch { toast(L("ما قدرنا نسترجع، جرب مرة ثانية", "Couldn't restore, please try again")); }
+      catch (e) { toast(e.message === "signin" ? L("اشتراكك محفوظ في حسابك. سجّل دخول بنفس الحساب (قوقل أو أبل) من «حسابي» ويرجع لك.", "Your plan is saved to your account. Sign in with the same Google or Apple account from “Account” and it comes back.")
+        : L("ما قدرنا نسترجع، جرب مرة ثانية", "Couldn't restore, please try again")); }
     };
     $("#iap-manage").onclick = () => IAP.manage().catch(() => {});
   }
@@ -4867,7 +4871,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (outcome === "accepted") { history.back(); }
   };
 
-  if (NATIVE) { const gp = $("#g-in p"); if (gp) gp.textContent = noApple(L("ادخل بحساب قوقل أو أبل عشان ما تضيع محادثاتك وتذكيراتك، وتفتحها من أي جهاز.", "Sign in with Google or Apple so you never lose your chats and reminders, and can open them from any device.")); }
+  if (NATIVE) { const gp = $("#g-in p"); if (gp) gp.textContent = guestOK() ? L("اختياري: ادخل بحساب قوقل أو أبل عشان ما تضيع محادثاتك وتذكيراتك واشتراكك، وتفتحها من أي جهاز.", "Optional: sign in with Google or Apple so you never lose your chats, reminders and plan, and can open them on any device.")
+    : noApple(L("ادخل بحساب قوقل أو أبل عشان ما تضيع محادثاتك وتذكيراتك، وتفتحها من أي جهاز.", "Sign in with Google or Apple so you never lose your chats and reminders, and can open them from any device.")); }
   // ---------- boot ----------
   if (!S.onb) showOnb();
   updateHello(); renderChat(); renderMe(); loadHistory(); refreshDay(); loadThreads(); syncHead("chat");
@@ -4877,7 +4882,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v105".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v106".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -4774,7 +4774,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const canAsk = pushOK && Notification.permission === "default" && (!ios || standalone);
     $("#pushbar").hidden = !(canAsk && !S.hidePush && S.onb);
   }
-  let apnsWired = false;
+  let apnsWired = false, pushErr = "", pushWait = null;
   async function nativePush(test) {
     const P = (PLAT === "ios" || PLAT === "android") ? NP.PushNotifications : null; if (!P) throw new Error("push");   // الآيفون عن طريق أبل، والأندرويد عن طريق Firebase
     let perm = (await P.checkPermissions()).receive;
@@ -4783,7 +4783,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     S.pushDenied = false; S.pushOn = true; save();
     if (!apnsWired) {
       apnsWired = true;
-      P.addListener("registration", t => { api(PLAT === "android" ? "/push/fcm" : "/push/apns", { method: "POST", body: JSON.stringify({ token: t.value, name: S.name || "", test: !!S.pushTest, lang: L("ar", "en") }) }).catch(() => {}); S.pushTest = false; });
+      P.addListener("registration", t => { pushErr = ""; if (pushWait) { pushWait(t.value); pushWait = null; } api(PLAT === "android" ? "/push/fcm" : "/push/apns", { method: "POST", body: JSON.stringify({ token: t.value, name: S.name || "", test: !!S.pushTest, lang: L("ar", "en") }) }).catch(() => {}); S.pushTest = false; });
+      P.addListener("registrationError", e => { pushErr = String((e && e.error) || "error").slice(0, 120); if (pushWait) { pushWait(""); pushWait = null; } });
       P.addListener("pushNotificationActionPerformed", a => { const u = String((a && a.notification && a.notification.data && a.notification.data.url) || ""); const i = u.indexOf("#"); openTarget(i >= 0 ? u.slice(i) : ""); });
     }
     S.pushTest = !!test; await P.register();
@@ -4806,31 +4807,51 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#push-go").onclick = enablePush;
   $("#push-btn").onclick = enablePush;
   $("#push-x").onclick = () => { S.hidePush = true; save(); syncPushUI(); };
+  // الآيفون: نسجّل الجوال من جديد عند أبل ونجيب رمزه، أو السبب لو رفض (يوصل مع التجربة عشان نعرف رد أبل لهالجوال بالذات)
+  async function phoneToken() {
+    if (!NATIVE || PLAT !== "ios") return "";
+    const got = new Promise(res => { pushWait = res; setTimeout(() => { if (pushWait === res) { pushWait = null; res(""); } }, 7000); });
+    try { await nativePush(false); } catch (e) { pushWait = null; if (e.message === "denied") throw e; pushErr = pushErr || String(e.message || "error"); return ""; }
+    return await got;
+  }
+  const devLine = dv => " (" + [[dv.apns, L("آيفون", "iPhone")], [dv.web, L("متصفح", "browser")], [dv.fcm, L("أندرويد", "Android")]]
+    .filter(([n]) => n).map(([n, k]) => k + ": " + n).join(" · ") + ")";
+  const DENIED = () => L("التنبيهات مقفلة. افتح الإعدادات ← الإشعارات ← فزعة وشغّلها.", "Notifications are off. Open Settings → Notifications → Fazaa and turn them on.");
+  const NOREG = () => L("جوالك ما قدر يتسجّل عند أبل للتنبيهات. سكّر التطبيق كامل وافتحه، وجرّب مرة ثانية.", "Your phone couldn't register with Apple for notifications. Fully close and reopen the app, then try again.")
+    + (pushErr ? " (" + pushErr + ")" : L(" (أبل ما ردّت)", " (no reply from Apple)"));
   // «جرّب التنبيهات»: تنبيه تجريبي لجوالك، ولو ما وصل يقولك ليش (مو مسجّل، أو واقفة من عندنا، أو رد أبل)
   async function testPush() {
     const out = $("#push-res"), b = $("#push-test");
-    b.disabled = true; out.hidden = false; out.textContent = L("أرسل لك تنبيه تجريبي…", "Sending you a test notification…");
-    const run = () => api("/push/test", { method: "POST", body: JSON.stringify({ lang: L("ar", "en") }) });
+    b.disabled = true; out.hidden = false;
+    const run = token => api("/push/test", { method: "POST", body: JSON.stringify({ lang: L("ar", "en"), ...(token ? { token } : {}) }) });
     try {
-      let r = await run();
-      const dv = r.devices || {};
-      if (!((dv.apns || 0) + (dv.web || 0) + (dv.fcm || 0))) {        // الجوال مو مسجّل عندنا: نسجّله ونجرب مرة ثانية
-        out.textContent = L("جوالك مو مسجّل للتنبيهات، أسجّله الحين…", "Your phone isn't registered for notifications yet, registering it now…");
-        if (NATIVE) await nativePush(false);
-        else if (pushOK && Notification.permission === "granted") await subscribePush(false);
-        else throw new Error("denied");
-        await new Promise(res => setTimeout(res, 3000));
-        r = await run();
+      if (NATIVE && PLAT === "ios") {
+        out.textContent = L("أسجّل جوالك للتنبيهات…", "Registering your phone for notifications…");
+        const tok = await phoneToken();
+        out.textContent = L("أرسل لك تنبيه تجريبي…", "Sending you a test notification…");
+        const r = await run(tok);
+        out.textContent = tok ? pushVerdict(r) : NOREG() + devLine(r.devices || {});
+      } else {
+        out.textContent = L("أرسل لك تنبيه تجريبي…", "Sending you a test notification…");
+        let r = await run();
+        const dv = r.devices || {};
+        if (!((dv.apns || 0) + (dv.web || 0) + (dv.fcm || 0))) {        // الجوال مو مسجّل عندنا: نسجّله ونجرب مرة ثانية
+          out.textContent = L("جوالك مو مسجّل للتنبيهات، أسجّله الحين…", "Your phone isn't registered for notifications yet, registering it now…");
+          if (NATIVE) await nativePush(false);
+          else if (pushOK && Notification.permission === "granted") await subscribePush(false);
+          else throw new Error("denied");
+          await new Promise(res => setTimeout(res, 3000));
+          r = await run();
+        }
+        out.textContent = pushVerdict(r);
       }
-      out.textContent = pushVerdict(r);
-    } catch (e) {
-      out.textContent = e.message === "denied" ? L("التنبيهات مقفلة. افتح الإعدادات ← الإشعارات ← فزعة وشغّلها.", "Notifications are off. Open Settings → Notifications → Fazaa and turn them on.") : errText(e);
-    }
+    } catch (e) { out.textContent = e.message === "denied" ? DENIED() : errText(e); }
     b.disabled = false; syncPushUI();
   }
   function pushVerdict(r) {
-    const dv = r.devices || {}, c = r.codes || {}, n = (dv.apns || 0) + (dv.web || 0) + (dv.fcm || 0);
-    const nd = L(" (أجهزتك المسجلة: " + n + ")", " (your registered devices: " + n + ")");
+    const dv = r.devices || {}, c = r.codes || {}, n = (dv.apns || 0) + (dv.web || 0) + (dv.fcm || 0), nd = n ? devLine(dv) : "";
+    if (r.this_device === 200) return L("أبل استلمت التنبيه لجوالك هذا ✅ المفروض يطلع لك الحين. لو ما طلع، شيّك إن وضع التركيز (🌙) مو شغّال، وإن الإعدادات ← الإشعارات ← فزعة مفتوحة.", "Apple accepted the notification for this phone ✅ It should show up now. If it doesn't, check that Focus (🌙) is off and Settings → Notifications → Fazaa is on.") + nd;
+    if (typeof r.this_device === "number") return L("أبل ما قبلت التنبيه لجوالك هذا (رد أبل: " + r.this_device + "). كلمنا من «تواصل معنا» ونصلحها.", "Apple didn't accept the notification for this phone (Apple replied " + r.this_device + "). Reach us from “Contact us” and we'll fix it.") + nd;
     if (r.sent > 0) return L("أرسلنا لك تنبيه تجريبي ✅ لو ما وصلك خلال دقيقة، كلمنا من «تواصل معنا».", "We sent you a test notification ✅ If it doesn't arrive within a minute, reach us from “Contact us”.") + nd;
     if (!n) return L("جوالك ما تسجّل للتنبيهات. سكّر التطبيق وافتحه من جديد، وجرّب مرة ثانية.", "Your phone didn't register for notifications. Close and reopen the app, then try again.");
     if (dv.apns && !r.apns_ready) return L("تنبيهات الآيفون واقفة من عندنا مؤقتاً، ونصلحها. (APNs)", "iPhone notifications are paused on our side; we're fixing it. (APNs)");
@@ -4843,12 +4864,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#push-test2").onclick = async () => {
     const out = $("#push-res"), b = $("#push-test2"); b.disabled = true; out.hidden = false;
     try {
-      const r = await api("/push/test", { method: "POST", body: JSON.stringify({ lang: L("ar", "en"), delay: 10 }) });
+      let tok = "";
+      if (NATIVE && PLAT === "ios") { out.textContent = L("أسجّل جوالك للتنبيهات…", "Registering your phone for notifications…"); tok = await phoneToken(); }
+      const r = await api("/push/test", { method: "POST", body: JSON.stringify({ lang: L("ar", "en"), delay: 10, ...(tok ? { token: tok } : {}) }) });
       const dv = r.devices || {}, n = (dv.apns || 0) + (dv.web || 0) + (dv.fcm || 0);
-      out.textContent = !n ? L("جوالك مو مسجّل للتنبيهات. اضغط «جرّب التنبيهات» أول.", "Your phone isn't registered yet. Tap “Test notifications” first.")
-        : r.scheduled ? L("اقفل الشاشة أو اطلع للشاشة الرئيسية الحين. بعد 10 ثواني يوصلك التنبيه.", "Lock your screen or go to the home screen now. The notification arrives in 10 seconds.") + L(" (أجهزتك المسجلة: " + n + ")", " (your registered devices: " + n + ")")
+      out.textContent = NATIVE && PLAT === "ios" && !tok ? NOREG() + (n ? devLine(dv) : "")
+        : !n ? L("جوالك مو مسجّل للتنبيهات. اضغط «جرّب التنبيهات» أول.", "Your phone isn't registered yet. Tap “Test notifications” first.")
+        : r.scheduled ? L("اقفل الشاشة أو اطلع للشاشة الرئيسية الحين. بعد 10 ثواني يوصلك التنبيه.", "Lock your screen or go to the home screen now. The notification arrives in 10 seconds.") + devLine(dv)
         : pushVerdict(r);
-    } catch (e) { out.textContent = errText(e); }
+    } catch (e) { out.textContent = e.message === "denied" ? DENIED() : errText(e); }
     setTimeout(() => { b.disabled = false; }, 12000);
   };
   // أول ما يفتح التطبيق: يطلب صلاحية التنبيهات مرة وحدة (التطبيق على طول، والمتصفح مع أول لمسة لأنه يشترطها)
@@ -4904,7 +4928,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v104".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v105".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

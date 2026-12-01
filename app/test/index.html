@@ -1388,14 +1388,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div class="pf-usage" id="pf-usage"></div>
     <p class="note" id="pf-unote">الحدود الشهرية ترجع من جديد تلقائياً أول كل شهر.</p>
     <p class="note" id="lim-mdef"><span id="lim-mdef-a">تنحسب رسالة كل ما ترسل لفزعة شي: كتابة أو فويس أو صورة أو ملف. ردوده عليك وتذكيراتك ونتائج طاقم عملك ما تنحسب.</span><span id="lim-mdef-e"> وفي إيليت، رسايلك ورسايل الفرد اللي معك من العائلة تنحسب سوا.</span></p>
-    <div hidden>
     <p class="sec-t" id="lim-nt" style="margin-top:26px">التنبيهات</p>
+    <button class="btn btn-ghost" id="push-test" type="button">جرّب التنبيهات</button>
+    <p class="note" id="push-res" role="status" hidden></p>
+    <div hidden>
     <label class="field"><span>موجز يومك: رسالة كل صبح فيها مواعيد يومك</span><input id="set-brief" type="time" value="07:00"></label>
     <button class="btn btn-ghost" id="brief-btn" type="button" style="margin-top:10px">شغّل موجز يومك</button>
     <label class="field"><span>تنبيهات الجوال</span></label>
     <button class="btn btn-ghost" id="push-btn" type="button">🔔 فعّل التنبيهات</button>
-    <button class="btn btn-ghost" id="push-test" type="button" style="margin-top:10px">جرّب التنبيهات</button>
-    <p class="note" id="push-res" role="status" hidden></p>
     <p class="note" id="push-note">التذكيرات توصلك تنبيه على جوالك حتى والتطبيق مسكّر. على الآيفون لازم يكون التطبيق مثبّت على الشاشة الرئيسية أول.</p>
     </div>
   </div>
@@ -4840,7 +4840,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v102".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v103".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

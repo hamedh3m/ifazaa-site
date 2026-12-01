@@ -912,64 +912,74 @@ html.i18n-wait body{visibility:hidden}
 .pf-ls li.off .pi,.pf-ls li.off .pt{opacity:.45}
 .pf-ls .pv.need{white-space:nowrap;max-width:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--s2);color:var(--muted)}
 .pl3 .pc.free{cursor:pointer}
-/* ---- صفحة الباقات (v110) ---- */
+/* ---- صفحة الباقات (v111) ---- */
 #s-plans .body{padding-top:0}
-.ph{position:relative;margin:0 -20px;padding:34px 20px 22px;text-align:center;overflow:hidden;isolation:isolate}
-.ph-bg{position:absolute;inset:-40% -30% -10%;z-index:-1;pointer-events:none}
-.ph-bg i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.75;mix-blend-mode:screen}
-.ph-bg .b1{width:70%;height:70%;left:5%;top:15%;background:var(--pa);animation:phOrbit 14s linear infinite}
-.ph-bg .b2{width:60%;height:60%;right:0;top:5%;background:var(--pb);animation:phOrbit 18s linear infinite reverse}
-.ph-bg .b3{width:45%;height:45%;left:30%;top:40%;background:var(--pc);animation:phPulse 7s ease-in-out infinite}
-.ph-bg .sw{position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 55%,transparent 0 12%,var(--pd) 18%,transparent 28% 46%,var(--pd) 54%,transparent 64% 80%,var(--pd) 88%,transparent 96%);filter:blur(22px);opacity:.55;animation:phSpin 22s linear infinite}
-.ph-bg .st{position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 72% 18%,#fff9,transparent),radial-gradient(1.2px 1.2px at 38% 68%,#fff7,transparent),radial-gradient(1px 1px at 86% 62%,#fff8,transparent),radial-gradient(1.3px 1.3px at 58% 38%,#fff6,transparent),radial-gradient(1px 1px at 22% 82%,#fff7,transparent);animation:phDrift 16s linear infinite}
-.ph::after{content:"";position:absolute;inset:auto 0 0;height:60%;z-index:-1;background:linear-gradient(transparent,var(--bg))}
-@keyframes phOrbit{0%{transform:rotate(0) translateX(9%) rotate(0)}100%{transform:rotate(360deg) translateX(9%) rotate(-360deg)}}
-@keyframes phPulse{0%,100%{transform:scale(.9);opacity:.45}50%{transform:scale(1.15);opacity:.8}}
-@keyframes phSpin{to{transform:rotate(360deg)}}
-@keyframes phDrift{from{transform:translateY(0)}to{transform:translateY(-12%)}}
-@media (prefers-reduced-motion:reduce){.ph-bg *{animation:none!important}}
-.ph.t-free{--pa:#4b5563;--pb:#1f2937;--pc:#9ca3af;--pd:rgba(156,163,175,.35)}
-.ph.t-prime{--pa:#e0213b;--pb:#7a0f22;--pc:#ff6b7e;--pd:rgba(255,107,126,.45)}
-.ph.t-elite{--pa:#c9a45c;--pb:#6b4e1c;--pc:#f1d9a6;--pd:rgba(231,201,138,.45)}
-.ph-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.7)}
-.ph-t{margin:4px 0 6px;font-size:58px;line-height:1.05;font-weight:900;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,rgba(255,255,255,.72));-webkit-background-clip:text;background-clip:text;color:transparent}
-.ph.t-prime .ph-t{background-image:linear-gradient(120deg,#fff 10%,#ffb3bd 55%,#ff6b7e)}
-.ph.t-elite .ph-t{background-image:linear-gradient(120deg,#fff6df 10%,#f1d9a6 50%,#c9a45c)}
-.ph-s{margin:0 auto;max-width:300px;font-size:14.5px;color:rgba(255,255,255,.78)}
-.ph-cur{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(52,199,123,.18);color:#5ee6a0}
-.ph-tabs{display:flex;justify-content:center;gap:6px;margin-top:22px}
-.ph-tabs button{position:relative;min-width:84px;padding:10px 16px;border-radius:999px;font-size:15px;font-weight:800;color:rgba(255,255,255,.62);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);transition:transform 160ms var(--ease),background 200ms ease,color 200ms ease}
-.ph-tabs button:active{transform:scale(.96)}
-.ph-tabs button[aria-selected="true"]{background:#fff;color:#0b0b0c;border-color:#fff}
-.ph-tabs button .dot{position:absolute;top:6px;inset-inline-end:8px;width:7px;height:7px;border-radius:50%;background:#3ddc8a}
-.pf-hd{display:flex;align-items:center;gap:12px;padding:12px 14px 6px;font-size:12.5px;font-weight:700;color:var(--muted)}
-.pf-hd span:first-child{flex:1}
-.pf-hd .cn,.pf-ls .pn{width:58px;text-align:center;flex:none}
-.pf-hd .ct{min-width:72px;text-align:end;color:var(--text)}
-.pf-in.t-prime .pf-hd .ct{color:#ff8a98}.pf-in.t-elite .pf-hd .ct{color:#e7c98a}
-.pf-ls .pn{font-size:13px;font-weight:600;color:var(--muted)}
-.pf-ls .pn .pv.ok{margin:0 auto;opacity:.6}
-.pf-ls .tc{min-width:72px;flex:none;display:flex;justify-content:flex-end}
-.pf-ls .pn .pv.ok{display:grid}
-.bcs{display:grid;gap:10px;margin-top:18px}
-.bc{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border-radius:20px;background:var(--s1);border:1.5px solid var(--line);text-align:start;transition:transform 160ms var(--ease),border-color 200ms ease}
-.bc:active{transform:scale(.985)}
-.bc .bl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.bc .bl b{font-size:16px;font-weight:800}
-.bc .bl small{font-size:12.5px;color:var(--muted);line-height:1.4}
-.bc .bp{text-align:end;display:flex;flex-direction:column;gap:2px}
-.bc .bp b{font-size:24px;font-weight:900;letter-spacing:-.01em}
-.bc .bp small{font-size:12px;color:var(--muted)}
-.bc .apl{font-size:12px;color:var(--muted)}
-.bc.on{border-color:transparent;background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(120deg,var(--g1),var(--g2)) border-box}
-.bcs.t-prime{--g1:#ff6b7e;--g2:#e0213b}.bcs.t-elite{--g1:#f1d9a6;--g2:#c9a45c}
-.bc .bt{position:absolute;top:-11px;inset-inline-start:16px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#120a00;background:linear-gradient(120deg,var(--g1),var(--g2))}
-.bcs.t-prime .bc .bt{color:#fff}
-.bc.free{justify-content:space-between}
-#buy.pbuy{margin-top:16px;height:56px;border-radius:999px;font-size:16.5px;font-weight:800;transition:transform 160ms var(--ease)}
+.pw{--o1:#ff5a6e;--o2:#b3122c;--og:rgba(224,33,59,.35);--acc:#ff7a8a}
+.pw.t-elite{--o1:#f3d9a0;--o2:#a8823d;--og:rgba(201,164,92,.32);--acc:#e9cd92}
+.pw-hero{text-align:center;padding:18px 4px 6px}
+.pw-hero{position:relative;isolation:isolate}
+.aur{position:absolute;left:-24px;right:-24px;top:-70px;height:420px;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 12%,#000 34%,#000 58%,transparent);mask-image:linear-gradient(transparent 12%,#000 34%,#000 58%,transparent)}
+.aur i{position:absolute;border-radius:50%;filter:blur(48px);opacity:.75;mix-blend-mode:screen}
+.aur i:nth-child(1){width:70%;height:60%;left:-10%;top:5%;background:var(--o2);animation:aurA 16s ease-in-out infinite}
+.aur i:nth-child(2){width:60%;height:55%;right:-12%;top:0;background:var(--o1);opacity:.55;animation:aurB 19s ease-in-out infinite}
+.aur i:nth-child(3){width:55%;height:50%;left:25%;top:30%;background:var(--o3);opacity:.5;animation:aurA 23s ease-in-out infinite reverse}
+.aur::after{content:"";position:absolute;inset:0;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes aurA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18%,10%) scale(1.15)}}
+@keyframes aurB{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-16%,14%) scale(.9)}}
+.pw{--o3:#5b2bd9}.pw.t-elite{--o3:#3d2c9e}
+.orb{position:relative;width:200px;height:200px;margin:4px auto 14px;display:grid;place-items:center}
+.orb .rg{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.09)}
+.orb .rg:nth-child(1){inset:0;animation:orbS 14s linear infinite}
+.orb .rg:nth-child(2){inset:26px;border-color:rgba(255,255,255,.12);animation:orbS 9s linear infinite reverse}
+.orb .rg::before{content:"";position:absolute;top:-4px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--o1)}
+.orb .rg:nth-child(2)::before{top:auto;bottom:-3px;width:5px;height:5px;background:var(--o1)}
+.orb .dk{position:relative;width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),rgba(255,255,255,.04) 60%),rgba(20,20,22,.55);border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px -10px var(--og),0 0 0 8px rgba(255,255,255,.02);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:orbB 6s ease-in-out infinite}
+.orb .dk b{font-size:52px;font-weight:900;line-height:1;margin-top:-6px;background:linear-gradient(160deg,#fff 15%,var(--o1) 60%,var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes orbB{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes orbS{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.orb *,.aur i{animation:none!important}}
+.pw-h{margin:0;font-size:30px;line-height:1.25;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.pw-s{margin:10px auto 0;max-width:320px;font-size:15px;line-height:1.6;color:var(--muted);text-wrap:balance}
+.pw-ins{margin:24px 0 0;padding:16px 16px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--line)}
+.pw-ins .k{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 12px}
+.pw-ins .k svg{width:15px;height:15px;color:var(--acc)}
+.pw-u{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;margin-bottom:12px}
+.pw-u b{font-size:14px;font-weight:700}.pw-u span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pw-u i{grid-column:1/-1;height:4px;border-radius:4px;background:var(--s3);overflow:hidden}
+.pw-u i em{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.pw-u.hot i em{background:var(--acc)}
+.pw-rec{margin:4px 0 0;font-size:14px;line-height:1.55}
+.pw-rec b{color:var(--acc)}
+.pw-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:26px 0 0;padding:4px;border-radius:14px;background:var(--s2)}
+.pw-seg button{height:40px;border-radius:11px;font-size:15px;font-weight:800;color:var(--muted);transition:background 200ms ease,color 200ms ease}
+.pw-seg button[aria-selected="true"]{background:var(--s3);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.pw-seg button small{font-size:11px;font-weight:700;color:var(--acc);margin-inline-start:6px}
+.pw-ben{list-style:none;margin:20px 0 0;padding:0}
+.pw-ben li{display:flex;gap:14px;align-items:flex-start;padding:12px 2px}
+.pw-ben li+li{border-top:1px solid var(--line)}
+.pw-ben svg{width:22px;height:22px;flex:none;margin-top:1px;color:var(--acc)}
+.pw-ben b{display:block;font-size:15.5px;font-weight:700}
+.pw-ben small{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--muted)}
+.pw-price{width:100%;text-align:start;display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:22px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--s1)}
+.pw-price.on{border-color:transparent;background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(120deg,var(--o1),var(--o2)) border-box}
+.pw-price .l b{display:block;font-size:15px;font-weight:800}.pw-price .l small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.pw-price .r{text-align:end}.pw-price .r b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.pw-price .r small{display:block;font-size:12px;color:var(--muted)}
+.pw-price + .pw-price{margin-top:10px}
+.pw-mine{margin-top:22px;padding:14px 16px;border-radius:16px;background:rgba(52,199,123,.1);color:#7be3ad;font-size:14px;font-weight:700;text-align:center}
+#buy.pbuy{margin-top:14px;height:54px;border-radius:16px;font-size:16px;font-weight:800;background:var(--ink);color:#0b0b0c;transition:transform 160ms var(--ease)}
 #buy.pbuy:active{transform:scale(.98)}
-#buy.pbuy[data-t="prime"]{background:linear-gradient(120deg,#ff6b7e,#e0213b 60%,#b5122b);color:#fff;box-shadow:0 10px 30px -10px rgba(224,33,59,.7)}
-#buy.pbuy[data-t="elite"]{background:linear-gradient(120deg,#fff0c9,#e7c98a 45%,#c9a45c);color:#1a1100;box-shadow:0 10px 30px -10px rgba(201,164,92,.7)}
+.pw-all{margin-top:26px}
+.pw-all summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:14px;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--s1);border:1px solid var(--line);cursor:pointer}
+.pw-all summary::-webkit-details-marker{display:none}
+.pw-all summary svg{width:16px;height:16px;transition:transform 200ms var(--ease)}
+.pw-all[open] summary svg{transform:rotate(180deg)}
+.pw-t{width:100%;margin-top:12px;border-collapse:collapse;font-size:13.5px}
+.pw-t th{font-size:12.5px;font-weight:700;color:var(--muted);padding:8px 4px;text-align:center}
+.pw-t th:first-child,.pw-t td:first-child{text-align:start;padding-inline-start:2px}
+.pw-t td{padding:11px 4px;text-align:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pw-t td:first-child{color:var(--ink);font-weight:600}
+.pw-t .me{background:rgba(255,255,255,.035)}
+.pw-t .y{color:#7be3ad}.pw-t .n{color:var(--muted)}
 .pl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .pl3 .pc{padding:16px 6px 12px;cursor:pointer;transition:transform 140ms var(--ease),border-color 140ms}
 .pl3 .pc:active{transform:scale(.97)}
@@ -1448,6 +1458,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p id="iap-renew">اشتراك سنوي يتجدد تلقائياً بنفس السعر، إلا لو ألغيته قبل نهاية المدة بـ24 ساعة على الأقل من إعدادات حساب أبل. الدفع يكون من حساب أبل حقك.</p>
       <p><a href="https://ifazaa.com/terms.html" target="_blank" rel="noopener">الشروط</a> · <a href="https://ifazaa.com/privacy.html" target="_blank" rel="noopener">الخصوصية</a> · <button type="button" class="linkish" id="iap-restore">استرجاع المشتريات</button> · <button type="button" class="linkish" id="iap-manage">إدارة الاشتراك</button></p>
     </div>
+    <div id="plans-all"></div>
     <p class="note" id="msg-def">تنحسب رسالة كل ما ترسل لفزعة شي: كتابة أو فويس أو صورة أو ملف. ردوده عليك وتذكيراتك ونتائج طاقم عملك ما تنحسب. وفي إيليت، رسايلك ورسايل الفرد اللي معك من العائلة تنحسب سوا.</p>
     <p class="note" data-en='For organizations and companies: pricing based on your needs. <a href="#" id="biz" style="text-decoration:underline">Talk to us</a>'>للمؤسسات والشركات: السعر حسب احتياجك. <a href="#" id="biz" style="text-decoration:underline">كلمنا</a></p>
   </div>
@@ -4642,62 +4653,102 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sub = m ? L("تلغيه وقت ما تبي", "Cancel anytime") : "";
     return `<div class="pr"><b dir="ltr">${n}<span class="dec">.99</span></b><small>${per}</small></div><span class="was">${sub}</span>`;
   }
-  // ---------- صفحة الباقات (v110): خلفية متحركة بلون الباقة، تبويبات، قائمة «الآن ← الباقة»، بطاقة السعر ----------
-  const PL_MONTH = true;                       // الشهري يطلع بس في النسخ اللي فيها اشتراك شهري
+  const PW_I = {
+    msg: '<path d="M4 5h16v11H8l-4 4z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+    crew: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 14.2c2.4.2 4 1.8 4.6 4.8"/>',
+    img: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
+    mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/>', web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5S14.6 18.1 12 20.5M12 3.5C9.4 5.9 8.2 8.7 8.2 12s1.2 6.1 3.8 8.5"/>',
+    fam: '<circle cx="8" cy="7.5" r="2.8"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3 19c.5-3.4 2.4-5.4 5-5.4s4.5 2 5 5.4M13.5 19c.3-2.6 1.5-4.2 3-4.2s2.8 1.6 3.3 4.2"/>',
+    star: '<path d="M12 3.5l2.4 5.2 5.6.6-4.2 3.8 1.2 5.5L12 15.8l-5 2.8 1.2-5.5L4 9.3l5.6-.6z"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
+  };
+  const pwIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PW_I[k]}</svg>`;
+  // ---------- صفحة الباقات (v111): فزعة يقرا استهلاكك وينصحك ----------
+  const PL_MONTH = true;
   const PL_PRICE = { prime: ["199.99", "29.99"], elite: ["299.99", "59.99"] };
   const plMonth = () => PL_MONTH && billing === "month";
   const tierOf = t => (t === "family" ? "elite" : t);
+  let pwUsageAsked = false;
   function drawPlans() {
     const top = $("#plans-top"), cmp = $("#plans-cmp"), prc = $("#plans-price"); if (!top || !cmp) return;
-    const T = { free: L("مجاني", "Free"), prime: L("برايم", "Prime"), elite: L("إيليت", "Elite") };
-    const TAG = { free: L("للبداية وتنظيم يومك، ودائماً بلا رسوم", "To get started and organize your day, free forever"),
-      prime: L("كل اللي تحتاجه لك: رسائل أكثر، وتذكيرات بلا حد، وطاقم أكبر", "Everything you need: more messages, unlimited reminders and a bigger crew"),
-      elite: L("أقصى شي في فزعة، لك ولفرد من عائلتك", "The most of Fazaa, for you and a family member") };
-    const mine = tierOf(myTier), isMine = planPick === mine;
-    top.innerHTML = `<div class="ph t-${planPick}"><div class="ph-bg" aria-hidden="true"><span class="sw"></span><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="st"></span></div>
-      <p class="ph-k">${L("فزعة", "Fazaa")}</p><h2 class="ph-t">${T[planPick]}</h2><p class="ph-s">${TAG[planPick]}</p>${isMine ? `<span class="ph-cur">${L("باقتك الحالية", "Your current plan")}</span>` : ""}
-      <div class="ph-tabs" role="tablist" aria-label="${L("الباقات", "Plans")}">${["free", "prime", "elite"].map(t => `<button type="button" role="tab" id="tier-${t}" data-pick="${t}" aria-selected="${planPick === t}">${T[t]}${t === mine ? `<span class="dot" aria-label="${L("باقتك", "Your plan")}"></span>` : ""}</button>`).join("")}</div></div>`;
+    const mine = tierOf(myTier);
+    if (mine !== "free") planPick = "elite";           // المشترك يشوف إيليت (باقته أو الترقية لها)
+    else if (planPick !== "elite") planPick = "prime";
+    if (!pwUsageAsked && typeof loadLimits === "function" && S.token) { pwUsageAsked = true; loadLimits().then(() => drawPlans()).catch(() => {}); }
+    const T = { prime: L("برايم", "Prime"), elite: L("إيليت", "Elite") };
+    const name = (S.name || "").trim().split(/\s+/)[0];
+    const items = (typeof LIM !== "undefined" && LIM) || [];
+    const it = k => items.find(i => i.key === k);
+    const pct = i => (i && i.limit ? Math.min(100, Math.round(i.used * 100 / i.limit)) : 0);
+    // القراءة الذكية: وش أكثر شي ضاغط عليه هالشهر
+    let h, s, why = "";
+    if (mine === "elite") { h = L("أنت على إيليت", "You're on Elite"); s = L("أقصى شي في فزعة، لك ولفرد من عائلتك.", "The most of Fazaa, for you and a family member."); }
+    else if (mine === "prime") { h = L("خلّ واحد من أهلك معك", "Bring someone you love along"); s = L("إيليت يضاعف رسائلك، ويعطي فرد من عائلتك فزعة كامل بنفس الاشتراك.", "Elite doubles your messages and gives a family member the full Fazaa on the same plan."); }
+    else {
+      const m = it("msgs"), r = it("reminders"), c = it("crew"), g = it("images"), E = planPick === "elite", P = T[planPick];
+      if (pct(m) >= 70) { h = L("رسائلك قربت تخلص", "You're running out of messages"); s = E ? L("مع إيليت تصير 600 رسالة بالشهر، لك ولواحد من أهلك.", "Elite gives you 600 messages a month, for you and a family member.") : L("مع برايم تصير 300 رسالة بالشهر، ثلاث أضعاف اللي عندك.", "Prime gives you 300 messages a month, three times what you have."); why = L("رسائلك", "your messages"); }
+      else if (pct(r) >= 70) { h = L("تذكيراتك قربت تخلص", "You're running out of reminders"); s = L(`مع ${P} سجّل مواعيدك وتذكيراتك بلا حد، وما يفوتك شي.`, `With ${P}, add unlimited appointments and reminders.`); why = L("تذكيراتك", "your reminders"); }
+      else if (c && c.limit && c.used >= c.limit) { h = L("طاقمك مكتمل", "Your crew is full"); s = L(`مع ${P} يصير عندك ${E ? 10 : 4} موظفين يتابعون لك الأسعار والأخبار ليل ونهار.`, `${P} gives you ${E ? 10 : 4} crew members tracking prices and news around the clock.`); why = L("طاقمك", "your crew"); }
+      else if (pct(g) >= 70) { h = L("صورك قربت تخلص", "You're running out of images"); s = L(`مع ${P} ${E ? 40 : 20} صورة بالشهر، يصممها لك فزعة أو يعدّلها.`, `${P} gives you ${E ? 40 : 20} images a month, designed or edited by Fazaa.`); why = L("صورك", "your images"); }
+      else { h = name ? L(`${name}، خلّ فزعة يسوي لك أكثر`, `${name}, let Fazaa do more for you`) : L("خلّ فزعة يسوي لك أكثر", "Let Fazaa do more for you"); s = L("رسائل أكثر، وتذكيرات بلا حد، وطاقم يشتغل لك ليل ونهار.", "More messages, unlimited reminders, and a crew working for you around the clock."); }
+    }
+    const ub = (lbl, i) => i && i.limit ? `<div class="pw-u${pct(i) >= 70 ? " hot" : ""}"><b>${lbl}</b><span>${AR(i.used)} ${L("من", "of")} ${AR(i.limit)}</span><i><em style="width:${Math.max(2, pct(i))}%"></em></i></div>` : "";
+    const ins = mine === "elite" ? "" : (() => {
+      const rows = mine === "free" ? ub(L("الرسائل", "Messages"), it("msgs")) + ub(L("المواعيد والتذكيرات", "Appointments and reminders"), it("reminders")) + ub(L("طاقم عملك", "Your crew"), it("crew"))
+        : ub(L("الرسائل", "Messages"), it("msgs")) + ub(L("طاقم عملك", "Your crew"), it("crew"));
+      if (!rows || !items.some(i => i.monthly !== false && i.used > 0)) return "";      // ما فيه استهلاك يستاهل نقراه: ما نعرض البطاقة
+      const rec = mine === "prime" ? L(`ننصحك بـ <b>إيليت</b> لو تبي تشارك فزعة مع أحد من أهلك.`, `We suggest <b>Elite</b> if you'd like to share Fazaa with family.`)
+        : why ? L(`ننصحك بـ <b>برايم</b>: ${why} هي اللي ضاغطة عليك هالشهر.`, `We suggest <b>Prime</b>: ${why} are what's running low this month.`) : L(`ننصحك بـ <b>برايم</b> لو تبي فزعة يمسك أكثر من يومك.`, `We suggest <b>Prime</b> if you'd like Fazaa to handle more of your day.`);
+      return `<div class="pw-ins"><p class="k">${pwIc("spark")}${L("من استخدامك هالشهر", "From your usage this month")}</p>${rows}<p class="pw-rec">${rec}</p></div>`;
+    })();
+    const seg = mine === "elite" ? "" : `<div class="pw-seg" role="tablist" aria-label="${L("الباقات", "Plans")}">${["prime", "elite"].filter(t => !(mine === "prime" && t === "prime")).map(t => `<button type="button" role="tab" id="tier-${t}" data-pick="${t}" aria-selected="${planPick === t}">${T[t]}</button>`).join("")}</div>`;
+    top.innerHTML = `<div class="pw t-${planPick}"><div class="pw-hero"><div class="aur" aria-hidden="true"><i></i><i></i><i></i></div><div class="orb" aria-hidden="true"><span class="rg"></span><span class="rg"></span><span class="dk"><b>ف</b></span></div><h2 class="pw-h">${h}</h2><p class="pw-s">${s}</p></div>${ins}${seg}</div>`;
     top.querySelectorAll("[data-pick]").forEach(c => c.onclick = () => { planPick = c.dataset.pick; drawPlans(); syncBuy(); });
-    const F = [
-      ["💬", L("الرسائل", "Messages"), L("كتابة أو فويس أو صورة أو ملف", "Text, voice, photo or file"), [L("100 بالشهر", "100 a month"), L("300 بالشهر", "300 a month"), L("600 بالشهر لك وللعائلة", "600 a month, shared with family")], ["100", "300", "600"]],
-      ["⏰", L("المواعيد والتذكيرات", "Appointments and reminders"), L("الجديدة كل شهر", "New ones each month"), [L("10 بالشهر", "10 a month"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")], ["10", "∞", "∞"]],
-      ["📞", L("المكالمات الصوتية", "Voice calls"), "", [L("محدودة", "Limited"), true, true], [L("محدودة", "Limited"), true, true]],
-      ["🖼️", L("الصور", "Images"), L("يصممها لك أو يعدّلها، أو لموقعك", "Designed, edited or for your website"), [L("3 بالشهر", "3 a month"), L("20 بالشهر", "20 a month"), L("40 بالشهر", "40 a month")], ["3", "20", "40"]],
-      ["🧑‍💼", L("طاقم عملك", "Your crew"), L("موظفين يتابعون لك أسعار وأخبار ٢٤ ساعة", "Members who track prices and news for you 24/7"), ["2", "4", "10"], ["2", "4", "10"]],
-      ["✨", L("مساعدك الذكي", "Your smart assistant"), L("يكتب لك، ويبحث، ويحسب سعرات أكلك", "Writes for you, searches, and counts your calories"), [true, true, true]],
-      ["🔗", L("ربط تطبيقاتك", "Connect your apps"), L("التقويم والإيميل وNotion وSlack وغيرها", "Calendar, email, Notion, Slack and more"), [true, true, true]],
-      ["📄", L("مستنداتك وبطايقك", "Your documents and cards"), L("ينبهك قبل ما تنتهي", "Reminds you before they expire"), [true, true, true]],
-      ["💊", L("سجل أدويتك", "Medicine log"), "", [true, true, true]],
-      ["📍", L("أماكنك المحفوظة", "Saved places"), L("يحفظ المكان اللي دوّرت عليه، ويعطيك موقعه وقت ما تحتاجه", "Saves places you looked up and gives you the map when you need it"), [true, true, true]],
-      ["🚑", L("الطوارئ", "Emergency"), L("أقرب المراكز الصحية، وجهة اتصال الطوارئ", "Nearest health centers and an emergency contact"), [true, true, true]],
-      ["🌐", L("موقع لمشروعك", "A website for your business"), "", [L("موقع واحد", "1 site"), L("موقعين", "2 sites"), L("3 مواقع", "3 sites")], ["1", "2", "3"]],
-      ["📧", L("قراءة Gmail وتلخيصه", "Read and summarize Gmail"), "", [false, true, true]],
-      ["👨‍👩‍👧", L("فرد من العائلة معك", "A family member with you"), L("بنفس الاشتراك، وتذكّره عنك", "On the same plan, and you can remind them"), [false, false, true]],
-    ];
-    const IX = { free: 0, prime: 1, elite: 2 }, ix = IX[planPick] ?? 1, nx = IX[mine] ?? 0;
-    const compare = planPick !== "free" && !isMine && ix > nx;          // ترقية: نعرض «الآن» جنب الباقة الجديدة
-    const okI = `<span class="pv ok" aria-label="${L("موجود", "Included")}"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-    const cell = x => x === true ? okI : x === false ? "—" : esc(x);
-    cmp.innerHTML = `<div class="pf-in t-${planPick}${compare ? " cmp" : ""}">` + (compare ? `<div class="pf-hd"><span>${L("المميزات", "Features")}</span><span class="cn">${L("الآن", "Now")}</span><span class="ct">${T[planPick]}</span></div>` : `<p class="pf-ih">${L("وش في ", "What's in ")}<b>${T[planPick]}</b></p>`) + `<ul class="pf-ls">` + F.map(([ic, h, sub, v, short]) => {
-      const x = v[ix], off = x === false, need = ["free", "prime", "elite"][v.findIndex(y => y !== false)];
-      const val = off ? `<span class="pv need">${L("مع ", "With ")}${T[need]}</span>` : x === true ? okI : `<span class="pv">${esc(compare && short ? short[ix] : x)}</span>`;
-      const now = compare ? `<span class="pn">${cell(short ? short[nx] : v[nx])}</span>` : "";
-      return `<li class="${off ? "off" : ""}"><i class="pi" aria-hidden="true">${ic}</i><div class="pt"><b>${h}</b>${sub ? `<small>${sub}</small>` : ""}</div>${now}${compare ? `<span class="tc">${val}</span>` : val}</li>`;
-    }).join("") + `</ul></div>`;
-    if (!prc) return;
-    if (planPick === "free") { prc.innerHTML = `<div class="bcs"><div class="bc free"><span class="bl"><b>${L("مجاني", "Free")}</b><small>${L("مو تجربة وتنتهي، وبدون بطاقة", "Not a trial, no card needed")}</small></span><span class="bp"><b>${L("0 ريال", "SAR 0")}</b><small>${L("دائماً", "forever")}</small></span></div></div>`; return; }
-    const [y, m] = PL_PRICE[planPick], perMonth = (parseFloat(y) / 12).toFixed(2);
-    const card = (b, on) => b === "year"
-      ? `<button type="button" class="bc${on ? " on" : ""}" data-bill="year" aria-pressed="${on}">${PL_MONTH ? `<span class="bt">${L("الأوفر", "Best value")}</span>` : ""}<span class="bl"><b>${L("سنوي", "Yearly")}</b><small>${L(`يعني ${perMonth} ريال بالشهر`, `That's SAR ${perMonth} a month`)}</small><small class="apl" data-apl="${planPick}"></small></span><span class="bp"><b dir="ltr">${y}</b><small>${L("ريال بالسنة شامل الضريبة", "SAR a year, VAT included")}</small></span></button>`
-      : `<button type="button" class="bc${on ? " on" : ""}" data-bill="month" aria-pressed="${on}"><span class="bl"><b>${L("شهري", "Monthly")}</b><small>${L("تلغيه وقت ما تبي", "Cancel anytime")}</small><small class="apl" data-apl="${planPick}_m"></small></span><span class="bp"><b dir="ltr">${m}</b><small>${L("ريال بالشهر شامل الضريبة", "SAR a month, VAT included")}</small></span></button>`;
-    prc.innerHTML = `<div class="bcs t-${planPick}">${PL_MONTH ? card("month", plMonth()) : ""}${card("year", !plMonth())}</div>`;
-    prc.querySelectorAll("[data-bill]").forEach(c => c.onclick = () => { if (PL_MONTH) { billing = c.dataset.bill; drawPlans(); syncBuy(); } });
+    // الفوائد مكتوبة كنتيجة (وش يتغير في يومك)، مو قائمة خصائص
+    const B = {
+      prime: [["msg", L("300 رسالة بالشهر", "300 messages a month"), L("ثلاث أضعاف المجاني، كتابة أو فويس أو صورة", "Three times Free, by text, voice or photo")],
+        ["cal", L("مواعيد وتذكيرات بلا حد", "Unlimited appointments and reminders"), L("سجّل كل شي، وفزعة يذكّرك في وقته", "Add everything, and Fazaa reminds you on time")],
+        ["crew", L("طاقم من 4 موظفين", "A crew of 4"), L("يتابعون لك الأسعار والأخبار ليل ونهار", "Tracking prices and news for you around the clock")],
+        ["img", L("20 صورة بالشهر", "20 images a month"), L("يصممها لك فزعة أو يعدّلها، أو لموقعك", "Designed or edited by Fazaa, or for your website")],
+        ["mail", L("يقرا إيميلك ويلخّصه", "Reads and sums up your email"), L("Gmail: يدوّر لك ويختصر لك المهم", "Gmail: finds and summarizes what matters")],
+        ["web", L("موقعين لمشروعك", "2 websites for your business"), L("يبنيها لك فزعة بالكلام", "Built by Fazaa from a conversation")]],
+      elite: [["fam", L("فرد من عائلتك معك", "A family member with you"), L("فزعة كامل له بنفس الاشتراك، وتذكّره بمواعيده", "The full Fazaa for them on the same plan, and you can remind them")],
+        ["msg", L("600 رسالة بالشهر", "600 messages a month"), L("لك وله سوا", "Shared between you")],
+        ["crew", L("طاقم من 10 موظفين", "A crew of 10"), L("يشتغلون لك على كل اللي يهمك", "Working on everything you care about")],
+        ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
+        ["web", L("3 مواقع لمشروعك", "3 websites for your business"), ""],
+        ["star", L("وكل اللي في برايم", "And everything in Prime"), L("تذكيرات بلا حد، وقراءة Gmail، وغيرها", "Unlimited reminders, Gmail and more")]],
+    };
+    cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`;
+    // السعر
+    if (prc) {
+      if (mine === "elite" || (mine === planPick)) prc.innerHTML = `<div class="pw-mine">${L("هذي باقتك الحالية ✓", "This is your current plan ✓")}</div>`;
+      else {
+        const [y, mo] = PL_PRICE[planPick], per = (parseFloat(y) / 12).toFixed(2);
+        const yr = `<button type="button" class="pw-price${plMonth() ? "" : " on"}" data-bill="year"><span class="l"><b>${L("سنوي", "Yearly")}</b><small>${L(`يعني ${per} ريال بالشهر`, `That's SAR ${per} a month`)}</small><small class="apl" data-apl="${planPick}" hidden></small></span><span class="r"><b dir="ltr">${y}</b><small>${L("ريال بالسنة شامل الضريبة", "SAR a year, VAT incl.")}</small></span></button>`;
+        const mn = PL_MONTH ? `<button type="button" class="pw-price${plMonth() ? " on" : ""}" data-bill="month"><span class="l"><b>${L("شهري", "Monthly")}</b><small>${L("تلغيه وقت ما تبي", "Cancel anytime")}</small><small class="apl" data-apl="${planPick}_m" hidden></small></span><span class="r"><b dir="ltr">${mo}</b><small>${L("ريال بالشهر شامل الضريبة", "SAR a month, VAT incl.")}</small></span></button>` : "";
+        prc.innerHTML = `<div class="pw t-${planPick}">${yr}${mn}</div>`;
+        prc.querySelectorAll("[data-bill]").forEach(c => c.onclick = () => { if (PL_MONTH) { billing = c.dataset.bill; drawPlans(); syncBuy(); } });
+      }
+    }
+    // المقارنة الكاملة (عند الطلب)
+    const all = $("#plans-all");
+    if (all) {
+      const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`;
+      const R = [[L("الرسائل بالشهر", "Messages a month"), "100", "300", L("600 مشتركة", "600 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
+        [L("المكالمات الصوتية", "Voice calls"), L("محدودة", "Limited"), Y, Y], [L("الصور بالشهر", "Images a month"), "3", "20", "40"], [L("طاقم عملك", "Your crew"), "2", "4", "10"],
+        [L("المواقع", "Websites"), "1", "2", "3"], [L("قراءة Gmail", "Gmail reading"), N, Y, Y], [L("فرد من العائلة", "A family member"), N, N, Y],
+        [L("الكتابة والبحث وحساب السعرات", "Writing, search and calories"), Y, Y, Y], [L("ربط التقويم والإيميل والتطبيقات", "Calendar, email and apps"), Y, Y, Y],
+        [L("المستندات والأدوية", "Documents and medicines"), Y, Y, Y], [L("الأماكن المحفوظة والطوارئ", "Saved places and emergency"), Y, Y, Y]];
+      const ci = { free: 1, prime: 2, elite: 3 }[mine];
+      const was = all.querySelector("details") && all.querySelector("details").open;
+      all.innerHTML = `<details class="pw-all"${was ? " open" : ""}><summary>${L("قارن كل المميزات", "Compare all features")}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <table class="pw-t"><thead><tr><th></th><th${ci === 1 ? ' class="me"' : ""}>${L("مجاني", "Free")}</th><th${ci === 2 ? ' class="me"' : ""}>${T.prime}</th><th${ci === 3 ? ' class="me"' : ""}>${T.elite}</th></tr></thead><tbody>${R.map(r => `<tr>${r.map((c, j) => `<td${j && j === ci ? ' class="me"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+    }
   }
-  // التطبيق: لو متجر أبل حق المستخدم بعملة ثانية، نكتب في البطاقة سعر أبل له عشان يعرف وش بيندفع
   function fillIapPrices() {
     $$("#plans-price [data-apl]").forEach(e => {
-      const k = e.dataset.apl, p = (typeof iapProducts !== "undefined" ? iapProducts : {})[k];
-      const sar = PL_PRICE[k.replace("_m", "")] ? PL_PRICE[k.replace("_m", "")][k.endsWith("_m") ? 1 : 0] : "";
+      const k = e.dataset.apl, base = k.replace("_m", ""), p = (typeof iapProducts !== "undefined" ? iapProducts : {})[k];
+      const sar = PL_PRICE[base] ? PL_PRICE[base][k.endsWith("_m") ? 1 : 0] : "";
       e.textContent = p && sar && !String(p.price).includes(sar) ? L("في متجر أبل حقك: ", "Your App Store: ") + p.price : "";
       e.hidden = !e.textContent;
     });
@@ -5047,7 +5098,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v111".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v112".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

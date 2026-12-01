@@ -1973,7 +1973,16 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     syncSugg();
     msgs.scrollTop = S.msgs.length ? msgs.scrollHeight : 0;
   }
-  const fromServer = m => ({ me: m.role === "user", text: String(m.text).replace(/^🎙️ /, ""), ts: Date.parse(m.at) || Date.now() });
+  const fromServer = m => ({ id: m.id, me: m.role === "user", text: String(m.text).replace(/^🎙️ /, ""), ts: Date.parse(m.at) || Date.now() });
+  // رسالة من السيرفر سبق عرضها: ما تنعرض مرة ثانية (نفس الرقم، أو نفس الرسالة اللي انرسلت من هالجوال قبل لا يوصل رقمها)
+  function shownAlready(x) {
+    if (x.id && S.msgs.some(m => m.id === x.id)) return true;
+    for (let i = S.msgs.length - 1, k = 0; i >= 0 && k < 12; i--, k++) {
+      const m = S.msgs[i];
+      if (!m.id && m.me === x.me && m.text === x.text) { m.id = x.id; return true; }
+    }
+    return false;
+  }
   async function loadHistory() {
     try {
       const r = await api("/messages?after=0&thread=" + S.thread);
@@ -1987,8 +1996,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       const r = await api("/messages?after=" + lastId + "&thread=" + S.thread);
       if (!r.messages.length) return;
       $("#empty").style.display = "none";
-      r.messages.forEach(m => { const x = fromServer(m); S.msgs.push(x); bubble(x); if (!x.me && /⏰/.test(x.text)) toast(L("⏰ وصلك تذكير", "⏰ You have a reminder")); });
-      lastId = r.messages[r.messages.length - 1].id; S.msgs = S.msgs.slice(-80); save();
+      r.messages.forEach(m => { if (m.id <= lastId) return; const x = fromServer(m); if (shownAlready(x)) return; S.msgs.push(x); bubble(x); if (!x.me && /⏰/.test(x.text)) toast(L("⏰ وصلك تذكير", "⏰ You have a reminder")); });
+      lastId = Math.max(lastId, r.messages[r.messages.length - 1].id); S.msgs = S.msgs.slice(-80); save();
       msgs.scrollTop = msgs.scrollHeight;
     } catch {}
   }
@@ -4831,7 +4840,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v100".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v101".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -709,7 +709,7 @@ html{touch-action:manipulation}
 .pf-uh{font-size:17px;font-weight:800;margin:26px 0 4px}
 .pf-usage{display:grid;gap:10px;margin-top:10px}
 .pf-u{display:block;width:100%;text-align:start;padding:14px 16px;border-radius:18px;background:var(--s1);border:1px solid var(--line);transition:transform .16s cubic-bezier(.23,1,.32,1)}
-.pf-u:active{transform:scale(.98)}
+.pf-u:active{transform:scale(.98)}.pf-u.nod .hint,.pf-u.nod .more{display:none}.pf-u.nod:active{transform:none}
 .pf-u .hint{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:8px;font-size:12px;color:var(--muted);opacity:.8}
 .pf-u .hint svg{width:14px;height:14px;transition:transform .25s cubic-bezier(.23,1,.32,1)}.pf-u.open .hint svg{transform:rotate(180deg)}
 .pf-u .hint .hh,.pf-u.open .hint .hs{display:none}.pf-u.open .hint .hh{display:inline}
@@ -1512,8 +1512,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <div class="body">
     <div class="lim-top" id="lim-top"></div>
     <div class="pf-usage" id="pf-usage"></div>
-    <p class="note" id="pf-unote">الحدود الشهرية ترجع من جديد تلقائياً أول كل شهر.</p>
-    <p class="note" id="lim-mdef"><span id="lim-mdef-a">تنحسب رسالة كل ما ترسل لفزعة شي: كتابة أو فويس أو صورة أو ملف. ردوده عليك وتذكيراتك ونتائج طاقم عملك ما تنحسب.</span><span id="lim-mdef-e"> وفي إيليت، رسايلك ورسايل الفرد اللي معك من العائلة تنحسب سوا.</span></p>
+    <p class="note" id="pf-unote">تتجدد أول كل شهر.</p>
+    <p class="note" id="lim-mdef"><span id="lim-mdef-a">الرسالة: أي شي ترسله لفزعة. ردوده ما تنحسب.</span><span id="lim-mdef-e"> الحدود مشتركة مع فرد عائلتك.</span></p>
     <div class="menu" style="margin-top:18px">
       <button data-sheet="s-family"><span class="mi" style="background:rgba(37,211,102,.12);color:#6fe6a5"><svg><use href="#i-fam"/></svg></span><span class="lbl">فرد من العائلة<br><small id="fam-small">معك بنفس اشتراك إيليت</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
       <button data-sheet="s-plans" id="lim-plans"><span class="mi" style="background:rgba(201,184,154,.15);color:var(--sand)"><svg><use href="#i-star"/></svg></span><span class="lbl"><span id="lim-plans-t">قارن الباقات</span><br><small id="lim-plans-s">اعرف وش في كل باقة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -4126,27 +4126,28 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const tip = i => {
       const left = Math.max(0, i.limit - i.used), p = pctOf(i);
       const dd = EN ? `${d} day${d > 1 ? "s" : ""}` : `${AR(d)} ${d > 2 && d < 11 ? "أيام" : "يوم"}`;
-      let t = i.monthly ? (left ? L(`باقي لك ${AR(left)}. يتجدد بعد ${dd} (أول الشهر).`, `${left} left. Resets in ${dd} (on the 1st).`) : L(`خلص هالشهر، ويرجع بعد ${dd} (أول الشهر).`, `All used this month. Back in ${dd} (on the 1st).`))
-        : (left ? L(`باقي لك ${AR(left)}.`, `${left} left.`) : i.key === "sites" ? L("مكتمل. تقدر تعدّل مواقعك وقت ما تبي، والموقع المحذوف يبقى محسوب.", "Full. You can edit your websites anytime; a deleted one still counts.") : L("مكتمل. تقدر تفضّي مكان بحذف واحد.", "Full. Remove one to free up a spot."));
+      // التفاصيل تطلع بس لما فيه شي جديد: الرقم والتجديد مكتوبين فوق
+      let t = i.monthly ? (!left ? L(`خلص، ويرجع بعد ${dd}.`, `All used. Back in ${dd}.`) : "")
+        : (left ? "" : i.key === "sites" ? L("مكتمل. تقدر تعدّل مواقعك وقت ما تبي، والموقع المحذوف يبقى محسوب.", "Full. You can edit your websites anytime; a deleted one still counts.") : L("مكتمل. تقدر تفضّي مكان بحذف واحد.", "Full. Remove one to free up a spot."));
       let go = "";
       if (i.key === "crew") go = `<span class="go" data-limgo="crew">${L("افتح طاقم عملك", "Open your crew")}</span>`;
       else if (i.key === "sites") go = `<span class="go" data-limgo="sites">${L("افتح مواقعي", "Open my websites")}</span>`;
       else if (p >= 75 && myTier !== "elite") go = `<span class="go" data-limgo="plans">${free ? L("زِد حدودك مع برايم", "Get more with Prime") : L("زِد حدودك مع إيليت", "Get more with Elite")}</span>`;
-      return `<p>${t}</p>${go}`;
+      return t || go ? (t ? `<p>${t}</p>` : "") + go : "";
     };
-    box.innerHTML = items.map((i, k) => { const p = pctOf(i);
-      return `<button type="button" class="pf-u${p >= 100 ? " full" : p >= 75 ? " warn" : ""}" data-lim="${k}" aria-expanded="false"><div class="r"><b>${esc(EN ? i.en : i.ar)}</b><span>${AR(i.used)} ${L("من", "of")} ${AR(i.limit)}${i.monthly ? L(" بالشهر", " a month") : ""}</span></div><div class="pf-bar"><i style="width:0%" data-w="${p}"></i></div><div class="more"><div>${tip(i)}</div></div><span class="hint"><span class="hs">${L("اضغط للتفاصيل", "Tap for details")}</span><span class="hh">${L("إخفاء", "Hide")}</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`; }).join("");
+    box.innerHTML = items.map((i, k) => { const p = pctOf(i), tp = tip(i);
+      return `<button type="button" class="pf-u${p >= 100 ? " full" : p >= 75 ? " warn" : ""}${tp ? "" : " nod"}" data-lim="${k}" aria-expanded="false"><div class="r"><b>${esc(EN ? i.en : i.ar)}</b><span>${AR(i.used)} ${L("من", "of")} ${AR(i.limit)}</span></div><div class="pf-bar"><i style="width:0%" data-w="${p}"></i></div><div class="more"><div>${tp}</div></div><span class="hint"><span class="hs">${L("اضغط للتفاصيل", "Tap for details")}</span><span class="hh">${L("إخفاء", "Hide")}</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`; }).join("");
     // الرأس: أعلى حد وصلت له، بدائرة
     // الدائرة = الاستهلاك الشهري بس (الرسائل والصور…)، مو عدد الطاقم أو المواقع اللي هي خانات مو استهلاك
     const mon = items.filter(i => i.monthly), hi = (mon.length ? mon : items).reduce((a, i) => (pctOf(i) > (a ? pctOf(a) : -1) ? i : a), null);
     if (hi) {
       const p = pctOf(hi), C = 2 * Math.PI * 35;
       const msg = p >= 100 ? L(`خلص حد ${hi.ar}. ${hi.monthly ? `يرجع بعد ${AR(d)} ${d > 2 && d < 11 ? "أيام" : "يوم"}.` : ""}`, `You've used all your ${hi.en.toLowerCase()}. ${hi.monthly ? `Back in ${d} day${d > 1 ? "s" : ""}.` : ""}`)
-        : p >= 75 ? L(`قربت تخلص ${hi.ar}. انتبه لها.`, `You're close to your ${hi.en.toLowerCase()} limit.`)
-        : L("استهلاكك مرتاح هالشهر 👌", "You're well within your limits this month 👌");
-      top.innerHTML = `<div class="lim-ring${p >= 100 ? " full" : p >= 75 ? " warn" : ""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="35"/><circle class="fg" cx="40" cy="40" r="35" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - p / 100)}"/></svg><b>${AR(p)}%</b></div><div class="t"><b>${$("#plan-chip").textContent}</b><span>${msg}</span><span>${L(`تتجدد حدودك الشهرية بعد ${AR(d)} ${d > 2 && d < 11 ? "أيام" : "يوم"}`, `Monthly limits reset in ${d} day${d > 1 ? "s" : ""}`)}</span></div>`;
+        : p >= 75 ? L(`قربت تخلص ${hi.ar}`, `Almost out of ${hi.en.toLowerCase()}`)
+        : L("استهلاكك مرتاح 👌", "Well within your limits 👌");
+      top.innerHTML = `<div class="lim-ring${p >= 100 ? " full" : p >= 75 ? " warn" : ""}"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="35"/><circle class="fg" cx="40" cy="40" r="35" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - p / 100)}"/></svg><b>${AR(p)}%</b></div><div class="t"><b>${$("#plan-chip").textContent}</b><span>${msg}</span></div>`;
     } else top.innerHTML = "";
-    top.hidden = !hi; $("#pf-unote").hidden = !items.length; if ($("#lim-mdef-e")) $("#lim-mdef-e").hidden = !["elite", "family"].includes(myTier);
+    top.hidden = !hi; $("#pf-unote").hidden = !items.length; $("#pf-unote").textContent = L(`تتجدد بعد ${AR(d)} ${d > 2 && d < 11 ? "أيام" : "يوم"}`, `Resets in ${d} day${d > 1 ? "s" : ""}`); if ($("#lim-mdef-e")) $("#lim-mdef-e").hidden = !["elite", "family"].includes(myTier);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       $$("#pf-usage .pf-bar i").forEach(x => x.style.width = x.dataset.w + "%");
       const fg = $("#lim-top .fg"); if (fg) fg.style.strokeDashoffset = fg.dataset.off;
@@ -4154,11 +4155,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("#pf-usage [data-lim]").forEach(b => b.onclick = e => {
       const g = e.target.closest("[data-limgo]");
       if (g) { history.back(); setTimeout(() => g.dataset.limgo === "crew" ? go("crew") : g.dataset.limgo === "sites" ? (openSheet("s-sites"), drawSites()) : openSheet("s-plans"), 250); return; }
+      if (b.classList.contains("nod")) return;
       const o = !b.classList.contains("open"); b.classList.toggle("open", o); b.setAttribute("aria-expanded", o);
     });
   }
   $("#me-limits").addEventListener("click", () => drawUsage());
-  if (EN) [["#pf-h", "Your profile"], ["#pf-l-name", "Name"], ["#pf-gm", "Male"], ["#pf-gf", "Female"], ["#lim-h", "Your plan"], ["#lang-l", "Language"], ["#pf-acc-t", "Account"], ["#pf-unote", "Monthly limits reset automatically on the 1st of every month."], ["#lim-mdef-a", "A message counts each time you send Fazaa something: text, voice, photo or file. Its replies, your reminders and your crew's results don't count."], ["#lim-mdef-e", " On Elite, your messages and your family member's count together."],["#pf-l-e", "Email (optional)"], ["#pf-save", "Save"], ["#pf-edit", "✏️ Edit"], ["#pf-rm", "Remove photo"], ["#me-fill", "Complete your profile"],
+  if (EN) [["#pf-h", "Your profile"], ["#pf-l-name", "Name"], ["#pf-gm", "Male"], ["#pf-gf", "Female"], ["#lim-h", "Your plan"], ["#lang-l", "Language"], ["#pf-acc-t", "Account"], ["#lim-mdef-a", "A message: anything you send Fazaa. Its replies don't count."], ["#lim-mdef-e", " Limits are shared with your family member."],["#pf-l-e", "Email (optional)"], ["#pf-save", "Save"], ["#pf-edit", "✏️ Edit"], ["#pf-rm", "Remove photo"], ["#me-fill", "Complete your profile"],
     ["#pf-note", "Every field is optional. Fazaa calls you by your name, and addresses you correctly if you choose your gender. Your phone, birth date and email are only for you, never shared, and are deleted with your account."]].forEach(([q, t]) => { $(q).textContent = t; });
   if (EN) { $("#pf-l-g").textContent = "Gender (optional)"; $("#pf-l-ph").textContent = "Phone number (optional)"; $("#pf-l-b").textContent = "Date of birth (optional)"; $("#pf-phone").placeholder = "+9665xxxxxxxx"; $("#av").setAttribute("aria-label", "Your photo and profile"); $("#pf-av").setAttribute("aria-label", "Change photo"); }
   ["#pf-name", "#pf-phone", "#pf-email"].forEach(q => $(q).addEventListener("input", () => $(q).closest(".field").classList.remove("bad")));
@@ -5091,7 +5093,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v117".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v118".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

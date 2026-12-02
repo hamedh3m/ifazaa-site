@@ -78,7 +78,7 @@ body.kb .tabs,body.kb .demo-note{display:none}
 .tab-dot{width:4px;height:4px;border-radius:50%;background:transparent}
 
 /* chat */
-#v-chat{display:none;flex-direction:column;padding:0}
+#v-chat{display:none;flex-direction:column;padding:0;overflow:hidden;overscroll-behavior:none}
 #v-chat.on{display:flex}
 .msgs{flex:1;overflow-y:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:10px}
 .empty{padding:18px 4px 8px;text-align:center}
@@ -1886,9 +1886,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   document.addEventListener("focusout", () => setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove("kb"); }, 60));
   // الآيفون: بعد ما يتسكّر الكيبورد أحياناً تبقى الصفحة على الطول القصير ويطلع فراغ تحت الكتابة. نثبّت الطول على طول الشاشة الفعلي
   // الآيفون يزحزح الصفحة لفوق وقت الكيبورد (حتى الأجزاء اللي ما تتمرر) وما يرجّعها: نرجّع كل شي لمكانه
-  const unshift = () => { try { if (scrollY) scrollTo(0, 0); document.querySelectorAll(".app, .views").forEach(el => { if (el.scrollTop) el.scrollTop = 0; }); } catch {} };
+  const unshift = () => { try { if (scrollY) scrollTo(0, 0); document.querySelectorAll(".app, .views, #v-chat").forEach(el => { if (el.scrollTop) el.scrollTop = 0; }); } catch {} };
   const fitH = () => { try { document.documentElement.style.setProperty("--app-h", Math.round(innerHeight) + "px"); unshift(); } catch {} };
-  try { document.querySelectorAll(".app, .views").forEach(el => el.addEventListener("scroll", () => { if (el.scrollTop && !document.body.classList.contains("kb")) el.scrollTop = 0; }, { passive: true })); addEventListener("scroll", () => { if (scrollY && !document.body.classList.contains("kb")) scrollTo(0, 0); }, { passive: true }); } catch {}
+  try { document.querySelectorAll(".app, .views, #v-chat").forEach(el => el.addEventListener("scroll", () => { if (el.scrollTop && !document.body.classList.contains("kb")) el.scrollTop = 0; }, { passive: true })); addEventListener("scroll", () => { if (scrollY && !document.body.classList.contains("kb")) scrollTo(0, 0); }, { passive: true }); } catch {}
   fitH(); addEventListener("resize", fitH); try { visualViewport && visualViewport.addEventListener("resize", fitH); } catch {}
   document.addEventListener("focusout", () => { setTimeout(fitH, 120); setTimeout(fitH, 450); });
   try { const KB2 = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Keyboard; if (KB2 && KB2.addListener) { KB2.addListener("keyboardDidHide", () => { fitH(); setTimeout(fitH, 150); }); KB2.addListener("keyboardDidShow", fitH); } } catch {}

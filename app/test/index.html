@@ -1789,6 +1789,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     : e.message === "offline" ? L("فزعة مو متصل الحين، جرب بعد شوي", "Fazaa isn't reachable right now, try again shortly")
     : L("صار خلل بسيط، جرب مرة ثانية", "Something went wrong, please try again");
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // نص حر يدخل جملة تنرسل للمساعد بضغطة واحدة (أزرار البطاقات والرادار). عنوان التذكير واسم
+  // المستند يقدر يكتبهما واحد من أهلك في حسابك، والجملة تنرسل كأنها كلامك هو — فنشيل الأسطر
+  // وعلامات الاقتباس اللي نسيّج بها ونقص الطول. الظاهر للعين يبقى زي ما هو (مُهرَّب بـesc).
+  const sayTxt = t => String(t == null ? "" : t).replace(/[\r\n\u2028\u2029]+/g, " ")
+    .replace(/[«»\u201c\u201d\u201e\u201f"']/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
   // اتجاه الرحلة: بالعربي «جدة ← برشلونة»، وبالإنجليزي «JED → BCN» (معزول عشان ما ينقلب في الصفحة العربية)
   const routeTitle = (a, b) => /[A-Za-z]/.test(a + b) ? `\u2066${a} → ${b}\u2069` : `${a} ← ${b}`;
   const agTitle = a => { const t = String(a.title || ""); if (a.kind !== "travel" || !/[A-Za-z]/.test(t) || !t.includes("←") || t.includes("\u2066")) return t;
@@ -2512,26 +2517,26 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     : L("لا يفوتك التجديد، وأنا أذكرك.", "Don't miss the renewal, and I'll keep reminding you.");
   function cardData() {
     const now = Date.now(), C = [];
-    conflicts().slice(0, 1).forEach(([a, b]) => C.push({ t: "t-red", ic: "i-radar", k: L("انتبه", "Heads up"), h: L("عندك موعدين بنفس الوقت", "Two things at the same time"), s: `${a.title} · ${b.title}`, say: L(`عندي «${a.title}» و«${b.title}» بنفس الوقت، ساعدني أرتبهم`, `I have “${a.title}” and “${b.title}” at the same time, help me sort them out`),
-      p: [[L("رتّبهم لي", "Sort them out"), L(`عندي «${a.title}» و«${b.title}» بنفس الوقت، ساعدني أرتبهم`, `Help me sort out “${a.title}” and “${b.title}”`)], [L(`أجّل «${b.title}» ساعة`, `Push “${b.title}” an hour`), L(`أجّل «${b.title}» ساعة`, `Push “${b.title}” back an hour`)]] }));
+    conflicts().slice(0, 1).forEach(([a, b]) => C.push({ t: "t-red", ic: "i-radar", k: L("انتبه", "Heads up"), h: L("عندك موعدين بنفس الوقت", "Two things at the same time"), s: `${a.title} · ${b.title}`, say: L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `I have “${sayTxt(a.title)}” and “${sayTxt(b.title)}” at the same time, help me sort them out`),
+      p: [[L("رتّبهم لي", "Sort them out"), L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `Help me sort out “${sayTxt(a.title)}” and “${sayTxt(b.title)}”`)], [L(`أجّل «${b.title}» ساعة`, `Push “${b.title}” an hour`), L(`أجّل «${sayTxt(b.title)}» ساعة`, `Push “${sayTxt(b.title)}” back an hour`)]] }));
     const tones = ["t-blue", "t-green", "t-sand"];
     // آخر موجز وأخبار من طاقم عملك (موجز الصباح، الأخبار، فريقك)، مو كل الطاقم
     (typeof AG !== "undefined" ? AG : []).filter(a => a.active && a.last_text && ["morning", "news", "team"].includes(a.kind)).slice(0, 3).forEach(a => {
       const line = String(a.last_text).replace(/\s+/g, " ").trim();
       C.push({ t: a.kind === "morning" ? "t-sand" : a.kind === "team" ? "t-green" : "t-blue", ic: a.kind === "morning" ? "i-sun" : "i-radar",
         k: a.title, h: line.length > 90 ? line.slice(0, 88) + "…" : line, s: L("من طاقم عملك", "From your crew"),
-        say: L(`عطني تفاصيل أكثر عن آخر ${a.title}`, `Give me more on the latest ${a.title}`),
-        p: [[L("التفاصيل", "Details"), L(`عطني تفاصيل أكثر عن آخر ${a.title}`, `Give me more on the latest ${a.title}`)], [L("افتح طاقمك", "Open your crew"), "@crew"]] });
+        say: L(`عطني تفاصيل أكثر عن آخر ${sayTxt(a.title)}`, `Give me more on the latest ${sayTxt(a.title)}`),
+        p: [[L("التفاصيل", "Details"), L(`عطني تفاصيل أكثر عن آخر ${sayTxt(a.title)}`, `Give me more on the latest ${sayTxt(a.title)}`)], [L("افتح طاقمك", "Open your crew"), "@crew"]] });
     });
     // تذكيرات المستندات (30 و7 أيام ويوم الانتهاء) ما تطلع بطاقات منفصلة: بطاقة «مستنداتك» تغطيها. وأي تذكيرين بنفس الاسم يطلع أقربهم بس
     const seenT = new Set(), baseT = t => String(t || "").replace(/\s*(تنتهي|ينتهي|expires).*$/i, "").replace(/[0-9٠-٩]+/g, "").trim();
     reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && !x.paper && !/(تنتهي|expires)/i.test(x.title)).sort((a, b) => a.t - b.t)
       .filter(x => { const k = baseT(x.title); if (seenT.has(k)) return false; seenT.add(k); return true; }).slice(0, 3)
       .forEach((x, i) => C.push({ t: tones[i % 3], ic: "i-clock", k: fmtWhen(new Date(x.t)), h: x.title, s: repTxt(x.repeat) || L("تذكير", "Reminder"), go: "tasks",
-        p: [[L("أجّله ساعة", "Push it an hour"), L(`أجّل «${x.title}» ساعة`, `Push “${x.title}” back an hour`)], [L("ذكّرني قبله بساعة", "Remind me an hour before"), L(`ذكّرني قبل «${x.title}» بساعة`, `Remind me an hour before “${x.title}”`)]] }));
+        p: [[L("أجّله ساعة", "Push it an hour"), L(`أجّل «${sayTxt(x.title)}» ساعة`, `Push “${sayTxt(x.title)}” back an hour`)], [L("ذكّرني قبله بساعة", "Remind me an hour before"), L(`ذكّرني قبل «${sayTxt(x.title)}» بساعة`, `Remind me an hour before “${sayTxt(x.title)}”`)]] }));
     papers.filter(p => p.days <= 60).sort((a, b) => a.days - b.days).slice(0, 2)
       .forEach(p => C.push({ t: "t-sand", ic: "i-doc", k: L("مستنداتك", "Your documents"), h: papHead(p), s: papM(p) ? L("جدّده قبل لا يفوتك", "Renew it before it's too late") : L("لا يفوتك التجديد", "Renew it before it's too late"), sheet: "s-papers",
-        p: [[papM(p) ? L("كيف أجدده؟", "How do I renew it?") : L("كيف أجددها؟", "How do I renew it?"), L(`كيف أجدد ${p.label}؟`, `How do I renew my ${p.label}?`)], [L("ذكّرني بكرة", "Remind me tomorrow"), L(`ذكّرني بكرة الصبح أجدد ${p.label}`, `Remind me tomorrow morning to renew my ${p.label}`)]] }));
+        p: [[papM(p) ? L("كيف أجدده؟", "How do I renew it?") : L("كيف أجددها؟", "How do I renew it?"), L(`كيف أجدد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`)], [L("ذكّرني بكرة", "Remind me tomorrow"), L(`ذكّرني بكرة الصبح أجدد ${sayTxt(p.label)}`, `Remind me tomorrow morning to renew my ${sayTxt(p.label)}`)]] }));
     if (C.length < 2) {   // يوم فاضي: أفكار تبدأ فيها
       C.push({ t: "t-red", ic: "i-sun", k: L("موجز يومك", "Daily briefing"), h: L("مواعيد يومك توصلك كل صبح", "Your day's plan every morning"), s: L("اضغط وأشغّله لك", "Tap and I'll turn it on"), say: L("شغّل لي موجز يومك الساعة 7 الصبح", "Turn on my daily briefing at 7 am"),
         p: [[L("إيه شغّله", "Yes, turn it on"), L("شغّل لي موجز يومك الساعة 7 الصبح", "Turn on my daily briefing at 7 am")], [L("وش فيه؟", "What's in it?"), L("وش يكون في موجز يومي؟", "What's in the daily briefing?")], [L("مو الحين", "Not now"), ""]] });
@@ -2676,7 +2681,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   function radarItems() {
     const now = Date.now(), R = [];
     conflicts().slice(0, 2).forEach(([a, b]) => R.push({ key: "c" + a.id + "-" + b.id, t: "t-red", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("مواعيدك", "Your schedule"), h: L("عندك موعدين بنفس الوقت", "You have two things at the same time"),
-      list: [[a.title, fmtWhen(new Date(a.t)), splitPlace(a.note).url], [b.title, fmtTime(new Date(b.t)), splitPlace(b.note).url]], act: L("رتّبهم مع فزعة", "Sort it out with Fazaa"), say: L(`عندي «${a.title}» و«${b.title}» بنفس الوقت، ساعدني أرتبهم`, `I have “${a.title}” and “${b.title}” at the same time, help me sort them out`) }));
+      list: [[a.title, fmtWhen(new Date(a.t)), splitPlace(a.note).url], [b.title, fmtTime(new Date(b.t)), splitPlace(b.note).url]], act: L("رتّبهم مع فزعة", "Sort it out with Fazaa"), say: L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `I have “${sayTxt(a.title)}” and “${sayTxt(b.title)}” at the same time, help me sort them out`) }));
     const td = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && startOf(x.t) === startOf(now)).sort((a, b) => a.t - b.t);
     if (td.length) R.push({ key: "t" + td.map(x => x.id).join("."), t: "t-blue", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("اليوم", "Today"), h: L("هذا اللي باقي عليك اليوم", "Here’s what’s left for you today"),
       list: td.slice(0, 4).map(x => [x.title, fmtTime(new Date(x.t)), splitPlace(x.note).url]), act: L("افتح تذكيراتي", "Open reminders"), go: "tasks" });
@@ -2684,7 +2689,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       if (nx.length) R.push({ key: "n" + nx.slice(0, 3).map(x => x.id).join("."), t: "t-blue", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("الجاي", "Coming up"), h: L("أقرب مواعيدك", "Your next appointments"),
         list: nx.slice(0, 3).map(x => [x.title, fmtWhen(new Date(x.t)), splitPlace(x.note).url]), act: L("افتح تذكيراتي", "Open reminders"), go: "tasks" }); }
     papers.filter(p => p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 2).forEach(p => R.push({ key: "p" + p.id + ":" + p.days, t: "t-sand", cat: L("مستنداتك", "Your documents"), k: L("مستنداتك", "Your documents"),
-      h: papHead(p), p: papRenew(p), act: L("وش خطوات التجديد؟", "How do I renew it?"), say: L(`وش خطوات تجديد ${p.label}؟`, `How do I renew my ${p.label}?`) }));
+      h: papHead(p), p: papRenew(p), act: L("وش خطوات التجديد؟", "How do I renew it?"), say: L(`وش خطوات تجديد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`) }));
     const tm = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => startOf(x.t) === startOf(now) + DAY).sort((a, b) => a.t - b.t);
     if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("بكرة", "Tomorrow"), h: L(`أول شي بكرة: ${tm[0].title}`, `First thing tomorrow: ${tm[0].title}`), p: L(`الساعة ${fmtTime(new Date(tm[0].t))}. نم بدري 😴`, `At ${fmtTime(new Date(tm[0].t))}. Get some sleep 😴`), act: L("وش عندي بكرة؟", "What's on tomorrow?"), say: L("وش عندي بكرة؟", "What do I have tomorrow?") });
     return R;
@@ -4922,7 +4927,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!(await ask(L("متأكد؟", "Are you sure?"), "", L("تسجيل خروج", "Sign out")))) return;
     try { await api("/auth/signout", { method: "POST" }); } catch (e) { toast(errText(e)); return; }
     try { google.accounts.id.disableAutoSelect(); } catch {}
-    S.token = newToken(); S.email = ""; S.msgs = []; lastId = 0; reminders = []; save();
+    // كل حقل يخص الحساب ينشال، مو الرمز والإيميل بس: على جهاز مشترك كانت بيانات اللي خرج
+    // (الاسم، الصورة، جهة الطوارئ، الباقة) تبقى معروضة لمن بعده — وجهة الطوارئ تحديداً
+    // ترجع تنرفع لحساب الشخص الثاني أول ما يسجّل دخول (syncEm). التفضيلات (اللغة، التنبيهات
+    // على هذا الجهاز) تبقى لأنها تخص الجهاز لا الحساب.
+    S.token = newToken(); S.email = ""; S.msgs = []; lastId = 0; reminders = [];
+    for (const k of ["name", "av", "emName", "emPhone", "paid", "tier", "bday", "thread",
+                     "medDone", "plans", "fast_slots", "gPending", "locOk"]) delete S[k];
+    MEDS = { pending: [], log: [] };
+    save();
     renderChat(); renderMe(); toast(L("سجلت خروج", "Signed out"));
   };
 

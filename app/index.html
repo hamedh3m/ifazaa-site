@@ -1843,6 +1843,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     let lastH = msgs.clientHeight;
     new ResizeObserver(() => { const h = msgs.clientHeight; if (h !== lastH) { lastH = h; msgs.scrollTop = Math.max(0, msgs.scrollHeight - h - fromBottom); } }).observe(msgs);
   } catch {}
+  // فتح الكيبورد من خانة الكتابة: ننزل لآخر رسالة ونكررها لين يخلص الكيبورد حركته (الآيفون يصغّر الصفحة على مراحل)
+  const toEnd = () => { msgs.scrollTop = msgs.scrollHeight; };
+  const toEndSoon = () => [0, 80, 200, 350, 550, 800, 1100].forEach(t => setTimeout(toEnd, t));
+  inp.addEventListener("focus", toEndSoon); addEventListener("resize", () => { if (document.activeElement === inp) toEndSoon(); });
+  try { visualViewport && visualViewport.addEventListener("resize", () => { if (document.activeElement === inp) toEndSoon(); }); } catch {}
+  try { const KB3 = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Keyboard; if (KB3 && KB3.addListener) { KB3.addListener("keyboardWillShow", () => { if (document.activeElement === inp) toEndSoon(); }); KB3.addListener("keyboardDidShow", () => { if (document.activeElement === inp) toEndSoon(); }); } } catch {}
   const fitH = () => { try { document.documentElement.style.setProperty("--app-h", Math.round(innerHeight) + "px"); unshift(); } catch {} };
   try { document.querySelectorAll(".app, .views, #v-chat").forEach(el => el.addEventListener("scroll", () => { if (el.scrollTop && !document.body.classList.contains("kb")) el.scrollTop = 0; }, { passive: true })); addEventListener("scroll", () => { if (scrollY && !document.body.classList.contains("kb")) scrollTo(0, 0); }, { passive: true }); } catch {}
   fitH(); addEventListener("resize", fitH); try { visualViewport && visualViewport.addEventListener("resize", fitH); } catch {}

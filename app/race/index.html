@@ -270,7 +270,10 @@ const T = {
        quips: {cap: ["Sent home! 😅", "Ouch 🏠", "It's just a game 😄"], six: ["A six! 🔥", "Nice!"], home: ["One home ✅", "Getting close 💪"], three: ["Three sixes… turn lost 🙃"]}}
 };
 const QS = new URLSearchParams(location.search);
-const API = (QS.get("api") || "https://api.ifazaa.com") + "/fz-race";
+// ?api= للتجربة على جهازك بس: على ifazaa.com كان رابط مجهّز يحوّل اللعبة لسيرفر أحد ثاني
+// (يستلم رقم اللعبة ورمز الغرفة، ويرجّع حالة لعب من تأليفه) — وهذي صفحة على نفس أصل التطبيق.
+const DEV = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const API = ((DEV && QS.get("api")) || "https://api.ifazaa.com") + "/fz-race";
 const REACTS = ["😂", "🔥", "😤", "👏", "😅", "🙏", "😎", "💪"];
 const STICKERS = ["laugh", "cry", "angry", "cool", "party", "shock"], PHRASES = ["lucky", "dont", "hurry", "gg", "revenge", "oops"];
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };

@@ -1582,6 +1582,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <p class="sub">وش نحفظ، ومين يعالجه، وكم يبقى عندنا.</p>
     <ul class="pv"><li><b>وش نحفظ:</b> حسابك وملفك الشخصي، وجهة اتصال الطوارئ لو أضفتها، ومحادثاتك مع فزعة، واللي تطلب منه يحفظه مثل المواعيد والملاحظات والأدوية ونوع المستند وتاريخ انتهائه.</li><li><b>وش ما نحفظ:</b> صور المستندات وأرقامها، والتسجيلات الصوتية. والصور اللي ترسلها تنمسح خلال ساعة.</li><li><b>مين يعالجها:</b> رسائلك تنعالج آلياً عند مزوّدين تقنيين: الردود عند Anthropic، والصوت عند ElevenLabs، والصور عند قوقل و OpenAI. شروطهم ما تسمح لهم يدربون نماذجهم على بياناتك، وبعض المعالجة تصير خارج المملكة.</li><li><b>فريق فزعة:</b> يشوف اسمك وملفك وباقتك وأرقام استخدامك عشان الدعم بس. وسياستنا إن الفريق ما يقرا محادثاتك ولا ملفاتك.</li><li><b>البريد والتقويم:</b> فزعة يوصل لها بس لما تطلب منه، وما نحفظ نسخة منها، وتفك الربط متى ما بغيت.</li><li><b>كم نحفظها:</b> طول ما حسابك موجود. التنبيهات شهر واحد، والصور اللي يسويها فزعة 30 يوم.</li></ul>
     <p class="note">ما نبيع بياناتك، ولا نستخدمها للإعلانات.</p>
+    <label class="chk" id="imp-row" hidden style="margin-top:16px"><input type="checkbox" id="imp"><span>ساعدنا نحسّن فزعة<br><small class="note">لو صار خطأ في محادثتك، نحفظ آخر 8 رسائل قبله (بدون الأرقام الطويلة والإيميلات) عشان نصلحه، وتنحذف بعد 30 يوم. مطفي إلى أن تشغّله أنت.</small></span></label>
     <button class="btn btn-ghost" id="wipe" style="margin-top:18px;color:#ff6b7e;border-color:rgba(224,33,59,.4)"><svg><use href="#i-trash"/></svg>احذف حسابي وكل بياناتي</button>
     <p class="note" style="margin-top:6px">الحذف نهائي ويشمل كل شي، ويصير فوراً. ولو عندك اشتراك مدفوع ساري، يبقى بس اللي يرجّعه لك لو رجعت بنفس الحساب.</p>
     <p class="note" data-en='<a href="/en/privacy.html" style="text-decoration:underline">Full privacy policy</a>'><a href="/privacy" style="text-decoration:underline">سياسة الخصوصية كاملة</a></p>
@@ -3303,6 +3304,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="mseg" style="margin-top:14px">${[["idea", L("اقتراح", "Idea")], ["complaint", L("مشكلة", "Problem")]].map(([v, t]) => `<button type="button" data-fbt="${v}" aria-pressed="${fbType === v}">${t}</button>`).join("")}</div>
       <label class="field" style="margin-top:14px"><textarea id="fb-text" rows="6" maxlength="2000" placeholder="${fbType === "idea" ? L("مثلاً: ودي فزعة يذكرني بمواعيد النادي…", "e.g. I'd love Fazaa to remind me about…") : L("وش صار؟ ومتى تقريباً؟", "What happened, and roughly when?")}" style="width:100%;resize:vertical;min-height:140px"></textarea></label>
       <p class="note" id="fb-n" dir="ltr" style="text-align:end">0 / 2000</p>
+      ${supportOn && fbType === "complaint" ? `<label class="chk"><input type="checkbox" id="fb-chat"><span>${L("أرفق آخر رسائل محادثتي عشان تفهمون المشكلة", "Attach my latest chat messages so you can see the problem")}<br><small class="note">${L("آخر 20 رسالة من المحادثة المفتوحة، بدون الأرقام الطويلة والإيميلات، وتنحذف بعد 30 يوم.", "The last 20 messages of the open chat, without long numbers or emails, deleted after 30 days.")}</small></span></label>` : ""}
       <button type="button" class="btn btn-primary" id="fb-send" style="width:100%;margin-top:10px">${L("أرسل", "Send")}</button>`;
     const ta = $("#fb-text");
     ta.oninput = () => { $("#fb-n").textContent = `${ta.value.length} / 2000`; };
@@ -3313,6 +3315,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const btn = $("#fb-send"); btn.disabled = true;
       try {
         await api("/feedback", { method: "POST", body: JSON.stringify({ type: fbType, text }) });
+        const att = $("#fb-chat");
+        if (att && att.checked) { try { await api("/support/share", { method: "POST", body: JSON.stringify({ note: text.slice(0, 500), thread: S.thread || null }) }); } catch {} }
         b.innerHTML = `<div class="empty-tasks" style="margin-top:40px"><div class="clock" style="font-size:34px">✅</div><h3>${L("وصلتنا، شكراً لك", "Got it, thank you")}</h3>
           <p class="sub">${fbType === "idea" ? L("نقرا كل اقتراح، وأحلى الأفكار تنزل في التحديثات الجاية.", "We read every idea, and the best ones make it into upcoming updates.") : L("آسفين على اللي صار. بنراجعها ونصلحها بأسرع وقت.", "Sorry about that. We'll look into it and fix it as soon as we can.")}</p>
           <button type="button" class="btn btn-ghost" id="fb-more" style="margin-top:16px">${L("أرسل شي ثاني", "Send another")}</button></div>`;
@@ -4518,6 +4522,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let moneyOn = false;     // قبل الإطلاق: تطلع بس للمختبرين (السيرفر يرد 404 للباقين)
   async function checkMoney() { try { MONEY = await api("/money"); moneyOn = true; $("#me-money").style.display = ""; } catch {} }
   setTimeout(checkMoney, 1800);
+  // «شارك المحادثة مع الدعم» و«ساعدنا نحسّن فزعة»: قبل الإطلاق تطلع بس للمختبرين (السيرفر يرد 404 للباقين)
+  let supportOn = false;
+  async function checkSupport() {
+    try {
+      const r = await api("/improve"); supportOn = true;
+      const row = $("#imp-row"), cb = $("#imp"); if (!row || !cb) return;
+      row.hidden = false; cb.checked = !!r.on;
+      if (EN) row.querySelector("span").innerHTML = 'Help improve Fazaa<br><small class="note">If something goes wrong in your chat, we keep the 8 messages before it (without long numbers or emails) to fix it, deleted after 30 days. Off until you turn it on.</small>';
+      cb.onchange = async () => { try { const x = await api("/improve", { method: "POST", body: JSON.stringify({ on: cb.checked }) }); cb.checked = !!x.on; toast(cb.checked ? L("شكراً لك، تقدر تطفيه وقت ما تبي", "Thank you, you can turn it off anytime") : L("طفيناه", "Turned off")); } catch (e) { cb.checked = !cb.checked; toast(errText(e)); } };
+    } catch {}
+  }
+  setTimeout(checkSupport, 2000);
   function openMoney() {
     if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 الحين تقدر تسجلها تذكير شهري", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; openSheet("s-money"); drawMoney(); loadMoney(); }
   async function loadMoney() {

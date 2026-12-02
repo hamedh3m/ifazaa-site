@@ -147,9 +147,35 @@ html[dir=ltr] .pp{direction:ltr}
 .tok.can .pin{animation:pinbob .9s ease-in-out infinite}
 @keyframes pinbob{50%{transform:translateY(-.12px)}}
 .say{min-height:22px;text-align:center;font-size:15px;font-weight:800;color:#ffe7a8;transition:opacity .3s;text-shadow:0 2px 12px rgba(255,201,51,.35)}
-.react{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.react button{width:44px;height:44px;border-radius:14px;font-size:22px;transition:transform .15s var(--spring)}
-.react button:active{transform:scale(1.3)}
+.rbar{display:flex;justify-content:center}
+#rbtn{width:52px;height:52px;border-radius:50%;font-size:26px;display:grid;place-items:center;transition:transform .15s var(--spring)}
+#rbtn:active{transform:scale(.9)}
+.tray-bg{position:fixed;inset:0;z-index:24;background:rgba(0,0,0,.35);animation:fade .2s}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0 auto;max-width:520px;border-radius:26px 26px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 14px);background:#121217;border:1px solid var(--line);animation:up .3s var(--ease)}
+.tray .grab{width:38px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin:0 auto 12px}
+.tray .stk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tray .stk button{aspect-ratio:1;border-radius:16px;background:var(--s1);padding:4px;transition:transform .15s var(--spring)}
+.tray .stk svg{width:100%;height:100%;display:block}
+.tray .phr{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tray .phr button{padding:9px 13px;border-radius:999px;background:var(--s1);border:1px solid var(--line);font-weight:800;font-size:13.5px}
+.tray .emo{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.tray .emo button{height:44px;border-radius:12px;font-size:24px;transition:transform .15s var(--spring)}
+.tray button:active{transform:scale(1.2)}
+.stk-big{position:absolute;left:50%;top:50%;width:44%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;animation:stkIn 2.4s var(--spring) forwards}
+.stk-big svg{width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.stk-big span{background:rgba(0,0,0,.65);padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
+@keyframes stkIn{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}14%{transform:translate(-50%,-50%) scale(1.12) rotate(4deg);opacity:1}24%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.9)}}
+.stk-big .a-shake{animation:aShake .35s ease-in-out 5}.stk-big .a-bob{animation:aBob .5s ease-in-out 4}.stk-big .a-spin{animation:aWob .6s ease-in-out 3}
+@keyframes aShake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes aBob{50%{transform:translateY(-8%)}}
+@keyframes aWob{25%{transform:rotate(-10deg) scale(1.05)}75%{transform:rotate(10deg) scale(1.05)}}
+.stk-big .tear{animation:tear .9s ease-in infinite}
+@keyframes tear{from{transform:translateY(0);opacity:1}to{transform:translateY(22px);opacity:0}}
+.stk-big .puff{animation:puff 1s ease-out infinite}
+@keyframes puff{from{transform:translateY(0) scale(.6);opacity:.9}to{transform:translateY(-14px) scale(1.2);opacity:0}}
+.pp .line{position:absolute;bottom:calc(100% + 6px);inset-inline-start:12px;background:#f7f7f4;color:#000;font-weight:800;font-size:13.5px;padding:8px 12px;border-radius:16px;white-space:nowrap;z-index:6;pointer-events:none;animation:lineIn 2.6s var(--spring) forwards;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.pp .line.dn{bottom:auto;top:calc(100% + 6px)}
+@keyframes lineIn{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.06);opacity:1}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 .win{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:30;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .win.on{display:flex}
 .win .card{max-width:360px;width:100%;text-align:center;padding:28px 20px;border-radius:28px;animation:pop .5s var(--spring)}
@@ -164,7 +190,7 @@ html[dir=ltr] .pp{direction:ltr}
   .top,.game{max-width:1080px}
   .stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto auto auto 1fr;gap:12px 22px;align-content:start}
   .bw{grid-column:1;grid-row:1/-1;height:100%}
-  .gbar,.prow,.react{grid-column:2}
+  .gbar,.prow,.rbar{grid-column:2}
   .prow{grid-template-columns:minmax(0,1fr);direction:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -199,7 +225,7 @@ html[dir=ltr] .pp{direction:ltr}
     <div class="prow" id="row-a"></div>
     <div class="bw"><div class="boardw" id="boardw"><svg id="board" viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg"></svg><canvas id="fx"></canvas></div></div>
     <div class="prow" id="row-b"></div>
-    <div class="react" id="react"></div>
+    <div class="rbar"><button class="glass" id="rbtn" aria-label="reactions">😄</button></div>
   </div>
 </div>
 
@@ -224,6 +250,7 @@ const T = {
        wins: n => n === "أنت" ? "فزت! 🎉" : `${n} فاز!`, winSub: me => me ? "طاقمك كامل وصل البيت 👏" : "المرة الجاية لك 😉", xp: x => `+${x} نقطة خبرة`,
        daily: "تحدي اليوم", dailyS: (n, g) => `كُل ${g} قطع اليوم (${Math.min(n, g)}/${g})`, dailyDone: "خلصت تحدي اليوم 🔥 تعال بكرة",
        skinNames: ["فزعة", "ليل نجد", "نيون"], lockAt: l => `مستوى ${l}`, levelUp: l => `🎉 وصلت المستوى ${l}`,
+       phr: {lucky: "يا حظك 😤", dont: "لا تاكلني 😭", hurry: "يلا دورك ⏳", gg: "مبروك يا بطل 👏", revenge: "بردّها لك 😈", oops: "ما قصدت 😅"}, wait: "شوي شوي 😄",
        quips: {cap: ["رجّعته البيت! 😅", "يا ساتر 🏠", "اللعب لعب 😄"], six: ["ستة! 🔥", "ما شاء الله"], home: ["وحدة وصلت ✅", "قربنا 💪"], three: ["ثلاث ستات… راح الدور 🙃"]}},
   en: {title: "Crew Race", lvl: "Level", hero: "Who gets their crew home <em>first</em>?", sub: "Play real people online, or challenge a friend with a link.",
        find: "Find a match", findS: "We pair you with someone playing now", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
@@ -239,11 +266,13 @@ const T = {
        wins: n => n === "You" ? "You win! 🎉" : `${n} wins!`, winSub: me => me ? "Your whole crew made it home 👏" : "Next one's yours 😉", xp: x => `+${x} XP`,
        daily: "Today's challenge", dailyS: (n, g) => `Capture ${g} pieces today (${Math.min(n, g)}/${g})`, dailyDone: "Challenge done 🔥 come back tomorrow",
        skinNames: ["Fazaa", "Najd Night", "Neon"], lockAt: l => `Level ${l}`, levelUp: l => `🎉 You reached level ${l}`,
+       phr: {lucky: "So lucky 😤", dont: "Don't eat me 😭", hurry: "Your turn, come on ⏳", gg: "Well played 👏", revenge: "I'll get you back 😈", oops: "Didn't mean it 😅"}, wait: "Easy there 😄",
        quips: {cap: ["Sent home! 😅", "Ouch 🏠", "It's just a game 😄"], six: ["A six! 🔥", "Nice!"], home: ["One home ✅", "Getting close 💪"], three: ["Three sixes… turn lost 🙃"]}}
 };
 const QS = new URLSearchParams(location.search);
 const API = (QS.get("api") || "https://api.ifazaa.com") + "/fz-race";
-const REACTS = ["😂", "🔥", "😤", "👏", "😅", "😎"];
+const REACTS = ["😂", "🔥", "😤", "👏", "😅", "🙏", "😎", "💪"];
+const STICKERS = ["laugh", "cry", "angry", "cool", "party", "shock"], PHRASES = ["lucky", "dont", "hurry", "gg", "revenge", "oops"];
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
 let lang = (QS.get("lang") || store("race-lang") || "ar") === "en" ? "en" : "ar";
 let sound = store("race-snd") !== "0";
@@ -300,6 +329,13 @@ function tone(f, d = .07, type = "sine", v = .05, slide = 0) {
     o.type = type; o.frequency.setValueAtTime(f, n); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, n + d);
     g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d); } catch (e) {}
 }
+function noise(d = .2, v = .05, f = 1000) {
+  if (!sound) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = AC.currentTime, len = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, len, AC.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = rnd() * 2 - 1;
+    const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = b; bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = .8;
+    g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d); src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(n); src.stop(n + d); } catch (e) {}
+}
 const SFX = {
   tap: () => tone(700, .05, "triangle", .04),
   roll: () => { for (let i = 0; i < 6; i++) setTimeout(() => tone(180 + rnd() * 260, .035, "square", .018), i * 70); },
@@ -308,6 +344,13 @@ const SFX = {
   home: () => [660, 880, 1320].forEach((f, i) => setTimeout(() => tone(f, .14, "sine", .05), i * 90)),
   win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, .2, "triangle", .05), i * 120)),
   pop: () => tone(900, .06, "sine", .04, 1.6),
+  laugh: () => [0, 1, 2, 3, 4, 5].forEach(i => setTimeout(() => { tone(560 - i * 28, .1, "square", .03, .78); tone(1120 - i * 56, .08, "sine", .015, .8); }, i * 115)),
+  cry: () => { [392, 370, 349].forEach((f, i) => setTimeout(() => tone(f, .32, "sawtooth", .035, .96), i * 330)); setTimeout(() => tone(330, .9, "sawtooth", .035, .88), 1000); },
+  angry: () => { tone(110, .45, "sawtooth", .05, .75); setTimeout(() => tone(92, .5, "square", .035, .7), 180); noise(.35, .05, 500); },
+  cool: () => { tone(220, .12, "sawtooth", .03, 4); setTimeout(() => [587, 880].forEach((f, i) => setTimeout(() => tone(f, .16, "triangle", .05, 1.06), i * 120)), 160); },
+  party: () => { tone(520, .55, "sawtooth", .035, 1.7); setTimeout(() => { noise(.25, .06, 3000); [0, 1, 2, 3].forEach(i => setTimeout(() => tone(900 + rnd() * 900, .05, "sine", .04), i * 70)); }, 450); },
+  shock: () => { tone(180, .45, "sine", .08, 3.2); setTimeout(() => tone(580, .35, "sine", .05, .25), 380); },
+  clap: () => [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => setTimeout(() => noise(.06, .07, 1800 + rnd() * 1500), i * 95 + rnd() * 40)),
 };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
@@ -462,6 +505,82 @@ function shake() { const b = $("boardw"); b.classList.remove("shake"); void b.of
 let sayT = 0;
 function say(arr) { const s = $("say"); s.textContent = Array.isArray(arr) ? pick(arr) : arr; s.style.opacity = 1; clearTimeout(sayT); sayT = setTimeout(() => s.style.opacity = 0, 2200); }
 function bubble(pi, r) { const el = document.querySelector(`.pp[data-pi="${pi}"]`); if (!el) return; const b = document.createElement("span"); b.className = "bubble"; b.textContent = r; el.appendChild(b); SFX.pop(); setTimeout(() => b.remove(), 1900); }
+// ---------- ستيكرات وجمل جاهزة وإيموجي (بدون كتابة حرة) ----------
+function face(kind) {
+  const hue = kind === "angry" ? ["#ff5a4e", "#b3121f"] : kind === "cry" ? ["#6fb1ff", "#2f64c9"] : kind === "cool" ? ["#ffd24d", "#e08a00"] : kind === "party" ? ["#ff7ab6", "#d4246f"] : kind === "shock" ? ["#b18cff", "#6b3fd6"] : ["#ffd24d", "#f08c00"];
+  const id = "fg" + kind + (defN++);
+  const eyes = {
+    laugh: `<path d="M30 44q8-9 16 0M54 44q8-9 16 0" stroke="#2a1600" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    cry: `<path d="M30 46q8 6 16 0M54 46q8 6 16 0" stroke="#0b1f45" stroke-width="5" fill="none" stroke-linecap="round"/><path class="tear" d="M33 52q-4 8 0 12q4-4 0-12z M67 52q-4 8 0 12q4-4 0-12z" fill="#dff1ff"/>`,
+    angry: `<path d="M27 34l18 8M73 34l-18 8" stroke="#3b0006" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="47" r="5" fill="#3b0006"/><circle cx="62" cy="47" r="5" fill="#3b0006"/>`,
+    cool: `<path d="M22 40h56v4c0 9-6 14-13 14s-12-5-14-11h-2c-2 6-7 11-14 11s-13-5-13-14z" fill="#111"/><path d="M28 43l8 0M58 43l8 0" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>`,
+    party: `<path d="M30 46q8-9 16 0M54 46q8-9 16 0" stroke="#3d0020" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    shock: `<circle cx="38" cy="44" r="9" fill="#fff"/><circle cx="62" cy="44" r="9" fill="#fff"/><circle cx="38" cy="45" r="4.5" fill="#1a0b40"/><circle cx="62" cy="45" r="4.5" fill="#1a0b40"/>`
+  }[kind];
+  const mouth = {
+    laugh: `<path d="M30 58h40q-2 22-20 22t-20-22z" fill="#5a1300"/><path d="M38 72q12 8 24 0q-4 8-12 8t-12-8z" fill="#ff6b6b"/><path class="tear" d="M22 46q-5 7 0 11q5-4 0-11zM78 46q-5 7 0 11q5-4 0-11z" fill="#bfe6ff"/>`,
+    cry: `<path d="M36 74q14-12 28 0" stroke="#0b1f45" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    angry: `<path d="M36 74q14-10 28 0" stroke="#3b0006" stroke-width="5" fill="none" stroke-linecap="round"/><g class="puff" fill="#fff" opacity=".8"><circle cx="18" cy="16" r="6"/><circle cx="82" cy="16" r="6"/></g>`,
+    cool: `<path d="M38 70q12 6 26-4" stroke="#5a2a00" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    party: `<path d="M32 60h36q-2 18-18 18t-18-18z" fill="#5a0028"/><path d="M50 6l-14 26h28z" fill="#3dd9ff"/><path d="M42 22l16 0M39 28l22 0" stroke="#fff" stroke-width="3"/><circle cx="50" cy="6" r="4" fill="#ffd24d"/><g class="puff"><rect x="12" y="30" width="5" height="9" rx="1" fill="#22e07a" transform="rotate(-20 14 34)"/><rect x="84" y="28" width="5" height="9" rx="1" fill="#ffd24d" transform="rotate(25 86 32)"/><circle cx="20" cy="18" r="3" fill="#3d8bff"/><circle cx="80" cy="16" r="3" fill="#ff2d4b"/></g>`,
+    shock: `<ellipse cx="50" cy="70" rx="8" ry="10" fill="#1a0b40"/><path d="M78 30q-5 8 0 12q5-4 0-12z" fill="#dff1ff"/>`
+  }[kind];
+  const anim = kind === "laugh" || kind === "angry" ? "a-shake" : kind === "party" || kind === "cool" ? "a-bob" : "a-spin";
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="${id}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${shade(hue[0], .35)}"/><stop offset=".55" stop-color="${hue[0]}"/><stop offset="1" stop-color="${hue[1]}"/></radialGradient></defs>
+    <g class="${anim}" style="transform-origin:50% 60%;transform-box:fill-box"><circle cx="50" cy="56" r="36" fill="url(#${id})"/><ellipse cx="38" cy="34" rx="12" ry="6" fill="#fff" opacity=".35"/>${eyes}${mouth}</g></svg>`;
+}
+const SND = {laugh: "laugh", cry: "cry", angry: "angry", cool: "cool", party: "party", shock: "shock"};
+function react(pi, r) {
+  if (!G || !G.players[pi]) return;
+  const el = document.querySelector(`.pp[data-pi="${pi}"]`);
+  if (r.startsWith("s:")) {
+    const k = r.slice(2); if (!STICKERS.includes(k)) return;
+    document.querySelectorAll(".stk-big").forEach(x => x.remove());
+    const d = document.createElement("div"); d.className = "stk-big"; d.innerHTML = face(k) + `<span style="box-shadow:inset 0 0 0 2px ${SK.col[G.players[pi].c]}">${G.players[pi].name}</span>`;
+    $("boardw").appendChild(d); SFX[SND[k]](); buzz(15); setTimeout(() => d.remove(), 2500); return;
+  }
+  if (!el) return;
+  if (r.startsWith("p:")) {
+    const k = r.slice(2); if (!PHRASES.includes(k)) return;
+    el.querySelectorAll(".line").forEach(x => x.remove());
+    const b = document.createElement("span"); b.className = "line" + (el.closest("#row-a") ? " dn" : ""); b.textContent = t().phr[k]; el.appendChild(b);
+    (k === "gg" ? SFX.clap : SFX.pop)(); setTimeout(() => b.remove(), 2700); return;
+  }
+  if (REACTS.includes(r)) bubble(pi, r);
+}
+// اللي يرسل: في الأونلاين أنا، وعلى نفس الجوال اللي دوره (لو مو فزعة)
+const sender = () => G.mode === "online" ? G.me : (!G.players[G.turn].bot ? G.turn : G.players.findIndex(p => !p.bot));
+let lastSend = 0;
+function sendReact(r) {
+  if (!G) return; closeTray();
+  if (Date.now() - lastSend < 1500) return toast(t().wait);
+  lastSend = Date.now(); const me = sender(); react(me, r);
+  if (G.mode === "online") online.post("/act", {room: online.room, a: "react", r}).catch(() => {});
+  else botAnswer(me, r);
+}
+// فزعة يرد أحياناً
+function botAnswer(from, r) {
+  const bots = G.players.map((p, i) => i).filter(i => G.players[i].fazaa); if (!bots.length || rnd() > .55) return;
+  const ans = {"s:laugh": ["s:angry", "p:revenge", "😤"], "s:cool": ["s:laugh", "😎"], "s:angry": ["s:laugh", "p:oops"], "s:cry": ["s:laugh", "p:oops"], "s:party": ["p:gg", "👏"], "s:shock": ["s:laugh", "😅"],
+               "p:lucky": ["s:cool", "😎"], "p:dont": ["s:laugh", "p:revenge"], "p:hurry": ["p:oops", "s:cool"], "p:gg": ["🙏", "p:gg"], "p:revenge": ["s:laugh", "s:cool"], "p:oops": ["s:angry", "😅"]}[r] || [pick(REACTS)];
+  later(() => react(pick(bots), pick(ans)), 1600 + rnd() * 900);
+}
+function botFeel(pi, kind) {   // فزعة يتفاعل مع اللي صار في اللعبة
+  if (!G || G.mode === "online" || !G.players[pi] || !G.players[pi].fazaa) return;
+  const opts = {capped: ["s:laugh", "s:cool", "😂"], lost: ["s:cry", "s:angry", "p:revenge", "s:shock"], home: ["s:party", "💪"]}[kind];
+  if (rnd() < (kind === "home" ? .35 : .6)) later(() => react(pi, pick(opts)), 700);
+}
+function openTray() {
+  if (!G || G.over) return; closeTray(); SFX.tap();
+  const bg = document.createElement("div"); bg.className = "tray-bg"; bg.onclick = closeTray;
+  const tr = document.createElement("div"); tr.className = "tray"; tr.setAttribute("role", "dialog");
+  tr.innerHTML = `<div class="grab"></div><div class="stk">${STICKERS.map(k => `<button data-r="s:${k}" aria-label="${k}">${face(k)}</button>`).join("")}</div>
+    <div class="phr">${PHRASES.map(k => `<button data-r="p:${k}">${t().phr[k]}</button>`).join("")}</div>
+    <div class="emo">${REACTS.map(e => `<button data-r="${e}">${e}</button>`).join("")}</div>`;
+  tr.onclick = e => { const b = e.target.closest("[data-r]"); if (b) sendReact(b.dataset.r); };
+  document.body.append(bg, tr);
+}
+function closeTray() { document.querySelectorAll(".tray,.tray-bg").forEach(x => x.remove()); }
 function toast(msg) { document.querySelectorAll(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
 function confetti() { for (let i = 0; i < 90; i++) { const c = document.createElement("i"); c.className = "conf"; c.style.left = rnd() * 100 + "vw"; c.style.background = SK.col[i % 4]; c.style.animationDuration = 1.8 + rnd() * 1.8 + "s"; c.style.animationDelay = rnd() * .5 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 4400); } }
 
@@ -478,9 +597,10 @@ function animateMove(pi, k, from, to, caps, done) {
         const [x, y] = cellOf(p.c, to, k);
         caps.forEach(([oi, j]) => { G.players[oi].tok[j] = -1; const g = TOK[oi][j]; g.classList.add("fly"); setTimeout(() => g.classList.remove("fly"), 700); });
         burst(x, y, SK.col[G.players[caps[0][0]].c]); shake(); SFX.cap(); buzz([20, 40, 30]); say(t().quips.cap);
+        if (G.players[pi].fazaa) botFeel(pi, "capped"); else botFeel(caps[0][0], "lost");
         if (G.mode !== "local" && pi === G.me) { P.c += caps.length; const was = P.dc; P.dc += caps.length; saveP(); if (was < DAILY_GOAL && P.dc >= DAILY_GOAL) { addXP(40); toast(t().dailyDone); } }
       }
-      if (to === LAST) { const [x, y] = FINISH[p.c]; burst(x, y, "#ffd76a", 34); SFX.home(); say(t().quips.home); }
+      if (to === LAST) { const [x, y] = FINISH[p.c]; burst(x, y, "#ffd76a", 34); SFX.home(); say(t().quips.home); botFeel(pi, "home"); }
       place(); busy = false; status(); done();
     }, 180);
   };
@@ -539,7 +659,7 @@ function botMaybe() {
   if (!G || G.over || G.mode === "online") return; const p = G.players[G.turn];
   if (!p.bot) return;
   later(localRoll, 650);
-  if (rnd() < .07) later(() => bubble(G.turn, pick(REACTS)), 300);
+  if (rnd() < .07) later(() => react(G.turn, pick(REACTS)), 300);
 }
 function botChoice(p, d) {
   let best = G.moves[0], bs = -1e9;
@@ -600,7 +720,7 @@ const online = {
         if (e.none) await new Promise(res => later(res, 500));
       } else if (e.t === "move") {
         G.turn = e.seat; await new Promise(res => animateMove(e.seat, e.k, e.from, e.to, e.caps, res));
-      } else if (e.t === "react" && e.seat !== G.me) bubble(e.seat, e.r);
+      } else if (e.t === "react" && e.seat !== G.me) react(e.seat, e.r);
     }
     this.v = s.v;
     const next = fromState(s); next.players.forEach((p, i) => { p.tok = s.tok[i].slice(); });
@@ -682,11 +802,10 @@ async function joinCode(code) {
 function enterGame() {
   $("home").hidden = true; $("game").hidden = false; $("win").classList.remove("on"); document.documentElement.classList.add("ingame"); scrollTo(0, 0); sndLabel();
   buildTokens(); panels(); $("say").textContent = "";
-  $("react").innerHTML = G.mode === "online" ? REACTS.map(r => `<button class="glass">${r}</button>`).join("") : "";
-  $("react").querySelectorAll("button").forEach(b => b.onclick = () => { bubble(G.me, b.textContent); online.post("/act", {room: online.room, a: "react", r: b.textContent}).catch(() => {}); });
+  closeTray(); $("rbtn").onclick = openTray;
 }
 function finish(pi) {
-  G.over = true; clearTimers(); status(); timerRing(0);
+  G.over = true; clearTimers(); closeTray(); status(); timerRing(0);
   const p = G.players[pi], meWon = G.mode === "local" ? !p.bot : pi === G.me;
   let xp = 0;
   if (G.mode !== "local") { P.g++; xp = G.mode === "online" ? (meWon ? 60 : 20) : (meWon ? 30 : 10); if (meWon) P.w++; saveP(); addXP(xp); }
@@ -695,7 +814,7 @@ function finish(pi) {
   later(() => { $("win").classList.add("on"); if (meWon) { SFX.win(); confetti(); } }, 500);
 }
 function goHome() {
-  online.stop(); cancelFind(); clearTimers(); G = null; busy = false;
+  closeTray(); online.stop(); cancelFind(); clearTimers(); G = null; busy = false;
   $("win").classList.remove("on"); $("game").hidden = true; $("home").hidden = false; document.documentElement.classList.remove("ingame"); hideSheet(); renderHome();
 }
 $("leave").onclick = () => {

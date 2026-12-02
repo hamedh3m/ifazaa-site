@@ -1836,6 +1836,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // الآيفون: بعد ما يتسكّر الكيبورد أحياناً تبقى الصفحة على الطول القصير ويطلع فراغ تحت الكتابة. نثبّت الطول على طول الشاشة الفعلي
   // الآيفون يزحزح الصفحة لفوق وقت الكيبورد (حتى الأجزاء اللي ما تتمرر) وما يرجّعها: نرجّع كل شي لمكانه
   const unshift = () => { try { if (scrollY) scrollTo(0, 0); document.querySelectorAll(".app, .views, #v-chat").forEach(el => { if (el.scrollTop) el.scrollTop = 0; }); } catch {} };
+  // الكيبورد ينفتح ويصغر مكان المحادثة: نخلي آخر رسالة ظاهرة فوقه (نحافظ على المسافة من تحت، مثل الواتساب)
+  try {
+    let fromBottom = 0;
+    const gap = () => msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight;
+    msgs.addEventListener("scroll", () => { fromBottom = gap(); }, { passive: true });
+    let lastH = msgs.clientHeight;
+    new ResizeObserver(() => { const h = msgs.clientHeight; if (h !== lastH) { lastH = h; msgs.scrollTop = Math.max(0, msgs.scrollHeight - h - fromBottom); } }).observe(msgs);
+  } catch {}
   const fitH = () => { try { document.documentElement.style.setProperty("--app-h", Math.round(innerHeight) + "px"); unshift(); } catch {} };
   try { document.querySelectorAll(".app, .views, #v-chat").forEach(el => el.addEventListener("scroll", () => { if (el.scrollTop && !document.body.classList.contains("kb")) el.scrollTop = 0; }, { passive: true })); addEventListener("scroll", () => { if (scrollY && !document.body.classList.contains("kb")) scrollTo(0, 0); }, { passive: true }); } catch {}
   fitH(); addEventListener("resize", fitH); try { visualViewport && visualViewport.addEventListener("resize", fitH); } catch {}

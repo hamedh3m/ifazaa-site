@@ -1250,7 +1250,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div id="ag-main">
       <h2 class="h2" id="ag-h2">يشتغلون عنك وأنت مرتاح</h2>
       <p class="sub" id="ag-sub">يتابعون لك ويرسلون لك بس لما يلقون شي يهمك.</p>
-      <p class="how" id="ag-how"><span id="ag-ex">مثال: «نبهني إذا نزل سعر آيفون 17»</span><em class="pl" id="ag-pl" style="display:none!important">المجاني: 2 · برايم: 4 بالطاقم · إيليت: 10</em></p>
+      <p class="how" id="ag-how"><span id="ag-ex">مثال: «نبهني إذا نزل سعر آيفون 17»</span><em class="pl" id="ag-pl" style="display:none!important">المجاني: 2 · برايم: 4 بالطاقم · إيليت: 8</em></p>
       <button type="button" class="btn btn-ghost" id="ag-runall" hidden style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span id="ag-runall-t">حدّث الكل</span></button>
       <button type="button" class="ideas-btn" id="ideas-btn" style="display:none"><i>💡</i><span><b id="ideas-btn-t">أفكار جاهزة</b><small id="ideas-btn-s">أسعار، طيران، أخبار، فريقك، وقصة قبل النوم</small></span><em id="ideas-btn-a">‹</em></button>
       <div class="agl" id="ag-list"></div>
@@ -3485,10 +3485,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     catch (e) { toast(e.message === "pin_limit" ? L("تقدر تثبّت 3 بس. شيل التثبيت عن واحد أول.", "You can pin up to 3. Unpin one first.") : errText(e)); }
   }
   const crewLimitMsg = () => myTier === "free"
-    ? L("الباقة المجانية فيها موظفين في طاقم عملك. احذف واحد منهم أو أوقفه عشان تضيف غيره، أو رقّ حسابك: 4 موظفين في برايم، أو 10 في إيليت، من «حسابي» ثم «الباقات».",
-        "The free plan includes 2 crew members. Remove or pause one to add another, or upgrade: 4 crew members with Prime or 10 with Elite, from Account, then Plans.")
+    ? L("الباقة المجانية فيها موظفين في طاقم عملك. احذف واحد منهم أو أوقفه عشان تضيف غيره، أو اشترك في باقة أعلى: 4 موظفين في برايم، أو 8 في إيليت، من «حسابي» ثم «الباقات».",
+        "The free plan includes 2 crew members. Remove or pause one to add another, or subscribe to a higher plan: 4 crew members with Prime or 8 with Elite, from Account, then Plans.")
     : myTier === "prime"
-      ? L("طاقمك مكتمل. احذف واحد منهم عشان تضيف موظف جديد. أو انتقل لإيليت (10 موظفين) من «حسابي» ثم «الباقات».", "Your crew is full. Remove a task to hire a new one, or switch to Elite (10 crew members) from Account, then Plans.")
+      ? L("طاقمك مكتمل. احذف واحد منهم عشان تضيف موظف جديد. أو انتقل لإيليت (8 موظفين) من «حسابي» ثم «الباقات».", "Your crew is full. Remove a task to hire a new one, or switch to Elite (8 crew members) from Account, then Plans.")
       : L("طاقمك مكتمل. احذف واحد منهم عشان تضيف موظف جديد.", "Your crew is full. Remove a task to hire a new one.");
   // يبين إنه شغال لحاله: آخر فحص والفحص الجاي (ما يحتاج يضغط شي)
   const agoTxt = sinceTxt;
@@ -3554,18 +3554,21 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const redrawHomeCards = () => drawHome();
   const fmtT = iso => { try { const d = new Date(iso), h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"), h12 = h % 12 || 12;
     return EN ? `${h12}:${m} ${h < 12 ? "AM" : "PM"}` : `${h12}:${m} ${h < 12 ? "صباحاً" : "مساءً"}`; } catch { return ""; } };
+  // محدّث قبل شوي: نقول له متى سوينا آخر تحديث ومتى يقدر يحدّث (مرة بالساعة، عشان نخفف التكلفة)
+  // موظف يتحدث بوقته بس: ما نشغّله، ونقول له موعده الجاي، ومين يقدر يحدّث بنفسه
+  const liveMsg = i => { const d = i && i.next_at ? new Date(i.next_at) : null, td = new Date(), tm = new Date(Date.now() + 864e5), t = i && i.tier;
+    const day = !d ? "" : d.toDateString() === td.toDateString() ? L("اليوم ", "today ") : d.toDateString() === tm.toDateString() ? L("بكرة ", "tomorrow ") : L(`يوم ${d.getDate()}/${d.getMonth() + 1} `, `on ${d.getDate()}/${d.getMonth() + 1} `);
+    const nx = d ? day + fmtT(i.next_at) : "";
+    const when = nx ? L(`يتحدث بوقته: ${nx}.`, `It updates on its schedule: ${nx}.`) : L("يتحدث بوقته.", "It updates on its schedule.");
+    return t === "free" ? when + " " + L("التحديث بنفسك متاح بالاشتراك: برايم لموظفين، وإيليت لـ 4.", "Refreshing it yourself comes with a subscription: Prime for 2 crew members, Elite for 4.")
+      : when + " " + L(`تقدر تحدّث بنفسك ${i.live} من طاقمك بس (السريعين أول، وبعدهم الأقدم).`, `You can refresh ${i.live} of your crew yourself (fast ones first, then the oldest).`); };
   const fmtDT = iso => { const d = new Date(iso), td = new Date(), tm = new Date(Date.now() + 864e5);
     const day = d.toDateString() === td.toDateString() ? L("اليوم ", "today ") : d.toDateString() === tm.toDateString() ? L("بكرة ", "tomorrow ") : L(`يوم ${d.getDate()}/${d.getMonth() + 1} `, `on ${d.getDate()}/${d.getMonth() + 1} `);
     return day + fmtT(iso); };
-  // محدّث قبل شوي: متى آخر تحديث ومتى يقدر يحدّث (مرة بالساعة، عشان التكلفة)
-  const rateMsg = i => i && i.last_at && i.retry_at
-    ? L(`سوّيناها الساعة ${fmtT(i.last_at)}، والتحديث القادم بيكون الساعة ${fmtT(i.retry_at)}`, `We updated it at ${fmtT(i.last_at)}. The next update will be at ${fmtT(i.retry_at)}`)
-    : L("شغّلته قبل شوي، جرب بعد ساعة", "You ran it recently, try again in an hour");
-  // موظف يتحدث بوقته بس: ما نشغّله، ونقول له موعده الجاي
-  const liveMsg = i => { const when = i && i.next_at ? L(`يتحدث بوقته: ${fmtDT(i.next_at)}.`, `It updates on its schedule: ${fmtDT(i.next_at)}.`) : L("يتحدث بوقته.", "It updates on its schedule.");
-    return i && i.tier === "free" ? when + " " + L("التحديث بنفسك متاح بالاشتراك: برايم لموظفين، وإيليت لـ 4.", "Refreshing it yourself comes with a subscription: Prime for 2 crew members, Elite for 4.")
-      : when + " " + L(`تقدر تحدّث بنفسك ${(i && i.live) || 0} من طاقمك بس (السريعين أول، وبعدهم الأقدم).`, `You can refresh ${(i && i.live) || 0} of your crew yourself (fast ones first, then the oldest).`); };
   const holdMsg = i => i && i.until ? L(`هذا انضاف بدل موظف حذفته، فيبدأ يتحدث ${fmtDT(i.until)}.`, `This replaced a crew member you removed, so it starts updating ${fmtDT(i.until)}.`) : L("يبدأ يتحدث بعد 24 ساعة من الحذف.", "It starts updating 24 hours after the removal.");
+  const rateMsg = i => i && i.last_at && i.retry_at
+    ? L(`سوّيناها اليوم الساعة ${fmtT(i.last_at)}، والتحديث القادم بيكون الساعة ${fmtT(i.retry_at)}`, `We updated it at ${fmtT(i.last_at)}. The next update will be at ${fmtT(i.retry_at)}`)
+    : L("شغّلته قبل شوي، جرب بعد ساعة", "You ran it recently, try again in an hour");
   async function agAct(id, action) {
     if (action === "run") toast(L("يدوّر لك الحين… ⏳", "Searching now… ⏳"));
     try {
@@ -3574,7 +3577,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       else if (r.agent) AG = AG.map(a => a.id === r.agent.id ? r.agent : a);
       drawAgents();
       if (action === "run") toast(r.sent ? L("جاب لك شي جديد، اضغط للتفاصيل 📜", "Found something new, tap for details 📜") : L("ما لقى شي جديد للحين", "Nothing new yet"));
-    } catch (e) { if (e.info && e.info.agent) { AG = AG.map(a => a.id === e.info.agent.id ? e.info.agent : a); drawAgents(); }
+    } catch (e) { if (e.message === "rate" && e.info && e.info.agent) { AG = AG.map(a => a.id === e.info.agent.id ? e.info.agent : a); drawAgents(); }
       toast(e.message === "rate" ? rateMsg(e.info) : e.message === "not_live" ? liveMsg(e.info) : e.message === "hold" ? holdMsg(e.info) : e.message === "prime" || e.message === "limit" ? crewLimitMsg() : errText(e)); }
   }
   const AG_PER_KIND = 2, AG_UNCAPPED = new Set(["custom"]);   // كل نوع بحد أقصى 2، و«أي شي يتكرر» إلى حد الباقة
@@ -3709,7 +3712,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("#agf-fields .city input").forEach(wireCity);
     $$("[data-dbtn]").forEach(b => { const i = $(`[data-agf="${b.dataset.dbtn}"]`); i.min = ymd(new Date()); dateBtn(i, b); });
     const trip = $('[data-agf="trip"]'); if (trip) trip.onchange = () => { const w = $("[data-backw]"); if (w) w.hidden = trip.value !== "round"; };
-    // كل الخيارات ظاهرة. اللي ما تسمح فيها باقته (أو وصل حد الشغالين بالخلفية) تظهر مقفلة 🔒 مع سطر يوضح
+    // كل الخيارات ظاهرة. اللي ما تسمح فيها باقته (أو وصل حد الموظفين السريعين) تظهر مقفلة: يشوفها ويعرف إنها بالاشتراك، بس ما يقدر يختارها
     const EV_ALL = ["daily", "weekly", "hours:12", "hours:6"], tier = (AG_RULES && AG_RULES.tier) || myTier || "free";
     const evAllowed = AG_RULES && AG_RULES.allowed ? AG_RULES.allowed.filter(k => EVN[k]) : EV_ALL;
     const slots = AG_RULES && AG_RULES.fast_slots != null ? AG_RULES.fast_slots : null;
@@ -3719,7 +3722,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#agf-every").innerHTML = EV_ALL.map(k => `<option value="${k}"${evOk.includes(k) ? "" : " disabled"}>${EVN[k]}${evOk.includes(k) ? "" : " 🔒"}</option>`).join("");
     const hint = $("#agf-every-hint");
     if (hint) {
-      const why = !locked.length ? "" : slotsFull && (tier === "elite" || tier === "family") ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت`, `You've reached the maximum: ${slots} crew members at the same time`)
+      const why = !locked.length ? "" : slotsFull && tier === "elite" ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت (التحديث كل 6 أو 12 ساعة)`, `You've reached the maximum: ${slots} crew members updating every 6 or 12 hours at the same time`)
+        : slotsFull && tier === "family" ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت`, `You've reached the maximum: ${slots} crew members at the same time`)
         : slotsFull ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل بتحديث كل 12 ساعة. اشترك في إيليت عشان تحصل على 4 بتحديث كل 6 أو 12 ساعة`, `You've reached the maximum: ${slots} crew members updating every 12 hours. Subscribe to Elite for 4 updating every 6 or 12 hours`)
         : tier === "free" ? L("التحديث كل 12 ساعة أو كل 6 ساعات متاح بالاشتراك: برايم لموظفين، وإيليت لـ 4", "Updating every 12 or 6 hours comes with a subscription: Prime for 2 crew members, Elite for 4")
         : L("التحديث كل 6 ساعات متاح في إيليت", "Updating every 6 hours comes with Elite");
@@ -3764,7 +3768,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   $("#th-agents").onclick = () => { closeThreads(); go("crew"); };
   if (EN) {
-    [["#tab-crew", "Crew"], ["#ag-h2", "Working for you while you rest"], ["#ag-sub", "They keep watch and only message you when something matters."], ["#ag-ex", "For example: “Tell me if the iPhone 17 price drops”"], ["#ag-pl", "Free: 2 · Prime: 4 crew members · Elite: 10"], ["#ag-add-t", "Add to your crew"],
+    [["#tab-crew", "Crew"], ["#ag-h2", "Working for you while you rest"], ["#ag-sub", "They keep watch and only message you when something matters."], ["#ag-ex", "For example: “Tell me if the iPhone 17 price drops”"], ["#ag-pl", "Free: 2 · Prime: 4 crew members · Elite: 8"], ["#ag-add-t", "Add to your crew"],
      ["#agf-every-l", "How often should it check?"], ["#agf-at-l", "Starting at"], ["#agf-day-l", "Which day?"], ["#agf-back", "Back"], ["#agf-go", "Add to crew"], ["#th-ag-t", "Your crew"]].forEach(([q, t]) => { $(q).textContent = t; });
   }
 
@@ -4955,9 +4959,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["web", L("موقعين لمشروعك", "2 websites for your business"), L("يبنيها لك فزعة بالكلام", "Built by Fazaa from a conversation")]],
       elite: [["fam", L("شارك فرد من أفراد عائلتك", "Share with a family member"), ""],
         ["msg", L("600 رسالة بالشهر", "600 messages a month"), ""],
-        ["crew", L("طاقم من 10 موظفين", "A crew of 10"), L("يشتغلون لك على كل اللي يهمك", "Working on everything you care about")],
+        ["crew", L("طاقم من 8 موظفين", "A crew of 8"), L("ولو معك شخص من أهلك: 4 لك و4 له", "With a family member: 4 for you and 4 for them")],
         ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
-        ["web", L("3 مواقع لمشروعك", "3 websites for your business"), ""],
+        ["web", L("4 مواقع لمشروعك", "4 websites for your business"), ""],
         ["star", L("وكل اللي في برايم", "And everything in Prime"), L("تذكيرات بلا حد، وقراءة Gmail، وغيرها", "Unlimited reminders, Gmail and more")]],
     };
     cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`
@@ -4978,8 +4982,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (all) {
       const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`;
       const R = [[L("الرسائل بالشهر", "Messages a month"), "100", "300", L("600 مشتركة", "600 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
-        [L("المكالمات الصوتية", "Voice calls"), L("محدودة", "Limited"), Y, Y], [L("الصور بالشهر", "Images a month"), "3", "20", "40"], [L("طاقم عملك", "Your crew"), "2", "4", "10"],
-        [L("المواقع", "Websites"), "1", "2", "3"], [L("قراءة Gmail", "Gmail reading"), N, Y, Y], [L("فرد من العائلة", "A family member"), N, N, Y],
+        [L("المكالمات الصوتية", "Voice calls"), L("محدودة", "Limited"), Y, Y], [L("الصور بالشهر", "Images a month"), "3", "20", "40"], [L("طاقم عملك", "Your crew"), "2", "4", "8"],
+        [L("المواقع", "Websites"), "1", "2", "4"], [L("قراءة Gmail", "Gmail reading"), N, Y, Y], [L("فرد من العائلة", "A family member"), N, N, Y],
         [L("الكتابة والبحث وحساب السعرات", "Writing, search and calories"), Y, Y, Y], [L("ربط التقويم والإيميل والتطبيقات", "Calendar, email and apps"), Y, Y, Y],
         [L("المستندات والأدوية", "Documents and medicines"), Y, Y, Y], [L("الأماكن المحفوظة والطوارئ", "Saved places and emergency"), Y, Y, Y]];
       const ci = { free: 1, prime: 2, elite: 3 }[mine];

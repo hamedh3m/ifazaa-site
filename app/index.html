@@ -46,9 +46,8 @@ button{cursor:pointer}
 a{color:inherit;text-decoration:none}
 svg{display:block}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:10px}
-input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 
-.app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin-inline:auto}
+.app{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);display:flex;flex-direction:column;max-width:560px;margin-inline:auto}
 @media (min-width:600px){.app{border-inline:1px solid var(--line)}}
 
 /* top bar */
@@ -1833,6 +1832,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const typing = el => el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)));
   document.addEventListener("focusin", e => { if (typing(e.target)) { document.body.classList.add("kb"); if (e.target === inp) setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 250); } });
   document.addEventListener("focusout", () => setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove("kb"); }, 60));
+  // الآيفون: بعد ما يتسكّر الكيبورد أحياناً تبقى الصفحة على الطول القصير ويطلع فراغ تحت الكتابة. نثبّت الطول على طول الشاشة الفعلي
+  const fitH = () => { try { document.documentElement.style.setProperty("--app-h", Math.round(innerHeight) + "px"); if (scrollY) scrollTo(0, 0); } catch {} };
+  fitH(); addEventListener("resize", fitH); try { visualViewport && visualViewport.addEventListener("resize", fitH); } catch {}
+  document.addEventListener("focusout", () => { setTimeout(fitH, 120); setTimeout(fitH, 450); });
+  try { const KB2 = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Keyboard; if (KB2 && KB2.addListener) { KB2.addListener("keyboardDidHide", () => { fitH(); setTimeout(fitH, 150); }); KB2.addListener("keyboardDidShow", fitH); } } catch {}
   // فيديو «كيف يشتغل فزعة»: بطاقة مرة وحدة فوق المحادثة (يختار يفتحه، ما يشتغل لحاله) + سطر في «حسابي». عربي بس للحين
   const INTRO_KEY = "fz-intro-never", INTRO_SRC = "/app/intro-ar-v5.mp4";   // يطلع كل ما يفتح التطبيق، إلى أن يختار «لا عاد تطلع لي»
   // تطلع البطاقة ٣ مرات بالكثير، وما ترجع أبد لو شاف الفيديو كامل أو اختار «لا عاد تطلع لي»

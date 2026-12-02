@@ -4793,6 +4793,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try { await api("/delete", { method: "POST", body: JSON.stringify({ confirm: true }) }); }
     catch (e) { toast(errText(e)); return; }
     try { localStorage.removeItem(KEY); } catch {}
+    // نص التأكيد يوعد الحذف «وفي هالجهاز نهائياً»، فموافقة الذكاء الاصطناعي تنشال معه.
+    try { localStorage.removeItem(AIOK_K); } catch {}
     S = { name: "", msgs: [], onb: false, hideInstall: false, brief: "07:00", token: newToken(), email: "", lang: S.lang }; save(); lastId = 0; reminders = [];
     try { google.accounts.id.disableAutoSelect(); } catch {}
     closeSheets(); renderChat(); go("chat"); showOnb(); toast(L("انحذف حسابك وكل بياناتك", "Your account and all your data were deleted"));
@@ -4924,6 +4926,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     for (const k of ["name", "av", "emName", "emPhone", "paid", "tier", "bday", "thread",
                      "medDone", "plans", "fast_slots", "gPending", "locOk"]) delete S[k];
     MEDS = { pending: [], log: [] };
+    // موافقة إرسال بياناتك لخدمات الذكاء الاصطناعي محفوظة على الجهاز لا في الحساب، فالخروج
+    // كان يخليها: على جهاز مشترك ما تطلع شاشة الموافقة للشخص اللي بعده، وبياناته تنرسل
+    // بموافقة واحد غيره. يمسّ شرط أبل 5.1.2(i).
+    try { localStorage.removeItem(AIOK_K); } catch {}
     save();
     renderChat(); renderMe(); toast(L("سجلت خروج", "Signed out"));
   };

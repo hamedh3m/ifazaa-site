@@ -74,7 +74,7 @@ body.kb .tabs,body.kb .demo-note{display:none}
 .tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:4px 4px max(10px, calc(var(--bot) * .55));border-top:1px solid var(--line);background:rgba(9,9,10,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
 .tab svg{width:24px;height:24px}
-.tab[hidden]{display:none}.tab[aria-current="page"]{color:var(--ink)}
+.tab[hidden]{display:none}#money-back:not([hidden]){display:flex}.tab[aria-current="page"]{color:var(--ink)}
 .tab[aria-current="page"] .tab-dot{background:var(--red2)}
 .tab-dot{width:4px;height:4px;border-radius:50%;background:transparent}
 
@@ -1283,6 +1283,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     </section>
 
     <!-- account -->
+    <section class="view" id="v-money" aria-label="مصاريفي">
+      <button type="button" class="linkish" id="money-back" hidden style="align-items:center;gap:6px;margin:4px 0 6px;color:var(--muted);text-decoration:none"><svg style="width:18px;height:18px"><use href="#i-back"/></svg><span id="money-back-t">رجوع</span></button>
+      <div id="money-body"></div>
+    </section>
+
     <section class="view" id="v-me" aria-label="حسابي">
       <div class="me-card"><button type="button" class="avatar" id="av" aria-label="صورتك وملفك الشخصي">ف</button><div class="me-who"><button type="button" class="me-nm" id="me-nm"><b id="me-name">ضيف</b><svg class="chev"><use href="#i-chev"/></svg></button><span id="me-plan">الباقة المجانية · 10 مواعيد وتذكيرات بالشهر</span><button type="button" class="me-fill" id="me-fill" hidden>أكمل ملفك الشخصي</button></div></div>
       <div class="lang-row"><span class="mi" style="background:var(--s2)">🌐</span><span class="lbl" id="lang-l">اللغة</span><div class="plat" role="group" aria-label="اللغة" ><button type="button" data-setlang="ar" lang="ar">عربي</button><button type="button" data-setlang="en" lang="en">English</button></div></div>
@@ -1300,7 +1305,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <button type="button" id="me-race"><span class="mi" style="background:rgba(201,184,154,.15);color:var(--sand);font-size:17px">🏁</span><span class="lbl" id="me-race-t">سباق الطاقم<br><small>العب مع ربعك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-care" id="me-care"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🚑</span><span class="lbl">الطوارئ<br><small id="care-small">أقرب المراكز الصحية وجهة اتصال الطوارئ (اختياري)</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-meds" id="me-meds" style="display:none"><span class="mi" style="background:rgba(37,211,102,.12);color:#6fe6a5;font-size:17px">💊</span><span class="lbl">سجل أدويتي<br><small>وش أخذت ومتى بالضبط</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button data-sheet="s-money" id="me-money" style="display:none"><span class="mi" style="background:rgba(62,207,142,.13);color:#3ecf8e;font-size:17px">💰</span><span class="lbl">مصاريفي<br><small>كم باقي لك اليوم، والتزاماتك الشهرية</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" id="me-money" style="display:none"><span class="mi" style="background:rgba(62,207,142,.13);color:#3ecf8e;font-size:17px">💰</span><span class="lbl">مصاريفي<br><small>كم باقي لك اليوم، والتزاماتك الشهرية</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="msec" id="ms-help">المساعدة</p>
       <div class="menu">
@@ -1321,7 +1326,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <nav class="tabs" aria-label="التنقل">
     <button class="tab" data-v="chat" aria-current="page"><svg><use href="#i-chat"/></svg>فزعة<i class="tab-dot"></i></button>
     <button class="tab" data-v="tasks"><svg><use href="#i-clock"/></svg><span id="tab-rm">تذكيراتي</span><i class="tab-dot"></i></button>
-    <button class="tab" data-money="1" id="tab-money" hidden><svg><use href="#i-wallet"/></svg><span id="tab-money-t">مصاريفي</span><i class="tab-dot"></i></button>
+    <button class="tab" data-v="money" id="tab-money" hidden><svg><use href="#i-wallet"/></svg><span id="tab-money-t">مصاريفي</span><i class="tab-dot"></i></button>
     <button class="tab" data-v="crew"><svg><use href="#i-radar"/></svg><span id="tab-crew">طاقم عملك</span><i class="tab-dot"></i></button>
     <button class="tab" data-v="me"><svg><use href="#i-user"/></svg>حسابي<i class="tab-dot"></i></button>
   </nav>
@@ -1407,10 +1412,6 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <div class="body" style="padding:0;display:flex"><iframe id="race-f" title="سباق الطاقم" style="flex:1;width:100%;border:0;min-height:70vh;background:#07070a" allow="clipboard-write"></iframe></div>
 </section>
 
-<section class="sheet" id="s-money" aria-label="مصاريفي">
-  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1>مصاريفي</h1><span style="width:42px"></span></header>
-  <div class="body"><div id="money-body"></div></div>
-</section>
 
 <section class="sheet" id="s-family" aria-label="فرد من العائلة">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1>فرد من العائلة</h1><span style="width:42px"></span></header>
@@ -1719,7 +1720,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   });
 
   // ---------- tabs ----------
-  const titles = EN ? { chat: "Fazaa", crew: "Your crew", today: "Your day", papers: "My documents", tasks: "Reminders", me: "Account" } : { chat: "فزعة", crew: "طاقم عملك", today: "يومك", papers: "مستنداتي", tasks: "تذكيراتي", me: "حسابي" };
+  const titles = EN ? { money: "My spending", chat: "Fazaa", crew: "Your crew", today: "Your day", papers: "My documents", tasks: "Reminders", me: "Account" } : { money: "مصاريفي", chat: "فزعة", crew: "طاقم عملك", today: "يومك", papers: "مستنداتي", tasks: "تذكيراتي", me: "حسابي" };
   // ---------- الضيف: المحادثة بس. باقي الميزات والشراء تحتاج دخول بقوقل أو أبل ----------
   const signedIn = () => !!S.email;
   // تطبيق الآيفون: الدخول اختياري (شرط أبل 5.1.1)، فالضيف يشترك ويستخدم كل الميزات. الموقع يبقى يطلب الدخول.
@@ -1751,7 +1752,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (v === "me") { renderMe(); loadLimits(); }
     if (v === "crew") { agBack(); loadAgents(); }
   };
-  $$(".tab").forEach(t => t.addEventListener("click", () => t.dataset.money ? openMoney() : go(t.dataset.v)));
+  $$(".tab").forEach(t => t.addEventListener("click", () => t.dataset.v === "money" ? openMoney() : go(t.dataset.v)));
   $("#today-btn").onclick = () => go($("#v-today").classList.contains("on") ? "chat" : "today");
 
   // ---------- sheets ----------
@@ -4554,12 +4555,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   setTimeout(checkSupport, 2000);
   function openMoney() {
-    if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 الحين تقدر تسجلها تذكير شهري", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; openSheet("s-money"); drawMoney(); loadMoney(); }
+    if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 الحين تقدر تسجلها تذكير شهري", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; go("money"); drawMoney(); loadMoney(); }
   let smsLinked = null;
-  async function checkSmsLinked() { try { const r = await api("/sms", { method: "POST", body: "{}" }); smsLinked = !!r.last_hit; } catch { smsLinked = false; } if ($("#s-money").classList.contains("on") && !moneyMode && !billEdit) drawMoney(); }
+  async function checkSmsLinked() { try { const r = await api("/sms", { method: "POST", body: "{}" }); smsLinked = !!r.last_hit; } catch { smsLinked = false; } if ($("#v-money").classList.contains("on") && !moneyMode && !billEdit) drawMoney(); }
   let moneyWhy = false;
   function drawMoneyIntro(why) {
-    const b = $("#money-body"); moneyWhy = !!why;
+    const b = $("#money-body"); moneyWhy = !!why; $("#money-back").hidden = !why;
     const ex = [["☕", L("قهوة 22 ريال · باقي لك اليوم 86", "Coffee 22 SAR · 86 left today")], ["🍔", L("صرفت على المطاعم هالأسبوع 340 ريال، أكثر من اللي قبله", "You spent 340 SAR on restaurants this week, more than last week")], ["🏠", L("الإيجار بعد يومين: 3,000 ريال", "Rent is due in two days: 3,000 SAR")], ["📊", L("تقرير الشهر: صرفت أقل من الشهر اللي فات بـ 8٪", "Month report: you spent 8% less than last month")]];
     const exH = ex.map(([i, t]) => `<div class="medl"><div class="mt"><b>${i} ${t}</b><small>${L("فزعة", "Fazaa")}</small></div></div>`).join("");
     b.innerHTML = why ? `<h2 class="h2">${L("وش يسوي لك؟", "What it does for you")}</h2>
@@ -4599,7 +4600,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     return [x.status === "soon" ? "soon" : "", (x.in_days === 1 ? L("بكرة", "Tomorrow") : L("بعد ", "In ") + nDays(x.in_days)) + " · " + d];
   }
   function drawMoney() {
-    const b = $("#money-body"); if (!b) return; moneyWhy = false;
+    const b = $("#money-body"); if (!b) return; moneyWhy = false; $("#money-back").hidden = !(billEdit || moneyMode);
     if (!MONEY) { b.innerHTML = `<p class="note" style="margin-top:30px;text-align:center">${L("لحظة…", "One moment…")}</p>`; return; }
     if (billEdit) return drawBillForm();
     if (moneyMode === "expense") return drawExpForm();
@@ -4616,7 +4617,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <small>${L("صرفت اليوم ", "Spent today ")}${SAR(d.spent_today)}<br>${d.payday ? L(`باقي ${AR(d.days_left)} يوم على راتبك`, `${d.days_left} days to payday`) : L("الباقي هالشهر ", "Left this month ") + SAR(Math.max(0, d.left_month))}${d.commit ? "<br>" + L("محجوز للالتزامات ", "Kept for commitments ") + SAR(d.commit) : ""}</small></div></div>
       ${fc && fc.days_done >= 3 && fc.avg_day > 0 ? `<div style="margin:2px 0 8px;padding:12px 14px;border-radius:18px;border:1px solid ${fc.reach ? "rgba(62,207,142,.35)" : "rgba(224,33,59,.4)"};background:${fc.reach ? "rgba(62,207,142,.08)" : "rgba(224,33,59,.1)"};font-size:14px;line-height:1.6">✨ ${fc.reach ? L(`على طريقة صرفك (${SAR(fc.avg_day)} باليوم) توصل ${d.payday ? "الراتب" : "آخر الشهر"} وباقي لك <b>${SAR(fc.left_at_payday)}</b>`, `At your pace (${SAR(fc.avg_day)} a day) you reach ${d.payday ? "payday" : "month end"} with <b>${SAR(fc.left_at_payday)}</b> left`) : L(`على طريقة صرفك (${SAR(fc.avg_day)} باليوم) تخلص فلوسك تقريباً <b>${fmtDate(new Date(fc.run_out + "T12:00"))}</b>، قبل ${d.payday ? "الراتب" : "آخر الشهر"}. خفّف شوي وتوصل.`, `At your pace (${SAR(fc.avg_day)} a day) your money runs out around <b>${fmtDate(new Date(fc.run_out + "T12:00"))}</b>, before ${d.payday ? "payday" : "month end"}. Ease off a bit and you'll make it.`)}</div>` : ""}
       <div class="mtiles"><div class="mtile"><small>${L("صرفت هالشهر", "Spent this month")}</small><b>${SAR(sp.total)}</b></div><div class="mtile" role="button" tabindex="0" id="mo-rep-t"><small>${L("تقرير الشهر", "Month report")}</small><b style="font-size:15px">${L("قارن بالشهر اللي فات ←", "Compare to last month →")}</b></div></div>`
-      : `<div class="mhero"><div class="mhring" style="--p:0"><div><small>${L("باقي لك اليوم", "Left today")}</small><b>؟</b></div></div><div class="mh-t"><b>${L("كم تبي تصرف بالشهر؟", "How much do you spend a month?")}</b><small>${L("حط ميزانيتك تحت (أو راتبك)، ونحسب لك كل يوم كم باقي لك بعد ما نحجز التزاماتك.", "Set your budget below (or your salary), and we'll show what's left each day after keeping your commitments aside.")}</small></div></div>
+      : `<div class="mhero" style="display:block"><b style="display:block;font-size:17px">✨ ${L("خلني أحسب لك كل يوم كم تقدر تصرف", "Let me work out what you can spend each day")}</b><small style="display:block;color:var(--muted);font-size:13px;line-height:1.6;margin:4px 0 12px">${L("قل لي راتبك ومتى ينزل، وأحجز التزاماتك، وأتوقع لك توصل للراتب ولا لا.", "Tell me your salary and when it lands. I'll keep your commitments aside and forecast whether you'll make it to payday.")}</small>
+        <div class="mbud"><label class="field" style="flex:1;margin:0"><input id="mo-sal" inputmode="decimal" placeholder="${L("راتبك، مثلاً 8000", "Salary, e.g. 8000")}"></label><label class="field" style="flex:none;width:104px;margin:0"><select id="mo-sal-d" aria-label="${L("يوم الراتب", "Payday")}"><option value="0">${L("أول الشهر", "1st")}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${i + 1 === 27 ? " selected" : ""}>${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("")}</select></label></div>
+        <button type="button" class="btn btn-primary" id="mo-sal-s" style="width:100%;margin-top:10px">${L("احسب لي", "Work it out")}</button>
+        <button type="button" class="linkish" id="mo-ask" style="display:block;margin:12px auto 0">🎙️ ${L("أو قلها لفزعة بالمحادثة", "Or just tell Fazaa in the chat")}</button></div>
       <div class="mtiles"><div class="mtile"><small>${L("صرفت هالشهر", "Spent this month")}</small><b>${SAR(sp.total)}</b></div><div class="mtile" role="button" tabindex="0" id="mo-rep-t"><small>${L("تقرير الشهر", "Month report")}</small><b style="font-size:15px">${L("قارن بالشهر اللي فات ←", "Compare to last month →")}</b></div></div>`;
     const sugg = (MONEY.suggest || []).length ? `<div class="msug"><b>🔁 ${L("لاحظت مبالغ تتكرر كل شهر", "Charges that repeat every month")}</b><p class="note" style="max-width:none;font-size:13px;margin:4px 0 6px">${L("أضيفها التزام عشان أحجزها وأذكرك قبلها؟", "Add them as commitments so I keep them aside and remind you?")}</p>
       ${MONEY.suggest.map((x, i) => `<div class="row"><span>${esc(x.title)} · ${SAR(x.amount)}</span><button type="button" data-sugg="${i}">${L("أضفها", "Add")}</button></div>`).join("")}</div>` : "";
@@ -4661,6 +4665,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       try { await moneyCall("/budget", { amount: Math.max(0, a), payday: +($("#mo-pday") || {}).value || 0 }); drawMoney(); toast(a ? L("انحفظت الميزانية ✅", "Budget saved ✅") : L("شلنا الميزانية", "Budget removed")); } catch (e) { toast(errText(e)); }
     };
     const ms = $("#mo-sms"); if (ms) ms.onclick = () => openSms();
+    const ss = $("#mo-sal-s"); if (ss) ss.onclick = async () => {
+      const a = parseFloat(String($("#mo-sal").value).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[,،\s]/g, "")) || 0;
+      if (!(a > 0)) { toast(L("اكتب راتبك", "Enter your salary")); $("#mo-sal").focus(); return; }
+      try { await moneyCall("/budget", { amount: a, payday: +$("#mo-sal-d").value || 0 }); drawMoney(); toast(L("تمام ✅ هذا حدك اليوم", "Done ✅ here's today's limit")); } catch (e) { toast(errText(e)); }
+    };
+    const ak = $("#mo-ask"); if (ak) ak.onclick = () => { go("chat"); const i = $("#inp"); i.value = L("راتبي  وينزل يوم ", "My salary is  and lands on the "); i.focus(); try { i.setSelectionRange(L(6, 13), L(6, 13)); } catch {} i.dispatchEvent(new Event("input")); };
     const mo = $("#mo-smsoff"); if (mo) mo.onclick = async () => {
       if (!(await ask(L("توقف ربط رسائل البنك؟", "Disconnect bank texts?"), L("رابطك الحالي يوقف، ومصاريفك اللي انسجلت تبقى. وتقدر تربطها من جديد متى ما بغيت.", "Your current link stops working, and the spending already logged stays. You can connect again any time."), L("أوقف", "Disconnect")))) return;
       try { await api("/sms", { method: "POST", body: JSON.stringify({ off: true }) }); smsLinked = false; S.moneySkip = 0; save(); drawMoney(); toast(L("وقفنا الربط", "Disconnected")); } catch (e) { toast(errText(e)); }
@@ -4680,10 +4690,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
   }
   let moneyCard = "", moneyAll = false, moneyRep = null;
-  $("#s-money [data-close]").addEventListener("click", e => {          // «رجوع» فوق: يرجع للصفحة اللي قبلها داخل مصاريفي، مو يقفلها كلها
-    if (moneyWhy) { e.stopImmediatePropagation(); drawMoneyIntro(false); }
-    else if (billEdit || moneyMode) { e.stopImmediatePropagation(); billEdit = null; moneyMode = ""; drawMoney(); }
-  }, true);
+  $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { billEdit = null; moneyMode = ""; drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
+  if (EN) $("#money-back-t").textContent = "Back";
   $("#me-race").onclick = () => { const f = $("#race-f"); if (!f.src) f.src = "/app/race/" + (EN ? "?lang=en" : ""); openSheet("s-race"); };
   if (EN) { $("#me-race-t").innerHTML = "Crew race<br><small>Play with your friends</small>"; $("#race-h").textContent = "Crew race"; }
   async function drawReport() {
@@ -4762,7 +4770,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       catch (e) { btn.disabled = false; toast(errText(e)); }
     };
   }
-  $("#me-money").addEventListener("click", () => { billEdit = null; moneyMode = ""; drawMoney(); loadMoney(); });
+  $("#me-money").addEventListener("click", () => openMoney());
   // ---------- ربط البرامج (قوقل، Notion، أوت لوك) ----------
   let conn = { available: [] };
   const PRIME_SVC = ["gmail"];      // قراءة Gmail: ميزة Prime

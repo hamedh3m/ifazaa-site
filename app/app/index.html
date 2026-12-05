@@ -4375,7 +4375,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     `<div class="tag">${L("توضيح", "Illustration")}</div></div>`;
   // دليل الربط: خطوة خطوة، كل خطوة لها مقطع متحرك قصير (ولو فيه تسجيل شاشة حقيقي في SMS_VID يطلع بداله)
   const SMS_VID = {};          // مثل: { "ios27-2": "/app/img/sms/ios27-2.mp4" } تسجيلات شاشة من آيفون حقيقي
-  let smsPlat = (/OS (\d+)_/.exec(navigator.userAgent) || [])[1] >= 27 ? "ios27" : "ios", smsI = 0, smsWaitFrom = "", smsPoll = 0;
+  let smsPlat = "ios27", smsI = 0, smsWaitFrom = "", smsPoll = 0;
   function smsGuide(p) {
     const ios = p !== "and", sc = (o) => shot({ ...o, app: o.app || (ios ? L("الاختصارات", "Shortcuts") : "Android"), dark: !ios });
     const add = [L("أضف اختصار فزعة", "Add the Fazaa shortcut"),
@@ -4497,7 +4497,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }
     smsUrl = r.url; $("#sms-prime").hidden = true; $("#sms-on").hidden = false;
     openSheet("s-sms"); loadSpend(); loadConn();
-    smsI = 0; smsWaitFrom = ""; smsSteps(/Android/i.test(navigator.userAgent) ? "and" : (/OS (\d+)_/.exec(navigator.userAgent) || [])[1] >= 27 ? "ios27" : "ios"); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
+    smsI = 0; smsWaitFrom = ""; smsSteps(/Android/i.test(navigator.userAgent) ? "and" : "ios27"); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
   }
   $("#sms-guide").onclick = async () => {
     if (!smsUrl) return;
@@ -4556,8 +4556,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 الحين تقدر تسجلها تذكير شهري", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; openSheet("s-money"); drawMoney(); loadMoney(); }
   let smsLinked = null;
   async function checkSmsLinked() { try { const r = await api("/sms", { method: "POST", body: "{}" }); smsLinked = !!r.last_hit; } catch { smsLinked = false; } if ($("#s-money").classList.contains("on") && !moneyMode && !billEdit) drawMoney(); }
+  let moneyWhy = false;
   function drawMoneyIntro(why) {
-    const b = $("#money-body");
+    const b = $("#money-body"); moneyWhy = !!why;
     const ex = [["☕", L("قهوة 22 ريال · باقي لك اليوم 86", "Coffee 22 SAR · 86 left today")], ["🍔", L("صرفت على المطاعم هالأسبوع 340 ريال، أكثر من اللي قبله", "You spent 340 SAR on restaurants this week, more than last week")], ["🏠", L("الإيجار بعد يومين: 3,000 ريال", "Rent is due in two days: 3,000 SAR")], ["📊", L("تقرير الشهر: صرفت أقل من الشهر اللي فات بـ 8٪", "Month report: you spent 8% less than last month")]];
     const exH = ex.map(([i, t]) => `<div class="medl"><div class="mt"><b>${i} ${t}</b><small>${L("فزعة", "Fazaa")}</small></div></div>`).join("");
     b.innerHTML = why ? `<h2 class="h2">${L("وش يسوي لك؟", "What it does for you")}</h2>
@@ -4597,7 +4598,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     return [x.status === "soon" ? "soon" : "", (x.in_days === 1 ? L("بكرة", "Tomorrow") : L("بعد ", "In ") + nDays(x.in_days)) + " · " + d];
   }
   function drawMoney() {
-    const b = $("#money-body"); if (!b) return;
+    const b = $("#money-body"); if (!b) return; moneyWhy = false;
     if (!MONEY) { b.innerHTML = `<p class="note" style="margin-top:30px;text-align:center">${L("لحظة…", "One moment…")}</p>`; return; }
     if (billEdit) return drawBillForm();
     if (moneyMode === "expense") return drawExpForm();
@@ -4677,6 +4678,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
   }
   let moneyCard = "", moneyAll = false, moneyRep = null;
+  $("#s-money [data-close]").addEventListener("click", e => {          // «رجوع» فوق: يرجع للصفحة اللي قبلها داخل مصاريفي، مو يقفلها كلها
+    if (moneyWhy) { e.stopImmediatePropagation(); drawMoneyIntro(false); }
+    else if (billEdit || moneyMode) { e.stopImmediatePropagation(); billEdit = null; moneyMode = ""; drawMoney(); }
+  }, true);
   $("#me-race").onclick = () => { const f = $("#race-f"); if (!f.src) f.src = "/app/race/" + (EN ? "?lang=en" : ""); openSheet("s-race"); };
   if (EN) { $("#me-race-t").innerHTML = "Crew race<br><small>Play with your friends</small>"; $("#race-h").textContent = "Crew race"; }
   async function drawReport() {

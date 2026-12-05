@@ -1388,21 +1388,20 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 </section>
 
 <section class="sheet" id="s-sms" aria-label="رسائل الجوال">
-  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1>رسائل الجوال</h1><span style="width:42px"></span></header>
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1>ربط رسائل البنك</h1><span style="width:42px"></span></header>
   <div class="body">
-    <h2 class="h2">خلّ فزعة يعرف رسائلك المهمة</h2>
-    <p class="sub">مصاريفك تنحسب لحالها، والفواتير والمواعيد تصير تذكيرات، وتقدر تسأل فزعة عن رسائلك.</p>
+    <p style="margin:2px 0 12px;display:flex;gap:8px;flex-wrap:wrap"><span class="mchip">⏱ <span id="sms-chip1">دقيقتين</span></span><span class="mchip">🔁 <span id="sms-chip2">مرة وحدة</span></span></p>
     <div class="gbox" id="sms-prime" hidden><b>هذي من ميزات برايم</b><p>اشترك في برايم عشان فزعة يتابع مصاريفك ومواعيدك وفواتيرك من رسائل جوالك.</p><button class="btn btn-red" type="button" id="sms-buy">اشترك في برايم</button></div>
     <div id="sms-on">
       <div id="sms-sum" hidden></div>
       <button type="button" id="sms-copy" hidden></button>
-      <p class="sec-t">خلّ جوالك يرسل الرسائل لفزعة</p>
-      <p class="note" style="max-width:none" id="sms-intro">يُجرى الربط مرة واحدة فقط، ويستغرق دقيقتين. اتبع الخطوات بالترتيب.</p>
-      <div class="lnkbox"><small id="sms-link-l">انسخ رابطك الخاص (ستحتاجه في الخطوة الأولى)</small><div><span id="sms-link" dir="ltr">…</span><button type="button" class="btn btn-primary" id="sms-copy-v">نسخ</button></div></div>
       <button type="button" id="sms-guide" hidden></button>
       <div class="plat" role="group" aria-label="نوع الجهاز" style="flex-wrap:wrap"><button type="button" data-smsplat="ios27">آيفون iOS 27</button><button type="button" data-smsplat="ios">iOS 26 وأقدم</button><button type="button" data-smsplat="and">أندرويد</button></div>
       <div id="sms-steps"></div>
+      <details style="margin-top:22px"><summary class="note" style="cursor:pointer;font-size:13px" id="sms-more">🔑 رابطك الخاص وخيارات الربط</summary>
+      <div class="lnkbox"><small id="sms-link-l">انسخ رابطك الخاص (ستحتاجه في الخطوة الأولى)</small><div><span id="sms-link" dir="ltr">…</span><button type="button" class="btn btn-primary" id="sms-copy-v">نسخ</button></div></div>
       <p class="note" style="font-size:13px">الرابط خاص فيك، لا ترسله لأحد. <button class="linkish" id="sms-reset" type="button">غيّر الرابط</button> · <button class="linkish" id="sms-off" type="button">أوقف رسائل الجوال</button></p>
+      </details>
     </div>
   </div>
 </section>
@@ -4229,7 +4228,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
   }
   $("#me-limits").addEventListener("click", () => drawUsage());
-  if (EN) [["#pf-h", "Your profile"], ["#pf-l-name", "Name"], ["#pf-gm", "Male"], ["#pf-gf", "Female"], ["#lim-h", "Your plan"], ["#lang-l", "Language"], ["#tab-money-t", "My spending"], ["#pf-acc-t", "Account"], ["#lim-mdef-a", "A message: anything you send Fazaa. Its replies don't count."], ["#lim-mdef-e", " Limits are shared with your family member."],["#pf-l-e", "Email (optional)"], ["#pf-save", "Save"], ["#pf-edit", "✏️ Edit"], ["#pf-rm", "Remove photo"], ["#me-fill", "Complete your profile"],
+  if (EN) [["#pf-h", "Your profile"], ["#pf-l-name", "Name"], ["#pf-gm", "Male"], ["#pf-gf", "Female"], ["#lim-h", "Your plan"], ["#lang-l", "Language"], ["#sms-chip1", "2 minutes"], ["#sms-chip2", "Once"], ["#sms-more", "🔑 Your private link and options"], ["#tab-money-t", "My spending"], ["#pf-acc-t", "Account"], ["#lim-mdef-a", "A message: anything you send Fazaa. Its replies don't count."], ["#lim-mdef-e", " Limits are shared with your family member."],["#pf-l-e", "Email (optional)"], ["#pf-save", "Save"], ["#pf-edit", "✏️ Edit"], ["#pf-rm", "Remove photo"], ["#me-fill", "Complete your profile"],
     ["#pf-note", "Every field is optional. Fazaa calls you by your name, and addresses you correctly if you choose your gender. Your phone, birth date and email are only for you, never shared, and are deleted with your account."]].forEach(([q, t]) => { $(q).textContent = t; });
   if (EN) { $("#pf-l-g").textContent = "Gender (optional)"; $("#pf-l-ph").textContent = "Phone number (optional)"; $("#pf-l-b").textContent = "Date of birth (optional)"; $("#pf-phone").placeholder = "+9665xxxxxxxx"; $("#av").setAttribute("aria-label", "Your photo and profile"); $("#pf-av").setAttribute("aria-label", "Change photo"); }
   ["#pf-name", "#pf-phone", "#pf-email"].forEach(q => $(q).addEventListener("input", () => $(q).closest(".field").classList.remove("bad")));
@@ -4387,20 +4386,20 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
        sc({ title: L("الصق رابطك من تطبيق فزعة", "Paste your link from the Fazaa app"), rows: [[L("لصق", "Paste"), ""], [L("إضافة", "Add"), ""]], hi: 1 })], "open"];
     const S = {
       ios27: [
-        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر أدناه، وسيُنسخ رابطك تلقائياً وتُفتح صفحة الاختصار. اضغط <b>إضافة اختصار</b>. وإذا طُلب منك الرابط، فاضغط مطولاً داخل الحقل واختر <b>لصق</b>، ثم <b>إضافة</b>.", "Tap the button below. It copies your link and opens the shortcut page. Tap <b>Add Shortcut</b>. If it asks for a link: long-press the box → <b>Paste</b> → <b>Add</b>."),
+        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر تحت، وبعدها <b>إضافة اختصار</b>.", "Tap the button below, then <b>Add Shortcut</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
            sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إضافة اختصار", "Add Shortcut"), ""]], hi: 0 })], "open"],
-        [L("افتح اختصار «فزعة رسائل»", "Open the “Fazaa Messages” shortcut"), L("اضغط <b>فتح تطبيق الاختصارات</b> أدناه، ثم اضغط مطولاً على اختصار <b>فزعة رسائل</b> واختر <b>تعديل</b>.", "Tap <b>Open Shortcuts</b> below, then long-press the <b>Fazaa Messages</b> shortcut and choose <b>Edit</b>."),
+        [L("افتح اختصار «فزعة رسائل»", "Open the “Fazaa Messages” shortcut"), L("اضغط مطوّل على <b>فزعة رسائل</b> ← <b>تعديل</b>.", "Long-press <b>Fazaa Messages</b> → <b>Edit</b>."),
           [sc({ title: L("كل الاختصارات", "All Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: 0 }), sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("تعديل", "Edit"), ""]], hi: 0 })], "shortcuts"],
-        [L("أضف «رسالة» من التحكم التلقائي", "Add “Message” from Automation"), L("وأنت داخل اختصار «فزعة رسائل»، اضغط على <b>علامة البحث 🔍</b> في الأسفل، واختر <b>التحكم التلقائي</b>. بعدها انزل لقسم «التواصل» واختر <b>رسالة</b>.", "While inside the “Fazaa Messages” shortcut, tap the <b>search icon 🔍</b> at the bottom and choose <b>Automation</b>. Then scroll to “Communication” and pick <b>Message</b>."),
+        [L("أضف «رسالة» من التحكم التلقائي", "Add “Message” from Automation"), L("🔍 تحت ← <b>التحكم التلقائي</b> ← <b>رسالة</b>.", "🔍 at the bottom → <b>Automation</b> → <b>Message</b>."),
           [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("بريد إلكتروني", "Email"), ""], [L("رسالة", "Message"), ""]], hi: 1 })]],
-        [L("غيّر «المرسل» إلى «رسالة»", "Change “Sender” to “Message”"), L("في السطر الأزرق اضغط على أول كلمة <b>المرسل</b>، واختر <b>رسالة</b>. يصير السطر: <b>رسالة تحتوي على نص</b>.", "In the blue line tap the first word <b>Sender</b> and choose <b>Message</b>. The line becomes: <b>Message contains Text</b>."),
+        [L("غيّر «المرسل» إلى «رسالة»", "Change “Sender” to “Message”"), L("اضغط <b>المرسل</b> وغيّرها إلى <b>رسالة</b>.", "Tap <b>Sender</b> and switch it to <b>Message</b>."),
           [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("المرسل", "Sender"), "✓"], [L("رسالة", "Message"), ""]], hi: 1 })]],
-        [L("اكتب حرف الألف «ا»", "Type the letter “a”"), L("اضغط على كلمة <b>نص</b>، واكتب <b>حرف الألف (ا)</b> فقط، حرف واحد بدون أي شي ثاني، ثم اضغط ✓.", "Tap the word <b>Text</b>, type just the letter <b>a</b>, nothing else, then tap ✓."),
+        [L("اكتب حرف الألف «ا»", "Type the letter “a”"), L("اضغط <b>نص</b> واكتب حرف الألف <b>ا</b> بس.", "Tap <b>Text</b> and type just <b>a</b>."),
           [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("رسالة تحتوي على", "Message contains"), L("ا", "a")]], hi: 0 })]],
-        [L("خله يشتغل بدون سؤال", "Let it run without asking"), L("اضغط <b>السهم الأزرق ⟩</b> اللي جنب كلمة «يلي» في أعلى الشرط، يطلع لك تحته مفتاحين: خلّ <b>التحكم التلقائي</b> شغال، وطفّ <b>التأكيد قبل التشغيل</b>. بعدها اضغط <b>تم</b>. اكتمل الربط.", "Tap the <b>blue arrow ⟩</b> next to the first line of the trigger. Two switches appear under it: keep <b>Automation</b> on and turn off <b>Ask Before Running</b>. Then tap <b>Done</b>. That's it."),
+        [L("خله يشتغل بدون سؤال", "Let it run without asking"), L("السهم ⟩ جنب الشرط ← طفّ <b>التأكيد قبل التشغيل</b> ← <b>تم</b>.", "Arrow ⟩ by the trigger → turn off <b>Ask Before Running</b> → <b>Done</b>."),
           [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("التحكم التلقائي", "Automation"), "✓"], [L("التأكيد قبل التشغيل", "Ask Before Running"), "✕"]], hi: 1 })]],
-        [L("رسائل البنك بالإنجليزي", "Bank texts in Arabic"), L("إذا كان بنكك يرسل رسائله بالإنجليزية، فكرّر الخطوات 3 إلى 6 مع كتابة الحرف <b>a</b> بدلاً من <b>ا</b>. وإن كانت رسائله بالعربية، فاضغط «تم».", "If your bank texts in Arabic, repeat steps 3 to 6 with <b>ا</b> instead of <b>a</b>. Otherwise tap “Done”."),
+        [L("رسائل البنك بالإنجليزي", "Bank texts in Arabic"), L("بنكك يرسل بالإنجليزي؟ كرّر 3 إلى 6 بحرف <b>a</b>.", "Bank texts in Arabic? Repeat 3 to 6 with <b>ا</b>."),
           [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “a”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “ا”"), "✓"]], hi: 1 })]]],
       ios: [
         [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر أدناه، وسيُنسخ رابطك تلقائياً وتُفتح صفحة الاختصار. اضغط <b>إضافة اختصار</b> (Add Shortcut). وإذا طُلب منك الرابط، فاضغط مطولاً داخل الحقل واختر <b>لصق</b>، ثم <b>إضافة</b>.", "Tap the red button below. It copies your link and opens the shortcut page. Tap <b>Add Shortcut</b>. If it asks for a link: long-press the box → <b>Paste</b> → <b>Add</b>."),
@@ -4564,13 +4563,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const ex = [["☕", L("قهوة 22 ريال · باقي لك اليوم 86", "Coffee 22 SAR · 86 left today")], ["🍔", L("صرفت على المطاعم هالأسبوع 340 ريال، أكثر من اللي قبله", "You spent 340 SAR on restaurants this week, more than last week")], ["🏠", L("الإيجار بعد يومين: 3,000 ريال", "Rent is due in two days: 3,000 SAR")], ["📊", L("تقرير الشهر: صرفت أقل من الشهر اللي فات بـ 8٪", "Month report: you spent 8% less than last month")]];
     const exH = ex.map(([i, t]) => `<div class="medl"><div class="mt"><b>${i} ${t}</b><small>${L("فزعة", "Fazaa")}</small></div></div>`).join("");
     b.innerHTML = why ? `<h2 class="h2">${L("وش يسوي لك؟", "What it does for you")}</h2>
-      <p class="sub">${L("كل ما توصلك رسالة من البنك، فزعة يسجّل المبلغ والمحل والفئة لحاله، ويقول لك كم باقي لك اليوم. بدون ما تكتب شي.", "Every time your bank texts you, Fazaa logs the amount, the merchant and the category on its own, and tells you what's left for today. You don't type anything.")}</p>
+      <p class="sub">${L("كل شراء ينسجل لحاله، بدون ما تكتب شي.", "Every purchase logs itself. You type nothing.")}</p>
       <p class="sec-t" style="margin-top:18px">${L("أمثلة توصلك", "Examples of what you'll get")}</p>${exH}
-      <div class="gbox" style="margin-top:20px"><b>🔒 ${L("ليه تحتاج تربط الاختصار؟", "Why the shortcut?")}</b><p>${L("أبل ما تسمح لأي تطبيق يقرا رسائلك بنفسه. فالاختصار هو اللي يرسل رسائل الجوال لفزعة، وفزعة ياخذ منها المبلغ والمحل بس. رموز التحقق تنرمى فوراً، وباقي الرسائل تنحذف بعد يوم ونص بالكثير، وما يشوفها أي إنسان.", "Apple doesn't let any app read your texts by itself. The shortcut sends your texts to Fazaa, and Fazaa only takes the amount and merchant. Verification codes are thrown away instantly, other texts are deleted within a day and a half, and no person ever sees them.")}</p></div>
+      <div class="gbox" style="margin-top:20px"><b>🔒 ${L("ليه تحتاج تربط الاختصار؟", "Why the shortcut?")}</b><p>${L("أبل ما تسمح لأي تطبيق يقرا رسائلك بنفسه، فالاختصار هو اللي يوصّلها لفزعة.", "Apple doesn't let any app read your texts itself, so the shortcut passes them to Fazaa.")}</p></div>
       <button type="button" class="btn btn-red" id="mi-setup" style="width:100%;margin-top:16px">${L("اربطها الحين (دقيقتين)", "Set it up now (2 minutes)")}</button>
       <button type="button" class="btn btn-ghost" id="mi-back" style="width:100%;margin-top:10px">${L("رجوع", "Back")}</button>`
     : `<h2 class="h2">${L("خلّ فزعة يسجّل مصاريفك لحاله", "Let Fazaa log your spending for you")}</h2>
-      <p class="sub">${L("اربط رسائل البنك مرة وحدة، وبعدها كل شراء ينسجل هنا لحاله.", "Link your bank texts once, and every purchase gets logged here on its own.")}</p>
+      <p class="sub">${L("اربطها مرة، وكل شراء ينسجل لحاله.", "Link once, and every purchase logs itself.")}</p>
       <div class="menu" style="margin-top:18px">
         <button type="button" id="mi-setup"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">📩</span><span class="lbl">${L("طريقة الربط", "How to set it up")}<br><small>${L("خطوة خطوة، دقيقتين بس", "Step by step, two minutes")}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" id="mi-why"><span class="mi" style="background:rgba(62,207,142,.13);color:#3ecf8e;font-size:17px">💡</span><span class="lbl">${L("وش يسوي لك؟ أمثلة", "What it does, with examples")}<br><small>${L("وليه تحتاج تربط الاختصار", "And why it needs the shortcut")}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>

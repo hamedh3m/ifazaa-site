@@ -1399,7 +1399,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="note" style="max-width:none" id="sms-intro">يُجرى الربط مرة واحدة فقط، ويستغرق دقيقتين. اتبع الخطوات بالترتيب.</p>
       <div class="lnkbox"><small id="sms-link-l">انسخ رابطك الخاص (ستحتاجه في الخطوة الأولى)</small><div><span id="sms-link" dir="ltr">…</span><button type="button" class="btn btn-primary" id="sms-copy-v">نسخ</button></div></div>
       <button type="button" id="sms-guide" hidden></button>
-      <div class="plat" role="group" aria-label="نوع الجهاز" style="flex-wrap:wrap"><button type="button" data-smsplat="ios">آيفون</button><button type="button" data-smsplat="and">أندرويد</button></div>
+      <div class="plat" role="group" aria-label="نوع الجهاز" style="flex-wrap:wrap"><button type="button" data-smsplat="ios27">آيفون iOS 27</button><button type="button" data-smsplat="ios">iOS 26 وأقدم</button><button type="button" data-smsplat="and">أندرويد</button></div>
       <div id="sms-steps"></div>
       <p class="note" style="font-size:13px">الرابط خاص فيك، لا ترسله لأحد. <button class="linkish" id="sms-reset" type="button">غيّر الرابط</button> · <button class="linkish" id="sms-off" type="button">أوقف رسائل الجوال</button></p>
     </div>
@@ -4375,7 +4375,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     `<div class="tag">${L("توضيح", "Illustration")}</div></div>`;
   // دليل الربط: خطوة خطوة، كل خطوة لها مقطع متحرك قصير (ولو فيه تسجيل شاشة حقيقي في SMS_VID يطلع بداله)
   const SMS_VID = {};          // مثل: { "ios27-2": "/app/img/sms/ios27-2.mp4" } تسجيلات شاشة من آيفون حقيقي
-  let smsPlat = "ios", smsI = 0, smsWaitFrom = "", smsPoll = 0;
+  let smsPlat = (/OS (\d+)_/.exec(navigator.userAgent) || [])[1] >= 27 ? "ios27" : "ios", smsI = 0, smsWaitFrom = "", smsPoll = 0;
   function smsGuide(p) {
     const ios = p !== "and", sc = (o) => shot({ ...o, app: o.app || (ios ? L("الاختصارات", "Shortcuts") : "Android"), dark: !ios });
     const add = [L("أضف اختصار فزعة", "Add the Fazaa shortcut"),
@@ -4384,6 +4384,22 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
        sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إضافة اختصار", "Add Shortcut"), ""]], hi: 0 }),
        sc({ title: L("الصق رابطك من تطبيق فزعة", "Paste your link from the Fazaa app"), rows: [[L("لصق", "Paste"), ""], [L("إضافة", "Add"), ""]], hi: 1 })], "open"];
     const S = {
+      ios27: [
+        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر أدناه، وسيُنسخ رابطك تلقائياً وتُفتح صفحة الاختصار. اضغط <b>إضافة اختصار</b>. وإذا طُلب منك الرابط، فاضغط مطولاً داخل الحقل واختر <b>لصق</b>، ثم <b>إضافة</b>.", "Tap the button below. It copies your link and opens the shortcut page. Tap <b>Add Shortcut</b>. If it asks for a link: long-press the box → <b>Paste</b> → <b>Add</b>."),
+          [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
+           sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إضافة اختصار", "Add Shortcut"), ""]], hi: 0 })], "open"],
+        [L("افتح اختصار «فزعة رسائل»", "Open the “Fazaa Messages” shortcut"), L("اضغط <b>فتح تطبيق الاختصارات</b> أدناه، ثم اضغط مطولاً على اختصار <b>فزعة رسائل</b> واختر <b>تعديل</b>.", "Tap <b>Open Shortcuts</b> below, then long-press the <b>Fazaa Messages</b> shortcut and choose <b>Edit</b>."),
+          [sc({ title: L("كل الاختصارات", "All Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: 0 }), sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("تعديل", "Edit"), ""]], hi: 0 })], "shortcuts"],
+        [L("أضف «رسالة» من التحكم التلقائي", "Add “Message” from Automation"), L("من شريط البحث في الأسفل اضغط <b>التحكم التلقائي</b>، ثم اختر <b>رسالة</b> (تحت «التواصل»).", "In the search bar at the bottom tap <b>Automation</b>, then pick <b>Message</b> (under “Communication”)."),
+          [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("بريد إلكتروني", "Email"), ""], [L("رسالة", "Message"), ""]], hi: 1 })]],
+        [L("غيّر «المرسل» إلى «رسالة»", "Change “Sender” to “Message”"), L("في السطر الأزرق اضغط على أول كلمة <b>المرسل</b>، واختر <b>رسالة</b>. يصير السطر: <b>رسالة تحتوي على نص</b>.", "In the blue line tap the first word <b>Sender</b> and choose <b>Message</b>. The line becomes: <b>Message contains Text</b>."),
+          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("المرسل", "Sender"), "✓"], [L("رسالة", "Message"), ""]], hi: 1 })]],
+        [L("اكتب حرف الألف «ا»", "Type the letter “a”"), L("اضغط على كلمة <b>نص</b>، واكتب <b>حرف الألف (ا)</b> فقط، حرف واحد بدون أي شي ثاني، ثم اضغط ✓.", "Tap the word <b>Text</b>, type just the letter <b>a</b>, nothing else, then tap ✓."),
+          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("رسالة تحتوي على", "Message contains"), L("ا", "a")]], hi: 0 })]],
+        [L("خله يشتغل بدون سؤال", "Let it run without asking"), L("اضغط زر <b>ⓘ</b> في الأسفل، وتأكد إن <b>التحكم التلقائي</b> شغال، وطفّ <b>التأكيد قبل التشغيل</b>. بعدها اضغط <b>تم</b>. اكتمل الربط.", "Tap <b>ⓘ</b> at the bottom, make sure <b>Automation</b> is on and turn off <b>Ask Before Running</b>. Then tap <b>Done</b>. That's it."),
+          [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("التحكم التلقائي", "Automation"), "✓"], [L("التأكيد قبل التشغيل", "Ask Before Running"), "✕"]], hi: 1 })]],
+        [L("رسائل البنك بالإنجليزي", "Bank texts in Arabic"), L("إذا كان بنكك يرسل رسائله بالإنجليزية، فكرّر الخطوات 3 إلى 6 مع كتابة الحرف <b>a</b> بدلاً من <b>ا</b>. وإن كانت رسائله بالعربية، فاضغط «تم».", "If your bank texts in Arabic, repeat steps 3 to 6 with <b>ا</b> instead of <b>a</b>. Otherwise tap “Done”."),
+          [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “a”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “ا”"), "✓"]], hi: 1 })]]],
       ios: [
         [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر أدناه، وسيُنسخ رابطك تلقائياً وتُفتح صفحة الاختصار. اضغط <b>إضافة اختصار</b> (Add Shortcut). وإذا طُلب منك الرابط، فاضغط مطولاً داخل الحقل واختر <b>لصق</b>، ثم <b>إضافة</b>.", "Tap the red button below. It copies your link and opens the shortcut page. Tap <b>Add Shortcut</b>. If it asks for a link: long-press the box → <b>Paste</b> → <b>Add</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),

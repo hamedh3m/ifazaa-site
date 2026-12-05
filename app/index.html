@@ -4583,7 +4583,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const cards = sp.cards || [];
     const recAll = (sp.recent || []).filter(r => (r.kind === "expense" || r.kind === "refund") && (!moneyCard || r.card === moneyCard));
     const rec = (cards.length > 1 ? `<div class="mseg" style="margin:10px 0 2px">${[["", L("كل البطاقات", "All cards")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c}">${t}</button>`).join("")}</div>` : "")
-      + recAll.slice(0, moneyAll ? 60 : 6).map(r => `<div class="medl"><div class="mt"><b>${esc(r.merchant || catName(r.category || "أخرى"))}</b><small>${esc(catName(r.category || "أخرى"))} · ${fmtDate(new Date(r.at))} ${fmtT(r.at)}${r.card ? `<span class="mcard">••${esc(r.card)}</span>` : ""}</small></div><span class="st${r.kind === "refund" ? " ok" : ""}">${r.kind === "refund" ? "+" : ""}${SAR(r.amount)}</span></div>`).join("")
+      + recAll.slice(0, moneyAll ? 60 : 6).map(r => `<div class="medl" data-sdel="${r.id}" role="button" tabindex="0" aria-label="${L("حذف", "Delete")} ${esc(r.merchant || catName(r.category || "أخرى"))}"><div class="mt"><b>${esc(r.merchant || catName(r.category || "أخرى"))}</b><small>${esc(catName(r.category || "أخرى"))} · ${fmtDate(new Date(r.at))} ${fmtT(r.at)}${r.card ? `<span class="mcard">••${esc(r.card)}</span>` : ""}</small></div><span class="st${r.kind === "refund" ? " ok" : ""}">${r.kind === "refund" ? "+" : ""}${SAR(r.amount)}</span></div>`).join("")
       + (recAll.length > 6 && !moneyAll ? `<button type="button" class="linkish" id="mo-all" style="display:block;margin:8px auto 0">${L(`عرض كل العمليات (${AR(recAll.length)})`, `Show all (${recAll.length})`)}</button>` : "");
     b.innerHTML = `<h2 class="h2">${L("مصاريفك بمكان واحد", "Your spending in one place")}</h2>
       <p class="sub">${L("التزاماتك اللي تتكرر كل شهر، ومصاريفك، وكم تقدر تصرف اليوم. وأذكّرك قبل كل استحقاق.", "Your monthly commitments, your spending, and how much you can spend today. I'll remind you before each due date.")}</p>
@@ -4615,6 +4615,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#mo-sms").onclick = () => openSms();
     $$("#money-body [data-mcard]").forEach(x => x.onclick = () => { moneyCard = x.dataset.mcard; drawMoney(); });
     const al = $("#mo-all"); if (al) al.onclick = () => { moneyAll = true; drawMoney(); };
+    $$("#money-body [data-sdel]").forEach(x => x.onclick = async () => {
+      const r = (MONEY.spending.recent || []).find(i => i.id === +x.dataset.sdel); if (!r) return;
+      if (!(await ask(L("تحذف هالمصروف؟", "Delete this expense?"), `${r.merchant || catName(r.category || "أخرى")} · ${SAR(r.amount)}. ${L("ينشال من مصاريف الشهر.", "It'll be removed from this month's spending.")}`, L("احذف", "Delete")))) return;
+      try { await moneyCall(`/expense/${r.id}/delete`); drawMoney(); toast(L("انحذف", "Deleted")); } catch (e) { toast(errText(e)); }
+    });
     const rp = $("#mo-rep-t"); if (rp) rp.onclick = () => { moneyMode = "report"; drawMoney(); };
     const pb = $("#mo-perbuy"); if (pb) pb.onchange = async () => { try { await moneyCall("/money/prefs", { per_buy: pb.checked }); toast(pb.checked ? L("بنبهك بعد كل شراء ✅", "You'll get a note after every purchase ✅") : L("وقفنا تنبيه كل شراء", "Purchase notes are off")); } catch (e) { pb.checked = !pb.checked; toast(errText(e)); } };
     $$("#money-body [data-sugg]").forEach(x => x.onclick = async () => {

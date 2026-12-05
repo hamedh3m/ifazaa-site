@@ -4634,21 +4634,23 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const rec = (cards.length > 1 ? `<div class="mseg" style="margin:10px 0 2px">${[["", L("كل البطاقات", "All cards")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c}">${t}</button>`).join("")}</div>` : "")
       + recAll.slice(0, moneyAll ? 60 : 6).map(r => `<div class="medl" data-sdel="${r.id}" role="button" tabindex="0" aria-label="${L("حذف", "Delete")} ${esc(r.merchant || catName(r.category || "أخرى"))}"><div class="mt"><b>${esc(r.merchant || catName(r.category || "أخرى"))}</b><small>${esc(catName(r.category || "أخرى"))} · ${fmtDate(new Date(r.at))} ${fmtT(r.at)}${r.card ? `<span class="mcard">••${esc(r.card)}</span>` : ""}</small></div><span class="st${r.kind === "refund" ? " ok" : ""}">${r.kind === "refund" ? "+" : ""}${SAR(r.amount)}</span></div>`).join("")
       + (recAll.length > 6 && !moneyAll ? `<button type="button" class="linkish" id="mo-all" style="display:block;margin:8px auto 0">${L(`عرض كل العمليات (${AR(recAll.length)})`, `Show all (${recAll.length})`)}</button>` : "");
-    b.innerHTML = `<h2 class="h2">${L("مصاريفك بمكان واحد", "Your spending in one place")}</h2>
-      <p class="sub">${L("التزاماتك اللي تتكرر كل شهر، ومصاريفك، وكم تقدر تصرف اليوم. وأذكّرك قبل كل استحقاق.", "Your monthly commitments, your spending, and how much you can spend today. I'll remind you before each due date.")}</p>
-      ${tiles}${sum}${sugg}
-      <p class="sec-t" style="margin-top:22px">${L("التزاماتك الشهرية", "Monthly commitments")}</p>
-      ${rows || `<p class="note" style="max-width:none">${L("الإيجار، الأقساط، الاشتراكات، الفواتير… سجلها مرة وحدة وأذكّرك فيها كل شهر.", "Rent, installments, subscriptions, bills… add them once and I'll remind you every month.")}</p>`}
-      <button type="button" class="btn btn-ghost" id="mo-add" style="width:100%;margin-top:10px">+ ${L("أضف التزام", "Add a commitment")}</button>
+    const bankSeen = (sp.recent || []).some(r => r.bank && r.bank !== "app");
+    const wait = smsLinked && !bankSeen ? `<div style="margin:6px 0 4px;padding:14px 16px;border-radius:20px;background:rgba(224,33,59,.12);border:1px solid rgba(224,33,59,.4)"><b style="display:block;color:#ff6b7e;font-size:15px">📩 ${L("بانتظار أول رسالة من أحد البنوك", "Waiting for the first text from your bank")}</b><small style="display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px">${L("الربط جاهز. أول ما توصلك رسالة شراء من البنك، نبدأ نحسب مصاريفك لحالها. ونحتاج نشوف طريقة صرفك لمدة شهر عشان تطلع لك الأرقام دقيقة، إلا لو سجلت مصاريفك بيدك.", "You're connected. As soon as your bank texts you about a purchase, we start tracking your spending on our own. We need to see a month of your spending for accurate numbers, unless you add your expenses by hand.")}</small></div>` : "";
+    b.innerHTML = `${wait}${tiles}${sum}
       <p class="sec-t" style="margin-top:22px">${L("مصاريف هالشهر", "This month's spending")}</p>
       ${catH ? `<div class="mcats">${catH}</div>` : `<p class="note" style="max-width:none">${L("لسا ما فيه مصاريف هالشهر. سجلها هنا، أو قل لفزعة «صرفت 40 ريال قهوة».", "No spending yet this month. Add it here, or tell Fazaa “I spent 40 SAR on coffee”.")}</p>`}
       ${rec}
       <button type="button" class="btn btn-ghost" id="mo-exp" style="width:100%;margin-top:10px">+ ${L("أضف مصروف", "Add an expense")}</button>
-      <p class="sec-t" style="margin-top:22px">${L("ميزانية الشهر (اختياري)", "Monthly budget (optional)")}</p>
+      <p class="sec-t" style="margin-top:22px">${L("التزاماتك الشهرية", "Monthly commitments")}</p>
+      ${rows || `<p class="note" style="max-width:none">${L("الإيجار، الأقساط، الاشتراكات، الفواتير… سجلها مرة وحدة وأذكّرك فيها كل شهر.", "Rent, installments, subscriptions, bills… add them once and I'll remind you every month.")}</p>`}
+      <button type="button" class="btn btn-ghost" id="mo-add" style="width:100%;margin-top:10px">+ ${L("أضف التزام", "Add a commitment")}</button>
+      ${sugg}
+      <p class="sec-t" style="margin-top:28px">${L("الإعدادات", "Settings")}</p>
+      <p class="sec-t" style="margin-top:10px;font-size:13px">${L("ميزانية الشهر (اختياري)", "Monthly budget (optional)")}</p>
       <div class="mbud"><label class="field" style="flex:1;margin:0"><input id="mo-bud" inputmode="decimal" placeholder="${L("مثلاً 6000", "e.g. 6000")}" value="${MONEY.budget ? Math.round(MONEY.budget) : ""}"></label><button type="button" class="btn btn-primary" id="mo-bud-s">${L("احفظ", "Save")}</button></div>
       <p class="note" style="max-width:none;font-size:13px">${L("نقسم الباقي منها على أيام الشهر الباقية، ويطلع لك «حد اليوم». لو تعديته أنبهك.", "We split what's left over the remaining days, giving you “today's limit”. I'll tell you if you go over it.")}</p>
       <label class="chk" style="margin-top:16px"><input type="checkbox" id="mo-perbuy"${MONEY.per_buy !== false ? " checked" : ""}><span>${L("نبهني بعد كل شراء", "Notify me after every purchase")}<br><small class="note">${L("مثل: «قهوة 22 ريال · باقي لك اليوم 86» (من رسائل البنك)", "e.g. “Coffee 22 SAR · 86 left today” (from bank texts)")}</small></span></label>
-      <div class="gbox" style="margin-top:22px"><b>📩 ${L("خلّ رسائل البنك تسجل مصاريفك لحالها", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة وحدة من تطبيق الاختصارات بدقيقتين، وبعدها كل شراء توصلك رسالته ينسجل هنا.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms">${L("وريني الطريقة", "Show me how")}</button></div>`;
+      ${smsLinked ? `<button type="button" class="linkish" id="mo-smsoff" style="display:block;margin:22px auto 0;color:var(--muted)">${L("إيقاف ربط رسائل البنك", "Disconnect bank texts")}</button>` : `<div class="gbox" style="margin-top:22px"><b>📩 ${L("خلّ رسائل البنك تسجل مصاريفك لحالها", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة وحدة من تطبيق الاختصارات بدقيقتين، وبعدها كل شراء توصلك رسالته ينسجل هنا.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms">${L("وريني الطريقة", "Show me how")}</button></div>`}`;
     $$("#money-body [data-bill]").forEach(x => x.onclick = () => { billEdit = MONEY.bills.items.find(i => i.id === +x.dataset.bill) || null; drawMoney(); });
     $$("#money-body [data-bpay]").forEach(x => x.onclick = async () => {
       const on = x.getAttribute("aria-pressed") !== "true"; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on);
@@ -4661,7 +4663,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const a = parseFloat(String($("#mo-bud").value).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[,،\s]/g, "")) || 0;
       try { await moneyCall("/budget", { amount: Math.max(0, a) }); drawMoney(); toast(a ? L("انحفظت الميزانية ✅", "Budget saved ✅") : L("شلنا الميزانية", "Budget removed")); } catch (e) { toast(errText(e)); }
     };
-    $("#mo-sms").onclick = () => openSms();
+    const ms = $("#mo-sms"); if (ms) ms.onclick = () => openSms();
+    const mo = $("#mo-smsoff"); if (mo) mo.onclick = async () => {
+      if (!(await ask(L("توقف ربط رسائل البنك؟", "Disconnect bank texts?"), L("رابطك الحالي يوقف، ومصاريفك اللي انسجلت تبقى. وتقدر تربطها من جديد متى ما بغيت.", "Your current link stops working, and the spending already logged stays. You can connect again any time."), L("أوقف", "Disconnect")))) return;
+      try { await api("/sms", { method: "POST", body: JSON.stringify({ off: true }) }); smsLinked = false; S.moneySkip = 0; save(); drawMoney(); toast(L("وقفنا الربط", "Disconnected")); } catch (e) { toast(errText(e)); }
+    };
     $$("#money-body [data-mcard]").forEach(x => x.onclick = () => { moneyCard = x.dataset.mcard; drawMoney(); });
     const al = $("#mo-all"); if (al) al.onclick = () => { moneyAll = true; drawMoney(); };
     $$("#money-body [data-sdel]").forEach(x => x.onclick = async () => {

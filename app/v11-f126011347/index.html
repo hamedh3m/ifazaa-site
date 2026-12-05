@@ -1297,6 +1297,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="menu">
         <button data-sheet="s-connect"><span class="mi" style="background:rgba(42,171,238,.15);color:#5cc3f5"><svg><use href="#i-plug"/></svg></span><span class="lbl">ربط التطبيقات<br><small>تقويم الجوال وتطبيقاتك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-sites" id="me-sites"><span class="mi" style="background:rgba(92,195,245,.14);color:#5cc3f5"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.4 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.4-3.8-8.5s1.2-6 3.8-8.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="lbl" id="sites-lbl">مواقعي<br><small id="sites-small">المواقع اللي صممها لك فزعة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" id="me-race"><span class="mi" style="background:rgba(201,184,154,.15);color:var(--sand);font-size:17px">🏁</span><span class="lbl" id="me-race-t">سباق الطاقم<br><small>العب مع ربعك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-care" id="me-care"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🚑</span><span class="lbl">الطوارئ<br><small id="care-small">أقرب المراكز الصحية وجهة اتصال الطوارئ (اختياري)</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-meds" id="me-meds" style="display:none"><span class="mi" style="background:rgba(37,211,102,.12);color:#6fe6a5;font-size:17px">💊</span><span class="lbl">سجل أدويتي<br><small>وش أخذت ومتى بالضبط</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-money" id="me-money" style="display:none"><span class="mi" style="background:rgba(62,207,142,.13);color:#3ecf8e;font-size:17px">💰</span><span class="lbl">مصاريفي<br><small>كم باقي لك اليوم، والتزاماتك الشهرية</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -1405,6 +1406,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="note" style="font-size:13px">الرابط خاص فيك، لا ترسله لأحد. <button class="linkish" id="sms-reset" type="button">غيّر الرابط</button> · <button class="linkish" id="sms-off" type="button">أوقف رسائل الجوال</button></p>
     </div>
   </div>
+</section>
+
+<section class="sheet" id="s-race" aria-label="سباق الطاقم">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="race-h">سباق الطاقم</h1><span style="width:42px"></span></header>
+  <div class="body" style="padding:0;display:flex"><iframe id="race-f" title="سباق الطاقم" style="flex:1;width:100%;border:0;min-height:70vh;background:#07070a" allow="clipboard-write"></iframe></div>
 </section>
 
 <section class="sheet" id="s-money" aria-label="مصاريفي">
@@ -4498,7 +4504,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }
     smsUrl = r.url; $("#sms-prime").hidden = true; $("#sms-on").hidden = false;
     openSheet("s-sms"); loadSpend(); loadConn();
-    smsI = 0; smsWaitFrom = ""; smsSteps(/Android/i.test(navigator.userAgent) ? "and" : "ios"); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
+    smsI = 0; smsWaitFrom = ""; smsSteps(/Android/i.test(navigator.userAgent) ? "and" : (/OS (\d+)_/.exec(navigator.userAgent) || [])[1] >= 27 ? "ios27" : "ios"); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
   }
   $("#sms-guide").onclick = async () => {
     if (!smsUrl) return;
@@ -4555,7 +4561,32 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   setTimeout(checkSupport, 2000);
   function openMoney() {
     if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 الحين تقدر تسجلها تذكير شهري", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; openSheet("s-money"); drawMoney(); loadMoney(); }
+  let smsLinked = null;
+  async function checkSmsLinked() { try { const r = await api("/sms", { method: "POST", body: "{}" }); smsLinked = !!r.last_hit; } catch { smsLinked = false; } if ($("#s-money").classList.contains("on") && !moneyMode && !billEdit) drawMoney(); }
+  function drawMoneyIntro(why) {
+    const b = $("#money-body");
+    const ex = [["☕", L("قهوة 22 ريال · باقي لك اليوم 86", "Coffee 22 SAR · 86 left today")], ["🍔", L("صرفت على المطاعم هالأسبوع 340 ريال، أكثر من اللي قبله", "You spent 340 SAR on restaurants this week, more than last week")], ["🏠", L("الإيجار بعد يومين: 3,000 ريال", "Rent is due in two days: 3,000 SAR")], ["📊", L("تقرير الشهر: صرفت أقل من الشهر اللي فات بـ 8٪", "Month report: you spent 8% less than last month")]];
+    const exH = ex.map(([i, t]) => `<div class="medl"><div class="mt"><b>${i} ${t}</b><small>${L("فزعة", "Fazaa")}</small></div></div>`).join("");
+    b.innerHTML = why ? `<h2 class="h2">${L("وش يسوي لك؟", "What it does for you")}</h2>
+      <p class="sub">${L("كل ما توصلك رسالة من البنك، فزعة يسجّل المبلغ والمحل والفئة لحاله، ويقول لك كم باقي لك اليوم. بدون ما تكتب شي.", "Every time your bank texts you, Fazaa logs the amount, the merchant and the category on its own, and tells you what's left for today. You don't type anything.")}</p>
+      <p class="sec-t" style="margin-top:18px">${L("أمثلة توصلك", "Examples of what you'll get")}</p>${exH}
+      <div class="gbox" style="margin-top:20px"><b>🔒 ${L("ليه تحتاج تربط الاختصار؟", "Why the shortcut?")}</b><p>${L("أبل ما تسمح لأي تطبيق يقرا رسائلك بنفسه. فالاختصار هو اللي يرسل رسائل الجوال لفزعة، وفزعة ياخذ منها المبلغ والمحل بس. رموز التحقق تنرمى فوراً، وباقي الرسائل تنحذف بعد يوم ونص بالكثير، وما يشوفها أي إنسان.", "Apple doesn't let any app read your texts by itself. The shortcut sends your texts to Fazaa, and Fazaa only takes the amount and merchant. Verification codes are thrown away instantly, other texts are deleted within a day and a half, and no person ever sees them.")}</p></div>
+      <button type="button" class="btn btn-red" id="mi-setup" style="width:100%;margin-top:16px">${L("اربطها الحين (دقيقتين)", "Set it up now (2 minutes)")}</button>
+      <button type="button" class="btn btn-ghost" id="mi-back" style="width:100%;margin-top:10px">${L("رجوع", "Back")}</button>`
+    : `<h2 class="h2">${L("خلّ فزعة يسجّل مصاريفك لحاله", "Let Fazaa log your spending for you")}</h2>
+      <p class="sub">${L("اربط رسائل البنك مرة وحدة، وبعدها كل شراء ينسجل هنا لحاله.", "Link your bank texts once, and every purchase gets logged here on its own.")}</p>
+      <div class="menu" style="margin-top:18px">
+        <button type="button" id="mi-setup"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">📩</span><span class="lbl">${L("طريقة الربط", "How to set it up")}<br><small>${L("خطوة خطوة، دقيقتين بس", "Step by step, two minutes")}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" id="mi-why"><span class="mi" style="background:rgba(62,207,142,.13);color:#3ecf8e;font-size:17px">💡</span><span class="lbl">${L("وش يسوي لك؟ أمثلة", "What it does, with examples")}<br><small>${L("وليه تحتاج تربط الاختصار", "And why it needs the shortcut")}</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+      </div>
+      <button type="button" class="linkish" id="mi-skip" style="display:block;margin:18px auto 0">${L("أسجّل مصاريفي بيدي", "I'll log my spending by hand")}</button>`;
+    const st = $("#mi-setup"); if (st) st.onclick = () => openSms();
+    const w = $("#mi-why"); if (w) w.onclick = () => drawMoneyIntro(true);
+    const bk = $("#mi-back"); if (bk) bk.onclick = () => drawMoneyIntro(false);
+    const sk = $("#mi-skip"); if (sk) sk.onclick = () => { S.moneySkip = 1; save(); drawMoney(); };
+  }
   async function loadMoney() {
+    if (smsLinked === null) checkSmsLinked();
     try { MONEY = await api("/money"); }
     catch (e) { if (!MONEY) $("#money-body").innerHTML = `<p class="note" style="margin-top:30px;text-align:center">${esc(errText(e))}</p>`; return; }
     drawMoney();
@@ -4578,6 +4609,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (billEdit) return drawBillForm();
     if (moneyMode === "expense") return drawExpForm();
     if (moneyMode === "report") return drawReport();
+    if (smsLinked === false && !S.moneySkip) return drawMoneyIntro(false);
     const v = MONEY.bills, sp = MONEY.spending, d = sp.daily, mon = MONS[+v.month.slice(5) - 1];
     const check = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const sum = v.items.length ? `<div class="msum"><div class="mring" style="--p:${v.total ? v.paid / v.total : 0}"><b>${AR(v.items.filter(x => x.status === "paid").length)}/${AR(v.items.length)}</b></div>
@@ -4646,6 +4678,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
   }
   let moneyCard = "", moneyAll = false, moneyRep = null;
+  $("#me-race").onclick = () => { const f = $("#race-f"); if (!f.src) f.src = "/app/race/" + (EN ? "?lang=en" : ""); openSheet("s-race"); };
+  if (EN) { $("#me-race-t").innerHTML = "Crew race<br><small>Play with your friends</small>"; $("#race-h").textContent = "Crew race"; }
   async function drawReport() {
     const b = $("#money-body");
     b.innerHTML = `<h2 class="h2">${L("تقرير الشهر", "Month report")}</h2><p class="note" style="margin-top:20px;text-align:center">${L("لحظة…", "One moment…")}</p>`;

@@ -1141,6 +1141,12 @@ html.i18n-wait body{visibility:hidden}
 @keyframes spl-in{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes spl-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#splash svg,#splash .by,#splash.out svg{animation:none}#splash.out{animation:spl-hide .3s forwards}}
+/* الجمل ما تنكسر بشكل سيئ: لا كلمة وحدها في سطر، والعناوين متوازنة */
+h1,h2,h3,h4,.h2,.pw-h{text-wrap:balance}
+p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
+.onb p.note{max-width:none}
+.h2{font-size:clamp(22px,6.6vw,28px)}
+.hcard h4{font-size:clamp(16.5px,4.7vw,19px)}
 </style>
 </head>
 <body>

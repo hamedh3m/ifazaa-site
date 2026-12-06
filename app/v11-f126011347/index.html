@@ -4537,6 +4537,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // ---------- فلوسي: الالتزامات الشهرية والمصاريف وميزانية الشهر ----------
   let MONEY = null, billEdit = null, moneyMode = "";
+  const BDEF = { rent: L("الإيجار", "Rent"), card: L("سداد البطاقة", "Credit card") };
+  const BPH = { rent: L("مثلاً: إيجار البيت", "e.g. Home rent"), loan: L("مثلاً: قسط السيارة أو تابي", "e.g. Car loan or Tabby"), card: L("مثلاً: بطاقة الراجحي", "e.g. Visa card"), sub: L("مثلاً: نتفلكس أو شاهد", "e.g. Netflix or Shahid"), bill: L("مثلاً: الكهرباء أو الجوال", "e.g. Electricity or phone"), other: L("مثلاً: قسط المدرسة", "e.g. School fees") };
   const BK = { rent: ["🏠", L("إيجار", "Rent")], loan: ["🚗", L("قسط", "Installment")], card: ["💳", L("سداد بطاقة", "Card payment")], sub: ["📺", L("اشتراك", "Subscription")], bill: ["💡", L("فاتورة", "Bill")], other: ["📌", L("غيرها", "Other")] };
   const BILL_TPL = [["rent", L("الإيجار", "Rent")], ["loan", L("قسط السيارة", "Car installment")], ["loan", L("تابي أو تمارا", "Tabby or Tamara")], ["card", L("سداد البطاقة", "Credit card")], ["bill", L("الكهرباء", "Electricity")], ["bill", L("فاتورة الجوال", "Phone bill")], ["sub", L("نتفلكس أو شاهد", "Netflix or Shahid")]];
   const CATS = ["مطاعم", "بقالة", "بنزين", "تسوق", "فواتير", "صحة", "سفر", "ترفيه", "تحويلات", "أخرى"];
@@ -4735,16 +4737,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       return `<option value="${v}"${(x.first || "") === v ? " selected" : ""}>${MONS[d.getMonth()]} ${AR(d.getFullYear())}</option>`; }).join("");
     const rem = [[0, L("يومه فقط", "On the day only")], [1, L("قبله بيوم", "1 day before")], [2, L("قبله بيومين", "2 days before")], [3, L("قبله بـ3 أيام", "3 days before")], [7, L("قبله بأسبوع", "A week before")]];
     b.innerHTML = `<h2 class="h2">${isNew ? L("التزام جديد", "New commitment") : L("عدّل الالتزام", "Edit commitment")}</h2>
-      ${isNew ? `<div class="mseg" style="margin-top:10px">${BILL_TPL.map(([k, t], i) => `<button type="button" data-btpl="${i}">${BK[k][0]} ${t}</button>`).join("")}</div>` : ""}
-      <label class="field" style="margin-top:14px"><span>${L("ما هو؟", "What is it?")}</span><input id="bf-t" maxlength="60" value="${esc(x.title)}" placeholder="${L("مثلاً: قسط السيارة", "e.g. Car installment")}"></label>
+      <p class="sec-t" style="margin-top:10px">${L("نوعه", "Type")}</p>
+      <div class="mseg">${Object.entries(BK).map(([k, v]) => `<button type="button" data-bk="${k}" aria-pressed="${x.kind === k}">${v[0]} ${v[1]}</button>`).join("")}</div>
+      <label class="field" style="margin-top:14px"><span>${L("ما اسمه؟", "What's it called?")}</span><input id="bf-t" maxlength="60" value="${esc(x.title)}" placeholder="${BPH[x.kind] || BPH.other}"></label>
       <p class="sec-t">${L("كل كم يتكرر؟", "How often?")}</p>
       <div class="mseg">${[[1, L("شهري", "Monthly")], [2, L("كل شهرين", "2 months")], [3, L("كل 3 أشهر", "3 months")], [6, L("كل 6 أشهر", "6 months")], [12, L("سنوي", "Yearly")]].map(([n, t]) => `<button type="button" data-ev="${n}" aria-pressed="${(+x.every || 1) === n}">${t}</button>`).join("")}</div>
       <label class="field" style="margin-top:14px"><span>${ev > 1 ? L("المبلغ كل مرة (ريال)", "Amount each time (SAR)") : L("المبلغ كل شهر (ريال)", "Amount each month (SAR)")}</span><input id="bf-a" inputmode="decimal" value="${x.amount || ""}" placeholder="${ev > 1 ? "15000" : "1500"}"></label>
       ${ev > 1 ? `<label class="field"><span>${L("متى موعده القادم؟", "When is it next due?")}</span><select id="bf-f">${mons}</select></label>` : ""}
       <label class="field"><span>${ev > 1 ? L("في أي يوم من الشهر؟", "On which day of the month?") : L("يستحق كل شهر", "Due every month on")}</span><select id="bf-d">${days}</select></label>
       ${ev > 1 && +x.amount > 0 ? `<p class="note" style="max-width:none;font-size:13px;margin-top:0">💡 ${L(`يعني ${SAR(Math.round(numOf(x.amount) / ev))} كل شهر. سأحسبها لك في «حد اليوم» حتى يكون المبلغ جاهزاً، وأذكّرك قبل موعده بشهر.`, `That's ${SAR(Math.round(numOf(x.amount) / ev))} a month. I'll count it in today's limit so the money is ready, and remind you a month before.`)}</p>` : ""}
-      <p class="sec-t">${L("نوعه", "Type")}</p>
-      <div class="mseg">${Object.entries(BK).map(([k, v]) => `<button type="button" data-bk="${k}" aria-pressed="${x.kind === k}">${v[0]} ${v[1]}</button>`).join("")}</div>
       <label class="field" id="bf-mw" style="margin-top:14px"${x.kind === "loan" ? "" : " hidden"}><span>${ev > 1 ? L("كم دفعة متبقية؟ (اختياري، وبعدها ينتهي تلقائياً)", "How many payments left? (optional, then it ends by itself)") : L("كم شهراً متبقياً؟ (اختياري، وبعدها ينتهي تلقائياً)", "How many months left? (optional, then it ends by itself)")}</span><input id="bf-m" inputmode="numeric" value="${x.months || ""}" placeholder="${L("مثلاً 4", "e.g. 4")}"></label>
       <label class="field" style="margin-top:14px"><span>${L("متى أذكّرك؟", "When should I remind you?")}</span><select id="bf-r">${rem.map(([n, t]) => `<option value="${n}"${+x.remind === n ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       <p class="note" style="max-width:none;font-size:13px">${L("يصلك التذكير الساعة 10 صباحاً، ولو علّمته مدفوعاً لن يصلك. لا تكتب أرقام حسابات أو بطاقات.", "Reminders arrive at 10 AM, and stop once you mark it paid. Don't enter account or card numbers.")}</p>
@@ -4754,8 +4755,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const keep = () => { x.title = $("#bf-t").value; x.amount = $("#bf-a").value; x.day = +$("#bf-d").value; x.remind = +$("#bf-r").value; x.months = $("#bf-m").value; if ($("#bf-f")) x.first = $("#bf-f").value; };
     $$("#money-body [data-ev]").forEach(t => t.onclick = () => { keep(); x.every = +t.dataset.ev; drawBillForm(); });
     $("#bf-a").addEventListener("change", () => { if ((+x.every || 1) > 1) { keep(); drawBillForm(); } });
-    $$("#money-body [data-btpl]").forEach(t => t.onclick = () => { keep(); const [k, n] = BILL_TPL[+t.dataset.btpl]; x.kind = k; x.title = n; if (k === "rent" && (+x.every || 1) === 1) x.every = 12; drawBillForm(); $("#bf-a").focus(); });
-    $$("#money-body [data-bk]").forEach(t => t.onclick = () => { keep(); x.kind = t.dataset.bk; drawBillForm(); });
+    $$("#money-body [data-bk]").forEach(t => t.onclick = () => { keep(); const k = t.dataset.bk, auto = !x.title.trim() || Object.values(BDEF).includes(x.title.trim());
+      x.kind = k; if (auto) x.title = BDEF[k] || ""; if (isNew && k === "rent" && (+x.every || 1) === 1) x.every = 12; drawBillForm(); const f = $(auto && BDEF[k] ? "#bf-a" : "#bf-t"); f && f.focus(); });
     $("#bf-cancel").onclick = () => { billEdit = null; drawMoney(); };
     $("#bf-save").onclick = async () => {
       keep();

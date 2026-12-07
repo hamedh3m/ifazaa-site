@@ -1395,6 +1395,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <div class="body">
     <h2 class="h2">مواعيد فزعة في تقويم جوالك</h2>
     <p class="sub">اضغط الزر، وإذا سألك جوالك «اشتراك؟» وافق. بعدها يظهر أي موعد تسجله في فزعة في تقويمك تلقائياً.</p>
+    <div id="pcal-box" hidden></div>
     <div id="cal-main" style="margin-top:20px"></div>
     <button class="g-more" id="cal-more-t" type="button">تستخدم تقويماً آخر؟</button>
     <div id="cal-more" hidden></div>
@@ -4084,7 +4085,47 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const { name, url } = splitPlace(note); if (!name && !url) return "";
     return `<small class="rm-place">${name ? PIN + " " + esc(name) : ""}${url ? `<a class="rm-map" href="${esc(url)}" target="_blank" rel="noopener">${PIN} ${L("افتح الموقع", "Open map")}</a>` : ""}</small>`;
   }
+  // ---------- تقويم الجوال بالاتجاهين (التطبيق بس) ----------
+  // مواعيد الجوال تدخل فزعة، ومواعيد فزعة تنكتب في تقويم «فزعة» بالجوال، واللي ينحذف من مكان ينحذف من الثاني
+  var pcalBusy = false, pcalLast = 0, pcalTimer = 0;
+  function pcalSoon() { if (!S.pcal) return; clearTimeout(pcalTimer); pcalTimer = setTimeout(() => pcalSync(false), 4000); }
+  async function pcalSync(force) {
+    const P = NP.FazaaCalendar; if (!P || !S.pcal || pcalBusy || !S.token) return;
+    if (!force && Date.now() - pcalLast < 20000) return;
+    pcalBusy = true;
+    try {
+      const st = await P.status(); if (!st.granted) { drawPcal(); return; }
+      const from = Date.now() - 86400e3, to = Date.now() + 60 * 86400e3;
+      const r = await P.read({ from, to });
+      const present = new Set(r.present || []);
+      const gone = r.hasCalendar ? (S.pcalPrev || []).filter(x => x.t >= from && x.t < to && !present.has(x.id)).map(x => x.id) : [];
+      const out = await api("/phonecal/sync", { method: "POST", body: JSON.stringify({ from: new Date(from).toISOString(), to: new Date(to).toISOString(), phone: r.phone || [], gone }) });
+      await P.write({ from, to, events: out.fazaa || [] });
+      S.pcalPrev = (out.fazaa || []).map(e => ({ id: e.id, t: Date.parse(e.start) })); S.pcalAt = Date.now(); save();
+      pcalLast = Date.now();
+    } catch (e) { console.log("pcal", e && e.message); }
+    finally { pcalBusy = false; drawPcal(); }
+  }
+  function drawPcal() {
+    const box = $("#pcal-box"), P = NP.FazaaCalendar; if (!box) return;
+    box.hidden = !P; if (!P) return;
+    const at = S.pcalAt ? fmtT(new Date(S.pcalAt).toISOString()) : "";
+    box.innerHTML = S.pcal
+      ? `<div class="gbox"><b>✅ ${L("مربوط بالاتجاهين", "Two-way sync is on")}</b><p>${L("مواعيد جوالك تظهر في فزعة، ومواعيد فزعة في تقويم «فزعة» بجوالك. وما تحذفه من مكان يُحذف من الآخر.", "Your phone's appointments show in Fazaa, and Fazaa's appear in a «Fazaa» calendar on your phone. Delete in one place and it's gone from the other.")}${at ? " " + L("آخر مزامنة", "Last sync") + " " + at : ""}</p>
+         <div class="row2"><button type="button" class="btn btn-ghost" id="pcal-now">🔄 ${L("زامن الآن", "Sync now")}</button><button type="button" class="btn btn-ghost" id="pcal-off" style="color:#ff6b7e">${L("أوقف الربط", "Turn off")}</button></div>
+         <p class="note" style="max-width:none">${L("لو كنت مشتركاً في رابط تقويم فزعة تحت، احذف الاشتراك من إعدادات التقويم حتى لا تتكرر المواعيد.", "If you subscribed to the Fazaa calendar link below, remove that subscription so appointments don't show twice.")}</p></div>`
+      : `<div class="gbox"><b>🔄 ${L("اربط تقويم جوالك بالاتجاهين", "Two-way sync with your phone calendar")}</b><p>${L("مواعيد جوالك تدخل فزعة فيعرفها ويرد عنها، ومواعيد فزعة تُكتب في تقويم اسمه «فزعة» بجوالك. وما تحذفه من مكان يُحذف من الآخر.", "Your phone's appointments come into Fazaa so it knows them, and Fazaa's are written to a «Fazaa» calendar on your phone. Delete in one place and it's gone from the other.")}</p>
+         <button type="button" class="btn btn-red" id="pcal-on">${L("اربط بالاتجاهين", "Turn on two-way sync")}</button></div>`;
+    const on = $("#pcal-on"), off = $("#pcal-off"), now = $("#pcal-now");
+    if (on) on.onclick = async () => { try { const r = await P.request(); if (!r.granted) { toast(L("اسمح لفزعة بالتقويم من إعدادات جوالك", "Allow calendar access for Fazaa in your phone settings")); return; }
+      S.pcal = true; S.pcalPrev = []; save(); drawPcal(); await pcalSync(true); toast(L("تم ✅ التقويم مربوط بالاتجاهين", "Done ✅ two-way calendar sync is on")); } catch { toast(L("لم أستطع الربط، حاول مرة ثانية", "Couldn't turn it on, try again")); } };
+    if (now) now.onclick = () => pcalSync(true);
+    if (off) off.onclick = () => { S.pcal = false; save(); drawPcal(); toast(L("أُوقف الربط. تقويم «فزعة» يبقى في جوالك وتقدر تحذفه من إعدادات التقويم.", "Sync is off. The «Fazaa» calendar stays on your phone; you can remove it in calendar settings.")); };
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pcalSync(false); });
+  setTimeout(() => { drawPcal(); pcalSync(false); }, 2500);
   function drawTasks() {
+    pcalSoon();
     const now = Date.now(), up = reminders.filter(x => Date.parse(x.at) > now - 3600e3).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
     // المواعيد والتذكيرات تحت «الجاي عندك»، والمستندات في قسمها «مستنداتك المحفوظة»
     const rows = [];

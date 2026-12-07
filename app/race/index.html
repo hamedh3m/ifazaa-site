@@ -124,7 +124,7 @@ html[dir=ltr] .pp{direction:ltr}
 .lv b{color:#ffc933;font-weight:800}
 .lob .av{position:relative}.lob .av .cr{position:absolute;top:-9px;inset-inline-end:-6px;font-size:13px}
 .pp .homes{display:flex;gap:3px;margin-top:4px}.pp .homes i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12)}.pp .homes i.in{background:var(--pc);box-shadow:0 0 8px var(--pc)}
-.pp .bubble{position:absolute;top:-20px;inset-inline-start:26px;font-size:32px;animation:pop2 1.8s var(--spring) forwards;pointer-events:none;z-index:3}
+.pp .bubble{position:absolute;top:-20px;inset-inline-start:26px;font-size:32px;animation:pop2 3s var(--spring) forwards;pointer-events:none;z-index:6}
 @keyframes pop2{0%{transform:scale(0) translateY(10px)}15%{transform:scale(1.25)}25%{transform:scale(1)}80%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-26px)}}
 .dbox{width:52px;height:52px;perspective:300px;flex:none;visibility:hidden}
 .pp.on .dbox{visibility:visible}
@@ -168,7 +168,7 @@ html[dir=ltr] .pp{direction:ltr}
 .tray .emo{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .tray .emo button{height:44px;border-radius:12px;font-size:24px;transition:transform .15s var(--spring)}
 .tray button:active{transform:scale(1.2)}
-.stk-big{position:absolute;left:50%;top:50%;width:44%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;animation:stkIn 2.4s var(--spring) forwards}
+.stk-big{position:absolute;left:50%;top:50%;width:44%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;animation:stkIn 3.5s var(--spring) forwards}.pp.talk{box-shadow:0 0 0 2px #ffc933,0 0 18px rgba(255,201,51,.5)}
 .stk-big svg{width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
 .stk-big span{background:rgba(0,0,0,.65);padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
 @keyframes stkIn{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}14%{transform:translate(-50%,-50%) scale(1.12) rotate(4deg);opacity:1}24%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.9)}}
@@ -525,7 +525,7 @@ function fxLoop() {
 function shake() { const b = $("boardw"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
 let sayT = 0;
 function say(arr) { const s = $("say"); s.textContent = Array.isArray(arr) ? pick(arr) : arr; s.style.opacity = 1; clearTimeout(sayT); sayT = setTimeout(() => s.style.opacity = 0, 2200); }
-function bubble(pi, r) { const el = document.querySelector(`.pp[data-pi="${pi}"]`); if (!el) return; const b = document.createElement("span"); b.className = "bubble"; b.textContent = r; el.appendChild(b); SFX.pop(); setTimeout(() => b.remove(), 1900); }
+function bubble(pi, r) { const el = document.querySelector(`.pp[data-pi="${pi}"]`); if (!el) return; const b = document.createElement("span"); b.className = "bubble"; b.textContent = r; el.appendChild(b); SFX.pop(); setTimeout(() => b.remove(), 3100); }
 // ---------- ستيكرات وجمل جاهزة وإيموجي (بدون كتابة حرة) ----------
 function face(kind) {
   const hue = kind === "angry" ? ["#ff5a4e", "#b3121f"] : kind === "cry" ? ["#6fb1ff", "#2f64c9"] : kind === "cool" ? ["#ffd24d", "#e08a00"] : kind === "party" ? ["#ff7ab6", "#d4246f"] : kind === "shock" ? ["#b18cff", "#6b3fd6"] : ["#ffd24d", "#f08c00"];
@@ -558,14 +558,15 @@ function react(pi, r) {
     const k = r.slice(2); if (!STICKERS.includes(k)) return;
     document.querySelectorAll(".stk-big").forEach(x => x.remove());
     const d = document.createElement("div"); d.className = "stk-big"; d.innerHTML = face(k) + `<span style="box-shadow:inset 0 0 0 2px ${SK.col[G.players[pi].c]}">${G.players[pi].name}</span>`;
-    $("boardw").appendChild(d); SFX[SND[k]](); buzz(15); setTimeout(() => d.remove(), 2500); return;
+    $("boardw").appendChild(d); SFX[SND[k]](); buzz(15); setTimeout(() => d.remove(), 3600); return;
   }
   if (!el) return;
   if (r.startsWith("p:")) {
     const k = r.slice(2); if (!PHRASES.includes(k)) return;
-    el.querySelectorAll(".line").forEach(x => x.remove());
-    const b = document.createElement("span"); b.className = "line" + (el.closest("#row-a") ? " dn" : ""); b.textContent = t().phr[k]; el.appendChild(b);
-    (k === "gg" ? SFX.clap : SFX.pop)(); setTimeout(() => b.remove(), 2700); return;
+    // الجمل تطلع فوق في سطر الإعلانات باسم اللي كتبها (كانت تطلع تحت لوحة الخصم وتختفي ورا الطاولة)
+    const s = $("say"); s.textContent = `${G.players[pi].name}: ${t().phr[k]}`; s.style.opacity = 1; clearTimeout(sayT); sayT = setTimeout(() => s.style.opacity = 0, 4500);
+    el.classList.add("talk"); setTimeout(() => el.classList.remove("talk"), 4500);
+    (k === "gg" ? SFX.clap : SFX.pop)(); return;
   }
   if (REACTS.includes(r)) bubble(pi, r);
 }
@@ -791,18 +792,23 @@ function notFound() {
   $("x-keep").onclick = startFind;
 }
 function friendSheet() {
-  let n = 2;
+  let mode = "2";
   const draw = () => {
-    sheet(`<h3>${t().friend}</h3><p>${t().players}</p><div class="seg2"><button class="opt ${n === 2 ? "on" : ""}" data-n="2"><span class="dots"><i style="background:${SK.col[0]}"></i><i style="background:${SK.col[2]}"></i></span>${t().two}</button><button class="opt ${n === 4 ? "on" : ""}" data-n="4"><span class="dots">${SK.col.map(c => `<i style="background:${c}"></i>`).join("")}</span>${t().four}</button></div><button class="go red" id="x-create">${t().create}</button>`);
+    const ar = lang === "ar", dots = cs => `<span class="dots">${cs.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
+    const opts = [["2", dots([SK.col[0], SK.col[2]]), ar ? "أنا وصديق" : "Me and a friend", ar ? "واحد ضد واحد" : "One on one"],
+                  ["4", dots(SK.col), ar ? "4 أصدقاء" : "4 friends", ar ? "كلكم حقيقيين" : "All real people"],
+                  ["4b", dots([SK.col[0], SK.col[2], "#5b5b66", "#5b5b66"]), ar ? "أنا وصديقي ضد فزعة" : "Me and a friend vs Fazaa", ar ? "تبدأ أول ما يدخل صديقك" : "Starts as soon as your friend joins"]];
+    sheet(`<h3>${t().friend}</h3><p>${t().players}</p><div class="seg2" style="flex-direction:column">${opts.map(([k, d, a, b]) => `<button class="opt ${mode === k ? "on" : ""}" data-n="${k}" style="width:100%;display:flex;align-items:center;gap:10px;justify-content:flex-start">${d}<span style="text-align:start"><b style="display:block">${a}</b><small style="opacity:.7;font-weight:600">${b}</small></span></button>`).join("")}</div><button class="go red" id="x-create">${t().create}</button>`);
     $("panel").onclick = async e => {
-      const o = e.target.closest(".opt"); if (o) { n = +o.dataset.n; SFX.tap(); return draw(); }
-      if (e.target.id === "x-create") { try { const r = await online.post("/friend", {n}); online.enter(r.room); } catch (err) { hideSheet(); toast(t().offline); } }
+      const o = e.target.closest(".opt"); if (o) { mode = o.dataset.n; SFX.tap(); return draw(); }
+      if (e.target.id === "x-create") { try { const r = await online.post("/friend", {n: mode === "2" ? 2 : 4, bots: mode === "4b"}); online.enter(r.room); } catch (err) { hideSheet(); toast(t().offline); } }
     };
   };
   draw();
 }
 function lobby(s) {
-  const link = `${location.origin}${location.pathname}?r=${s.code}`, mine = s.seats[s.me] && s.seats[s.me].host;
+  // الرابط يفتح صفحة الدعوة: لو عنده تطبيق فزعة يدخله الغرفة مباشرة، ولو ما عنده يحمّله أو يلعب من المتصفح
+  const link = `https://ifazaa.com/play/?r=${s.code}${lang === "en" ? "&lang=en" : ""}`, mine = s.seats[s.me] && s.seats[s.me].host;
   const avs = [...Array(s.n)].map((_, i) => { const x = s.seats[i]; return x ? `<span class="av" style="background:${SK.col[x.c]}">${x.me ? "✦" : x.num.slice(-2)}${x.plan === "elite" ? '<i class="cr">👑</i>' : x.plan === "prime" ? '<i class="cr">⭐</i>' : ""}</span>` : `<span class="av empty">؟</span>`; }).join("");
   sheet(`<h3>${t().roomCode}</h3><div class="code">${s.code}</div><div class="lob">${avs}</div><p style="text-align:center">${t().waitFriend}</p><div style="height:14px"></div>
     <button class="go red" id="x-share">${t().share}</button>${mine ? `<button class="ghost" id="x-start">${t().startNow}</button>` : ""}<button class="ghost" id="x-out">${t().leave}</button>`);

@@ -2594,9 +2594,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     // صيغة ما تحتاج مذكر ولا مؤنث: الاسم يكتبه المستخدم وممكن ما يوافق النوع (كان يطلع «التأمين تنتهي»)
     return p.days < 0 ? `انتهت مدة ${p.label}` : p.days === 0 ? `اليوم آخر يوم في ${p.label}` : `باقي ${arDays(p.days)} على انتهاء ${p.label}`;
   };
-  const papRenew = p => p.kind === "insurance" ? L("جدّده من شركة التأمين أو مواقع مقارنة التأمين قبل لا ينتهي، وأنا أذكرك.", "Renew it with your insurer or a comparison site before it expires, and I'll keep reminding you.")
-    : ABSHER.includes(p.kind) ? (papM(p) ? L("جدّده من أبشر قبل لا ينتهي، وأنا أذكرك.", "Renew it on Absher before it expires, and I'll keep reminding you.") : L("جدّدها من أبشر قبل لا تنتهي، وأنا أذكرك.", "Renew it on Absher before it expires, and I'll keep reminding you."))
-    : L("لا يفوتك التجديد، وأنا أذكرك.", "Don't miss the renewal, and I'll keep reminding you.");
+  const papRenew = p => p.kind === "insurance" ? L("جدّد التأمين من شركتك أو مواقع المقارنة قبل موعد الانتهاء، وسأذكّرك.", "Renew it with your insurer or a comparison site before it expires, and I'll keep reminding you.")
+    : ABSHER.includes(p.kind) ? L("جدّد عبر أبشر قبل موعد الانتهاء، وسأذكّرك.", "Renew it on Absher before it expires, and I'll keep reminding you.")
+    : L("لا تفوّت موعد التجديد، وسأذكّرك.", "Don't miss the renewal, and I'll keep reminding you.");
   function cardData() {
     const now = Date.now(), C = [];
     conflicts().slice(0, 1).forEach(([a, b]) => C.push({ t: "t-red", ic: "i-radar", k: L("انتبه", "Heads up"), h: L("لديك موعدان في نفس الوقت", "Two things at the same time"), s: `${a.title} · ${b.title}`, say: L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `I have “${sayTxt(a.title)}” and “${sayTxt(b.title)}” at the same time, help me sort them out`),
@@ -2617,7 +2617,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       .forEach((x, i) => C.push({ t: tones[i % 3], ic: "i-clock", k: fmtWhen(new Date(x.t)), h: x.title, s: repTxt(x.repeat) || L("تذكير", "Reminder"), go: "tasks",
         p: [[L("أجّله ساعة", "Push it an hour"), L(`أجّل «${sayTxt(x.title)}» ساعة`, `Push “${sayTxt(x.title)}” back an hour`)], [L("ذكّرني قبله بساعة", "Remind me an hour before"), L(`ذكّرني قبل «${sayTxt(x.title)}» بساعة`, `Remind me an hour before “${sayTxt(x.title)}”`)]] }));
     papers.filter(p => p.days <= 60).sort((a, b) => a.days - b.days).slice(0, 2)
-      .forEach(p => C.push({ t: "t-sand", ic: "i-doc", k: L("مستنداتك", "Your documents"), h: papHead(p), s: papM(p) ? L("جدّده قبل لا يفوتك", "Renew it before it's too late") : L("لا يفوتك التجديد", "Renew it before it's too late"), sheet: "s-papers",
+      .forEach(p => C.push({ t: "t-sand", ic: "i-doc", k: L("مستنداتك", "Your documents"), h: papHead(p), s: L("لا تفوّت موعد التجديد", "Renew it before it's too late"), sheet: "s-papers",
         p: [[papM(p) ? L("كيف أجدده؟", "How do I renew it?") : L("كيف أجددها؟", "How do I renew it?"), L(`كيف أجدد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`)], [L("ذكّرني غداً", "Remind me tomorrow"), L(`ذكّرني غداً صباحاً أن أجدد ${sayTxt(p.label)}`, `Remind me tomorrow morning to renew my ${sayTxt(p.label)}`)]] }));
     if (C.length < 2) {   // يوم فاضي: أفكار تبدأ فيها
       C.push({ t: "t-red", ic: "i-sun", k: L("موجز يومك", "Daily briefing"), h: L("مواعيد يومك تصلك كل صباح", "Your day's plan every morning"), s: L("اضغط وأشغّله لك", "Tap and I'll turn it on"), say: L("شغّل لي موجز يومك الساعة 7 الصبح", "Turn on my daily briefing at 7 am"),
@@ -2773,7 +2773,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     papers.filter(p => p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 2).forEach(p => R.push({ key: "p" + p.id + ":" + p.days, t: "t-sand", cat: L("مستنداتك", "Your documents"), k: L("مستنداتك", "Your documents"),
       h: papHead(p), p: papRenew(p), act: L("ما خطوات التجديد؟", "How do I renew it?"), say: L(`ما خطوات تجديد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`) }));
     const tm = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => startOf(x.t) === startOf(now) + DAY).sort((a, b) => a.t - b.t);
-    if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("غداً", "Tomorrow"), h: L(`أول شيء غداً: ${tm[0].title}`, `First thing tomorrow: ${tm[0].title}`), p: L(`الساعة ${fmtTime(new Date(tm[0].t))}. نَم مبكراً 😴`, `At ${fmtTime(new Date(tm[0].t))}. Get some sleep 😴`), act: L("ماذا لدي غداً؟", "What's on tomorrow?"), say: L("ماذا لدي غداً؟", "What do I have tomorrow?") });
+    if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("غداً", "Tomorrow"), h: L(`أول شيء غداً: ${tm[0].title}`, `First thing tomorrow: ${tm[0].title}`), p: L(`الساعة ${fmtTime(new Date(tm[0].t))}.`, `At ${fmtTime(new Date(tm[0].t))}.`), act: L("ماذا لدي غداً؟", "What's on tomorrow?"), say: L("ماذا لدي غداً؟", "What do I have tomorrow?") });
     return R;
   }
   let RI = [], ri = 0, rtimer, rStart = 0, rLeft = 6000, rPaused = false;
@@ -3653,7 +3653,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // كل فكرة: k = نوع موظف في طاقم عملك (يفتح نموذجه معبّى)، say = يكتبها في خانة المحادثة ويخليه يكمل، go = يفتح تبويب
   const IDEAS = [
     ["🚗", L("سيارتي", "My car"), "t-sand", [
-      [L("الاستمارة والتأمين", "Registration & insurance"), L("صوّرها أو سجّل تاريخها، وأذكّرك قبل لا تنتهي.", "Snap it or add the date, and I'll remind you before it expires."), { go: "papers" }],
+      [L("الاستمارة والتأمين", "Registration & insurance"), L("صوّرها أو سجّل تاريخها، وأذكّرك قبل انتهائها.", "Snap it or add the date, and I'll remind you before it expires."), { go: "papers" }],
       [L("تغيير الزيت", "Oil change"), L("تذكير يتكرر كل 3 شهور، أو على كيفك.", "A reminder every 3 months, or whatever suits you."), { say: L("ذكّرني أغيّر زيت السيارة كل 3 شهور، وأول مرة ", "Remind me to change the car oil every 3 months, starting ") }],
       [L("الفحص الدوري", "Car inspection"), L("أذكّرك قبل موعد الفحص بأسبوع.", "I'll remind you a week before the inspection."), { say: L("ذكّرني بالفحص الدوري للسيارة قبله بأسبوع، وموعده ", "Remind me about the car inspection a week before, it's on ") }],
     ]],
@@ -3998,12 +3998,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const REMOPTS = [
     ["", "", [
       ["⏰", L("تذكير عادي", "A simple reminder"), L("أي شيء، بيوم وساعة، ويتكرر لو تبي", "Anything, on a day and time, repeating if you like"), () => openAppt("rem")],
-      ["📄", L("مستنداتي", "My documents"), L("الهوية والجواز والرخصة والاستمارة والتأمين، أذكّرك قبل لا تنتهي", "ID, passport, licence, car registration and insurance, reminded before they expire"), V(() => { go("papers"); papFrom = true; })],
+      ["📄", L("مستنداتي", "My documents"), L("الهوية والجواز والرخصة والاستمارة والتأمين، أذكّرك قبل انتهائها", "ID, passport, licence, car registration and insurance, reminded before they expire"), V(() => { go("papers"); papFrom = true; })],
       ["💊", L("سجل أدويتي", "My medicines"), L("مواعيد أدويتك، وتسجّل ماذا أخذت ومتى", "Your medicine times, and a log of what you took and when"), () => { openSheet("s-meds"); drawMeds(); loadMeds(); }],
       ["📋", L("وصلتك رسالة موعد؟", "Got an appointment message?"), L("الصقها وأسجّلها لك", "Paste it and I'll save it"), () => openPaste()],
     ]],
     ["🚗", L("سيارتي", "My car"), [
-      ["", L("الاستمارة والتأمين", "Registration & insurance"), L("سجّل تاريخها، وأذكّرك قبل لا تنتهي", "Add the date, and I'll remind you before it expires"), V(() => { go("papers"); papFrom = true; })],
+      ["", L("الاستمارة والتأمين", "Registration & insurance"), L("سجّل تاريخها، وأذكّرك قبل انتهائها", "Add the date, and I'll remind you before it expires"), V(() => { go("papers"); papFrom = true; })],
       ["", L("الفحص الدوري", "Car inspection"), L("أذكّرك قبل موعده بأسبوع", "A reminder a week before"), () => openAppt("rem", { title: L("الفحص الدوري للسيارة", "Car inspection"), before: 10080, time: "09:00" })],
       ["", L("تغيير الزيت", "Oil change"), L("تذكير كل 3 شهور", "A reminder every 3 months"), V(() => { go("chat"); cardSay(L("ذكّرني أغيّر زيت السيارة كل 3 شهور، وأول مرة ", "Remind me to change the car oil every 3 months, starting ")); })],
     ]],
@@ -4697,7 +4697,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     : `<div class="mill" aria-hidden="true"><div class="sms"><small><span>${L("البنك", "Bank")}</span><span>${L("الآن", "now")}</span></small>${L("شراء 22.00 ريال من بارنز، مدى ••4417", "Purchase 22.00 SAR at Barns, mada ••4417")}</div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0213b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><div class="fz"><i>ف</i><div><b>${L("قهوة 22 ريال", "Coffee 22 SAR")}</b><small>${L("باقي لك اليوم 86", "86 left today")}</small></div></div></div>
       <h2 class="h2" style="font-size:32px;margin-top:22px">${L(`كل عملية شراء تُسجَّل <span style="color:#3ecf8e">تلقائياً</span>`, `Every purchase is logged <span style="color:#3ecf8e">automatically</span>`)}</h2>
       <p class="sub">${L("دون أن تكتب شيئاً.", "Without typing a thing.")}</p>
-      <div class="mfeat"><div><span>⏱</span>${L("كم تقدر تصرف اليوم", "What you can spend today")}</div><div><span>📈</span>${L("توصل الراتب ولا لا", "Whether you'll make it to payday")}</div><div><span>🔔</span>${L("ينبهك قبل لا تتعدى", "A heads-up before you overspend")}</div></div>
+      <div class="mfeat"><div><span>⏱</span>${L("كم تقدر تصرف اليوم", "What you can spend today")}</div><div><span>📈</span>${L("توصل الراتب ولا لا", "Whether you'll make it to payday")}</div><div><span>🔔</span>${L("ينبهك قبل أن تتجاوز", "A heads-up before you overspend")}</div></div>
       <button type="button" class="btn btn-red" id="mi-setup" style="width:100%;margin-top:26px;height:56px;font-size:17px">${L("اربطها بدقيقتين", "Set it up in 2 minutes")}</button>
       <div style="display:flex;justify-content:space-between;margin-top:14px"><button type="button" class="linkish" id="mi-why">${L("لماذا نحتاج اختصاراً؟", "Why a shortcut?")}</button><button type="button" class="linkish" id="mi-skip" style="color:var(--muted)">${L("أسجّل بيدي", "I'll log by hand")}</button></div>`;
     const st = $("#mi-setup"); if (st) st.onclick = () => openSms();

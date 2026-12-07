@@ -1824,10 +1824,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (!S.token || nativeTok === S.token) return; nativeTok = S.token;
     P.setSession({ token: S.token, api: API, name: S.name || "", lang: EN ? "en" : "ar" }).catch(() => { nativeTok = ""; }); };
   if (NATIVE) document.documentElement.classList.add("native");
+  // منطقة الجوال الزمنية: المستخدم برا السعودية تنحسب مواعيده على توقيته
+  const TZN = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
   async function api(path, opt = {}) {
     let r;
     try {
-      r = await fetch(API + path, { ...opt, headers: { "Authorization": "Bearer " + S.token, ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+      r = await fetch(API + path, { ...opt, headers: { "Authorization": "Bearer " + S.token, ...(TZN ? { "X-Fazaa-TZ": TZN } : {}), ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
     } catch { throw new Error("offline"); }
     if (r.status === 429) { const e = new Error("rate"); try { e.info = await r.json(); } catch {} throw e; }
     if (r.status === 402) throw new Error("prime");

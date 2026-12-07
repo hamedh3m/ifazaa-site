@@ -658,7 +658,7 @@ a.il{display:inline-block;margin:2px 4px;padding:2px 9px;border-radius:999px;bac
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--ink);color:var(--on)}
 .btn-red{background:var(--red2);color:#fff}
-.btn-ghost{border:1px solid rgba(245,245,242,.2)}
+.btn-ghost{border:1px solid rgba(var(--wrgb),.2)}
 .btn svg{width:20px;height:20px}
 .empty-tasks{text-align:center;padding:28px 0 22px}
 .empty-tasks .clock{width:80px;height:80px;border-radius:50%;background:var(--s2);display:grid;place-items:center;margin:0 auto 16px}
@@ -4769,9 +4769,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <p class="sec-t" style="margin-top:14px">${L("كل كم تدفعه؟", "How often do you pay it?")}</p>
       <div class="mseg">${SU_EV.map(([n, t]) => `<button type="button" data-suev="${n}" aria-pressed="${msu.ev === n}">${t}</button>`).join("")}</div>
       <div class="row2 auto" style="margin-top:12px"><label class="field" style="margin:0"><span>${msu.ev > 1 ? L("المبلغ كل مرة (ريال)", "Amount each time (SAR)") : L("المبلغ كل شهر (ريال)", "Amount each month (SAR)")}</span><input id="su-ba" inputmode="decimal" placeholder="${msu.ev > 1 ? "15000" : "1500"}" value="${msu.ba || ""}"></label><label class="field" style="margin:0"><span>${L("تاريخ الدفعة القادمة", "Next payment date")}</span><input id="su-bdt" type="date" min="${isoDay(new Date())}" value="${msu.bdt || ""}"></label></div>
-      <button type="button" class="btn btn-ghost" id="su-badd" style="width:100%;margin-top:10px">+ ${L("أضفه", "Add it")}</button>
+      <button type="button" class="btn btn-ghost" id="su-badd" style="width:100%;margin-top:10px">${L("احفظ وأضف التزاماً آخر +", "Save and add another +")}</button>
       <div class="msu-list">${msu.added.map(x => `<div class="medl"><div class="mt"><b>${BK[x.kind][0]} ${esc(x.title)}</b><small>${(SU_EV.find(e => e[0] === x.every) || SU_EV[0])[1]} · ${L("القادمة ", "Next ")}${fmtDate(new Date(x.date + "T12:00"))}</small></div><span class="st">${SAR(x.amount)}</span></div>`).join("")}</div>
-      ${nav(msu.added.length ? L("التالي", "Next") : L("ليس لدي التزامات", "I have none"), !!msu.added.length ? false : true)}`;
+      ${nav(L("التالي", "Next"), !msu.added.length)}`;
     else b.innerHTML = `${top}
       <h2 class="h2" style="margin-top:18px">${L("كيف تُسجَّل مصاريفك؟", "How should your spending be logged?")}</h2>
       <p class="sub">${L("اختر الطريقة، وتقدر تغيّرها لاحقاً.", "Pick one. You can change it later.")}</p>
@@ -4795,16 +4795,17 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const keepB = () => { msu.ba = $("#su-ba").value; msu.bdt = $("#su-bdt").value; };
       $$("#money-body [data-sukind]").forEach(t => t.onclick = () => { keepB(); msu.kind = t.dataset.sukind; msu.ev = msu.kind === "rent" ? 12 : msu.kind === "sub" || msu.kind === "bill" || msu.kind === "loan" || msu.kind === "card" ? 1 : msu.ev; drawSetup(); });
       $$("#money-body [data-suev]").forEach(t => t.onclick = () => { keepB(); msu.ev = +t.dataset.suev; drawSetup(); });
-      $("#su-badd").onclick = async () => {
-        keepB(); const a = numOf(msu.ba), dt = msu.bdt;
-        if (!(a > 0)) { toast(L("اكتب المبلغ", "Enter the amount")); $("#su-ba").focus(); return; }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { toast(L("اختر تاريخ الدفعة القادمة", "Pick the next payment date")); $("#su-bdt").focus(); return; }
+      const saveB = async () => {
+        const a = numOf(msu.ba), dt = msu.bdt;
+        if (!(a > 0)) { toast(L("اكتب المبلغ", "Enter the amount")); $("#su-ba").focus(); return false; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { toast(L("اختر تاريخ الدفعة القادمة", "Pick the next payment date")); $("#su-bdt").focus(); return false; }
         const it = { title: BK[msu.kind][1], amount: a, kind: msu.kind, every: msu.ev, date: dt };
-        try { await moneyCall("/bills", { title: it.title, amount: a, kind: it.kind, day: +dt.slice(8), first: dt.slice(0, 7), every: msu.ev, remind: msu.ev > 1 ? 7 : 2, months: 0 }); } catch (e) { toast(errText(e)); return; }
-        msu.added.push(it); msu.ba = ""; msu.bdt = ""; drawSetup();
+        try { await moneyCall("/bills", { title: it.title, amount: a, kind: it.kind, day: +dt.slice(8), first: dt.slice(0, 7), every: msu.ev, remind: msu.ev > 1 ? 7 : 2, months: 0 }); } catch (e) { toast(errText(e)); return false; }
+        msu.added.push(it); msu.ba = ""; msu.bdt = ""; return true;
       };
-      $("#su-next").onclick = () => to(4);
-      if (sk) sk.remove();
+      $("#su-badd").onclick = async () => { keepB(); if (await saveB()) { drawSetup(); toast(L("حُفظ ✅", "Saved ✅")); } };
+      $("#su-next").onclick = async () => { keepB(); if (numOf(msu.ba) > 0 || msu.bdt) { if (!(await saveB())) return; } to(4); };   // عبّاه ونسي «احفظ»: نحفظه عنه
+      if (sk) sk.onclick = () => to(4);
     } else {
       const sm = $("#su-sms"); if (sm) sm.onclick = async () => { if (await finish()) { drawMoney(); openSms(); } };
       $("#su-hand").onclick = async () => { if (await finish()) { drawMoney(); $("#v-money").scrollTop = 0; } };

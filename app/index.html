@@ -1131,6 +1131,53 @@ p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
 html.light{--bg:#f4f4f1;--s1:#ffffff;--s2:#ececef;--s3:#e0e0e5;--ink:#141416;--muted:#66666e;--line:rgba(20,20,22,.11);--on:#ffffff;--soft:#3d3d44;--wrgb:20,20,22;color-scheme:light}html{--on:#111;--soft:#d8d8dc;--wrgb:255,255,255}html.light .tabs{background:rgba(244,244,241,.94)}html.light .lang-row .plat button[aria-pressed="true"],html.light .plat button[aria-pressed="true"]{color:#fff}html.light [style*="color:#6fe6a5"],html.light [style*="color:#5cc3f5"]{filter:brightness(.7)}html.light [style*="color:#ff6b7e"],html.light [style*="color:#f5b14c"],html.light [style*="color:#ff8a99"]{filter:brightness(.8)}
 html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html.light .rbg,html.light [class^="st-"],html.light [class*=" st-"],html.light .call,html.light .orb .dk,html.light .pay .cc{--ink:#f5f5f2;--muted:#c9c9cf;--soft:#d8d8dc;--line:rgba(245,245,242,.12);--wrgb:255,255,255;color:#f5f5f2}html.light .plan-chip{color:#137a4a;background:rgba(37,211,102,.16);border-color:rgba(19,122,74,.35)}html.light [style*="color:#6fe6a5"]{color:#137a4a!important;filter:none}
 .ring{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(8px)}.ring[hidden]{display:none}.ring-c{width:min(320px,86vw);background:var(--s1);border:1px solid var(--line);border-radius:28px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.ring-o{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;color:#fff;background:var(--red2);animation:ringp 1.2s ease-in-out infinite;margin-bottom:8px}.ring-c small{color:var(--muted)}.ring-c .row2{width:100%;margin-top:14px}@keyframes ringp{0%,100%{box-shadow:0 0 0 0 rgba(224,33,59,.5)}50%{box-shadow:0 0 0 18px rgba(224,33,59,0)}}
+
+
+/* ===== iPad والشاشات العريضة: قائمة جانبية + محتوى في النص ===== */
+@media (min-width:740px) and (min-height:560px){
+  .app{max-width:none;display:grid;grid-template-columns:212px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-inline:0}
+  .bar{grid-column:1/-1;grid-row:1;padding-inline:20px;border-bottom:1px solid var(--line)}
+  .views{grid-column:2;grid-row:2}
+  .tabs{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;padding:16px 12px calc(var(--bot) + 16px);border-top:0;border-inline-end:1px solid var(--line);background:var(--s1)}
+  #v-chat>:not(.msgs):not(.composer){margin-inline:max(12px,calc((100% - 776px)/2))}
+  .tab{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:14px;font-size:15px;position:relative;transition:background 160ms var(--ease)}
+  .tab:hover{background:rgba(255,255,255,.04)}
+  .tab[aria-current="page"]{background:var(--s2)}
+  .tab svg{width:22px;height:22px;flex:none}
+  .tab-dot{position:absolute;inset-inline-end:12px;top:50%;margin-top:-2px}
+  .view{padding:12px max(24px,calc((100% - 820px)/2)) 32px}
+  #v-chat{padding:0}
+  .msgs{padding:16px max(24px,calc((100% - 760px)/2)) 14px}
+  .composer{padding:10px max(16px,calc((100% - 776px)/2)) 16px}
+  .m{max-width:min(78%,560px)}
+  .sheet{max-width:680px;border-inline:1px solid var(--line);box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+  .onb{max-width:none;padding-inline:max(22px,calc((100% - 520px)/2))}
+  .onb .lang-t{inset-inline-end:max(20px,calc((100% - 520px)/2))}
+  .drawer .dp{width:360px}
+  .dtiles{grid-template-columns:repeat(4,minmax(0,160px))}
+}
+@media (min-width:1024px) and (min-height:560px){
+  .app{grid-template-columns:248px minmax(0,1fr)}
+  #ag-list{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ===== شاشة الجوال المطوي من الداخل (iPhone Duo وأشباهه، عرض 600-739): شريط أيقونات على الجنب ===== */
+@media (min-width:600px) and (max-width:739.98px) and (min-height:560px){
+  .app{max-width:none;display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);border-inline:0}
+  .bar{grid-column:1/-1;grid-row:1;padding-inline:16px;border-bottom:1px solid var(--line)}
+  .views{grid-column:2;grid-row:2}
+  .tabs{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:6px;padding:14px 8px calc(var(--bot) + 14px);border-top:0;border-inline-end:1px solid var(--line);background:var(--s1)}
+  .tab{gap:4px;padding:10px 2px;border-radius:14px;font-size:10.5px;white-space:normal;text-align:center;line-height:1.25}
+  .tab[aria-current="page"]{background:var(--s2)}
+  .view{padding:10px max(18px,calc((100% - 600px)/2)) 28px}
+  #v-chat{padding:0}
+  .msgs{padding:14px max(16px,calc((100% - 600px)/2)) 12px}
+  .composer{padding:8px max(12px,calc((100% - 612px)/2)) 12px}
+  #v-chat>:not(.msgs):not(.composer){margin-inline:max(12px,calc((100% - 612px)/2))}
+  .m{max-width:min(80%,500px)}
+  .sheet{max-width:600px;border-inline:1px solid var(--line);box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+  .onb{max-width:none;padding-inline:max(22px,calc((100% - 480px)/2))}
+}
 </style>
 </head>
 <body>

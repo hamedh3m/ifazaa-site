@@ -4741,9 +4741,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // ---------- خطوات البداية في «مصاريفي»: كل خطوة معلومة نحتاجها، ويقدر يتخطاها ----------
   let msu = null;
+  const SU_EV = [[1, L("شهري", "Monthly")], [3, L("كل 3 أشهر", "Every 3 months")], [6, L("كل 6 أشهر", "Every 6 months")], [12, L("سنوي", "Yearly")]];
+  const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function drawSetup() {
     const b = $("#money-body"); $("#money-back").hidden = true;
-    if (!msu) msu = { step: 1, sal: MONEY.budget ? Math.round(MONEY.budget) : "", pday: MONEY.payday || 0, kind: "rent", added: [] };
+    if (!msu) msu = { step: 1, sal: MONEY.budget ? Math.round(MONEY.budget) : "", pday: MONEY.payday || 0, kind: "rent", ev: 12, ba: "", bdt: "", added: [] };
     const N = 4, s = msu.step;
     const top = `<div class="msu-dots" aria-hidden="true">${Array.from({ length: N }, (_, i) => `<i class="${i < s ? "on" : ""}"></i>`).join("")}</div>
       <small style="color:var(--muted);font-size:13px">${L(`الخطوة ${AR(s)} من ${AR(N)}`, `Step ${s} of ${N}`)}</small>`;
@@ -4763,9 +4765,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <h2 class="h2" style="margin-top:18px">${L("ما التزاماتك الثابتة؟", "What are your fixed commitments?")}</h2>
       <p class="sub">${L("الإيجار، الأقساط، الاشتراكات، الفواتير. نحجزها من راتبك، ونذكّرك قبل موعدها.", "Rent, installments, subscriptions, bills. We keep them aside and remind you before they're due.")}</p>
       <div class="mseg" style="margin-top:14px">${Object.entries(BK).map(([k, v]) => `<button type="button" data-sukind="${k}" aria-pressed="${msu.kind === k}">${v[0]} ${v[1]}</button>`).join("")}</div>
-      <div class="mbud" style="margin-top:12px"><label class="field" style="flex:1;margin:0"><span>${L("المبلغ (ريال)", "Amount (SAR)")}</span><input id="su-ba" inputmode="decimal" placeholder="3000"></label><label class="field" style="flex:none;width:120px;margin:0"><span>${L("يوم الدفع", "Due day")}</span><select id="su-bd">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("")}</select></label></div>
+      <p class="sec-t" style="margin-top:14px">${L("كل كم تدفعه؟", "How often do you pay it?")}</p>
+      <div class="mseg">${SU_EV.map(([n, t]) => `<button type="button" data-suev="${n}" aria-pressed="${msu.ev === n}">${t}</button>`).join("")}</div>
+      <div class="row2 auto" style="margin-top:12px"><label class="field" style="margin:0"><span>${msu.ev > 1 ? L("المبلغ كل مرة (ريال)", "Amount each time (SAR)") : L("المبلغ كل شهر (ريال)", "Amount each month (SAR)")}</span><input id="su-ba" inputmode="decimal" placeholder="${msu.ev > 1 ? "15000" : "1500"}" value="${msu.ba || ""}"></label><label class="field" style="margin:0"><span>${L("تاريخ الدفعة القادمة", "Next payment date")}</span><input id="su-bdt" type="date" min="${isoDay(new Date())}" value="${msu.bdt || ""}"></label></div>
       <button type="button" class="btn btn-ghost" id="su-badd" style="width:100%;margin-top:10px">+ ${L("أضفه", "Add it")}</button>
-      <div class="msu-list">${msu.added.map(x => `<div class="medl"><div class="mt"><b>${BK[x.kind][0]} ${esc(x.title)}</b><small>${L("يوم ", "Day ")}${AR(x.day)}</small></div><span class="st">${SAR(x.amount)}</span></div>`).join("")}</div>
+      <div class="msu-list">${msu.added.map(x => `<div class="medl"><div class="mt"><b>${BK[x.kind][0]} ${esc(x.title)}</b><small>${(SU_EV.find(e => e[0] === x.every) || SU_EV[0])[1]} · ${L("القادمة ", "Next ")}${fmtDate(new Date(x.date + "T12:00"))}</small></div><span class="st">${SAR(x.amount)}</span></div>`).join("")}</div>
       ${nav(msu.added.length ? L("التالي", "Next") : L("ليس لدي التزامات", "I have none"), !!msu.added.length ? false : true)}`;
     else b.innerHTML = `${top}
       <h2 class="h2" style="margin-top:18px">${L("كيف تُسجَّل مصاريفك؟", "How should your spending be logged?")}</h2>
@@ -4787,12 +4791,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       $("#su-next").onclick = () => save2(+$("#su-pday").value || 0);
       sk.onclick = () => save2(0);
     } else if (s === 3) {
-      $$("#money-body [data-sukind]").forEach(t => t.onclick = () => { msu.kind = t.dataset.sukind; $$("#money-body [data-sukind]").forEach(z => z.setAttribute("aria-pressed", z === t)); });
+      const keepB = () => { msu.ba = $("#su-ba").value; msu.bdt = $("#su-bdt").value; };
+      $$("#money-body [data-sukind]").forEach(t => t.onclick = () => { keepB(); msu.kind = t.dataset.sukind; msu.ev = msu.kind === "rent" ? 12 : msu.kind === "sub" || msu.kind === "bill" || msu.kind === "loan" || msu.kind === "card" ? 1 : msu.ev; drawSetup(); });
+      $$("#money-body [data-suev]").forEach(t => t.onclick = () => { keepB(); msu.ev = +t.dataset.suev; drawSetup(); });
       $("#su-badd").onclick = async () => {
-        const a = numOf($("#su-ba").value); if (!(a > 0)) { toast(L("اكتب المبلغ", "Enter the amount")); $("#su-ba").focus(); return; }
-        const it = { title: BK[msu.kind][1], amount: a, day: +$("#su-bd").value, kind: msu.kind };
-        try { await moneyCall("/bills", { ...it, remind: 2, months: 0 }); } catch (e) { toast(errText(e)); return; }
-        msu.added.push(it); drawSetup();
+        keepB(); const a = numOf(msu.ba), dt = msu.bdt;
+        if (!(a > 0)) { toast(L("اكتب المبلغ", "Enter the amount")); $("#su-ba").focus(); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { toast(L("اختر تاريخ الدفعة القادمة", "Pick the next payment date")); $("#su-bdt").focus(); return; }
+        const it = { title: BK[msu.kind][1], amount: a, kind: msu.kind, every: msu.ev, date: dt };
+        try { await moneyCall("/bills", { title: it.title, amount: a, kind: it.kind, day: +dt.slice(8), first: dt.slice(0, 7), every: msu.ev, remind: msu.ev > 1 ? 7 : 2, months: 0 }); } catch (e) { toast(errText(e)); return; }
+        msu.added.push(it); msu.ba = ""; msu.bdt = ""; drawSetup();
       };
       $("#su-next").onclick = () => to(4);
       if (sk) sk.remove();
@@ -4876,11 +4884,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <button type="button" class="btn btn-ghost" id="mo-add" style="width:100%;margin-top:10px">+ ${L("أضف التزام", "Add a commitment")}</button>
       ${sugg}
       <p class="sec-t" style="margin-top:28px">${L("الإعدادات", "Settings")}</p>
-      <p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
+      ${MONEY.budget && !salEdit ? `<div class="medl" id="mo-sal-row" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💰 ${L("راتبك ", "Salary ")}${SAR(MONEY.budget)}</b><small>${MONEY.payday ? L(`ينزل يوم ${AR(MONEY.payday)} من كل شهر`, `Lands on day ${MONEY.payday} of each month`) : L("نحسب على بداية كل شهر", "Counted from the start of each month")}</small></div><span class="st">${L("عدّل", "Edit")}</span></div>` : `<p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
       <div class="mbud"><label class="field" style="flex:1;margin:0"><span>${L("المبلغ (ريال)", "Amount (SAR)")}</span><input id="mo-bud" inputmode="decimal" placeholder="${L("مثلاً 15000", "e.g. 15000")}" value="${MONEY.budget ? Math.round(MONEY.budget) : ""}"></label><label class="field" style="flex:none;width:132px;margin:0"><span>${L("يوم نزول الراتب", "Payday")}</span><select id="mo-pday" aria-label="${L("يوم الراتب", "Payday")}"><option value="0">${L("بداية كل شهر", "Start of month")}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${MONEY.payday === i + 1 ? " selected" : ""}>${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("")}</select></label><button type="button" class="btn btn-primary" id="mo-bud-s">${L("احفظ", "Save")}</button></div>
-      <p class="note" style="max-width:none;font-size:13px">${L("نقسم الباقي على الأيام الباقية لراتبك، ويطلع لك «حد اليوم»، ونتوقع لك توصل للراتب ولا لا. وتقدر تقولها لفزعة بالمحادثة: «راتبي 15000 وينزل يوم 27».", "We split what's left over the days to payday, show “today's limit” and forecast whether you'll make it. You can also just tell Fazaa: “My salary is 15000 and lands on the 27th”.")}</p>
+      <p class="note" style="max-width:none;font-size:13px">${L("نقسم الباقي على الأيام الباقية لراتبك، ويطلع لك «حد اليوم»، ونتوقع لك توصل للراتب ولا لا. وتقدر تقولها لفزعة بالمحادثة: «راتبي 15000 وينزل يوم 27».", "We split what's left over the days to payday, show “today's limit” and forecast whether you'll make it. You can also just tell Fazaa: “My salary is 15000 and lands on the 27th”.")}</p>`}
       <label class="chk" style="margin-top:16px"><input type="checkbox" id="mo-perbuy"${MONEY.per_buy !== false ? " checked" : ""}><span>${L("نبهني بعد كل شراء", "Notify me after every purchase")}<br><small class="note">${L("مثل: «قهوة 22 ريال · باقي لك اليوم 86» (من رسائل البنك)", "e.g. “Coffee 22 SAR · 86 left today” (from bank texts)")}</small></span></label>
-      ${smsLinked ? `<button type="button" class="linkish" id="mo-smsoff" style="display:block;margin:22px auto 0;color:var(--muted)">${L("إيقاف ربط رسائل البنك", "Disconnect bank texts")}</button>` : `<div class="gbox" style="margin-top:22px"><b>📩 ${L("دع رسائل البنك تسجل مصاريفك تلقائياً", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة واحدة من تطبيق الاختصارات خلال دقيقتين، وبعدها تُسجَّل هنا كل عملية شراء تصلك رسالتها.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms">${L("أرِني الطريقة", "Show me how")}</button></div>`}}
+      ${smsLinked ? `<button type="button" class="linkish" id="mo-smsoff" style="display:block;margin:22px auto 0;color:var(--muted)">${L("إيقاف ربط رسائل البنك", "Disconnect bank texts")}</button>` : `<div class="gbox" style="margin-top:22px"><b>📩 ${L("دع رسائل البنك تسجل مصاريفك تلقائياً", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة واحدة من تطبيق الاختصارات خلال دقيقتين، وبعدها تُسجَّل هنا كل عملية شراء تصلك رسالتها.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms">${L("أرِني الطريقة", "Show me how")}</button></div>`}
       <button type="button" class="linkish" id="mo-reset" style="display:block;margin:30px auto 8px;color:#ff5a6e">${L("امسح معلومات مصاريفي وابدأ من جديد", "Clear my spending info and start over")}</button>`;
     $$("#money-body [data-bill]").forEach(x => x.onclick = () => { const it = MONEY.bills.items.find(i => i.id === +x.dataset.bill) || (MONEY.bills.upcoming || []).find(i => i.id === +x.dataset.bill); billEdit = it ? { ...it, every: it.every || 1, first: (it.due || "").slice(0, 7) } : null; drawMoney(); });
     $$("#money-body [data-bpay]").forEach(x => x.onclick = async () => {
@@ -4890,9 +4898,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#mo-add").onclick = () => { billEdit = { id: 0, title: "", amount: "", day: new Date().getDate(), kind: "other", remind: 2, months: 0, every: 1, first: new Date().toISOString().slice(0, 7) }; drawMoney(); };
     $("#mo-exp").onclick = () => { moneyMode = "expense"; drawMoney(); };
     const bt = $("#mo-bud-t"); if (bt) bt.onclick = () => $("#mo-bud").focus();
-    $("#mo-bud-s").onclick = async () => {
+    const sr = $("#mo-sal-row"); if (sr) sr.onclick = () => { salEdit = true; drawMoney(); const f = $("#mo-bud"); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } };
+    const bs = $("#mo-bud-s"); if (bs) bs.onclick = async () => {
       const a = parseFloat(String($("#mo-bud").value).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[,،\s]/g, "")) || 0;
-      try { await moneyCall("/budget", { amount: Math.max(0, a), payday: +($("#mo-pday") || {}).value || 0 }); drawMoney(); toast(a ? L("حُفظت الميزانية ✅", "Budget saved ✅") : L("شلنا الميزانية", "Budget removed")); } catch (e) { toast(errText(e)); }
+      try { await moneyCall("/budget", { amount: Math.max(0, a), payday: +($("#mo-pday") || {}).value || 0 }); salEdit = false; drawMoney(); toast(a ? L("حُفظت الميزانية ✅", "Budget saved ✅") : L("شلنا الميزانية", "Budget removed")); } catch (e) { toast(errText(e)); }
     };
     const ms = $("#mo-sms"); if (ms) ms.onclick = () => openSms();
     const ss = $("#mo-sal-s"); if (ss) ss.onclick = async () => {
@@ -4914,7 +4923,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
     $("#mo-reset").onclick = async () => {
       if (!(await ask(L("تمسح كل معلومات مصاريفك؟", "Clear all your spending info?"), L("ستُحذف من هنا نهائياً كل المصاريف المسجلة، والتزاماتك، وراتبك، ولا يمكن استرجاعها. بعدها تبدأ من جديد خطوة خطوة. ربط رسائل البنك يبقى كما هو.", "Everything logged here, your commitments and your salary will be deleted for good and can't be brought back. Then you start over step by step. Your bank-text connection stays as it is."), L("امسح وابدأ من جديد", "Clear and start over")))) return;
-      try { await moneyCall("/money/reset"); msu = null; moneyCard = ""; moneyAll = false; drawMoney(); $("#v-money").scrollTop = 0; toast(L("مُسحت، لنبدأ من جديد", "Cleared. Let's start over")); } catch (e) { toast(errText(e)); }
+      try { await moneyCall("/money/reset"); msu = null; salEdit = false; moneyCard = ""; moneyAll = false; drawMoney(); $("#v-money").scrollTop = 0; toast(L("مُسحت، لنبدأ من جديد", "Cleared. Let's start over")); } catch (e) { toast(errText(e)); }
     };
     const rp = $("#mo-rep-t"); if (rp) rp.onclick = () => { moneyMode = "report"; drawMoney(); };
     const pb = $("#mo-perbuy"); if (pb) pb.onchange = async () => { try { await moneyCall("/money/prefs", { per_buy: pb.checked }); toast(pb.checked ? L("بنبهك بعد كل شراء ✅", "You'll get a note after every purchase ✅") : L("وقفنا تنبيه كل شراء", "Purchase notes are off")); } catch (e) { pb.checked = !pb.checked; toast(errText(e)); } };
@@ -4923,7 +4932,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       try { await moneyCall("/bills", { title: g.title, amount: g.amount, day: g.day, kind: "sub", remind: 2, months: 0 }); drawMoney(); toast(L("أضفناها التزام ✅", "Added as a commitment ✅")); } catch (e) { x.disabled = false; toast(errText(e)); }
     });
   }
-  let moneyCard = "", moneyAll = false, moneyRep = null;
+  let moneyCard = "", moneyAll = false, moneyRep = null; let salEdit = false;
   $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { billEdit = null; moneyMode = ""; drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
   if (EN) $("#money-back-t").textContent = "Back";
   $("#me-race").onclick = () => { const f = $("#race-f"); if (!f.src) f.src = "/app/race/" + (EN ? "?lang=en" : ""); openSheet("s-race"); };
@@ -4951,6 +4960,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const b = $("#money-body"), x = billEdit, isNew = !x.id;
     const days = Array.from({ length: 31 }, (_, i) => i + 1).map(n => `<option value="${n}"${+x.day === n ? " selected" : ""}>${n === 31 ? L("آخر الشهر", "Last day") : L("يوم ", "Day ") + AR(n)}</option>`).join("");
     const ev = +x.every || 1, nowD = new Date();
+    const dueVal = (() => { const f = x.first || isoDay(new Date()).slice(0, 7), [yy, mm] = f.split("-").map(Number), last = new Date(yy, mm, 0).getDate(); return `${f}-${String(Math.min(+x.day || 1, last)).padStart(2, "0")}`; })();
     const mons = Array.from({ length: 13 }, (_, i) => { const d = new Date(nowD.getFullYear(), nowD.getMonth() + i, 1), v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       return `<option value="${v}"${(x.first || "") === v ? " selected" : ""}>${MONS[d.getMonth()]} ${AR(d.getFullYear())}</option>`; }).join("");
     const rem = [[0, L("يومه فقط", "On the day only")], [1, L("قبله بيوم", "1 day before")], [2, L("قبله بيومين", "2 days before")], [3, L("قبله بـ3 أيام", "3 days before")], [7, L("قبله بأسبوع", "A week before")]];
@@ -4962,8 +4972,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="mseg">${[[1, L("شهري", "Monthly")], [2, L("كل شهرين", "2 months")], [3, L("كل 3 أشهر", "3 months")], [6, L("كل 6 أشهر", "6 months")], [12, L("سنوي", "Yearly")]].map(([n, t]) => `<button type="button" data-ev="${n}" aria-pressed="${(+x.every || 1) === n}">${t}</button>`).join("")}</div>
       <div class="row2 auto">
       <label class="field" style="margin-top:14px"><span>${ev > 1 ? L("المبلغ كل مرة (ريال)", "Amount each time (SAR)") : L("المبلغ كل شهر (ريال)", "Amount each month (SAR)")}</span><input id="bf-a" inputmode="decimal" value="${x.amount || ""}" placeholder="${ev > 1 ? "15000" : "1500"}"></label>
-      ${ev > 1 ? `<label class="field"><span>${L("متى موعده القادم؟", "When is it next due?")}</span><select id="bf-f">${mons}</select></label>` : ""}
-      <label class="field"><span>${ev > 1 ? L("في أي يوم من الشهر؟", "On which day of the month?") : L("يستحق كل شهر", "Due every month on")}</span><select id="bf-d">${days}</select></label>
+      <label class="field"><span>${L("تاريخ الاستحقاق القادم", "Next due date")}</span><input id="bf-dt" type="date" value="${dueVal}"></label>
       <label class="field" style="margin-top:14px"><span>${L("متى أذكّرك؟", "When should I remind you?")}</span><select id="bf-r">${rem.map(([n, t]) => `<option value="${n}"${+x.remind === n ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       </div>
       ${ev > 1 && +x.amount > 0 ? `<p class="note" style="max-width:none;font-size:13px;margin-top:0">💡 ${L(`يعني ${SAR(Math.round(numOf(x.amount) / ev))} كل شهر. سأحسبها لك في «حد اليوم» حتى يكون المبلغ جاهزاً، وأذكّرك قبل موعده بشهر.`, `That's ${SAR(Math.round(numOf(x.amount) / ev))} a month. I'll count it in today's limit so the money is ready, and remind you a month before.`)}</p>` : ""}
@@ -4972,7 +4981,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <button type="button" class="btn btn-primary" id="bf-save" style="width:100%;margin-top:12px">${L("احفظ", "Save")}</button>
       <button type="button" class="btn btn-ghost" id="bf-cancel" style="width:100%;margin-top:8px">${L("إلغاء", "Cancel")}</button>
       ${isNew ? "" : `<button type="button" class="linkish" id="bf-del" style="display:block;margin:16px auto 0;color:#ff6b7e">${L("احذف الالتزام", "Delete commitment")}</button>`}`;
-    const keep = () => { x.title = $("#bf-t").value; x.amount = $("#bf-a").value; x.day = +$("#bf-d").value; x.remind = +$("#bf-r").value; x.months = $("#bf-m").value; if ($("#bf-f")) x.first = $("#bf-f").value; };
+    const keep = () => { x.title = $("#bf-t").value; x.amount = $("#bf-a").value; x.remind = +$("#bf-r").value; x.months = $("#bf-m").value; const dt = $("#bf-dt").value; if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) { x.day = +dt.slice(8); x.first = dt.slice(0, 7); } };
     $$("#money-body [data-ev]").forEach(t => t.onclick = () => { keep(); x.every = +t.dataset.ev; drawBillForm(); });
     $("#bf-a").addEventListener("change", () => { if ((+x.every || 1) > 1) { keep(); drawBillForm(); } });
     $$("#money-body [data-bk]").forEach(t => t.onclick = () => { keep(); const k = t.dataset.bk, auto = !x.title.trim() || Object.values(BDEF).includes(x.title.trim());
@@ -4980,7 +4989,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#bf-cancel").onclick = () => { billEdit = null; drawMoney(); };
     $("#bf-save").onclick = async () => {
       keep();
-      const body = { title: x.title.trim(), amount: numOf(x.amount), day: x.day, kind: x.kind, remind: x.remind, months: x.kind === "loan" ? (parseInt(numOf(x.months)) || 0) : 0, every: +x.every || 1, ...((+x.every || 1) > 1 ? { first: x.first } : {}) };
+      const body = { title: x.title.trim(), amount: numOf(x.amount), day: x.day, kind: x.kind, remind: x.remind, months: x.kind === "loan" ? (parseInt(numOf(x.months)) || 0) : 0, every: +x.every || 1, first: x.first };
       if (!body.title) { toast(L("اكتب ما هو الالتزام", "Write what the commitment is")); $("#bf-t").focus(); return; }
       if (!(body.amount > 0)) { toast(L("اكتب المبلغ", "Enter the amount")); $("#bf-a").focus(); return; }
       const btn = $("#bf-save"); btn.disabled = true;

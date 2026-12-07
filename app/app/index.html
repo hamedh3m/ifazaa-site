@@ -3436,7 +3436,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="care-box"><h3>${L("جهة اتصال الطوارئ", "Emergency contact")}</h3><p>${L("اختياري. رقم شخص تثق به، تتصل عليه بضغطة. يُحفظ في حسابك ويظهر لك في أي جهاز تدخل منه.", "Optional. Someone you trust, one tap to call. Saved to your account, so it shows on any device you sign in on.")}</p>${em}</div>`;
     wirePlans(b);
     const on = (id, f) => { const e = $("#" + id); if (e) e.onclick = f; };
-    on("em-save", () => { const n = $("#em-name").value.trim(), ph = telOf($("#em-phone").value); if (!telOk(ph)) { toast(L("اكتب رقم جوال صحيح", "Enter a valid mobile number")); return; } S.emName = n.slice(0, 30); S.emPhone = ph; save(); drawCare(); syncCareSmall(); toast(L("حُفظ ✅", "Saved ✅"));
+    on("em-save", () => { const n = $("#em-name").value.trim(), ph = telOf($("#em-phone").value); if (!telOk(ph)) { toast(L("اكتب رقم جوال صحيح", "Enter a valid mobile number")); return; } S.emName = n.slice(0, 30); S.emPhone = ph; save(); drawCare(); syncCareSmall(); toast(L("تم الحفظ ✅", "Saved ✅"));
       api("/emergency", { method: "POST", body: JSON.stringify({ name: S.emName, phone: ph }) }).catch(() => {}); });
     on("em-edit", () => { const n = S.emName, ph = S.emPhone; S.emPhone = ""; drawCare(); $("#em-name").value = n || ""; $("#em-phone").value = ph || ""; S.emPhone = ph; });
     on("loc-on", () => getLoc(true));
@@ -4689,7 +4689,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ---------- فلوسي: الالتزامات الشهرية والمصاريف وميزانية الشهر ----------
   let MONEY = null, billEdit = null, moneyMode = "";
   const BDEF = { rent: L("الإيجار", "Rent"), card: L("سداد البطاقة", "Credit card") };
-  const BPH = { rent: L("مثلاً: إيجار البيت", "e.g. Home rent"), loan: L("مثلاً: قسط السيارة أو تابي", "e.g. Car loan or Tabby"), card: L("مثلاً: بطاقة الراجحي", "e.g. Visa card"), sub: L("مثلاً: نتفلكس أو شاهد", "e.g. Netflix or Shahid"), bill: L("مثلاً: الكهرباء أو الجوال", "e.g. Electricity or phone"), other: L("مثلاً: قسط المدرسة", "e.g. School fees") };
+  const BPH = { rent: L("مثلاً: إيجار البيت", "e.g. Home rent"), loan: L("مثلاً: قسط الكامري أو تابي", "e.g. Camry loan or Tabby"), card: L("مثلاً: بطاقة الراجحي", "e.g. Visa card"), sub: L("مثلاً: نتفلكس أو شاهد", "e.g. Netflix or Shahid"), bill: L("مثلاً: الكهرباء أو الجوال", "e.g. Electricity or phone"), other: L("مثلاً: قسط المدرسة", "e.g. School fees") };
   const BK = { rent: ["🏠", L("إيجار", "Rent")], loan: ["🚗", L("قسط", "Installment")], card: ["💳", L("سداد بطاقة", "Card payment")], sub: ["📺", L("اشتراك", "Subscription")], bill: ["💡", L("فاتورة", "Bill")], other: ["📌", L("غيرها", "Other")] };
   const BILL_TPL = [["rent", L("الإيجار", "Rent")], ["loan", L("قسط السيارة", "Car installment")], ["loan", L("تابي أو تمارا", "Tabby or Tamara")], ["card", L("سداد البطاقة", "Credit card")], ["bill", L("الكهرباء", "Electricity")], ["bill", L("فاتورة الجوال", "Phone bill")], ["sub", L("نتفلكس أو شاهد", "Netflix or Shahid")]];
   const CATS = ["مطاعم", "بقالة", "بنزين", "تسوق", "فواتير", "صحة", "سفر", "ترفيه", "تحويلات", "أخرى"];
@@ -4745,7 +4745,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function drawSetup() {
     const b = $("#money-body"); $("#money-back").hidden = true;
-    if (!msu) msu = { step: 1, sal: MONEY.budget ? Math.round(MONEY.budget) : "", pday: MONEY.payday || 0, kind: "rent", ev: 12, ba: "", bdt: "", added: [] };
+    if (!msu) msu = { step: 1, sal: MONEY.budget ? Math.round(MONEY.budget) : "", pday: MONEY.payday || 0, kind: "rent", ev: 12, bn: "", ba: "", bdt: "", added: [] };
     const N = 4, s = msu.step;
     const top = `<div class="msu-dots" aria-hidden="true">${Array.from({ length: N }, (_, i) => `<i class="${i < s ? "on" : ""}"></i>`).join("")}</div>
       <small style="color:var(--muted);font-size:13px">${L(`الخطوة ${AR(s)} من ${AR(N)}`, `Step ${s} of ${N}`)}</small>`;
@@ -4765,7 +4765,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <h2 class="h2" style="margin-top:18px">${L("ما التزاماتك الثابتة؟", "What are your fixed commitments?")}</h2>
       <p class="sub">${L("الإيجار، الأقساط، الاشتراكات، الفواتير. نحجزها من راتبك، ونذكّرك قبل موعدها.", "Rent, installments, subscriptions, bills. We keep them aside and remind you before they're due.")}</p>
       <div class="mseg" style="margin-top:14px">${Object.entries(BK).map(([k, v]) => `<button type="button" data-sukind="${k}" aria-pressed="${msu.kind === k}">${v[0]} ${v[1]}</button>`).join("")}</div>
-      <p class="sec-t" style="margin-top:14px">${L("كل كم تدفعه؟", "How often do you pay it?")}</p>
+      <label class="field" style="margin-top:14px"><span>${L("ما اسمه؟", "What's it called?")}</span><input id="su-bn" maxlength="60" placeholder="${BPH[msu.kind] || BPH.other}" value="${esc(msu.bn || "")}"></label>
+      <p class="sec-t" style="margin-top:4px">${L("كل كم تدفعه؟", "How often do you pay it?")}</p>
       <div class="mseg">${SU_EV.map(([n, t]) => `<button type="button" data-suev="${n}" aria-pressed="${msu.ev === n}">${t}</button>`).join("")}</div>
       <div class="row2 auto" style="margin-top:12px"><label class="field" style="margin:0"><span>${msu.ev > 1 ? L("المبلغ كل مرة (ريال)", "Amount each time (SAR)") : L("المبلغ كل شهر (ريال)", "Amount each month (SAR)")}</span><input id="su-ba" inputmode="decimal" placeholder="${msu.ev > 1 ? "15000" : "1500"}" value="${msu.ba || ""}"></label><label class="field" style="margin:0"><span>${L("تاريخ الدفعة القادمة", "Next payment date")}</span><input id="su-bdt" type="date" min="${isoDay(new Date())}" value="${msu.bdt || ""}"></label></div>
       <button type="button" class="btn btn-ghost" id="su-badd" style="width:100%;margin-top:10px">${L("احفظ وأضف التزاماً آخر +", "Save and add another +")}</button>
@@ -4791,19 +4792,20 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       $("#su-next").onclick = () => save2(+$("#su-pday").value || 0);
       sk.onclick = () => save2(0);
     } else if (s === 3) {
-      const keepB = () => { msu.ba = $("#su-ba").value; msu.bdt = $("#su-bdt").value; };
+      const keepB = () => { msu.bn = $("#su-bn").value; msu.ba = $("#su-ba").value; msu.bdt = $("#su-bdt").value; };
       $$("#money-body [data-sukind]").forEach(t => t.onclick = () => { keepB(); msu.kind = t.dataset.sukind; msu.ev = msu.kind === "rent" ? 12 : msu.kind === "sub" || msu.kind === "bill" || msu.kind === "loan" || msu.kind === "card" ? 1 : msu.ev; drawSetup(); });
       $$("#money-body [data-suev]").forEach(t => t.onclick = () => { keepB(); msu.ev = +t.dataset.suev; drawSetup(); });
       const saveB = async () => {
-        const a = numOf(msu.ba), dt = msu.bdt;
+        const a = numOf(msu.ba), dt = msu.bdt, nm = String(msu.bn || "").trim();
+        if (!nm) { toast(L("اكتب اسمه حتى تميّزه، ", "Give it a name so you can tell it apart, ") + (BPH[msu.kind] || BPH.other)); $("#su-bn").focus(); return false; }
         if (!(a > 0)) { toast(L("اكتب المبلغ", "Enter the amount")); $("#su-ba").focus(); return false; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { toast(L("اختر تاريخ الدفعة القادمة", "Pick the next payment date")); $("#su-bdt").focus(); return false; }
-        const it = { title: BK[msu.kind][1], amount: a, kind: msu.kind, every: msu.ev, date: dt };
+        const it = { title: nm, amount: a, kind: msu.kind, every: msu.ev, date: dt };
         try { await moneyCall("/bills", { title: it.title, amount: a, kind: it.kind, day: +dt.slice(8), first: dt.slice(0, 7), every: msu.ev, remind: msu.ev > 1 ? 7 : 2, months: 0 }); } catch (e) { toast(errText(e)); return false; }
-        msu.added.push(it); msu.ba = ""; msu.bdt = ""; return true;
+        msu.added.push(it); msu.bn = ""; msu.ba = ""; msu.bdt = ""; return true;
       };
-      $("#su-badd").onclick = async () => { keepB(); if (await saveB()) { drawSetup(); toast(L("حُفظ ✅", "Saved ✅")); } };
-      $("#su-next").onclick = async () => { keepB(); if (numOf(msu.ba) > 0 || msu.bdt) { if (!(await saveB())) return; } to(4); };   // عبّاه ونسي «احفظ»: نحفظه عنه
+      $("#su-badd").onclick = async () => { keepB(); if (await saveB()) { drawSetup(); toast(L("تم الحفظ ✅", "Saved ✅")); } };
+      $("#su-next").onclick = async () => { keepB(); if (numOf(msu.ba) > 0 || msu.bdt || String(msu.bn || "").trim()) { if (!(await saveB())) return; } to(4); };   // عبّاه ونسي «احفظ»: نحفظه عنه
       if (sk) sk.onclick = () => to(4);
     } else {
       const sm = $("#su-sms"); if (sm) sm.onclick = async () => { if (await finish()) { drawMoney(); openSms(); } };

@@ -4893,12 +4893,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <label class="chk" style="margin-top:16px"><input type="checkbox" id="mo-perbuy"${MONEY.per_buy !== false ? " checked" : ""}><span>${L("نبهني بعد كل شراء", "Notify me after every purchase")}<br><small class="note">${L("مثل: «قهوة 22 ريال · باقي لك اليوم 86» (من رسائل البنك)", "e.g. “Coffee 22 SAR · 86 left today” (from bank texts)")}</small></span></label>
       ${smsLinked ? `<button type="button" class="linkish" id="mo-smsoff" style="display:block;margin:22px auto 0;color:var(--muted)">${L("إيقاف ربط رسائل البنك", "Disconnect bank texts")}</button>` : `<div class="gbox" style="margin-top:22px"><b>📩 ${L("دع رسائل البنك تسجل مصاريفك تلقائياً", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة واحدة من تطبيق الاختصارات خلال دقيقتين، وبعدها تُسجَّل هنا كل عملية شراء تصلك رسالتها.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms">${L("أرِني الطريقة", "Show me how")}</button></div>`}
       <button type="button" class="linkish" id="mo-reset" style="display:block;margin:30px auto 8px;color:#ff5a6e">${L("امسح معلومات مصاريفي وابدأ من جديد", "Clear my spending info and start over")}</button>`;
-    $$("#money-body [data-bill]").forEach(x => x.onclick = () => { const it = MONEY.bills.items.find(i => i.id === +x.dataset.bill) || (MONEY.bills.upcoming || []).find(i => i.id === +x.dataset.bill); billEdit = it ? { ...it, every: it.every || 1, first: (it.due || "").slice(0, 7) } : null; drawMoney(); });
+    $$("#money-body [data-bill]").forEach(x => x.onclick = () => { const it = MONEY.bills.items.find(i => i.id === +x.dataset.bill) || (MONEY.bills.upcoming || []).find(i => i.id === +x.dataset.bill); billEdit = it ? { ...it, every: it.every || 1, first: (it.due || "").slice(0, 7) } : null; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
     $$("#money-body [data-bpay]").forEach(x => x.onclick = async () => {
       const on = x.getAttribute("aria-pressed") !== "true"; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on);
       try { await moneyCall(`/bills/${x.dataset.bpay}/paid`, { on }); drawMoney(); if (on) toast(L("حسناً، علّمناه مدفوعاً هذا الشهر ✅", "Marked as paid this month ✅")); } catch (e) { toast(errText(e)); loadMoney(); }
     });
-    $("#mo-add").onclick = () => { billEdit = { id: 0, title: "", amount: "", day: new Date().getDate(), kind: "other", remind: 2, months: 0, every: 1, first: new Date().toISOString().slice(0, 7) }; drawMoney(); };
+    $("#mo-add").onclick = () => { billEdit = { id: 0, title: "", amount: "", day: new Date().getDate(), kind: "rent", remind: 7, months: 0, every: 12, first: "", noDate: true }; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); };
     $("#mo-exp").onclick = () => { moneyMode = "expense"; drawMoney(); };
     const bt = $("#mo-bud-t"); if (bt) bt.onclick = () => $("#mo-bud").focus();
     const sr = $("#mo-sal-row"); if (sr) sr.onclick = () => { salEdit = true; drawMoney(); const f = $("#mo-bud"); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } };
@@ -4968,14 +4968,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       return `<option value="${v}"${(x.first || "") === v ? " selected" : ""}>${MONS[d.getMonth()]} ${AR(d.getFullYear())}</option>`; }).join("");
     const rem = [[0, L("يومه فقط", "On the day only")], [1, L("قبله بيوم", "1 day before")], [2, L("قبله بيومين", "2 days before")], [3, L("قبله بـ3 أيام", "3 days before")], [7, L("قبله بأسبوع", "A week before")]];
     b.innerHTML = `<h2 class="h2">${isNew ? L("التزام جديد", "New commitment") : L("عدّل الالتزام", "Edit commitment")}</h2>
-      <p class="sec-t" style="margin-top:10px">${L("نوعه", "Type")}</p>
-      <div class="mseg">${Object.entries(BK).map(([k, v]) => `<button type="button" data-bk="${k}" aria-pressed="${x.kind === k}">${v[0]} ${v[1]}</button>`).join("")}</div>
+      ${isNew ? `<p class="sub">${L("الإيجار، الأقساط، الاشتراكات، الفواتير. نحجزها من راتبك، ونذكّرك قبل موعدها.", "Rent, installments, subscriptions, bills. We keep them aside and remind you before they're due.")}</p>` : ""}
+      <div class="mseg" style="margin-top:14px">${Object.entries(BK).map(([k, v]) => `<button type="button" data-bk="${k}" aria-pressed="${x.kind === k}">${v[0]} ${v[1]}</button>`).join("")}</div>
       <label class="field" style="margin-top:14px"><span>${L("ما اسمه؟", "What's it called?")}</span><input id="bf-t" maxlength="60" value="${esc(x.title)}" placeholder="${BPH[x.kind] || BPH.other}"></label>
-      <p class="sec-t">${L("كل كم يتكرر؟", "How often?")}</p>
-      <div class="mseg">${[[1, L("شهري", "Monthly")], [2, L("كل شهرين", "2 months")], [3, L("كل 3 أشهر", "3 months")], [6, L("كل 6 أشهر", "6 months")], [12, L("سنوي", "Yearly")]].map(([n, t]) => `<button type="button" data-ev="${n}" aria-pressed="${(+x.every || 1) === n}">${t}</button>`).join("")}</div>
+      <p class="sec-t" style="margin-top:4px">${L("كل كم تدفعه؟", "How often do you pay it?")}</p>
+      <div class="mseg">${(ev === 2 ? [SU_EV[0], [2, L("كل شهرين", "Every 2 months")], ...SU_EV.slice(1)] : SU_EV).map(([n, t]) => `<button type="button" data-ev="${n}" aria-pressed="${(+x.every || 1) === n}">${t}</button>`).join("")}</div>
       <div class="row2 auto">
       <label class="field" style="margin-top:14px"><span>${ev > 1 ? L("المبلغ كل مرة (ريال)", "Amount each time (SAR)") : L("المبلغ كل شهر (ريال)", "Amount each month (SAR)")}</span><input id="bf-a" inputmode="decimal" value="${x.amount || ""}" placeholder="${ev > 1 ? "15000" : "1500"}"></label>
-      <label class="field"><span>${L("تاريخ الاستحقاق القادم", "Next due date")}</span><input id="bf-dt" type="date" value="${dueVal}"></label>
+      <label class="field"><span>${L("تاريخ الاستحقاق القادم", "Next due date")}</span><input id="bf-dt" type="date" value="${x.noDate ? "" : dueVal}"></label>
       <label class="field" style="margin-top:14px"><span>${L("متى أذكّرك؟", "When should I remind you?")}</span><select id="bf-r">${rem.map(([n, t]) => `<option value="${n}"${+x.remind === n ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       </div>
       ${ev > 1 && +x.amount > 0 ? `<p class="note" style="max-width:none;font-size:13px;margin-top:0">💡 ${L(`يعني ${SAR(Math.round(numOf(x.amount) / ev))} كل شهر. سأحسبها لك في «حد اليوم» حتى يكون المبلغ جاهزاً، وأذكّرك قبل موعده بشهر.`, `That's ${SAR(Math.round(numOf(x.amount) / ev))} a month. I'll count it in today's limit so the money is ready, and remind you a month before.`)}</p>` : ""}
@@ -4984,17 +4984,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <button type="button" class="btn btn-primary" id="bf-save" style="width:100%;margin-top:12px">${L("احفظ", "Save")}</button>
       <button type="button" class="btn btn-ghost" id="bf-cancel" style="width:100%;margin-top:8px">${L("إلغاء", "Cancel")}</button>
       ${isNew ? "" : `<button type="button" class="linkish" id="bf-del" style="display:block;margin:16px auto 0;color:#ff6b7e">${L("احذف الالتزام", "Delete commitment")}</button>`}`;
-    const keep = () => { x.title = $("#bf-t").value; x.amount = $("#bf-a").value; x.remind = +$("#bf-r").value; x.months = $("#bf-m").value; const dt = $("#bf-dt").value; if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) { x.day = +dt.slice(8); x.first = dt.slice(0, 7); } };
+    const keep = () => { x.title = $("#bf-t").value; x.amount = $("#bf-a").value; x.remind = +$("#bf-r").value; x.months = $("#bf-m").value; const dt = $("#bf-dt").value; if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) { x.day = +dt.slice(8); x.first = dt.slice(0, 7); x.noDate = false; } };
     $$("#money-body [data-ev]").forEach(t => t.onclick = () => { keep(); x.every = +t.dataset.ev; drawBillForm(); });
     $("#bf-a").addEventListener("change", () => { if ((+x.every || 1) > 1) { keep(); drawBillForm(); } });
     $$("#money-body [data-bk]").forEach(t => t.onclick = () => { keep(); const k = t.dataset.bk, auto = !x.title.trim() || Object.values(BDEF).includes(x.title.trim());
-      x.kind = k; if (auto) x.title = BDEF[k] || ""; if (isNew && k === "rent" && (+x.every || 1) === 1) x.every = 12; drawBillForm(); const f = $(auto && BDEF[k] ? "#bf-a" : "#bf-t"); f && f.focus(); });
+      x.kind = k; if (auto) x.title = ""; if (isNew) x.every = k === "rent" ? 12 : ["sub", "bill", "loan", "card"].includes(k) ? 1 : x.every; drawBillForm(); const f = $("#bf-t"); f && f.focus(); });
     $("#bf-cancel").onclick = () => { billEdit = null; drawMoney(); };
     $("#bf-save").onclick = async () => {
       keep();
       const body = { title: x.title.trim(), amount: numOf(x.amount), day: x.day, kind: x.kind, remind: x.remind, months: x.kind === "loan" ? (parseInt(numOf(x.months)) || 0) : 0, every: +x.every || 1, first: x.first };
-      if (!body.title) { toast(L("اكتب ما هو الالتزام", "Write what the commitment is")); $("#bf-t").focus(); return; }
+      if (!body.title) { toast(L("اكتب اسمه حتى تميّزه، ", "Give it a name so you can tell it apart, ") + (BPH[x.kind] || BPH.other)); $("#bf-t").focus(); return; }
       if (!(body.amount > 0)) { toast(L("اكتب المبلغ", "Enter the amount")); $("#bf-a").focus(); return; }
+      if (x.noDate) { toast(L("اختر تاريخ الاستحقاق القادم", "Pick the next due date")); $("#bf-dt").focus(); return; }
       const btn = $("#bf-save"); btn.disabled = true;
       try { await moneyCall(isNew ? "/bills" : `/bills/${x.id}/edit`, body); billEdit = null; drawMoney(); toast(L("حُفظ ✅ وسأذكّرك قبل موعده", "Saved ✅ I'll remind you before it's due")); }
       catch (e) { btn.disabled = false; toast(e.message === "limit" ? L("وصلت الحد (40 التزام)", "You've reached the limit (40)") : errText(e)); }

@@ -3149,7 +3149,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         catch { toast(L("ما قدرت أسجله، جرب مرة ثانية", "Couldn't log it, try again")); }
       };
     }
-    el.insertBefore(box, el.querySelector("time"));
+    const tm = el.querySelector("time"), at0 = tm ? [...el.children].find(c => c === tm || c.contains(tm)) : null;
+    el.insertBefore(box, at0 || null);
   }
 const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم", "A Prime feature")}</h3><p>${t}</p><button type="button" class="btn btn-primary" data-goplans style="width:100%">${L("شوف برايم", "See Prime")}</button></div>`;
   const wirePlans = el => el.querySelectorAll("[data-goplans]").forEach(b => b.onclick = () => openSheet("s-plans"));

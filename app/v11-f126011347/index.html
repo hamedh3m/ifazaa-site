@@ -5141,7 +5141,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ---------- التقويم: المواعيد السابقة والقادمة وانتهاء المستندات في شهر واحد ----------
   const CAL_C = { up: "#4c8dff", past: "#8a8a92", doc: "#e0213b" };
   const dk = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  let calM = null, calSel = "", calPast = {}, calBusy = false;
+  let calM = null, calSel = "", calPast = {}, calBusy = false, calList = "";
   function calUpcoming(y, m) {        // كل مرة يتكرر فيها الموعد داخل الشهر (من الآن وطالع)
     const out = [], now = Date.now(), a = new Date(y, m, 1), b = new Date(y, m + 1, 1);
     for (const x of reminders || []) {
@@ -5177,8 +5177,24 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } catch {}
     calBusy = false; if ($("#s-fcal").classList.contains("on")) drawCal();
   }
+  function drawCalList() {
+    const box = $("#fcal-box"), up = calList === "up", now = Date.now();
+    let rows = "";
+    if (up) {
+      const its = (reminders || []).filter(x => !x.paper && new Date(x.at).getTime() >= now - 3600e3).sort((a, b) => new Date(a.at) - new Date(b.at));
+      rows = its.map(x => { const t = new Date(x.at); return `<div class="cal-it"><em style="background:${CAL_C.up}"></em><div><b>${esc(x.title)}</b><small>${esc(fmtDate(t))} · ${esc(fmtTime(t))}${x.repeat && x.repeat !== "none" ? " · 🔁" : ""}</small></div></div>`; }).join("");
+    } else {
+      const its = (papers || []).filter(p => p.expires && p.days >= 0 && p.days <= 90).sort((a, b) => a.days - b.days);
+      rows = its.map(p => `<div class="cal-it"><em style="background:${CAL_C.doc}"></em><div><b>${esc(p.label)}</b><small>${L("الانتهاء: ", "Expires ")}${esc(fmtDate(new Date(p.expires + "T12:00")))} · ${p.days === 0 ? L("اليوم", "Today") : L(`بعد ${nDays(p.days)}`, `in ${nDays(p.days)}`)}</small></div></div>`).join("");
+    }
+    box.innerHTML = `<button type="button" class="linkish" id="fcal-back" style="color:var(--muted);text-decoration:none;margin:2px 0 8px">${L("رجوع للتقويم", "Back to calendar")}</button>
+      <h2 class="h2" style="margin-bottom:12px">${up ? L("المواعيد القادمة", "Upcoming appointments") : L("مستندات تنتهي قريباً", "Documents expiring soon")}</h2>
+      ${rows || `<p class="sub" style="text-align:center;padding:24px 0">${up ? L("لا توجد مواعيد قادمة.", "No upcoming appointments.") : L("لا توجد مستندات تنتهي خلال 3 أشهر.", "No documents expire in the next 3 months.")}</p>`}`;
+    $("#fcal-back").onclick = () => { calList = ""; drawCal(); };
+  }
   function drawCal() {
     const box = $("#fcal-box"); if (!box) return;
+    if (calList) return drawCalList();
     const y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1), nd = new Date(y, m + 1, 0).getDate(), today = dk(new Date());
     const items = calItems(), by = {};
     items.forEach(x => (by[x.day] = by[x.day] || []).push(x));
@@ -5196,7 +5212,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="cal-g">${WD.map(w => `<span class="wd">${w}</span>`).join("")}${cells.join("")}</div>
       <div class="cal-leg"><span><b style="background:${CAL_C.up}"></b>${L("قادمة", "Upcoming")}</span><span><b style="background:${CAL_C.past}"></b>${L("سابقة", "Past")}</span><span><b style="background:${CAL_C.doc}"></b>${L("انتهاء مستند", "Document expiry")}</span></div>
       ${selD ? `<p class="sec-t" style="margin-top:4px">${esc(fmtDate(selD))}</p>${sel.length ? sel.map(x => `<div class="cal-it"><em style="background:${CAL_C[x.k]}"></em><div><b>${esc(x.title)}</b><small>${tag[x.k]}${x.t ? " · " + esc(fmtTime(x.t)) : ""}${x.rp && x.rp !== "none" ? " · 🔁" : ""}</small></div>${x.k === "past" ? `<button type="button" class="past-x" data-cdel="${x.id}" aria-label="${L("امسح", "Delete")} ${esc(x.title)}">🗑</button>` : ""}</div>`).join("") : `<p class="sub" style="padding:6px 0">${L("لا شيء في هذا اليوم.", "Nothing on this day.")}</p>`}` : ""}
-      <button type="button" class="linkish" id="fcal-all" style="display:block;margin:18px auto 6px">${L("كل المواعيد السابقة", "All past appointments")}</button>`;
+      <div style="margin-top:18px">
+        <button type="button" class="past-btn" id="fcal-up" style="margin-top:8px"><span>📅</span><b>${L("المواعيد القادمة", "Upcoming appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" class="past-btn" id="fcal-docs" style="margin-top:8px"><span>🪪</span><b>${L("مستندات تنتهي قريباً", "Documents expiring soon")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" class="past-btn" id="fcal-all" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
+      </div>`;
+    $("#fcal-up").onclick = () => { calList = "up"; drawCal(); $("#s-fcal .body").scrollTop = 0; };
+    $("#fcal-docs").onclick = () => { calList = "docs"; drawCal(); $("#s-fcal .body").scrollTop = 0; };
     $("#fcal-prev").onclick = () => { calM = new Date(y, m - 1, 1); calSel = ""; drawCal(); loadCalPast(); };
     $("#fcal-next").onclick = () => { calM = new Date(y, m + 1, 1); calSel = ""; drawCal(); loadCalPast(); };
     $$("#fcal-box [data-cday]").forEach(b => b.onclick = () => { calSel = b.dataset.cday; drawCal(); });
@@ -5208,7 +5230,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   async function openCal() {
     if (needSignin()) return;
-    const n = new Date(); calM = new Date(n.getFullYear(), n.getMonth(), 1); calSel = dk(n); calPast = {};
+    const n = new Date(); calM = new Date(n.getFullYear(), n.getMonth(), 1); calSel = dk(n); calPast = {}; calList = "";
     $("#fcal-hd").textContent = L("التقويم", "Calendar"); openSheet("s-fcal"); drawCal(); loadCalPast();
     try { reminders = (await api("/reminders")).reminders || []; papers = (await api("/papers")).papers || papers; drawCal(); } catch {}
   }

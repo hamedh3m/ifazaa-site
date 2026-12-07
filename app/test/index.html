@@ -1123,6 +1123,7 @@ p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
 .h2{font-size:clamp(22px,6.6vw,28px)}
 .hcard h4{font-size:clamp(16.5px,4.7vw,19px)}
 .mbud{align-items:flex-end}
+.plat.snd{flex-wrap:wrap;margin-top:8px}.plat.snd button{flex:0 0 calc(33.33% - 6px);padding:9px 4px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1307,6 +1308,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="msec" id="ms-app">فزعة</p>
       <div class="menu">
         <button data-sheet="s-connect"><span class="mi" style="background:rgba(42,171,238,.15);color:#5cc3f5"><svg><use href="#i-plug"/></svg></span><span class="lbl">ربط التطبيقات<br><small>تقويم الجوال وتطبيقاتك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button data-sheet="s-sound" id="me-sound" style="display:none"><span class="mi" style="background:rgba(245,177,76,.15);color:#f5b14c;font-size:17px">🔔</span><span class="lbl" id="me-sound-t">صوت التذكيرات<br><small>نغمة فزعة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-sites" id="me-sites"><span class="mi" style="background:rgba(92,195,245,.14);color:#5cc3f5"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.4 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.4-3.8-8.5s1.2-6 3.8-8.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="lbl" id="sites-lbl">مواقعي<br><small id="sites-small">المواقع التي صممها لك فزعة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" id="me-race"><span class="mi" style="background:rgba(201,184,154,.15);color:var(--sand);font-size:17px">🏁</span><span class="lbl" id="me-race-t">سباق الطاقم<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-care" id="me-care"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🚑</span><span class="lbl">الطوارئ<br><small id="care-small">أقرب المراكز الصحية وجهة اتصال الطوارئ (اختياري)</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -1544,6 +1546,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 <section class="sheet" id="s-sites" aria-label="مواقعي">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="sites-h">مواقعي</h1><span style="width:42px"></span></header>
   <div class="body"><div id="sites-box"></div></div>
+</section>
+<section class="sheet" id="s-sound" aria-label="صوت التذكيرات">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="snd-h">صوت التذكيرات</h1><span style="width:42px"></span></header>
+  <div class="body"><div id="snd-box" hidden></div></div>
 </section>
 <section class="sheet" id="s-limits" aria-label="اشتراكك">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="lim-h">اشتراكك</h1><span style="width:42px"></span></header>
@@ -4116,6 +4122,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       invite = m.invite || "";
       if ((m.email || "") !== S.email) { S.email = m.email || ""; save(); syncGoogleUI(); }
       syncBrief(m.brief || "");
+      if (m.reminder_sound && m.reminder_sound !== (S.rsnd || "fazaa")) { S.rsnd = m.reminder_sound; save(); drawSnd(); }
       if (m.has_avatar) api("/profile").then(p => { if (p.avatar && p.avatar !== S.av) { S.av = p.avatar; save(); drawAvatars(); } }).catch(() => {});   // الصورة من الحساب: لو غيّرها من جهاز ثاني تتحدث هنا
       else if (m.has_avatar === false && S.av) { S.av = ""; save(); drawAvatars(); }
       $("#me-fill").hidden = m.profile_done !== false;
@@ -5383,6 +5390,37 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try { await subscribePush(true); toast(L("تم ✅ سيصلك تنبيه تجريبي الآن", "Done ✅ a test notification is on its way")); } catch (e) { toast(e.message === "offline" ? errText(e) : L("لم أتمكن من تفعيل التنبيهات، جرّب مرة أخرى", "I couldn't turn on notifications, please try again")); }
     syncPushUI();
   }
+  // صوت التذكيرات (تطبيق الجوال): يختار من أصوات فزعة، والسيرفر يرسل التذكير بنفس الصوت
+  const SNDS = [["fazaa", "نغمة فزعة", "Fazaa tone"], ["chime", "أجراس", "Chimes"], ["marimba", "ماريمبا", "Marimba"], ["beep", "منبّه رقمي", "Digital alarm"], ["harp", "هارب", "Harp"], ["glass", "كريستال", "Crystal"], ["rise", "تصاعدي", "Rising"]];
+  const SND_ON = NATIVE || location.pathname.indexOf("/v11-") >= 0;
+  let sndAudio = null;
+  function playSnd(id) { try { if (sndAudio) sndAudio.pause(); sndAudio = new Audio("https://ifazaa.com/app/sounds/" + id + ".m4a"); sndAudio.play().catch(() => {}); } catch {} }
+  function drawSnd() {
+    const box = $("#snd-box"), mi = $("#me-sound"); if (!box || !mi) return;
+    mi.style.display = SND_ON ? "" : "none"; box.hidden = !SND_ON; if (!SND_ON) return;
+    const cur = S.rsnd || "fazaa", T = L("صوت التذكيرات", "Reminder sound"), one = SNDS.find(x => x[0] === cur) || SNDS[0];
+    $("#snd-h").textContent = T; $("#me-sound-t").innerHTML = `${T}<br><small>${L(one[1], one[2])}</small>`;
+    box.innerHTML = `<p class="sub">${L("يُشغَّل مع المواعيد والأدوية وكل تذكير.", "Plays with appointments, medicines and every reminder.")}</p>
+      <div class="plat snd" role="radiogroup" aria-label="${T}">${SNDS.map(([id, a, e]) => `<button type="button" role="radio" data-snd="${id}" aria-checked="${id === cur}" aria-pressed="${id === cur}">${L(a, e)}</button>`).join("")}</div>
+      <p class="note">${L("اضغط على الصوت لتسمعه، ويُحفظ مباشرة.", "Tap a sound to hear it. It's saved right away.")}</p>
+      ${PLAT === "android"
+        ? `<button class="btn btn-ghost" id="snd-os" type="button" style="margin-top:14px">${L("اختر صوتاً من أصوات جوالك", "Pick a sound from your phone")}</button>`
+        : `<button class="btn btn-ghost" id="snd-os" type="button" style="margin-top:14px">${L("اجعل التذكير يبقى على الشاشة", "Keep reminders on screen")}</button>
+      <p class="note">${L("في إعدادات التنبيهات اختر نمط الشعار «مستمر» (Persistent)، فيبقى التذكير ظاهراً حتى تسحبه.", "In notification settings, set the banner style to Persistent, so reminders stay until you swipe them away.")}</p>`}`;
+    $$("#snd-box [data-snd]").forEach(b => b.onclick = async () => {
+      const id = b.dataset.snd, prev = S.rsnd || "fazaa";
+      playSnd(id); if (id === prev) return;
+      S.rsnd = id; save(); drawSnd();
+      try { const r = await api("/settings", { method: "POST", body: JSON.stringify({ reminder_sound: id, name: S.name || "" }) }); S.rsnd = r.reminder_sound || id; save(); drawSnd(); }
+      catch (e) { S.rsnd = prev; save(); drawSnd(); toast(errText(e)); }
+    });
+    $("#snd-os").onclick = async () => {
+      const P = NP.FazaaShared;
+      if (!P || !P.openNotificationSettings) { toast(L("افتح الإعدادات ← التنبيهات ← فزعة", "Open Settings → Notifications → Fazaa")); return; }
+      try { await P.openNotificationSettings({ sound: S.rsnd || "fazaa" }); } catch { toast(L("افتح الإعدادات ← التنبيهات ← فزعة", "Open Settings → Notifications → Fazaa")); }
+    };
+  }
+  drawSnd();
   $("#push-go").onclick = enablePush;
   $("#push-btn").onclick = enablePush;
   $("#push-x").onclick = () => { S.hidePush = true; save(); syncPushUI(); };

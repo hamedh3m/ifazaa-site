@@ -1352,6 +1352,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <label class="field" id="ap-place-w"><span id="ap-l-p">المكان (اختياري)</span><input id="ap-place" maxlength="120" placeholder="مثلاً: العيادة" autocomplete="off"></label>
     <label class="field" id="ap-loc-w"><span id="ap-l-loc">اللوكيشن (اختياري)</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="رابط قوقل ماب" autocomplete="off"></label>
     </div>
+    <div id="ap-eta-w" hidden><button type="button" class="btn btn-ghost" id="ap-eta" style="margin-top:12px">🚗 كم أحتاج حتى أصل من مكاني؟</button><p class="note" id="ap-eta-r" hidden style="max-width:none"></p></div>
     <div class="row2">
       <div class="field"><span id="ap-l-d">اليوم</span><input id="ap-date" type="hidden"><button type="button" class="tbtn" id="ap-date-b"></button></div>
       <div class="field"><span id="ap-l-h">الساعة</span><input id="ap-time" type="hidden" value="09:00"><button type="button" class="tbtn" id="ap-time-b">9 ص</button></div>
@@ -3827,7 +3828,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // وحدات «مخصص»: [دقايق الوحدة، اسمها في العجلة، بالإنجليزي، صيغ العربي: مفرد، مثنى، 3-10، 11+]
   const BEF_UNITS = [[1, L("دقايق", "minutes"), "minute", ["دقيقة", "دقيقتين", "دقايق", "دقيقة"]], [60, L("ساعات", "hours"), "hour", ["ساعة", "ساعتين", "ساعات", "ساعة"]],
     [1440, L("أيام", "days"), "day", ["يوم", "يومين", "أيام", "يوم"]], [10080, L("أسابيع", "weeks"), "week", ["أسبوع", "أسبوعين", "أسابيع", "أسبوع"]]];
-  const BEFORE = [[0, L("وقت الموعد", "At the time")], [15, L("قبله بربع ساعة", "15 min before")], [60, L("قبله بساعة", "1 hour before")], [180, L("قبله بثلاث ساعات", "3 hours before")], [1440, L("قبله بيوم", "1 day before")], [10080, L("قبله بأسبوع", "1 week before")]];
+  const BEFORE = [[-1, L("وقت الطلعة (حسب الطريق)", "Time to leave (traffic)")], [0, L("وقت الموعد", "At the time")], [15, L("قبله بربع ساعة", "15 min before")], [60, L("قبله بساعة", "1 hour before")], [180, L("قبله بثلاث ساعات", "3 hours before")], [1440, L("قبله بيوم", "1 day before")], [10080, L("قبله بأسبوع", "1 week before")]];
   const REPEAT = [["none", L("ما يتكرر", "Doesn't repeat")], ["daily", L("كل يوم", "Every day")], ["weekly", L("كل أسبوع", "Every week")], ["monthly", L("كل شهر", "Every month")], ["yearly", L("كل سنة", "Every year")]];
   const befLabel = (n, u) => {
     if (EN) return `${n} ${BEF_UNITS[u][2]}${n === 1 ? "" : "s"} before`;
@@ -3841,7 +3842,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#ap-before-b").onclick = () => {
     let pick = new Set(befSel); const extra = [...befExtra];
     const draw = () => {
-      const all = [...new Set([...BEFORE.map(([v]) => v), ...extra])].sort((x, y) => x - y);
+      const all = [...new Set([...BEFORE.map(([v]) => v).filter(v => v >= 0 || apKind === "appt"), ...extra])].sort((x, y) => x - y);
       $("#bp-l").innerHTML = all.map(v => `<button type="button" class="bp-row${pick.has(v) ? " on" : ""}" data-v="${v}"><span class="ck">✓</span>${befName(v)}</button>`).join("")
         + `<button type="button" class="bp-row add" id="bp-add">${L("+ مخصص", "+ Custom")}</button>`;
       $$("#bp-l [data-v]").forEach(r => r.onclick = () => { const v = +r.dataset.v;
@@ -3916,6 +3917,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-title").value = pre.title || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("+ أضف المكان واللوكيشن (اختياري)", "+ Add place and location (optional)");
+    $("#ap-eta-w").hidden = !(kind === "appt" && pre.id && /https?:\/\//.test(pre.loc || "")); $("#ap-eta-r").hidden = true;
+    $("#ap-eta").textContent = L("🚗 كم أحتاج حتى أصل من مكاني؟", "🚗 How long to get there from here?");
     $("#ap-more").onclick = () => { $("#ap-place-w").hidden = $("#ap-loc-w").hidden = false; $("#ap-more").hidden = true; $("#ap-place").focus(); }; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
     $("#ap-time").value = pre.time || (kind === "appt" ? "09:00" : pad2(Math.min(23, new Date().getHours() + 1)) + ":00");
     befSel = pre.befores ? [...pre.befores] : [pre.before != null ? pre.before : kind === "appt" ? 60 : 0]; befExtra = befSel.filter(m => !BEFORE.some(([v]) => v === m)); syncBefore(); syncApTime();
@@ -3937,6 +3940,24 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       drawTasks(); drawHome(); syncRadar(); toast(L("حُذف", "Deleted"));
     } catch (e) { toast(errText(e)); }
   };
+  // موقعه لحظة الضغط بس (نفس «الطوارئ»): نرسله للسيرفر يحسب الطريق، وما ينحفظ
+  const hereNow = () => new Promise(res => { if (!navigator.geolocation) return res({});
+    navigator.geolocation.getCurrentPosition(p => res({ lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4) }), () => res({}), { enableHighAccuracy: true, timeout: 10000, maximumAge: 120000 }); });
+  const minsT = n => EN ? (n >= 60 ? `${Math.floor(n / 60)} h ${n % 60 ? (n % 60) + " min" : ""}`.trim() : `${n} min`)
+    : n >= 60 ? (Math.floor(n / 60) === 1 ? "ساعة" : Math.floor(n / 60) === 2 ? "ساعتين" : `${Math.floor(n / 60)} ساعات`) + (n % 60 ? ` و${n % 60} دقيقة` : "") : n <= 10 ? `${n} دقائق` : `${n} دقيقة`;
+  $("#ap-eta").onclick = async () => {
+    const b = $("#ap-eta"), o = $("#ap-eta-r"); b.disabled = true; o.hidden = false;
+    o.textContent = L("أحسب الطريق من مكانك… ⏳", "Checking the route from where you are… ⏳");
+    const h = await hereNow();
+    if (h.lat === undefined) { o.textContent = L("لم يصلني موقعك. اسمح لفزعة بالموقع من إعدادات جوالك.", "Couldn't get your location. Allow it for Fazaa in your phone settings."); b.disabled = false; return; }
+    try {
+      const r = await api("/eta", { method: "POST", body: JSON.stringify({ event_id: apEdit, ...h }) });
+      if (r.error === "no_place") o.textContent = L("رابط الموقع غير واضح. الصق رابط قوقل ماب للمكان نفسه.", "The location link isn't clear. Paste the Google Maps link of the place itself.");
+      else o.innerHTML = L(`🚗 من مكانك الآن تحتاج <b>${minsT(r.minutes)}</b> (${r.km} كم)، وتصل تقريباً ${fmtT(new Date(Date.now() + r.minutes * 60e3).toISOString())}.`,
+        `🚗 From where you are now it takes <b>${minsT(r.minutes)}</b> (${r.km} km). You'd arrive around ${fmtT(new Date(Date.now() + r.minutes * 60e3).toISOString())}.`);
+    } catch (e) { o.textContent = e.message === "rate" ? L("حاول بعد قليل", "Try again a bit later") : L("لم أستطع حساب الطريق الآن، حاول بعد قليل", "Couldn't check the route right now, try again shortly"); }
+    b.disabled = false;
+  };
   $("#ap-go").onclick = async () => {
     const title = $("#ap-title").value.trim(), d = $("#ap-date").value, tm = $("#ap-time").value;
     if (!title) { toast(L("اكتب ما الموعد", "Type what it's about")); $("#ap-title").focus(); return; }
@@ -3951,9 +3972,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (apKind === "appt" && apMins(end) <= apMins(tm)) { toast(L("وقت النهاية لازم يكون بعد وقت البداية", "The end time must be after the start time")); return; }
     const b = $("#ap-go"); b.disabled = true;
     try {
-      await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, kind: apKind, ...(end ? { end } : {}) }) });
+      const leave = apKind === "appt" && befSel.includes(-1), here = leave && loc ? await hereNow() : {};   // «وقت الطلعة»: الطريق من مكانه الحين
+      const r = await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, kind: apKind, ...(end ? { end } : {}), ...here }) });
       const n = SHS.length; closeSheets(); if (n) history.go(-n);
-      toast(apEdit ? L(`انعدّل ✅ ${fmtWhen(when)}`, `Updated ✅ ${fmtWhen(when)}`) : L(`حُفظ ✅ ${fmtWhen(when)}`, `Saved ✅ ${fmtWhen(when)}`));
+      toast(r && r.leave_min ? L(`حُفظ ✅ أذكّرك وقت الطلعة: قبله بـ${minsT(r.leave_min)} (الطريق + 10 دقائق احتياط)`, `Saved ✅ I'll remind you when to leave: ${minsT(r.leave_min)} before (route + 10 min spare)`)
+        : r && r.leave_fallback ? L("حُفظ ✅ لم أستطع حساب الطريق، فسأذكّرك قبله بساعة", "Saved ✅ I couldn't check the route, so I'll remind you an hour before")
+        : apEdit ? L(`انعدّل ✅ ${fmtWhen(when)}`, `Updated ✅ ${fmtWhen(when)}`) : L(`حُفظ ✅ ${fmtWhen(when)}`, `Saved ✅ ${fmtWhen(when)}`));
       try { reminders = (await api("/reminders")).reminders || []; } catch {}
       drawTasks(); drawHome(); syncRadar();
     } catch (e) { toast(e.message === "limit" ? L("وصلت حد التذكيرات الجديدة في الباقة المجانية هذا الشهر (10)", "You've reached this month's free limit of 10 new reminders") : errText(e)); }

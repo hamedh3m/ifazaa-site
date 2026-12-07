@@ -1316,7 +1316,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="msec" id="ms-app">فزعة</p>
       <div class="menu">
         <button data-sheet="s-connect"><span class="mi" style="background:rgba(42,171,238,.15);color:#5cc3f5"><svg><use href="#i-plug"/></svg></span><span class="lbl">ربط التطبيقات<br><small>تقويم الجوال وتطبيقاتك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button data-sheet="s-sound" id="me-sound" style="display:none"><span class="mi" style="background:rgba(245,177,76,.15);color:#f5b14c;font-size:17px">🔔</span><span class="lbl" id="me-sound-t">صوت التذكيرات<br><small>نغمة فزعة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button data-sheet="s-sound" id="me-sound" style="display:none"><span class="mi" style="background:rgba(245,177,76,.15);color:#f5b14c;font-size:17px">🔔</span><span class="lbl" id="me-sound-t">التذكير على الشاشة<br><small>يبقى ظاهراً حتى تسحبه</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-sites" id="me-sites"><span class="mi" style="background:rgba(92,195,245,.14);color:#5cc3f5"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.4 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.4-3.8-8.5s1.2-6 3.8-8.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="lbl" id="sites-lbl">مواقعي<br><small id="sites-small">المواقع التي صممها لك فزعة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" id="me-race"><span class="mi" style="background:rgba(201,184,154,.15);color:var(--sand);font-size:17px">🏁</span><span class="lbl" id="me-race-t">سباق الطاقم<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-care" id="me-care"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🚑</span><span class="lbl">الطوارئ<br><small id="care-small">أقرب المراكز الصحية وجهة اتصال الطوارئ (اختياري)</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -1564,8 +1564,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="sites-h">مواقعي</h1><span style="width:42px"></span></header>
   <div class="body"><div id="sites-box"></div></div>
 </section>
-<section class="sheet" id="s-sound" aria-label="صوت التذكيرات">
-  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="snd-h">صوت التذكيرات</h1><span style="width:42px"></span></header>
+<section class="sheet" id="s-sound" aria-label="التذكير على الشاشة">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="snd-h">التذكير على الشاشة</h1><span style="width:42px"></span></header>
   <div class="body"><div id="snd-box" hidden></div></div>
 </section>
 <section class="sheet" id="s-limits" aria-label="اشتراكك">
@@ -4169,12 +4169,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const CLASH = new Set(); rows.forEach((a, i) => rows.forEach((b, j) => { if (i < j && !a.med && !b.med && !a.grp && !b.grp && Math.abs(Date.parse(a.at) - Date.parse(b.at)) < 60e3) { CLASH.add(a.id); CLASH.add(b.id); } }));
     $("#task-list").innerHTML = rows.length ? rows.map((x, i) => dayHead(x, i) + (x.med ? (() => { const pl = (MEDS.plans || []).find(q => q.name === x.med);
         return `<button type="button" class="row mrow" data-medp="${pl ? pl.id : ""}"><div><p>${pl && pl.kind === "course" ? "⏳" : "💊"} ${esc(x.med)}</p><span class="tag">${L("الجرعة الجاية ", "Next dose ")}${fmtWhen(new Date(x.at))}</span>${pl && pl.kind === "course" ? `<small class="rm-place">${pl.day_n ? L(`اليوم ${AR(pl.day_n)} من ${AR(pl.days)}`, `Day ${pl.day_n} of ${pl.days}`) : L("يبدأ غداً", "Starts tomorrow")}</small>` : ""}</div><svg class="chev mgo"><use href="#i-chev"/></svg></button>`; })() : x.grp ? `
-      <div class="row tap" role="button" tabindex="0" data-pap="${x.paper}"><div><p>${esc(x.head)}</p><span class="tag">${x.ex ? L("تنتهي ", "Expires ") + fmtDay(x.ex) : ""}</span><small class="rm-place">${L("التذكير القادم ", "Next reminder ")}${fmtWhen(new Date(x.at))}</small></div><svg class="chev"><use href="#i-chev"/></svg></div>` : `
+      <div class="row tap" role="button" tabindex="0" data-pap="${x.paper}"><div><p>${esc(x.head)}</p><span class="tag">${x.ex ? L("الانتهاء: ", "Expires ") + fmtDay(x.ex) : ""}</span><small class="rm-place">${L("التذكير القادم ", "Next reminder ")}${fmtWhen(new Date(x.at))}</small></div><svg class="chev"><use href="#i-chev"/></svg></div>` : `
       <div class="row tap" role="button" tabindex="0" data-ed="${x.id}"><div><p>${esc(x.title)}</p><span class="tag">${dayOf(x) < 2 ? fmtTime(new Date(x.at)) : fmtWhen(new Date(x.at))}${repTxt(x.repeat) ? " · " + repTxt(x.repeat) : ""}</span>${CLASH.has(x.id) ? `<span class="tag clash">${L("يتعارض مع موعد آخر", "Clashes with another")}</span>` : ""}${placeHtml(x.note)}</div><svg class="chev"><use href="#i-chev"/></svg></div>`)).join("")
       : (papers.length ? "" : `<div class="empty-tasks"><div class="clock"><svg><use href="#i-clock"/></svg></div><h3>${L("لا يوجد لديك شيء حتى الآن", "Nothing coming up yet")}</h3><p class="sub">${L("اختر «موعد» أو «تذكير» فوق، أو قلها لفزعة في المحادثة.", "Pick “Appointment” or “Reminder” above, or just tell Fazaa in the chat.")}</p></div>`);
     // المستندات المحفوظة (لو عنده)، الأقرب انتهاء أول
     if (papers.length) $("#task-list").insertAdjacentHTML("beforeend", `<p class="rm-day">${L("مستنداتك", "Your documents")}</p>` +
-      [...papers].sort((a, b) => a.days - b.days).map(p => `<div class="row tap" role="button" tabindex="0" data-pap="${p.id}"><div><p>${esc(p.label)}</p><span class="tag${p.days <= 30 ? " soon" : ""}">${p.days < 0 ? L("منتهي", "Expired") : p.days === 0 ? L("آخر يوم اليوم", "Expires today") : L("باقي ", "") + (EN ? p.days + " days left" : arDays(p.days))} · ${L("تنتهي ", "Expires ")}${fmtDay(new Date(p.expires + "T12:00:00"))}</span>${nextOf[p.id] ? `<small class="rm-place">${L("التذكير القادم ", "Next reminder ")}${fmtWhen(new Date(nextOf[p.id]))}</small>` : ""}${p.mine === false ? `<small class="rm-place">${L("للشخص الذي معك", "Your family member's")}</small>` : ""}</div>
+      [...papers].sort((a, b) => a.days - b.days).map(p => `<div class="row tap" role="button" tabindex="0" data-pap="${p.id}"><div><p>${esc(p.label)}</p><span class="tag${p.days <= 30 ? " soon" : ""}">${p.days < 0 ? L("منتهي", "Expired") : p.days === 0 ? L("آخر يوم اليوم", "Expires today") : L("باقي ", "") + (EN ? p.days + " days left" : arDays(p.days))} · ${L("الانتهاء: ", "Expires ")}${fmtDay(new Date(p.expires + "T12:00:00"))}</span>${nextOf[p.id] ? `<small class="rm-place">${L("التذكير القادم ", "Next reminder ")}${fmtWhen(new Date(nextOf[p.id]))}</small>` : ""}${p.mine === false ? `<small class="rm-place">${L("للشخص الذي معك", "Your family member's")}</small>` : ""}</div>
       <svg class="chev"><use href="#i-chev"/></svg></div>`).join(""));
     $$("#task-list [data-ed]").forEach(b => b.onclick = e => { if (e.target.closest("a")) return; editRem(reminders.find(x => String(x.id) === b.dataset.ed)); });
     $$("#task-list .row.tap").forEach(b => b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } });
@@ -4232,7 +4232,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       invite = m.invite || "";
       if ((m.email || "") !== S.email) { S.email = m.email || ""; save(); syncGoogleUI(); }
       syncBrief(m.brief || "");
-      if (m.reminder_sound && m.reminder_sound !== (S.rsnd || "fazaa")) { S.rsnd = m.reminder_sound; save(); drawSnd(); }
+      
       if (m.has_avatar) api("/profile").then(p => { if (p.avatar && p.avatar !== S.av) { S.av = p.avatar; save(); drawAvatars(); } }).catch(() => {});   // الصورة من الحساب: لو غيّرها من جهاز ثاني تتحدث هنا
       else if (m.has_avatar === false && S.av) { S.av = ""; save(); drawAvatars(); }
       $("#me-fill").hidden = m.profile_done !== false;
@@ -5091,7 +5091,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (Object.keys(kinds).length) { const cur = $("#pap-kind").value;
       $("#pap-kind").innerHTML = Object.entries(kinds).map(([k, v]) => `<option value="${esc(k)}">${esc(k === "other" ? L("أخرى", "Other") : EN ? v[1] : v[0])}</option>`).join("");
       if (cur && kinds[cur]) $("#pap-kind").value = cur; papKind(); }
-    $("#pap-list").innerHTML = r.papers.length ? r.papers.map(p => `<div class="pap"><div><p>${esc(p.label)}</p><small>${L(!ABSHER.includes(p.kind) && p.kind !== "insurance" ? "آخر يوم " : papM(p) ? "ينتهي " : "تنتهي ", "Expires ")}${fmtDay(new Date(p.expires + "T12:00:00"))}${p.mine ? "" : L(" · للشخص الذي معك", " · your family member's")}${p.created ? L(" · أُضيف ", " · added ") + fmtDay(new Date(p.created + "T12:00:00")) : ""}</small></div><span class="left${p.days < 0 ? " bad" : p.days <= 30 ? " warn" : ""}">${p.days < 0 ? L(papM(p) ? "منتهي" : !ABSHER.includes(p.kind) ? "انتهى" : "منتهية", "Expired") : p.days === 0 ? L("اليوم", "Today") : AR(String(p.days)) + L(" يوم", " days")}</span><button type="button" data-edpap="${p.id}" aria-label="${L("عدّل", "Edit")}"><svg><use href="#i-pen"/></svg></button><button type="button" data-delpap="${p.id}" aria-label="${L("احذف", "Delete")}"><svg><use href="#i-trash"/></svg></button></div>`).join("")
+    $("#pap-list").innerHTML = r.papers.length ? r.papers.map(p => `<div class="pap"><div><p>${esc(p.label)}</p><small>${L("الانتهاء: ", "Expires ")}${fmtDay(new Date(p.expires + "T12:00:00"))}${p.mine ? "" : L(" · للشخص الذي معك", " · your family member's")}${p.created ? L(" · أُضيف ", " · added ") + fmtDay(new Date(p.created + "T12:00:00")) : ""}</small></div><span class="left${p.days < 0 ? " bad" : p.days <= 30 ? " warn" : ""}">${p.days < 0 ? L(papM(p) ? "منتهي" : !ABSHER.includes(p.kind) ? "انتهى" : "منتهية", "Expired") : p.days === 0 ? L("اليوم", "Today") : AR(String(p.days)) + L(" يوم", " days")}</span><button type="button" data-edpap="${p.id}" aria-label="${L("عدّل", "Edit")}"><svg><use href="#i-pen"/></svg></button><button type="button" data-delpap="${p.id}" aria-label="${L("احذف", "Delete")}"><svg><use href="#i-trash"/></svg></button></div>`).join("")
       : `<p class="note">${L("لا توجد مستندات حتى الآن. اضغط «أضف مستند» أو أرسل صورته إلى فزعة.", "No documents yet. Tap “Add a document” or send Fazaa a photo of it.")}</p>`;
     $$("[data-edpap]").forEach(b => b.onclick = () => papOpenEdit(+b.dataset.edpap));
     // صفحة المستند للإضافة والتعديل بس: القائمة صارت في «تذكيراتي»
@@ -5547,29 +5547,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const SND_ON = NATIVE || location.pathname.indexOf("/v11-") >= 0;
   let sndAudio = null;
   function playSnd(id) { try { if (sndAudio) sndAudio.pause(); sndAudio = new Audio("https://ifazaa.com/app/sounds/" + id + ".m4a"); sndAudio.play().catch(() => {}); } catch {} }
-  function drawSnd() {
+  function drawSnd() {     // صوت التذكير ثابت «نغمة فزعة» (بدون اختيار). هنا بس: إبقاء التذكير على الشاشة في الآيفون
     const box = $("#snd-box"), mi = $("#me-sound"); if (!box || !mi) return;
-    mi.style.display = SND_ON ? "" : "none"; box.hidden = !SND_ON; if (!SND_ON) return;
-    const cur = S.rsnd || "fazaa", T = L("صوت التذكيرات", "Reminder sound"), one = SNDS.find(x => x[0] === cur) || SNDS[0];
-    $("#snd-h").textContent = T; $("#me-sound-t").innerHTML = `${T}<br><small>${L(one[1], one[2])}</small>`;
-    box.innerHTML = `<p class="sub">${L("يعمل مع المواعيد والأدوية وكل تذكير.", "Plays with appointments, medicines and every reminder.")}</p>
-      <div class="plat snd" role="radiogroup" aria-label="${T}">${SNDS.map(([id, a, e]) => `<button type="button" role="radio" data-snd="${id}" aria-checked="${id === cur}" aria-pressed="${id === cur}">${L(a, e)}</button>`).join("")}</div>
-      <p class="note">${L("اضغط على الصوت لتسمعه، ويُحفظ مباشرة.", "Tap a sound to hear it. It's saved right away.")}</p>
-      ${PLAT === "android"
-        ? `<button class="btn btn-ghost" id="snd-os" type="button" style="margin-top:14px">${L("اختر صوتاً من أصوات جوالك", "Pick a sound from your phone")}</button>`
-        : `<button class="btn btn-ghost" id="snd-os" type="button" style="margin-top:14px">${L("اجعل التذكير يبقى على الشاشة", "Keep reminders on screen")}</button>
-      <p class="note">${L("في إعدادات الإشعارات اختر «نمط الشعار» ثم «مستمر»، فيبقى التذكير ظاهراً حتى تسحبه.", "In notification settings, set the banner style to Persistent, so reminders stay until you swipe them away.")}</p>`}`;
-    $$("#snd-box [data-snd]").forEach(b => b.onclick = async () => {
-      const id = b.dataset.snd, prev = S.rsnd || "fazaa";
-      playSnd(id); if (id === prev) return;
-      S.rsnd = id; save(); drawSnd();
-      try { const r = await api("/settings", { method: "POST", body: JSON.stringify({ reminder_sound: id, name: S.name || "" }) }); S.rsnd = r.reminder_sound || id; save(); drawSnd(); }
-      catch (e) { S.rsnd = prev; save(); drawSnd(); toast(errText(e)); }
-    });
+    const on = PLAT === "ios" || location.pathname.indexOf("/v11-") >= 0;
+    mi.style.display = on ? "" : "none"; box.hidden = !on; if (!on) return;
+    const T = L("التذكير على الشاشة", "Keep reminders on screen");
+    $("#snd-h").textContent = T; $("#me-sound-t").innerHTML = `${T}<br><small>${L("يبقى ظاهراً حتى تسحبه", "Stays until you swipe it away")}</small>`;
+    box.innerHTML = `<p class="sub">${L("في إعدادات الإشعارات اختر «نمط الشعار» ثم «مستمر»، فيبقى التذكير ظاهراً حتى تسحبه.", "In notification settings, set the banner style to Persistent, so reminders stay until you swipe them away.")}</p>
+      <button class="btn btn-red" id="snd-os" type="button" style="margin-top:14px">${L("افتح إعدادات الإشعارات", "Open notification settings")}</button>`;
     $("#snd-os").onclick = async () => {
       const P = NP.FazaaShared;
       if (!P || !P.openNotificationSettings) { toast(L("افتح الإعدادات ← الإشعارات ← فزعة", "Open Settings → Notifications → Fazaa")); return; }
-      try { await P.openNotificationSettings({ sound: S.rsnd || "fazaa" }); } catch { toast(L("افتح الإعدادات ← الإشعارات ← فزعة", "Open Settings → Notifications → Fazaa")); }
+      try { await P.openNotificationSettings({}); } catch { toast(L("افتح الإعدادات ← الإشعارات ← فزعة", "Open Settings → Notifications → Fazaa")); }
     };
   }
   drawSnd();

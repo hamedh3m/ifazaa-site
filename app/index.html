@@ -2536,10 +2536,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const papM = p => p.kind === "passport" || p.kind === "insurance";
   const papHead = p => {
     if (EN) return p.days < 0 ? `${p.label} has expired` : p.days === 0 ? `${p.label} expires today` : p.days === 1 ? `${p.label} expires tomorrow` : `${p.label} expires in ${p.days} days`;
-    if (!p.kind || p.kind === "other" || (!ABSHER.includes(p.kind) && p.kind !== "insurance"))
-      return p.days < 0 ? `انتهى ${p.label}` : p.days === 0 ? `${p.label}: اليوم آخر يوم` : `باقي ${arDays(p.days)} على انتهاء ${p.label}`;
-    const v = papM(p) ? "ينتهي" : "تنتهي";
-    return p.days < 0 ? `${p.label} ${papM(p) ? "منتهي" : "منتهية"}` : p.days === 0 ? `${p.label} ${v} اليوم` : `${p.label} ${v} بعد ${arDays(p.days)}`;
+    // صيغة ما تحتاج مذكر ولا مؤنث: الاسم يكتبه المستخدم وممكن ما يوافق النوع (كان يطلع «التأمين تنتهي»)
+    return p.days < 0 ? `انتهت مدة ${p.label}` : p.days === 0 ? `اليوم آخر يوم في ${p.label}` : `باقي ${arDays(p.days)} على انتهاء ${p.label}`;
   };
   const papRenew = p => p.kind === "insurance" ? L("جدّده من شركة التأمين أو مواقع مقارنة التأمين قبل لا ينتهي، وأنا أذكرك.", "Renew it with your insurer or a comparison site before it expires, and I'll keep reminding you.")
     : ABSHER.includes(p.kind) ? (papM(p) ? L("جدّده من أبشر قبل لا ينتهي، وأنا أذكرك.", "Renew it on Absher before it expires, and I'll keep reminding you.") : L("جدّدها من أبشر قبل لا تنتهي، وأنا أذكرك.", "Renew it on Absher before it expires, and I'll keep reminding you."))
@@ -2720,7 +2718,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     papers.filter(p => p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 2).forEach(p => R.push({ key: "p" + p.id + ":" + p.days, t: "t-sand", cat: L("مستنداتك", "Your documents"), k: L("مستنداتك", "Your documents"),
       h: papHead(p), p: papRenew(p), act: L("وش خطوات التجديد؟", "How do I renew it?"), say: L(`وش خطوات تجديد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`) }));
     const tm = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => startOf(x.t) === startOf(now) + DAY).sort((a, b) => a.t - b.t);
-    if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("بكرة", "Tomorrow"), h: L(`أول شي بكرة: ${tm[0].title}`, `First thing tomorrow: ${tm[0].title}`), p: L(`الساعة ${fmtTime(new Date(tm[0].t))}. نم بدري 😴`, `At ${fmtTime(new Date(tm[0].t))}. Get some sleep 😴`), act: L("وش عندي بكرة؟", "What's on tomorrow?"), say: L("وش عندي بكرة؟", "What do I have tomorrow?") });
+    if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("بكرة", "Tomorrow"), h: L(`أول شي بكرة: ${tm[0].title}`, `First thing tomorrow: ${tm[0].title}`), p: L(`الساعة ${fmtTime(new Date(tm[0].t))}. نَم مبكراً 😴`, `At ${fmtTime(new Date(tm[0].t))}. Get some sleep 😴`), act: L("وش عندي بكرة؟", "What's on tomorrow?"), say: L("وش عندي بكرة؟", "What do I have tomorrow?") });
     return R;
   }
   let RI = [], ri = 0, rtimer, rStart = 0, rLeft = 6000, rPaused = false;

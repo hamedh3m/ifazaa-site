@@ -5523,13 +5523,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     mi.style.display = SND_ON ? "" : "none"; box.hidden = !SND_ON; if (!SND_ON) return;
     const cur = S.rsnd || "fazaa", T = L("صوت التذكيرات", "Reminder sound"), one = SNDS.find(x => x[0] === cur) || SNDS[0];
     $("#snd-h").textContent = T; $("#me-sound-t").innerHTML = `${T}<br><small>${L(one[1], one[2])}</small>`;
-    box.innerHTML = `<p class="sub">${L("يُشغَّل مع المواعيد والأدوية وكل تذكير.", "Plays with appointments, medicines and every reminder.")}</p>
+    box.innerHTML = `<p class="sub">${L("يعمل مع المواعيد والأدوية وكل تذكير.", "Plays with appointments, medicines and every reminder.")}</p>
       <div class="plat snd" role="radiogroup" aria-label="${T}">${SNDS.map(([id, a, e]) => `<button type="button" role="radio" data-snd="${id}" aria-checked="${id === cur}" aria-pressed="${id === cur}">${L(a, e)}</button>`).join("")}</div>
       <p class="note">${L("اضغط على الصوت لتسمعه، ويُحفظ مباشرة.", "Tap a sound to hear it. It's saved right away.")}</p>
       ${PLAT === "android"
         ? `<button class="btn btn-ghost" id="snd-os" type="button" style="margin-top:14px">${L("اختر صوتاً من أصوات جوالك", "Pick a sound from your phone")}</button>`
         : `<button class="btn btn-ghost" id="snd-os" type="button" style="margin-top:14px">${L("اجعل التذكير يبقى على الشاشة", "Keep reminders on screen")}</button>
-      <p class="note">${L("في إعدادات التنبيهات اختر نمط الشعار «مستمر» (Persistent)، فيبقى التذكير ظاهراً حتى تسحبه.", "In notification settings, set the banner style to Persistent, so reminders stay until you swipe them away.")}</p>`}`;
+      <p class="note">${L("في إعدادات الإشعارات اختر «نمط الشعار» ثم «مستمر»، فيبقى التذكير ظاهراً حتى تسحبه.", "In notification settings, set the banner style to Persistent, so reminders stay until you swipe them away.")}</p>`}`;
     $$("#snd-box [data-snd]").forEach(b => b.onclick = async () => {
       const id = b.dataset.snd, prev = S.rsnd || "fazaa";
       playSnd(id); if (id === prev) return;
@@ -5539,8 +5539,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
     $("#snd-os").onclick = async () => {
       const P = NP.FazaaShared;
-      if (!P || !P.openNotificationSettings) { toast(L("افتح الإعدادات ← التنبيهات ← فزعة", "Open Settings → Notifications → Fazaa")); return; }
-      try { await P.openNotificationSettings({ sound: S.rsnd || "fazaa" }); } catch { toast(L("افتح الإعدادات ← التنبيهات ← فزعة", "Open Settings → Notifications → Fazaa")); }
+      if (!P || !P.openNotificationSettings) { toast(L("افتح الإعدادات ← الإشعارات ← فزعة", "Open Settings → Notifications → Fazaa")); return; }
+      try { await P.openNotificationSettings({ sound: S.rsnd || "fazaa" }); } catch { toast(L("افتح الإعدادات ← الإشعارات ← فزعة", "Open Settings → Notifications → Fazaa")); }
     };
   }
   drawSnd();

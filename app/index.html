@@ -1129,6 +1129,7 @@ p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
 .ap-more{margin-top:14px}.ap-more[hidden]{display:none}
 #agf-fields>.field.half span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#agf-fields>[hidden]{display:none!important}
 html.light{--bg:#f4f4f1;--s1:#ffffff;--s2:#ececef;--s3:#e0e0e5;--ink:#141416;--muted:#66666e;--line:rgba(20,20,22,.11);--on:#ffffff;--soft:#3d3d44;--wrgb:20,20,22;color-scheme:light}html{--on:#111;--soft:#d8d8dc;--wrgb:255,255,255}html.light .tabs{background:rgba(244,244,241,.94)}html.light .lang-row .plat button[aria-pressed="true"],html.light .plat button[aria-pressed="true"]{color:#fff}html.light [style*="color:#6fe6a5"],html.light [style*="color:#5cc3f5"]{filter:brightness(.7)}html.light [style*="color:#ff6b7e"],html.light [style*="color:#f5b14c"],html.light [style*="color:#ff8a99"]{filter:brightness(.8)}
+html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html.light .rbg,html.light [class^="st-"],html.light [class*=" st-"],html.light .call,html.light .orb .dk,html.light .pay .cc{--ink:#f5f5f2;--muted:#c9c9cf;--soft:#d8d8dc;--line:rgba(245,245,242,.12);--wrgb:255,255,255;color:#f5f5f2}html.light .plan-chip{color:#137a4a;background:rgba(37,211,102,.16);border-color:rgba(19,122,74,.35)}html.light [style*="color:#6fe6a5"]{color:#137a4a!important;filter:none}
 </style>
 </head>
 <body>
@@ -2589,10 +2590,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const papM = p => p.kind === "passport" || p.kind === "insurance";
   const papHead = p => {
     if (EN) return p.days < 0 ? `${p.label} has expired` : p.days === 0 ? `${p.label} expires today` : p.days === 1 ? `${p.label} expires tomorrow` : `${p.label} expires in ${p.days} days`;
-    if (!p.kind || p.kind === "other" || (!ABSHER.includes(p.kind) && p.kind !== "insurance"))
-      return p.days < 0 ? `انتهى ${p.label}` : p.days === 0 ? `${p.label}: اليوم آخر يوم` : `باقي ${arDays(p.days)} على انتهاء ${p.label}`;
-    const v = papM(p) ? "ينتهي" : "تنتهي";
-    return p.days < 0 ? `${p.label} ${papM(p) ? "منتهي" : "منتهية"}` : p.days === 0 ? `${p.label} ${v} اليوم` : `${p.label} ${v} بعد ${arDays(p.days)}`;
+    // صيغة ما تحتاج مذكر ولا مؤنث: الاسم يكتبه المستخدم وممكن ما يوافق النوع (كان يطلع «التأمين تنتهي»)
+    return p.days < 0 ? `انتهت مدة ${p.label}` : p.days === 0 ? `اليوم آخر يوم في ${p.label}` : `باقي ${arDays(p.days)} على انتهاء ${p.label}`;
   };
   const papRenew = p => p.kind === "insurance" ? L("جدّده من شركة التأمين أو مواقع مقارنة التأمين قبل لا ينتهي، وأنا أذكرك.", "Renew it with your insurer or a comparison site before it expires, and I'll keep reminding you.")
     : ABSHER.includes(p.kind) ? (papM(p) ? L("جدّده من أبشر قبل لا ينتهي، وأنا أذكرك.", "Renew it on Absher before it expires, and I'll keep reminding you.") : L("جدّدها من أبشر قبل لا تنتهي، وأنا أذكرك.", "Renew it on Absher before it expires, and I'll keep reminding you."))
@@ -2773,7 +2772,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     papers.filter(p => p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 2).forEach(p => R.push({ key: "p" + p.id + ":" + p.days, t: "t-sand", cat: L("مستنداتك", "Your documents"), k: L("مستنداتك", "Your documents"),
       h: papHead(p), p: papRenew(p), act: L("ما خطوات التجديد؟", "How do I renew it?"), say: L(`ما خطوات تجديد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`) }));
     const tm = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => startOf(x.t) === startOf(now) + DAY).sort((a, b) => a.t - b.t);
-    if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("غداً", "Tomorrow"), h: L(`أول شيء غداً: ${tm[0].title}`, `First thing tomorrow: ${tm[0].title}`), p: L(`الساعة ${fmtTime(new Date(tm[0].t))}. نم بدري 😴`, `At ${fmtTime(new Date(tm[0].t))}. Get some sleep 😴`), act: L("ماذا لدي غداً؟", "What's on tomorrow?"), say: L("ماذا لدي غداً؟", "What do I have tomorrow?") });
+    if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("غداً", "Tomorrow"), h: L(`أول شيء غداً: ${tm[0].title}`, `First thing tomorrow: ${tm[0].title}`), p: L(`الساعة ${fmtTime(new Date(tm[0].t))}. نَم مبكراً 😴`, `At ${fmtTime(new Date(tm[0].t))}. Get some sleep 😴`), act: L("ماذا لدي غداً؟", "What's on tomorrow?"), say: L("ماذا لدي غداً؟", "What do I have tomorrow?") });
     return R;
   }
   let RI = [], ri = 0, rtimer, rStart = 0, rLeft = 6000, rPaused = false;

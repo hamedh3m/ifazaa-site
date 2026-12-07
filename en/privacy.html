@@ -407,7 +407,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;color:var(--muted);f
 </header>
 <main>
   <section class="sec docpage"><div class="wrap"><article class="doc"><h1 class="sec-h">Privacy policy</h1>
-<p class="doc__date">Last updated: November 24, 2026</p>
+<p class="doc__date">Last updated: December 8, 2026</p>
 <p class="doc__lead">Fazaa is a smart assistant for individuals on the Fazaa app and Telegram, and for businesses on WhatsApp. This page explains what data we keep, why, who processes it with us, how long we keep it, and how to delete it.</p>
 <p>The controller of your data is Nabix Establishment for Information Technology, Unified National Number 7055611177, Kingdom of Saudi Arabia, which owns the Fazaa brand.</p>
 
@@ -430,9 +430,13 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;color:var(--muted);f
   <li><b>Your chats:</b> your messages to the assistant and its replies, so it understands you in context. If you split them into several chats, we keep each chat's title.</li>
   <li><b>What you ask it to keep:</b> your appointments and reminders, notes, meals and calories, the spending you tell it about, contacts you give it (a name and an email or number), and your crew members you set up.</li>
   <li><b>Your preferences:</b> lasting things about you that you mention or the assistant notices so it can help you better (like the dialect you prefer or your working hours). You can tell it “forget…” to remove them. It never saves passwords or card numbers.</li>
+  <li><b>My spending:</b> your expenses (amount, merchant, category, date, bank name, and the card's last 4 digits if the text includes them), the commitments you add (name, amount, due date, how often it repeats, and whether you paid), your salary and payday if you add them, and your settings (like an alert after each purchase, which you can turn off). We never ask for or keep a full card number or an account number. You can delete any expense or commitment, or clear all your spending info and start over.</li>
+  <li><b>Monthly reports:</b> on the 1st of each month we make a report from the spending you logged: the numbers, a summary written by AI (at Anthropic) from those numbers, and tips only if you ask for them. The report is kept in "My spending" until you delete it, and you can download it as a PDF. The summary and tips are general information based on your transactions, not financial advice.</li>
+  <li><b>Savings wallet:</b> the share of your salary you want to save, your goal, and the amounts you log yourself. Fazaa never holds or moves your money and doesn't connect to your bank account.</li>
+  <li><b>Your phone calendar (optional):</b> if you turn on sync, we read your phone calendar events (title, time and place) so they show with your Fazaa appointments, and we add Fazaa appointments to a calendar called "Fazaa" on your phone. Fazaa doesn't send reminders for events that came from your phone, and you can stop the sync any time.</li>
   <li><b>Usage:</b> how many messages, reminders and images you use each month, and who invited you if you joined through a friend's link, for plan limits and “Invite a friend”. When you get close to a limit (75%), you get a notice in the bell.</li>
 </ul>
-<p>We don't store your location: if you tap “Nearest health centers” under Emergency (Prime), your location is sent with that request only, to find the nearest centers, and it's never stored or logged. We don't read your phone's contacts, and we never ask for passwords or bank details in the chat.</p>
+<p><b>Your location:</b> we don't track your location. If you save “Home” and “Work” in “Your places” (optional), we keep their location (rounded to about 11 meters) only to work out travel time and when to leave for your appointments; you can delete them any time, and they're deleted with your account. If you tap “How long to get there from here?” or “Nearest health centers” under Emergency, your location is sent with that request only, and it's never stored or logged. We don't read your phone's contacts, and we never ask for passwords or bank details in the chat.</p>
 
 <h2>Images and voice</h2>
 <ul>
@@ -457,7 +461,14 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;color:var(--muted);f
   <li><b>Slack:</b> Fazaa searches and reads your Slack messages when you ask, and sends a message on your behalf only after showing it to you and getting your approval.</li>
   <li><b>A family member (Elite):</b> If you add a family member or join someone's plan, each of you only sees the other's first name. Whoever adds a reminder for the other only sees the reminders they added, never your chats or your other appointments. Documents you save for each other are visible to both of you. Removing the link stops all of this immediately.</li>
   <li><b>Documents:</b> We only keep the document type, its expiry date and a short name. If you send a photo of the document, Fazaa reads the date from it and we never keep the photo or the document number.</li>
-  <li><b>Phone texts (coming soon):</b> an optional feature that hasn't launched yet, and it only works if you turn it on yourself. We'll publish its full privacy details here (what is kept and for how long) before it launches.</li>
+  <li><b>Bank texts (optional):</b> only works if you set it up yourself with the Fazaa shortcut in the Shortcuts app (iPhone). Your phone sends the text to a private link that's yours, and you can turn it off or change it any time.
+    <ul>
+      <li>Verification codes and passwords are discarded on arrival, never stored and never read by AI.</li>
+      <li>Account numbers and IBANs are removed from the text before anything else. From a card number we keep only the last 4 digits, so you can tell your cards apart in "My spending".</li>
+      <li>Texts with no amount, appointment or bill (like personal messages) are not read by AI. They're kept temporarily only so you can ask Fazaa about them, and deleted within 36 hours.</li>
+      <li>Bank, appointment and bill texts are read by AI (at Anthropic) to extract the amount, merchant, category, date and bank name, or the appointment. We keep only what's extracted; the text itself is deleted within 36 hours.</li>
+      <li>No one on the Fazaa team reads your texts.</li>
+    </ul></li>
 </ul>
 <p>How we handle data from these apps:</p>
 <ul>
@@ -483,7 +494,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;color:var(--muted);f
   <li><b>ElevenLabs:</b> turns voice messages and calls into text, and turns Fazaa's replies into speech during calls.</li>
   <li><b>OpenAI:</b> creates and edits images when you ask. It receives only the image description and the images you want edited.</li>
   <li><b>Apple and Google:</b> sign-in if you choose it, and delivering notifications to your phone.</li>
-  <li><b>Apple Maps, TomTom and OpenStreetMap:</b> when you ask for the nearest health centers, they receive your location at the time of the request only, to return nearby centers, and we don't store it. The "Google Maps" button opens the place in Google's app without us sending it anything.</li>
+  <li><b>Apple Maps, TomTom and OpenStreetMap:</b> when you ask for the nearest health centers or the travel time to an appointment, they receive your location (or the home or work location you saved) and the appointment's place at the time of the request only, to return nearby centers or the travel time, and we don't store your location at the time of the request. The "Google Maps" button opens the place in Google's app without us sending it anything.</li>
   <li><b>Telegram and WhatsApp (Meta):</b> delivering your messages if you talk to Fazaa there.</li>
 </ul>
 <p>Some of this processing happens outside Saudi Arabia (in the United States and Europe), and only to serve you.</p>
@@ -509,6 +520,9 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;color:var(--muted);f
   <li>Images Fazaa makes: 30 days.</li>
   <li>Images on published websites: until you delete the website or your account.</li>
   <li>Images you send: not stored (up to one hour in temporary memory).</li>
+  <li>Bank and phone text content: 36 hours at most.</li>
+  <li>Spending, commitments, the savings wallet and “Your places”: as long as your account exists, until you delete them.</li>
+  <li>Monthly reports: until you delete them (the last 60 at most).</li>
   <li>Technical logs: a short time to fix problems, without your message text.</li>
 </ul>
 

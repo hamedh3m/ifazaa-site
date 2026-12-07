@@ -1124,6 +1124,7 @@ p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
 .hcard h4{font-size:clamp(16.5px,4.7vw,19px)}
 .mbud{align-items:flex-end}
 .plat.snd{flex-wrap:wrap;margin-top:8px}.plat.snd button{flex:0 0 calc(33.33% - 6px);padding:9px 4px;font-size:13px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-items:end}.row2>[hidden]{display:none!important}.row2>.wide{grid-column:1/-1}.row2.auto>.field:last-child:nth-child(odd){grid-column:1/-1}.row2 .field span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row2 .tbtn,.row2 select,.row2 input{min-width:0}.row2 .plat button{height:52px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -1345,21 +1346,19 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="ap-h">موعد جديد</h1><span style="width:42px"></span></header>
   <div class="body">
     <label class="field"><span id="ap-l-t">ما الموعد؟</span><input id="ap-title" maxlength="120" placeholder="مثلاً: موعد الأسنان"></label>
-    <label class="field" id="ap-place-w"><span id="ap-l-p">اسم المكان (اختياري)</span><input id="ap-place" maxlength="120" placeholder="مثلاً: عيادة الابتسامة" autocomplete="off"></label>
-    <label class="field" id="ap-loc-w"><span id="ap-l-loc">اللوكيشن (اختياري)</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="الصق رابط الموقع من قوقل ماب" autocomplete="off"></label>
+    <div class="row2">
+    <label class="field" id="ap-place-w"><span id="ap-l-p">المكان (اختياري)</span><input id="ap-place" maxlength="120" placeholder="مثلاً: العيادة" autocomplete="off"></label>
+    <label class="field" id="ap-loc-w"><span id="ap-l-loc">اللوكيشن (اختياري)</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="رابط قوقل ماب" autocomplete="off"></label>
+    </div>
     <div class="row2">
       <div class="field"><span id="ap-l-d">اليوم</span><input id="ap-date" type="hidden"><button type="button" class="tbtn" id="ap-date-b"></button></div>
       <div class="field"><span id="ap-l-h">الساعة</span><input id="ap-time" type="hidden" value="09:00"><button type="button" class="tbtn" id="ap-time-b">9 ص</button></div>
-    </div>
-    <div class="row2" id="ap-end-w">
-      <div class="field"><span id="ap-l-e">ينتهي الساعة</span><input id="ap-end" type="hidden"><button type="button" class="tbtn" id="ap-end-b">اختر متى ينتهي</button></div>
+      <div class="field" id="ap-end-w"><span id="ap-l-e">ينتهي الساعة</span><input id="ap-end" type="hidden"><button type="button" class="tbtn" id="ap-end-b">اختر متى ينتهي</button></div>
       <div class="field" hidden><span id="ap-l-dur">المدة</span><button type="button" class="tbtn" id="ap-dur" disabled>—</button></div>
+      <div class="field"><span id="ap-l-b">ذكّرني</span><button type="button" class="tbtn sum" id="ap-before-b">قبله بساعة</button></div>
+      <label class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><select id="ap-repeat"></select></label>
     </div>
     <div class="ap-quick" id="ap-quick" hidden></div>
-    <div class="row2">
-      <div class="field"><span id="ap-l-b">ذكّرني</span><button type="button" class="tbtn sum" id="ap-before-b">قبله بساعة</button></div>
-      <label class="field"><span id="ap-l-r">يتكرر</span><select id="ap-repeat"></select></label>
-    </div>
     <div class="ap-cal" id="ap-cal"></div>
     <button class="btn btn-primary" type="button" id="ap-go" style="margin-top:18px">احفظ الموعد</button>
     <button class="btn btn-ghost" type="button" id="ap-del" hidden style="margin-top:10px;color:#ff6b7e">احذف</button>
@@ -1513,10 +1512,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div class="pf-top"><button type="button" class="pf-av" id="pf-av" aria-label="غيّر الصورة"><span id="pf-av-i">ف</span><i class="pf-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
       <div class="pf-pick"><button type="button" class="btn btn-ghost" id="pf-photo">أرفق صورة</button><button type="button" class="pf-rm" id="pf-rm" hidden>شيل الصورة</button></div>
       <input type="file" id="pf-file" accept="image/*" hidden></div>
+    <div class="row2">
     <label class="field"><span id="pf-l-name">الاسم</span><input id="pf-name" autocomplete="given-name" maxlength="30"></label>
     <div class="field"><span id="pf-l-g">الجنس (اختياري)</span><div class="plat" role="group" aria-labelledby="pf-l-g" style="margin-top:0"><button type="button" data-g="m" id="pf-gm">ذكر</button><button type="button" data-g="f" id="pf-gf">أنثى</button></div></div>
+    </div>
+    <div class="row2">
     <label class="field"><span id="pf-l-ph">رقم الجوال (اختياري)</span><input id="pf-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="05xxxxxxxx" dir="ltr"></label>
     <div class="field"><span id="pf-l-b">تاريخ الميلاد (اختياري)</span><button type="button" class="pf-date" id="pf-birth"></button></div>
+    </div>
     <label class="field"><span id="pf-l-e">البريد الإلكتروني (اختياري)</span><input id="pf-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com" dir="ltr"></label>
     <button class="btn btn-red" type="button" id="pf-save" style="margin-top:22px">احفظ</button>
     <button class="pf-edit" type="button" id="pf-edit" hidden>✏️ تعديل</button>
@@ -3366,8 +3369,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawCare() {
     const b = $("#care-body"); if (!b) return;
     const em = S.emPhone ? `<div class="care-row"><a class="btn btn-primary" href="tel:${esc(telOf(S.emPhone))}">${L("اتصل على", "Call")} ${esc(S.emName || L("الشخص القريب", "your contact"))}</a><button type="button" class="btn btn-ghost" id="em-edit">${L("عدّل", "Edit")}</button></div>`
-      : `<label class="field"><span>${L("الاسم", "Name")}</span><input id="em-name" maxlength="30" placeholder="${L("مثلاً: أخوي سعد", "e.g. my brother Saad")}"></label>
-         <label class="field"><span>${L("رقم الجوال", "Mobile number")}</span><input id="em-phone" inputmode="tel" maxlength="16" placeholder="05xxxxxxxx" dir="ltr"></label>
+      : `<div class="row2"><label class="field"><span>${L("الاسم", "Name")}</span><input id="em-name" maxlength="30" placeholder="${L("مثلاً: أخوي سعد", "e.g. my brother Saad")}"></label>
+         <label class="field"><span>${L("رقم الجوال", "Mobile number")}</span><input id="em-phone" inputmode="tel" maxlength="16" placeholder="05xxxxxxxx" dir="ltr"></label></div>
          <button type="button" class="btn btn-primary" id="em-save" style="width:100%;margin-top:6px">${L("احفظ", "Save")}</button>`;
     const loc = S.locOk ? `<button type="button" class="btn btn-primary" id="care-find" style="width:100%">🏥 ${L("أرِني أقرب المراكز الصحية", "Show the nearest health centers")}</button>
          <button type="button" class="btn btn-ghost" id="loc-off" style="width:100%;margin-top:8px">${L("وقّف استخدام موقعي", "Stop using my location")}</button>`
@@ -3913,7 +3916,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     befSel = pre.befores ? [...pre.befores] : [pre.before != null ? pre.before : kind === "appt" ? 60 : 0]; befExtra = befSel.filter(m => !BEFORE.some(([v]) => v === m)); syncBefore(); syncApTime();
     $("#ap-repeat").value = pre.repeat || "none";
     $("#ap-l-h").textContent = kind === "appt" ? L("يبدأ الساعة", "Starts at") : L("الساعة", "Time");
-    $("#ap-end-w").hidden = kind !== "appt"; $("#ap-end").value = pre.end || ""; syncApEnd();
+    $("#ap-end-w").hidden = kind !== "appt"; $("#ap-rep-w").classList.toggle("wide", kind === "appt"); $("#ap-end").value = pre.end || ""; syncApEnd();
     apQuick(); apCal();
     if (calLinked === null && canUse()) api("/connections").then(r => { calLinked = !!r.calendar; apCal(); }).catch(() => {});
     openSheet("s-appt");
@@ -3993,9 +3996,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openSheet("s-remopts"), 60); };
   if (EN) {
     [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment"], ["#rm-appt-s", "Pick the day and time, and I'll remind you before"],
-     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name (optional)"], ["#ap-l-loc", "Location (optional)"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
+     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place (optional)"], ["#ap-l-loc", "Location (optional)"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
-    $("#ap-place").placeholder = "e.g. Smile Dental Clinic"; $("#ap-loc").placeholder = "Paste the Google Maps link";
+    $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-loc").placeholder = "Google Maps link";
     $("#v-tasks").setAttribute("aria-label", "My reminders"); $("#s-appt").setAttribute("aria-label", "New appointment"); $("#s-remopts").setAttribute("aria-label", "Reminder");
     $$("#s-appt [data-close], #s-remopts [data-close]").forEach(b => b.setAttribute("aria-label", "Back"));
   }
@@ -4748,12 +4751,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <label class="field" style="margin-top:14px"><span>${L("ما اسمه؟", "What's it called?")}</span><input id="bf-t" maxlength="60" value="${esc(x.title)}" placeholder="${BPH[x.kind] || BPH.other}"></label>
       <p class="sec-t">${L("كل كم يتكرر؟", "How often?")}</p>
       <div class="mseg">${[[1, L("شهري", "Monthly")], [2, L("كل شهرين", "2 months")], [3, L("كل 3 أشهر", "3 months")], [6, L("كل 6 أشهر", "6 months")], [12, L("سنوي", "Yearly")]].map(([n, t]) => `<button type="button" data-ev="${n}" aria-pressed="${(+x.every || 1) === n}">${t}</button>`).join("")}</div>
+      <div class="row2 auto">
       <label class="field" style="margin-top:14px"><span>${ev > 1 ? L("المبلغ كل مرة (ريال)", "Amount each time (SAR)") : L("المبلغ كل شهر (ريال)", "Amount each month (SAR)")}</span><input id="bf-a" inputmode="decimal" value="${x.amount || ""}" placeholder="${ev > 1 ? "15000" : "1500"}"></label>
       ${ev > 1 ? `<label class="field"><span>${L("متى موعده القادم؟", "When is it next due?")}</span><select id="bf-f">${mons}</select></label>` : ""}
       <label class="field"><span>${ev > 1 ? L("في أي يوم من الشهر؟", "On which day of the month?") : L("يستحق كل شهر", "Due every month on")}</span><select id="bf-d">${days}</select></label>
+      <label class="field" style="margin-top:14px"><span>${L("متى أذكّرك؟", "When should I remind you?")}</span><select id="bf-r">${rem.map(([n, t]) => `<option value="${n}"${+x.remind === n ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+      </div>
       ${ev > 1 && +x.amount > 0 ? `<p class="note" style="max-width:none;font-size:13px;margin-top:0">💡 ${L(`يعني ${SAR(Math.round(numOf(x.amount) / ev))} كل شهر. سأحسبها لك في «حد اليوم» حتى يكون المبلغ جاهزاً، وأذكّرك قبل موعده بشهر.`, `That's ${SAR(Math.round(numOf(x.amount) / ev))} a month. I'll count it in today's limit so the money is ready, and remind you a month before.`)}</p>` : ""}
       <label class="field" id="bf-mw" style="margin-top:14px"${x.kind === "loan" ? "" : " hidden"}><span>${ev > 1 ? L("كم دفعة متبقية؟ (اختياري، وبعدها ينتهي تلقائياً)", "How many payments left? (optional, then it ends by itself)") : L("كم شهراً متبقياً؟ (اختياري، وبعدها ينتهي تلقائياً)", "How many months left? (optional, then it ends by itself)")}</span><input id="bf-m" inputmode="numeric" value="${x.months || ""}" placeholder="${L("مثلاً 4", "e.g. 4")}"></label>
-      <label class="field" style="margin-top:14px"><span>${L("متى أذكّرك؟", "When should I remind you?")}</span><select id="bf-r">${rem.map(([n, t]) => `<option value="${n}"${+x.remind === n ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       <p class="note" style="max-width:none;font-size:13px">${L("يصلك التذكير الساعة 10 صباحاً، ولو علّمته مدفوعاً لن يصلك. لا تكتب أرقام حسابات أو بطاقات.", "Reminders arrive at 10 AM, and stop once you mark it paid. Don't enter account or card numbers.")}</p>
       <button type="button" class="btn btn-primary" id="bf-save" style="width:100%;margin-top:12px">${L("احفظ", "Save")}</button>
       <button type="button" class="btn btn-ghost" id="bf-cancel" style="width:100%;margin-top:8px">${L("إلغاء", "Cancel")}</button>
@@ -4783,10 +4788,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawExpForm() {
     const b = $("#money-body");
     b.innerHTML = `<h2 class="h2">${L("مصروف جديد", "New expense")}</h2>
+      <div class="row2">
       <label class="field" style="margin-top:14px"><span>${L("المبلغ (ريال)", "Amount (SAR)")}</span><input id="ef-a" inputmode="decimal" placeholder="45"></label>
+      <label class="field" style="margin-top:14px"><span>${L("المحل (اختياري)", "Where (optional)")}</span><input id="ef-m" maxlength="60" placeholder="${L("مثلاً: البيك", "e.g. Al Baik")}"></label>
+      </div>
       <p class="sec-t">${L("على ماذا؟", "What for?")}</p>
       <div class="mgrid">${CATS.filter(k => k !== "تحويلات").map(k => `<button type="button" data-ecat="${k}" aria-pressed="${expCat === k}"><i>${CAT_IC[k] || "📌"}</i>${esc(catName(k))}</button>`).join("")}</div>
-      <label class="field" style="margin-top:14px"><span>${L("المحل (اختياري)", "Where (optional)")}</span><input id="ef-m" maxlength="60" placeholder="${L("مثلاً: البيك", "e.g. Al Baik")}"></label>
       <button type="button" class="btn btn-primary" id="ef-save" style="width:100%;margin-top:12px">${L("سجّل", "Add")}</button>
       <button type="button" class="btn btn-ghost" id="ef-cancel" style="width:100%;margin-top:8px">${L("إلغاء", "Cancel")}</button>`;
     setTimeout(() => $("#ef-a").focus(), 50);

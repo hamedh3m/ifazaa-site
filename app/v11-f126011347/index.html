@@ -1127,6 +1127,7 @@ p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
 .plat.snd{flex-wrap:wrap;margin-top:8px}.plat.snd button{flex:0 0 calc(33.33% - 6px);padding:9px 4px;font-size:13px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-items:end}.row2>[hidden]{display:none!important}.row2>.wide{grid-column:1/-1}.row2.auto>.field:last-child:nth-child(odd){grid-column:1/-1}.row2 .field span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row2 .tbtn,.row2 select,.row2 input{min-width:0}.row2 .plat button{height:52px;padding:0 6px}
 .ap-more{margin-top:14px}.ap-more[hidden]{display:none}
+#agf-fields>.field.half span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#agf-fields>[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1357,7 +1358,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div class="row2">
       <div class="field"><span id="ap-l-d">اليوم</span><input id="ap-date" type="hidden"><button type="button" class="tbtn" id="ap-date-b"></button></div>
       <div class="field"><span id="ap-l-h">الساعة</span><input id="ap-time" type="hidden" value="09:00"><button type="button" class="tbtn" id="ap-time-b">9 ص</button></div>
-      <div class="field" id="ap-end-w"><span id="ap-l-e">ينتهي الساعة</span><input id="ap-end" type="hidden"><button type="button" class="tbtn" id="ap-end-b">اختر متى ينتهي</button></div>
+      <div class="field" id="ap-end-w"><span id="ap-l-e">ينتهي الساعة (اختياري)</span><input id="ap-end" type="hidden"><button type="button" class="tbtn" id="ap-end-b">اختر متى ينتهي</button></div>
       <div class="field" hidden><span id="ap-l-dur">المدة</span><button type="button" class="tbtn" id="ap-dur" disabled>—</button></div>
       <div class="field"><span id="ap-l-b">ذكّرني</span><button type="button" class="tbtn sum" id="ap-before-b">قبله بساعة</button></div>
       <label class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><select id="ap-repeat"></select></label>
@@ -1528,6 +1529,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button class="btn btn-red" type="button" id="pf-save" style="margin-top:22px">احفظ</button>
     <button class="pf-edit" type="button" id="pf-edit" hidden>✏️ تعديل</button>
     <p class="note" id="pf-note">كل الخانات اختيارية. فزعة يناديك باسمك، ولو اخترت جنسك يخاطبك بشكل صحيح. الجوال والميلاد والإيميل لك فقط، لا نشاركها مع أحد، وتُحذف مع حسابك.</p>
+    <p class="sec-t" id="mp-t" style="margin-top:26px">أماكنك</p>
+    <div class="row2" id="mp-box"></div>
+    <p class="note" id="mp-note" style="max-width:none"></p>
     <p class="sec-t" id="pf-acc-t" style="margin-top:26px">الحساب</p>
       <div class="gbox g-out" id="g-out" hidden><span id="g-email"></span><button type="button" id="g-signout">تسجيل خروج</button></div>
   </div>
@@ -3110,7 +3114,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       ["kids", L("الأطفال (2 إلى 11 سنة)", "Children (2–11)"), "", 0, [0, 1, 2, 3, 4, 5, 6].map(n => [String(n), String(n)])],
       ["infants", L("الرضّع (أقل من سنتين)", "Infants (under 2)"), "", 0, [0, 1, 2, 3].map(n => [String(n), String(n)])],
       ["cabin", L("الدرجة", "Class"), "", 0, [["economy", L("سياحية", "Economy")], ["business", L("أعمال", "Business")], ["first", L("أولى", "First")]]],
-      ["bags", L("الشنط", "Bags"), "", 0, [["cabin", L("حقيبة يد فقط", "Cabin bag only")], ["1", L("شنطة مشحونة لكل مسافر", "1 checked bag each")], ["2", L("شنطتين مشحونة لكل مسافر", "2 checked bags each")]]],
+      ["bags", L("الشنط", "Bags"), "", 0, [["cabin", L("حقيبة يد فقط", "Cabin bag only")], ["1", L("شنطة لكل مسافر", "1 bag each")], ["2", L("شنطتين لكل مسافر", "2 bags each")]]],
       ["stops", L("التوقف", "Stops"), "", 0, [["any", L("أي رحلة", "Any")], ["nonstop", L("بدون توقف", "Nonstop")]]]],
     news: [["topics", L("ماذا تتابع؟", "What do you follow?"), L("الذهب، التقنية، الدوري", "Gold, tech, the league"), 1]],
     team: [["team", L("ما فريقك؟", "Which team?"), L("الهلال", "Al Hilal"), 1], ["league", L("الدوري (اختياري)", "League (optional)"), L("دوري روشن", "Saudi Pro League")]],
@@ -3735,14 +3739,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     agKind = kind; agEdit = ag ? ag.id : null; const v = AGK[agKind];
     $("#agf-title").textContent = ag ? L("تعديل: ", "Edit: ") + agTitle(ag) : v[0] + " " + v[1]; $("#agf-sub").textContent = v[2];
     $("#agf-go").textContent = ag ? L("احفظ التعديل", "Save changes") : L("ضيفه للطاقم", "Add to crew");
+    const HALF = new Set(["from", "to", "trip", "date", "adults", "kids", "infants", "cabin", "bags", "stops"]), hf = k => HALF.has(k) ? " half" : "";   // خانتين في كل سطر
     $("#agf-fields").innerHTML = AGF[agKind].map(([k, t, ph, , opts, typ]) => typ === "check"
       ? `<label class="chk"><input type="checkbox" data-agf="${k}"><span>${t}</span></label>`
       : typ === "city"
-      ? `<label class="field city"><span>${t}</span><input data-agf="${k}" placeholder="${esc(ph)}" maxlength="60" autocomplete="off"><div class="cty" hidden></div></label>`
+      ? `<label class="field city${hf(k)}"><span>${t}</span><input data-agf="${k}" placeholder="${esc(ph)}" maxlength="60" autocomplete="off"><div class="cty" hidden></div></label>`
       : typ === "date"
-      ? `<div class="field"${k === "back" ? ' data-backw hidden' : ""}><span>${t}</span><input type="hidden" data-agf="${k}"><button type="button" class="tbtn empty" data-dbtn="${k}"></button></div>`
+      ? `<div class="field${hf(k)}"${k === "back" ? ' data-backw hidden' : ""}><span>${t}</span><input type="hidden" data-agf="${k}"><button type="button" class="tbtn empty" data-dbtn="${k}"></button></div>`
       : opts
-      ? `<label class="field${["adults", "kids", "infants", "cabin"].includes(k) ? " half" : ""}"><span>${t}</span><select data-agf="${k}">${opts.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join("")}</select></label>`
+      ? `<label class="field${hf(k)}"><span>${t}</span><select data-agf="${k}">${opts.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join("")}</select></label>`
       : `<label class="field"${k === "back" ? ' data-backw hidden' : ""}><span>${t}</span><input data-agf="${k}" placeholder="${esc(ph)}" maxlength="120"></label>`).join("");
     $$("#agf-fields .city input").forEach(wireCity);
     $$("[data-dbtn]").forEach(b => { const i = $(`[data-agf="${b.dataset.dbtn}"]`); i.min = ymd(new Date()); dateBtn(i, b); });
@@ -3870,7 +3875,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#ap-repeat").innerHTML = REPEAT.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
   let apKind = "appt", apEdit = 0;
   const syncApTime = () => { const [h, m] = ($("#ap-time").value || "09:00").split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); $("#ap-time-b").textContent = fmtTime(d); };
-  // «ينتهي الساعة» للموعد: إجباري، والمستخدم يختار أي وقت (مو مدد جاهزة)، والمدة تنحسب لحالها
+  // «ينتهي الساعة» للموعد: اختياري (بدون قيمة افتراضية)، والمستخدم يختار أي وقت (مو مدد جاهزة)، والمدة تنحسب لحالها
   const apMins = v => { const [h, m] = (v || "").split(":").map(Number); return Number.isFinite(h) ? h * 60 + (m || 0) : null; };
   const syncApEnd = () => {
     const e = $("#ap-end").value, s0 = apMins($("#ap-time").value), e0 = apMins(e);
@@ -3969,8 +3974,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (apKind === "appt" && locRaw && !loc) { toast(L("الصق رابط الموقع من قوقل ماب (يبدأ بـ https)", "Paste the location link from Google Maps (starts with https)")); $("#ap-loc").focus(); return; }
     const place = apKind === "appt" ? [$("#ap-place").value.replace(/https?:\/\/\S+/g, "").trim(), loc].filter(Boolean).join(" ") : "";
     const end = apKind === "appt" ? $("#ap-end").value : "";
-    if (apKind === "appt" && !end) { toast(L("اختر متى ينتهي الموعد", "Pick when the appointment ends")); $("#ap-end-b").click(); return; }
-    if (apKind === "appt" && apMins(end) <= apMins(tm)) { toast(L("وقت النهاية لازم يكون بعد وقت البداية", "The end time must be after the start time")); return; }
+    if (apKind === "appt" && end && apMins(end) <= apMins(tm)) { toast(L("وقت النهاية لازم يكون بعد وقت البداية", "The end time must be after the start time")); return; }
     const b = $("#ap-go"); b.disabled = true;
     try {
       const leave = apKind === "appt" && befSel.includes(-1), here = leave && loc ? await hereNow() : {};   // «وقت الطلعة»: الطريق من مكانه الحين
@@ -4026,7 +4030,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openSheet("s-remopts"), 60); };
   if (EN) {
     [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment"], ["#rm-appt-s", "Pick the day and time, and I'll remind you before"],
-     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
+     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-loc").placeholder = "Paste from Google Maps";
     $("#v-tasks").setAttribute("aria-label", "My reminders"); $("#s-appt").setAttribute("aria-label", "New appointment"); $("#s-remopts").setAttribute("aria-label", "Reminder");
@@ -4184,7 +4188,36 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (view && $("#pf-email").value === "") $("#pf-email").closest(".field").hidden = true; else $("#pf-email").closest(".field").hidden = false;
   }
   $("#pf-edit").onclick = () => { pfMode(false); setTimeout(() => $("#pf-name").focus(), 50); };
+  // «أماكنك»: يحفظ البيت والعمل من موقعه لحظة الضغط، عشان نقول له مدة الطريق لمواعيده
+  let MP = { home: false, work: false }, mpAsk = "";
+  const MPN = { home: ["🏠", L("البيت", "Home")], work: ["💼", L("العمل", "Work")] };
+  function drawMine() {
+    const box = $("#mp-box"); if (!box) return;
+    $("#mp-t").textContent = L("أماكنك", "Your places");
+    if (mpAsk) {
+      const [ic, nm] = MPN[mpAsk];
+      box.innerHTML = `<button type="button" class="btn btn-ghost" data-mp-up="${mpAsk}">📍 ${L(`حدّث ${nm} لمكاني الآن`, `Set ${nm} to here`)}</button><button type="button" class="btn btn-ghost" data-mp-rm="${mpAsk}" style="color:#ff6b7e">${L(`احذف ${nm}`, `Remove ${nm}`)}</button>`;
+    } else {
+      box.innerHTML = Object.entries(MPN).map(([k, [ic, nm]]) => `<button type="button" class="btn btn-ghost" data-mp="${k}">${ic} ${MP[k] ? `${nm} ✓` : L(`احفظ ${nm}`, `Save ${nm}`)}</button>`).join("");
+    }
+    $("#mp-note").textContent = L("اضغط وأنت في المكان نفسه. نستخدمه لحساب مدة الطريق إلى مواعيدك فقط، وتحذفه متى شئت.", "Tap while you're there. We only use it to work out drive times to your appointments, and you can remove it any time.");
+    $$("#mp-box [data-mp]").forEach(b => b.onclick = () => { const k = b.dataset.mp; if (MP[k]) { mpAsk = k; drawMine(); } else saveMine(k); });
+    $$("#mp-box [data-mp-up]").forEach(b => b.onclick = () => { mpAsk = ""; saveMine(b.dataset.mpUp); });
+    $$("#mp-box [data-mp-rm]").forEach(b => b.onclick = async () => { const k = b.dataset.mpRm; mpAsk = "";
+      try { MP = await api("/myplaces", { method: "POST", body: JSON.stringify({ kind: k, clear: true }) }); toast(L("حُذف ✅", "Removed ✅")); } catch (e) { toast(errText(e)); } drawMine(); });
+  }
+  async function saveMine(k) {
+    if (!navigator.geolocation) { toast(L("جوالك ما يدعم الموقع هنا", "Location isn't available here")); return; }
+    toast(L("أحدد موقعك… ⏳", "Getting your location… ⏳"));
+    navigator.geolocation.getCurrentPosition(async p => {
+      try { MP = await api("/myplaces", { method: "POST", body: JSON.stringify({ kind: k, lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4) }) });
+        toast(L(`حُفظ ${MPN[k][1]} ✅`, `${MPN[k][1]} saved ✅`)); } catch (e) { toast(errText(e)); }
+      drawMine();
+    }, () => toast(L("لم يصلني موقعك. اسمح لفزعة بالموقع من إعدادات جوالك.", "Couldn't get your location. Allow it for Fazaa in your phone settings.")),
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  }
   async function openProfile() {
+    mpAsk = ""; drawMine(); api("/myplaces").then(r => { MP = r; drawMine(); }).catch(() => {});
     openSheet("s-profile"); pfMode(false);
     $("#pf-name").value = S.name || ""; pfBirthText(); pfGender(); drawAvatars();
     $$("#s-profile .field").forEach(f => f.classList.remove("bad"));

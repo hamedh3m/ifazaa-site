@@ -1126,7 +1126,7 @@ p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
 .mbud{align-items:flex-end}
 .plat.snd{flex-wrap:wrap;margin-top:8px}.plat.snd button{flex:0 0 calc(33.33% - 6px);padding:9px 4px;font-size:13px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-items:end}.row2>[hidden]{display:none!important}.row2>.wide{grid-column:1/-1}.row2.auto>.field:last-child:nth-child(odd){grid-column:1/-1}.row2 .field span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row2 .tbtn,.row2 select,.row2 input{min-width:0}.row2 .plat button{height:52px;padding:0 6px}
-.ap-more{display:block;margin-top:12px;padding:6px 0;color:var(--sand);font-weight:700;font-size:14px}.ap-more[hidden]{display:none}
+.ap-more{margin-top:14px}.ap-more[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1348,10 +1348,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="ap-h">موعد جديد</h1><span style="width:42px"></span></header>
   <div class="body">
     <label class="field"><span id="ap-l-t">ما الموعد؟</span><input id="ap-title" maxlength="120" placeholder="مثلاً: موعد الأسنان"></label>
-    <button type="button" class="ap-more" id="ap-more" hidden>+ أضف المكان واللوكيشن (اختياري)</button>
+    <button type="button" class="btn btn-ghost ap-more" id="ap-more" hidden>📍 أضف مكان الموعد (اختياري)</button>
     <div class="row2">
-    <label class="field" id="ap-place-w"><span id="ap-l-p">المكان (اختياري)</span><input id="ap-place" maxlength="120" placeholder="مثلاً: العيادة" autocomplete="off"></label>
-    <label class="field" id="ap-loc-w"><span id="ap-l-loc">اللوكيشن (اختياري)</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="رابط قوقل ماب" autocomplete="off"></label>
+    <label class="field" id="ap-place-w"><span id="ap-l-p">اسم المكان</span><input id="ap-place" maxlength="120" placeholder="مثلاً: العيادة" autocomplete="off"></label>
+    <label class="field" id="ap-loc-w"><span id="ap-l-loc">رابط الخريطة</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="الصقه من قوقل ماب" autocomplete="off"></label>
     </div>
     <div id="ap-eta-w" hidden><button type="button" class="btn btn-ghost" id="ap-eta" style="margin-top:12px">🚗 كم أحتاج حتى أصل من مكاني؟</button><p class="note" id="ap-eta-r" hidden style="max-width:none"></p></div>
     <div class="row2">
@@ -3917,7 +3917,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const t = new Date(); t.setDate(t.getDate() + (kind === "appt" ? 1 : 0));
     $("#ap-title").value = pre.title || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
-    $("#ap-more").textContent = L("+ أضف المكان واللوكيشن (اختياري)", "+ Add place and location (optional)");
+    $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
     $("#ap-eta-w").hidden = !(kind === "appt" && pre.id && /https?:\/\//.test(pre.loc || "")); $("#ap-eta-r").hidden = true;
     $("#ap-eta").textContent = L("🚗 كم أحتاج حتى أصل من مكاني؟", "🚗 How long to get there from here?");
     $("#ap-more").onclick = () => { $("#ap-place-w").hidden = $("#ap-loc-w").hidden = false; $("#ap-more").hidden = true; $("#ap-place").focus(); }; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
@@ -4026,9 +4026,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openSheet("s-remopts"), 60); };
   if (EN) {
     [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment"], ["#rm-appt-s", "Pick the day and time, and I'll remind you before"],
-     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place (optional)"], ["#ap-l-loc", "Location (optional)"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
+     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
-    $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-loc").placeholder = "Google Maps link";
+    $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-loc").placeholder = "Paste from Google Maps";
     $("#v-tasks").setAttribute("aria-label", "My reminders"); $("#s-appt").setAttribute("aria-label", "New appointment"); $("#s-remopts").setAttribute("aria-label", "Reminder");
     $$("#s-appt [data-close], #s-remopts [data-close]").forEach(b => b.setAttribute("aria-label", "Back"));
   }

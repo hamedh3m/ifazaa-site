@@ -2761,20 +2761,24 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const todayKey = () => new Date().toISOString().slice(0, 10);
   const seen = () => { try { const o = JSON.parse(localStorage.getItem(RKEY)) || {}; return o.d === todayKey() ? o.k || [] : []; } catch { return []; } };
   const markSeen = keys => { try { localStorage.setItem(RKEY, JSON.stringify({ d: todayKey(), k: [...new Set([...seen(), ...keys])] })); } catch {} };
-  function radarItems() {
+  function radarItems() {     // ثلاث سنابات بالكثير: تذكيراتك، مستنداتك، طاقم عملك (بدون تكرار نفس المعلومة)
     const now = Date.now(), R = [];
-    conflicts().slice(0, 2).forEach(([a, b]) => R.push({ key: "c" + a.id + "-" + b.id, t: "t-red", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("مواعيدك", "Your schedule"), h: L("لديك موعدان في نفس الوقت", "You have two things at the same time"),
-      list: [[a.title, fmtWhen(new Date(a.t)), splitPlace(a.note).url], [b.title, fmtTime(new Date(b.t)), splitPlace(b.note).url]], act: L("رتّبهم مع فزعة", "Sort it out with Fazaa"), say: L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `I have “${sayTxt(a.title)}” and “${sayTxt(b.title)}” at the same time, help me sort them out`) }));
-    const td = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && startOf(x.t) === startOf(now)).sort((a, b) => a.t - b.t);
-    if (td.length) R.push({ key: "t" + td.map(x => x.id).join("."), t: "t-blue", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("اليوم", "Today"), h: L("هذا ما تبقّى عليك اليوم", "Here’s what’s left for you today"),
-      list: td.slice(0, 4).map(x => [x.title, fmtTime(new Date(x.t)), splitPlace(x.note).url]), act: L("افتح تذكيراتي", "Open reminders"), go: "tasks" });
-    if (!td.length) { const nx = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && x.t < now + 7 * DAY).sort((a, b) => a.t - b.t);
-      if (nx.length) R.push({ key: "n" + nx.slice(0, 3).map(x => x.id).join("."), t: "t-blue", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("القادم", "Coming up"), h: L("أقرب مواعيدك", "Your next appointments"),
-        list: nx.slice(0, 3).map(x => [x.title, fmtWhen(new Date(x.t)), splitPlace(x.note).url]), act: L("افتح تذكيراتي", "Open reminders"), go: "tasks" }); }
-    papers.filter(p => p.days <= 30).sort((a, b) => a.days - b.days).slice(0, 2).forEach(p => R.push({ key: "p" + p.id + ":" + p.days, t: "t-sand", cat: L("مستنداتك", "Your documents"), k: L("مستنداتك", "Your documents"),
-      h: papHead(p), p: papRenew(p), act: L("ما خطوات التجديد؟", "How do I renew it?"), say: L(`ما خطوات تجديد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`) }));
-    const tm = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => startOf(x.t) === startOf(now) + DAY).sort((a, b) => a.t - b.t);
-    if (tm.length && new Date().getHours() >= 17) R.push({ key: "m" + tm[0].id, t: "t-green", cat: L("مواعيدك وتذكيراتك", "Your schedule"), k: L("غداً", "Tomorrow"), h: tm[0].title, p: L(`الساعة ${fmtTime(new Date(tm[0].t))}.`, `At ${fmtTime(new Date(tm[0].t))}.`), act: L("ماذا لدي غداً؟", "What's on tomorrow?"), say: L("ماذا لدي غداً؟", "What do I have tomorrow?") });
+    const isDoc = x => x.paper || /(تنتهي|ينتهي|انتهاء|آخر يوم في|expires)/i.test(x.title || "");
+    const up = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && !isDoc(x)).sort((a, b) => a.t - b.t);
+    const cf = conflicts()[0], td = up.filter(x => startOf(x.t) === startOf(now)), nx = up.filter(x => x.t < now + 7 * DAY);
+    const items = td.length ? td : nx;
+    if (cf || items.length) {
+      const [a, b] = cf || [];
+      R.push({ key: "r" + (cf ? "c" + a.id + "-" + b.id : "") + items.slice(0, 3).map(x => x.id).join("."), t: cf ? "t-red" : "t-blue", cat: L("تذكيراتك", "Your reminders"),
+        k: td.length ? L("اليوم", "Today") : L("القادم", "Coming up"),
+        h: cf ? L("لديك موعدان في نفس الوقت", "You have two things at the same time") : td.length ? L("ما تبقّى عليك اليوم", "What's left today") : L("أقرب مواعيدك", "Your next appointments"),
+        list: (cf ? [a, b] : items.slice(0, 3)).map(x => [x.title, td.length && !cf ? fmtTime(new Date(x.t)) : fmtWhen(new Date(x.t)), splitPlace(x.note).url]),
+        act: cf ? L("رتّبهم مع فزعة", "Sort it out with Fazaa") : L("افتح تذكيراتي", "Open reminders"),
+        ...(cf ? { say: L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `Help me sort out “${sayTxt(a.title)}” and “${sayTxt(b.title)}”`) } : { go: "tasks" }) });
+    }
+    const p = papers.filter(p => p.days <= 30).sort((a, b) => a.days - b.days)[0];
+    if (p) R.push({ key: "p" + p.id + ":" + p.days, t: "t-sand", cat: L("مستنداتك", "Your documents"), k: L("مستنداتك", "Your documents"),
+      h: papHead(p), p: papRenew(p), act: L("ما خطوات التجديد؟", "How do I renew it?"), say: L(`ما خطوات تجديد ${sayTxt(p.label)}؟`, `How do I renew my ${sayTxt(p.label)}?`) });
     return R;
   }
   let RI = [], ri = 0, rtimer, rStart = 0, rLeft = 6000, rPaused = false;
@@ -2801,12 +2805,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       act: L("اربط التقويم", "Link calendar"), run: () => openCal() };
   }
   const crewOn = () => AG.some(a => a.active);
-  const radarEnd = () => ({ key: "end", t: "t-green", end: true, cat: crewOn() ? L("طاقم عملك", "Your crew") : "", h: L("لم يفتك شيء", "You're all caught up"),
-    p: crewOn() ? L("وتبي أكثر؟ دع طاقمك يبحث لك الآن.", "Want more? Get your crew searching now.") : L("عند وصول أي جديد، ستجده هنا.", "New things will show up here."),
+  const crewLast = () => { const a = AG.find(x => x.active && x.last_text); if (!a) return ""; const l = String(a.last_text).replace(/\s+/g, " ").trim(); return l.length > 110 ? l.slice(0, 108) + "…" : l; };
+  const radarEnd = () => ({ key: "end", t: "t-green", end: true, cat: crewOn() ? L("طاقم عملك", "Your crew") : "", k: crewLast() ? L("آخر ما وجده طاقمك", "Your crew's latest") : "",
+    h: crewLast() || L("لم يفتك شيء", "You're all caught up"),
+    p: crewOn() ? L("دع طاقمك يبحث لك من جديد.", "Get your crew searching again.") : L("عند وصول أي جديد، ستجده هنا.", "New things will show up here."),
     act: crewOn() ? L("اضغط مطوّلاً ودع طاقمك يبحث", "Press and hold to get your crew searching") : L("حسناً", "Got it"), hold: crewOn() });
   function withExtras(list) {
     if (list.some(x => x.end)) return list;
-    const out = list.slice(), lk = radarLink(); if (lk) out.push(lk);
+    const out = list.slice();     // بدون سنابة «اربط التقويم»: ثلاث سنابات بالكثير
     out.push(radarEnd()); return out;
   }
   async function crewRunAll() {

@@ -4961,7 +4961,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let moneyCard = "", moneyAll = false, moneyRep = null; let savFocus = false; let salEdit = false;
   $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { billEdit = null; moneyMode = ""; drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
   if (EN) $("#money-back-t").textContent = "Back";
-  $("#me-race").onclick = () => { const f = $("#race-f"); if (!f.src) f.src = "/app/race/" + (EN ? "?lang=en" : ""); openSheet("s-race"); };
+  $("#me-race").onclick = async () => {
+    const f = $("#race-f");
+    if (!f.src) { let ps = ""; try { ps = (await api("/race/pass")).pass || ""; } catch {} f.src = "/app/race/" + (EN ? "?lang=en" : "") + (ps ? "#p=" + encodeURIComponent(ps) : ""); }   // شارة إيليت/برايم جنب اسمه في اللعبة
+    openSheet("s-race");
+  };
   if (EN) { $("#me-race-t").innerHTML = "Crew race<br><small>Play with your friends</small>"; $("#race-h").textContent = "Crew race"; }
   // ---------- التقارير الشهرية المحفوظة (PDF) ومحفظة الادخار ----------
   let repSel = 0, repList = null;
@@ -5316,6 +5320,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try { reminders = (await api("/reminders")).reminders || []; papers = (await api("/papers")).papers || papers; drawCal(); } catch {}
   }
   $("#fcal-open").onclick = openCal;
+  // «رجوع» فوق وهو في قائمة (القادمة أو المستندات): يرجع للتقويم، مو للتذكيرات
+  $("#s-fcal [data-close]").addEventListener("click", e => { if (!calList) return; e.stopImmediatePropagation(); calList = ""; drawCal(); }, true);
   if (EN) $("#fcal-t").innerHTML = 'Calendar<small>Past and upcoming, and your documents</small>';
   // «مواقعي»: المواقع اللي صممها فزعة للمستخدم. الحذف ما يفضّي مكان (المحذوف يبقى محسوب من الحد)
   async function drawSites() {

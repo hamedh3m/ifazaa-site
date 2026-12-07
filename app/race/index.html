@@ -116,6 +116,13 @@ html[dir=ltr] .pp{direction:ltr}
 .pp.on .av .tm.run{opacity:1}
 .pp .info{flex:1;min-width:0}.pp .info b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp .info small{display:block;color:var(--muted);font-size:11px;margin-top:2px;white-space:nowrap}
+.pp .info .tg{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px}
+.pb{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.6;white-space:nowrap}
+.pb.el{background:linear-gradient(90deg,#ffe08a,#ffb020 55%,#ff8a00);color:#3a2300;box-shadow:0 0 10px rgba(255,176,32,.55)}
+.pb.pr{background:linear-gradient(90deg,#d9e6ff,#8fb6ff);color:#0d2350}
+.lv{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.lv em{font-style:normal;color:#ffc933;font-weight:800}.rk{color:var(--muted);font-weight:700;white-space:nowrap}
+.lv b{color:#ffc933;font-weight:800}
+.lob .av{position:relative}.lob .av .cr{position:absolute;top:-9px;inset-inline-end:-6px;font-size:13px}
 .pp .homes{display:flex;gap:3px;margin-top:4px}.pp .homes i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12)}.pp .homes i.in{background:var(--pc);box-shadow:0 0 8px var(--pc)}
 .pp .bubble{position:absolute;top:-20px;inset-inline-start:26px;font-size:32px;animation:pop2 1.8s var(--spring) forwards;pointer-events:none;z-index:3}
 @keyframes pop2{0%{transform:scale(0) translateY(10px)}15%{transform:scale(1.25)}25%{transform:scale(1)}80%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-26px)}}
@@ -280,6 +287,16 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 let lang = (QS.get("lang") || store("race-lang") || "ar") === "en" ? "en" : "ar";
 let sound = store("race-snd") !== "0";
 const t = () => T[lang];
+// شارة الاشتراك: تذكرة موقّعة من السيرفر يرسلها التطبيق في الرابط (#p=...). المجاني ما يطلع جنبه شي.
+const PASS = (() => { try { return new URLSearchParams(location.hash.slice(1)).get("p") || ""; } catch { return ""; } })();
+const MYPLAN = /^(elite|prime)\./.test(PASS) ? PASS.split(".")[0] : "";
+// أسماء المستويات: كل مرحلة لها اسم يحمّس اللاعب يوصل اللي بعدها
+const RANKS = [[1, "مبتدئ", "Rookie", "🌱"], [3, "مغامر", "Explorer", "🧭"], [6, "فارس", "Knight", "🐎"], [10, "بطل", "Champion", "🏆"], [15, "أسطورة", "Legend", "🔥"], [20, "شيخ السباق", "Race King", "👑"]];
+const rankOf = l => { let r = RANKS[0]; for (const x of RANKS) if (l >= x[0]) r = x; return r; };
+const rankName = l => { const r = rankOf(l); return `${r[3]} ${lang === "ar" ? r[1] : r[2]}`; };
+const nextRank = l => RANKS.find(x => x[0] > l);
+const planTag = pl => pl === "elite" ? `<span class="pb el">👑 ${lang === "ar" ? "إيليت" : "Elite"}</span>` : pl === "prime" ? `<span class="pb pr">⭐ ${lang === "ar" ? "برايم" : "Prime"}</span>` : "";
+const playerTag = p => p.fazaa ? "" : planTag(p.plan) + (p.lvl ? `<span class="lv" title="${lang === "ar" ? "مستوى" : "Level"} ${p.lvl}">${rankName(p.lvl)}</span>` : "");
 const $ = id => document.getElementById(id);
 const rnd = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
 const pick = a => a[Math.floor(rnd() * a.length)];
@@ -294,7 +311,7 @@ const lvlFloor = l => 60 * (l - 1) * (l - 1);
 const today = () => new Date().toISOString().slice(0, 10);
 if (P.day !== today()) { P.day = today(); P.dc = 0; saveP(); }
 const DAILY_GOAL = 3;
-function addXP(x) { const before = level(); P.xp += x; saveP(); if (level() > before) setTimeout(() => toast(t().levelUp(level())), 900); }
+function addXP(x) { const before = level(); P.xp += x; saveP(); if (level() > before) setTimeout(() => toast(rankOf(level()) !== rankOf(before) ? (lang === "ar" ? `🎉 صرت «${rankOf(level())[1]}» ${rankOf(level())[3]}` : `🎉 You're now a ${rankOf(level())[2]} ${rankOf(level())[3]}`) : t().levelUp(level())), 900); }
 
 // ---------- أشكال اللوحة ----------
 const SKINS = [
@@ -452,7 +469,7 @@ function panels() {
     const p = G.players[pi], col = SK.col[c];
     const badge = p.fazaa ? "ف" : p.me ? "✦" : (p.num || "").slice(-2) || "●";
     return `<div class="pp glass" data-pi="${pi}" style="--pc:${col}"><span class="av" style="background:linear-gradient(145deg,${shade(col, .2)},${shade(col, -.35)})">${badge}<i class="tm"></i></span>
-      <div class="info"><b></b><small></small><div class="homes">${"<i></i>".repeat(4)}</div></div>${cubeHTML()}</div>`;
+      <div class="info"><b></b><div class="tg"></div><small></small><div class="homes">${"<i></i>".repeat(4)}</div></div>${cubeHTML()}</div>`;
   };
   const at = corner => (corner - ROT / 90 + 4) % 4;   // أي لون صار في هالركن بعد اللف
   $("row-a").innerHTML = slot(at(0)) + slot(at(1));
@@ -466,6 +483,7 @@ function status() {
     const pi = +el.dataset.pi, p = G.players[pi], on = pi === G.turn && !G.over;
     el.classList.toggle("on", on);
     el.querySelector("b").textContent = p.name + (p.gone ? " 🤖" : "");
+    const tg = el.querySelector(".tg"); if (tg) tg.innerHTML = playerTag(p);
     const done = p.tok.filter(q => q >= LAST).length;
     el.querySelectorAll(".homes i").forEach((h, i) => h.classList.toggle("in", i < done));
     el.querySelector("small").textContent = !on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think;
@@ -616,7 +634,7 @@ function localGame(mode, n) {
   const colors = n === 2 ? [0, 2] : [0, 1, 2, 3], humans = mode === "local" ? colors.length : 1;
   let bi = 0;
   G = {mode, me: 0, turn: 0, dice: 0, sixes: 0, phase: "roll", moves: [], over: false,
-       players: colors.map((c, i) => { const bot = i >= humans; return {c, bot, fazaa: bot, me: i === 0 && humans === 1, tok: [-1, -1, -1, -1], name: bot ? t().bots[bi++] : humans > 1 ? t().colors[c] : t().you}; })};
+       players: colors.map((c, i) => { const bot = i >= humans; return {c, bot, fazaa: bot, me: i === 0 && humans === 1, plan: i === 0 && !bot ? MYPLAN : "", lvl: i === 0 && !bot ? level() : 0, tok: [-1, -1, -1, -1], name: bot ? t().bots[bi++] : humans > 1 ? t().colors[c] : t().you}; })};
   enterGame(); botMaybe();
 }
 const legal = (pl, d) => { const out = []; pl.tok.forEach((p, k) => { if (p < 0) { if (d === 6) out.push(k); } else if (p < LAST && p + d <= LAST) out.push(k); }); return out; };
@@ -686,7 +704,7 @@ const danger = (p, ti) => G.players.some(o => o !== p && o.tok.some(q => { const
 const online = {
   room: "", v: 0, alive: false, queue: [], applying: false, gen: 0,
   async post(path, body) {
-    const r = await fetch(API + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pid: PID, ...body})});
+    const r = await fetch(API + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pid: PID, pass: PASS, lvl: level(), ...body})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || "net"); e.code = j.error || "net"; throw e; }
     return j;
@@ -739,7 +757,7 @@ function fromState(s) {
   let bi = 0;
   return {mode: "online", me: s.me, turn: s.turn, dice: s.dice, phase: s.phase, moves: s.moves || [], over: false,
     players: s.seats.map((x, i) => { const fazaa = x.bot && !x.num;
-      return {c: x.c, bot: x.bot, fazaa, gone: x.bot && !!x.num, me: x.me, num: x.num, tok: (s.tok[i] || [-1, -1, -1, -1]).slice(),
+      return {c: x.c, bot: x.bot, fazaa, gone: x.bot && !!x.num, me: x.me, num: x.num, plan: x.plan || "", lvl: x.lvl || 0, tok: (s.tok[i] || [-1, -1, -1, -1]).slice(),
               name: x.me ? t().you : fazaa ? t().bots[bi++ % 3] : t().anon(x.num)}; })};
 }
 
@@ -785,7 +803,7 @@ function friendSheet() {
 }
 function lobby(s) {
   const link = `${location.origin}${location.pathname}?r=${s.code}`, mine = s.seats[s.me] && s.seats[s.me].host;
-  const avs = [...Array(s.n)].map((_, i) => { const x = s.seats[i]; return x ? `<span class="av" style="background:${SK.col[x.c]}">${x.me ? "✦" : x.num.slice(-2)}</span>` : `<span class="av empty">؟</span>`; }).join("");
+  const avs = [...Array(s.n)].map((_, i) => { const x = s.seats[i]; return x ? `<span class="av" style="background:${SK.col[x.c]}">${x.me ? "✦" : x.num.slice(-2)}${x.plan === "elite" ? '<i class="cr">👑</i>' : x.plan === "prime" ? '<i class="cr">⭐</i>' : ""}</span>` : `<span class="av empty">؟</span>`; }).join("");
   sheet(`<h3>${t().roomCode}</h3><div class="code">${s.code}</div><div class="lob">${avs}</div><p style="text-align:center">${t().waitFriend}</p><div style="height:14px"></div>
     <button class="go red" id="x-share">${t().share}</button>${mine ? `<button class="ghost" id="x-start">${t().startNow}</button>` : ""}<button class="ghost" id="x-out">${t().leave}</button>`);
   $("x-share").onclick = async () => {
@@ -830,7 +848,10 @@ $("win-home").onclick = goHome;
 // ---------- الرئيسية ----------
 function renderHome() {
   const L = level(), lo = lvlFloor(L), hi = lvlFloor(L + 1);
-  $("t-lvl").textContent = t().lvl; $("lvl-n").textContent = L; $("xp-i").style.width = Math.round((P.xp - lo) / (hi - lo) * 100) + "%";
+  $("t-lvl").textContent = t().lvl; $("lvl-n").textContent = L;
+  const nr = nextRank(L), lvEl = document.querySelector(".brand .lvl");
+  if (lvEl) { let rk = $("my-rank"); if (!rk) { lvEl.insertAdjacentHTML("beforeend", `<span class="rk" id="my-rank"></span>${MYPLAN ? planTag(MYPLAN) : ""}`); rk = $("my-rank"); } rk.textContent = rankName(L); }
+  const lv = document.querySelector(".brand .lvl"); if (lv) lv.title = nr ? (lang === "ar" ? `باقي لك ${nr[0] - L} مستوى وتصير «${nr[1]}» ${nr[3]}` : `${nr[0] - L} more levels to ${nr[2]} ${nr[3]}`) : ""; $("xp-i").style.width = Math.round((P.xp - lo) / (hi - lo) * 100) + "%";
   $("lang").textContent = t().lang; $("snd").textContent = sound ? t().on : t().off;
   $("t-hero").innerHTML = t().hero;
   [["t-title", "title"], ["t-sub", "sub"], ["t-find", "find"], ["t-find-s", "findS"], ["t-live", "live"], ["t-friend", "friend"], ["t-friend-s", "friendS"], ["t-bot", "bot"], ["t-bot-s", "botS"],

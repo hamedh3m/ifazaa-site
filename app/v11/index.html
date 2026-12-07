@@ -3057,6 +3057,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     } catch { if (CALL.on) listen(); }
   }
   // ---------- تذكير مهم = مكالمة من فزعة (رد عليها من شاشة الاتصال في الجوال) ----------
+  // مكالمة التذكير: الآيفون يقول التذكير بنفسه داخل المكالمة (spoke)، فهنا نفتح المحادثة بس. الأندرويد يفتح التطبيق، فنبدأ الكلام على طول.
+  async function callIn(eid, spoke) {
+    if (!eid || CALL.on) return;
+    if (spoke) { go("chat"); setTimeout(() => poll().catch(() => {}), 600); return; }
+    go("chat"); let t = ""; try { t = (await api("/call/opening", { method: "POST", body: JSON.stringify({ event_id: eid }) })).text || ""; } catch {}
+    startCall(t || L("هلا، معك فزعة. عندك تذكير مهم.", "Hi, it's Fazaa. You have an important reminder."));
+  }
   function ringIn(eid) {
     if (!eid || CALL.on) return; go("chat");
     let el = $("#ring"); if (!el) { el = document.createElement("div"); el.id = "ring"; el.className = "ring"; document.body.appendChild(el); }
@@ -3068,8 +3075,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   try { const FC = NP.FazaaCall; if (FC) {
     const sendTok = t => { if (t && S.token) api("/push/voip", { method: "POST", body: JSON.stringify({ token: t }) }).catch(() => {}); };
     FC.addListener("token", e => sendTok(e && e.token)); FC.token().then(r => sendTok(r && r.token)).catch(() => {});
-    FC.addListener("answered", e => ringIn(+(e && e.event_id) || 0));
-    setTimeout(() => FC.pending().then(r => ringIn(+(r && r.event_id) || 0)).catch(() => {}), 1500);
+    FC.addListener("answered", e => callIn(+(e && e.event_id) || 0, !!(e && e.spoke)));
+    setTimeout(() => FC.pending().then(r => callIn(+(r && r.event_id) || 0, !!(r && r.spoke))).catch(() => {}), 1500);
   } } catch {}
   const level = () => { const a = new Uint8Array(CALL.an.fftSize); CALL.an.getByteTimeDomainData(a); let s = 0; for (const v of a) { const x = (v - 128) / 128; s += x * x; } return Math.sqrt(s / a.length); };
   function listen() {

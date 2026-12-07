@@ -1130,6 +1130,7 @@ p,li,.sub,.note,small,label,b,span{text-wrap:pretty}
 #agf-fields>.field.half span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#agf-fields>[hidden]{display:none!important}
 html.light{--bg:#f4f4f1;--s1:#ffffff;--s2:#ececef;--s3:#e0e0e5;--ink:#141416;--muted:#66666e;--line:rgba(20,20,22,.11);--on:#ffffff;--soft:#3d3d44;--wrgb:20,20,22;color-scheme:light}html{--on:#111;--soft:#d8d8dc;--wrgb:255,255,255}html.light .tabs{background:rgba(244,244,241,.94)}html.light .lang-row .plat button[aria-pressed="true"],html.light .plat button[aria-pressed="true"]{color:#fff}html.light [style*="color:#6fe6a5"],html.light [style*="color:#5cc3f5"]{filter:brightness(.7)}html.light [style*="color:#ff6b7e"],html.light [style*="color:#f5b14c"],html.light [style*="color:#ff8a99"]{filter:brightness(.8)}
 html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html.light .rbg,html.light [class^="st-"],html.light [class*=" st-"],html.light .call,html.light .orb .dk,html.light .pay .cc{--ink:#f5f5f2;--muted:#c9c9cf;--soft:#d8d8dc;--line:rgba(245,245,242,.12);--wrgb:255,255,255;color:#f5f5f2}html.light .plan-chip{color:#137a4a;background:rgba(37,211,102,.16);border-color:rgba(19,122,74,.35)}html.light [style*="color:#6fe6a5"]{color:#137a4a!important;filter:none}
+.ring{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(8px)}.ring[hidden]{display:none}.ring-c{width:min(320px,86vw);background:var(--s1);border:1px solid var(--line);border-radius:28px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.ring-o{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;color:#fff;background:var(--red2);animation:ringp 1.2s ease-in-out infinite;margin-bottom:8px}.ring-c small{color:var(--muted)}.ring-c .row2{width:100%;margin-top:14px}@keyframes ringp{0%,100%{box-shadow:0 0 0 0 rgba(224,33,59,.5)}50%{box-shadow:0 0 0 18px rgba(224,33,59,0)}}
 </style>
 </head>
 <body>
@@ -1367,6 +1368,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <label class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><select id="ap-repeat"></select></label>
     </div>
     <div class="ap-quick" id="ap-quick" hidden></div>
+    <label class="chk" id="ap-call-w" style="margin-top:14px"><input type="checkbox" id="ap-call"><span id="ap-call-t">📞 مهم: فزعة يتصل بي وقت التذكير</span></label>
     <div class="ap-cal" id="ap-cal"></div>
     <button class="btn btn-primary" type="button" id="ap-go" style="margin-top:18px">احفظ الموعد</button>
     <button class="btn btn-ghost" type="button" id="ap-del" hidden style="margin-top:10px;color:#ff6b7e">احذف</button>
@@ -2970,7 +2972,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // ---------- المكالمة: تكلم فزعة بصوتك ويرد عليك بصوت ----------
   const CALL = { on: false, muted: false, stream: null, ctx: null, an: null, rec: null, t0: 0, timer: 0, play: null };
   const cStatus = t => { $("#c-status").textContent = t; };
-  async function startCall() {
+  async function startCall(opening) {
     if (!(await aiOk())) return;
     if (!navigator.mediaDevices || !window.MediaRecorder || !(window.AudioContext || window.webkitAudioContext)) { toast(L("جوالك ما يدعم المكالمة هنا", "Calls aren't supported here")); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -2982,8 +2984,34 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     $("#call").hidden = false; $("#c-name").textContent = L("فزعة", "Fazaa"); $("#c-line").textContent = ""; $("#c-mute").classList.remove("off");
     CALL.timer = setInterval(() => { const t = Math.floor((Date.now() - CALL.t0) / 1000); $("#c-time").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }, 500);
     if (CALL.ctx.state === "suspended") { try { await CALL.ctx.resume(); } catch {} }
-    listen();
+    if (typeof opening === "string" && opening) sayFirst(opening); else listen();
   }
+  // مكالمة تذكير: فزعة يبدأ الكلام بالتذكير، وبعدها يسمع رد المستخدم
+  async function sayFirst(text) {
+    $("#c-line").textContent = text; cStatus(L("فزعة يتكلم…", "Fazaa is speaking…"));
+    try {
+      const r = await fetch(API + "/speak", { method: "POST", headers: { "Authorization": "Bearer " + S.token, "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+      if (!r.ok) throw new Error("speak");
+      const buf = await CALL.ctx.decodeAudioData(await r.arrayBuffer()); if (!CALL.on) return;
+      const node = CALL.ctx.createBufferSource(); node.buffer = buf; node.connect(CALL.ctx.destination);
+      CALL.play = node; node.onended = () => { if (CALL.play === node) { CALL.play = null; listen(); } }; node.start(); bargeWatch(node);
+    } catch { if (CALL.on) listen(); }
+  }
+  // ---------- تذكير مهم = مكالمة من فزعة (رد عليها من شاشة الاتصال في الجوال) ----------
+  function ringIn(eid) {
+    if (!eid || CALL.on) return; go("chat");
+    let el = $("#ring"); if (!el) { el = document.createElement("div"); el.id = "ring"; el.className = "ring"; document.body.appendChild(el); }
+    el.innerHTML = `<div class="ring-c"><div class="ring-o">ف</div><b>${L("فزعة يتصل بك", "Fazaa is calling")}</b><small>${L("تذكير مهم", "Important reminder")}</small><div class="row2"><button type="button" class="btn btn-ghost" id="ring-no">${L("لاحقاً", "Later")}</button><button type="button" class="btn btn-red" id="ring-yes">📞 ${L("رد", "Answer")}</button></div></div>`;
+    el.hidden = false;
+    $("#ring-no").onclick = () => { el.hidden = true; };
+    $("#ring-yes").onclick = async () => { el.hidden = true; let t = ""; try { t = (await api("/call/opening", { method: "POST", body: JSON.stringify({ event_id: eid }) })).text || ""; } catch {} startCall(t || L("هلا، معك فزعة. عندك تذكير مهم.", "Hi, it's Fazaa. You have an important reminder.")); };
+  }
+  try { const FC = NP.FazaaCall; if (FC) {
+    const sendTok = t => { if (t && S.token) api("/push/voip", { method: "POST", body: JSON.stringify({ token: t }) }).catch(() => {}); };
+    FC.addListener("token", e => sendTok(e && e.token)); FC.token().then(r => sendTok(r && r.token)).catch(() => {});
+    FC.addListener("answered", e => ringIn(+(e && e.event_id) || 0));
+    setTimeout(() => FC.pending().then(r => ringIn(+(r && r.event_id) || 0)).catch(() => {}), 1500);
+  } } catch {}
   const level = () => { const a = new Uint8Array(CALL.an.fftSize); CALL.an.getByteTimeDomainData(a); let s = 0; for (const v of a) { const x = (v - 128) / 128; s += x * x; } return Math.sqrt(s / a.length); };
   function listen() {
     if (!CALL.on) return;
@@ -3927,6 +3955,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-title").value = pre.title || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
+    $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("📞 مهم: فزعة يتصل بي وقت التذكير", "📞 Important: Fazaa calls me at reminder time");
     $("#ap-eta-w").hidden = !(kind === "appt" && pre.id && /https?:\/\//.test(pre.loc || "")); $("#ap-eta-r").hidden = true;
     $("#ap-eta").textContent = L("🚗 كم أحتاج حتى أصل من مكاني؟", "🚗 How long to get there from here?");
     $("#ap-more").onclick = () => { $("#ap-place-w").hidden = $("#ap-loc-w").hidden = false; $("#ap-more").hidden = true; $("#ap-place").focus(); }; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
@@ -3982,7 +4011,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const b = $("#ap-go"); b.disabled = true;
     try {
       const leave = apKind === "appt" && befSel.includes(-1), here = leave && loc ? await hereNow() : {};   // «وقت الطلعة»: الطريق من مكانه الحين
-      const r = await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, kind: apKind, ...(end ? { end } : {}), ...here }) });
+      const r = await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, kind: apKind, call: $("#ap-call").checked, ...(end ? { end } : {}), ...here }) });
       const n = SHS.length; closeSheets(); if (n) history.go(-n);
       toast(r && r.leave_min ? L(`حُفظ ✅ أذكّرك وقت الطلعة: قبله بـ${minsT(r.leave_min)} (الطريق + 10 دقائق احتياط)`, `Saved ✅ I'll remind you when to leave: ${minsT(r.leave_min)} before (route + 10 min spare)`)
         : r && r.leave_fallback ? L("حُفظ ✅ لم أستطع حساب الطريق، فسأذكّرك قبله بساعة", "Saved ✅ I couldn't check the route, so I'll remind you an hour before")
@@ -4171,7 +4200,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function editRem(x) {
     if (!x) return;
     const d = new Date(x.at), bf = x.befores && x.befores.length ? x.befores : [0], sp = splitPlace(x.note);
-    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { id: x.id, title: x.title, place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
+    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { id: x.id, call: !!x.call, title: x.title, place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
   }
   async function renderTasks() {
     drawTasks();

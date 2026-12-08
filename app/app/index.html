@@ -4704,7 +4704,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try {
       const r = await api("/spending");
       if (!r.total && !r.income) { $("#sms-sum").hidden = true; return; }
-      $("#sms-sum").innerHTML = `<h4>${L("مصاريف هذا الشهر: ", "This month's spending: ")}${AR(Math.round(r.total).toLocaleString("en"))} ${L("ريال", "SAR")}</h4>` +
+      $("#sms-sum").innerHTML = `<h4>${L("مصاريف هذا الشهر: ", "This month's spending: ")}${L(`${AR(Math.round(r.total).toLocaleString("en"))} ${SYM}`, `${SYM} ${AR(Math.round(r.total).toLocaleString("en"))}`)}</h4>` +
         Object.entries(r.by_category).map(([k, v]) => `<div class="bar2"><span>${esc(EN ? ({ "مطاعم": "Restaurants", "بقالة": "Groceries", "بنزين": "Fuel", "تسوق": "Shopping", "فواتير": "Bills", "صحة": "Health", "سفر": "Travel", "ترفيه": "Entertainment", "تحويلات": "Transfers", "أخرى": "Other" }[k] || k) : k)}</span><span>${AR(Math.round(v).toLocaleString("en"))}</span></div>`).join("");
       $("#sms-sum").hidden = false;
     } catch {}
@@ -6048,7 +6048,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v119".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v120".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("sw.js?t=" + Date.now(), { cache: "no-store" })).text();

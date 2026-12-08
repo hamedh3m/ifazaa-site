@@ -119,10 +119,12 @@ html[dir=ltr] .pp{direction:ltr}
 .prow{height:86px}
 html.embed .game{padding-top:8px}
 html.embed body{padding-top:0}
-html.embed .top{margin-top:8px}
+html.embed .top{margin-top:16px}
+html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-image:linear-gradient(transparent,#000 160px)}
 .pp .info .tg{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px}
 .pb{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.6;white-space:nowrap}
 .pb.el{background:linear-gradient(90deg,#ffe08a,#ffb020 55%,#ff8a00);color:#3a2300;box-shadow:0 0 10px rgba(255,176,32,.55)}
+.pb.mt{background:rgba(125,255,176,.16);color:#9dffc4;box-shadow:inset 0 0 0 1px rgba(125,255,176,.45)}
 .pb.pr{background:linear-gradient(90deg,#d9e6ff,#8fb6ff);color:#0d2350}
 .lv{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.lv em{font-style:normal;color:#ffc933;font-weight:800}.rk{color:var(--muted);font-weight:700;white-space:nowrap}
 .lv b{color:#ffc933;font-weight:800}
@@ -251,7 +253,7 @@ try { if (window.self !== window.top) document.documentElement.classList.add("em
 "use strict";
 const T = {
   ar: {title: "سباق الطاقم", lvl: "مستوى", hero: "مين <em>أسرع</em> واحد يوصّل طاقمه؟", sub: "العب ضد ناس حقيقيين أونلاين، أو تحدّى صاحبك برابط.",
-       find: "دوّر لي خصم", findS: "نطابقك مع أي أحد يلعب الحين", live: "أونلاين", friend: "تحدّى صاحبك", friendS: "رابط ترسله بالواتساب",
+       find: "دوّر لي خصم", findS: "نطابقك مع أي أحد يلعب الحين", size: "كم لاعب؟", s2: "واحد ضد واحد", s2s: "أنت وخصم", s4: "4 لاعبين، فريقين", s4s: "أنت وزميلك ضد اثنين، ولو ما اكتملوا فزعة يكمل", go4: "دوّر", mate: "زميلك", teamWin: "فاز فريقك! 🎉", teamLose: "فاز الفريق الثاني", teamRule: "بـ4 لاعبين أونلاين: كل اثنين متقابلين فريق، ما تاكل قطع زميلك، ويفوز الفريق اللي يوصّل الاثنين قطعهم كلها.", live: "أونلاين", friend: "تحدّى صاحبك", friendS: "رابط ترسله بالواتساب",
        bot: "ضد فزعة", botS: "تدرّب بدون نت", local: "مع العائلة على نفس الجوال", localS: "مرّروا الجوال بينكم",
        skins: "شكل اللوحة", stats: "إنجازاتك", w: "فوز", p: "جولة", c: "أكلت", rules: "تحتاج 6 عشان تطلع قطعة. الـ6 تعطيك رمية ثانية، وإذا وقفت على قطعة خصم ترجعها لبيتها وتاخذ رمية. ★ ومربعات البداية آمنة. ثلاث ستات ورا بعض يروح الدور.",
        lang: "English", on: "🔊", off: "🔇", you: "أنت", anon: n => `فزعاوي ${n}`, bots: ["فزعة", "سند", "نخوة"], colors: ["الأحمر", "الأخضر", "الذهبي", "الأزرق"],
@@ -267,7 +269,7 @@ const T = {
        phr: {lucky: "يا حظك 😤", dont: "لا تاكلني 😭", hurry: "يلا دورك ⏳", gg: "مبروك يا بطل 👏", revenge: "بردّها لك 😈", oops: "ما قصدت 😅"}, wait: "شوي شوي 😄",
        quips: {cap: ["رجّعته البيت! 😅", "يا ساتر 🏠", "اللعب لعب 😄"], six: ["ستة! 🔥", "ما شاء الله"], home: ["وحدة وصلت ✅", "قربنا 💪"], three: ["ثلاث ستات… راح الدور 🙃"]}},
   en: {title: "Crew Race", lvl: "Level", hero: "Who gets their crew home <em>first</em>?", sub: "Play real people online, or challenge a friend with a link.",
-       find: "Find a match", findS: "We pair you with someone playing now", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
+       find: "Find a match", findS: "We pair you with someone playing now", size: "How many players?", s2: "One on one", s2s: "You and one opponent", s4: "4 players, two teams", s4s: "You and a teammate vs two; Fazaa fills empty seats", go4: "Search", mate: "Teammate", teamWin: "Your team wins! 🎉", teamLose: "The other team wins", teamRule: "In 4-player online games, players sitting opposite are a team. You can't capture your teammate, and the first team to get both players home wins.", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
        bot: "Vs Fazaa", botS: "Practice, works offline", local: "Family on one phone", localS: "Pass the phone around",
        skins: "Board style", stats: "Your stats", w: "Wins", p: "Games", c: "Captures", rules: "Roll a 6 to bring a piece out. A 6 gives another roll; landing on an opponent sends it home and gives you a roll. ★ and start squares are safe. Three sixes in a row loses your turn.",
        lang: "عربي", on: "🔊", off: "🔇", you: "You", anon: n => `Fazaawi ${n}`, bots: ["Fazaa", "Sanad", "Nakhwa"], colors: ["Red", "Green", "Gold", "Blue"],
@@ -506,7 +508,7 @@ function status() {
     const pi = +el.dataset.pi, p = G.players[pi], on = pi === G.turn && !G.over;
     el.classList.toggle("on", on);
     el.querySelector("b").textContent = p.name + (p.gone ? " 🤖" : "");
-    const tg = el.querySelector(".tg"); if (tg) tg.innerHTML = playerTag(p);
+    const tg = el.querySelector(".tg"); if (tg) tg.innerHTML = (G.teams && pi !== G.me && pi % 2 === G.me % 2 ? `<span class="pb mt">🤝 ${t().mate}</span>` : "") + playerTag(p);
     const done = p.tok.filter(q => q >= LAST).length;
     el.querySelectorAll(".homes i").forEach((h, i) => h.classList.toggle("in", i < done));
     el.querySelector("small").textContent = (!on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think) || "\u00a0";
@@ -807,7 +809,7 @@ const online = {
 };
 function fromState(s) {
   let bi = 0;
-  return {mode: "online", team: !!s.team, me: s.me, turn: s.turn, dice: s.dice, phase: s.phase, moves: s.moves || [], over: false,
+  return {mode: "online", team: !!s.team, teams: !!s.teams, me: s.me, turn: s.turn, dice: s.dice, phase: s.phase, moves: s.moves || [], over: false,
     players: s.seats.map((x, i) => { const fazaa = x.bot && !x.num;
       return {c: x.c, bot: x.bot, fazaa, gone: x.bot && !!x.num, me: x.me, num: x.num, plan: x.plan || "", lvl: x.lvl || 0, tok: (s.tok[i] || [-1, -1, -1, -1]).slice(),
               name: x.me ? t().you : fazaa ? t().bots[bi++ % 3] : t().anon(x.num)}; })};
@@ -818,7 +820,18 @@ function sheet(html) { $("panel").innerHTML = html; $("panel").onclick = null; $
 function hideSheet() { $("sheet").hidden = true; }
 $("sheet").onclick = e => { if (e.target.id === "sheet" && !online.alive) { cancelFind(); hideSheet(); } };
 let findTimer = 0, findUntil = 0, finding = false;
+let findN = 2;
 function startFind() {
+  SFX.tap();
+  const pick = n => `<button class="opt ${findN === n ? "on" : ""}" data-n="${n}" style="width:100%;display:flex;align-items:center;gap:10px;justify-content:flex-start"><span class="dots">${(n === 2 ? [SK.col[0], SK.col[2]] : SK.col).map(c => `<i style="background:${c}"></i>`).join("")}</span><span style="text-align:start"><b style="display:block">${n === 2 ? t().s2 : t().s4}</b><small style="opacity:.7;font-weight:600">${n === 2 ? t().s2s : t().s4s}</small></span></button>`;
+  const draw = () => {
+    sheet(`<h3>${t().size}</h3><div class="seg2" style="display:flex;flex-direction:column">${pick(2)}${pick(4)}</div><button class="go red" id="x-go">${t().go4}</button>`);
+    $("panel").onclick = e => { const o = e.target.closest(".opt"); if (o) { findN = +o.dataset.n; SFX.tap(); draw(); } };
+    $("x-go").onclick = searchNow;
+  };
+  draw();
+}
+function searchNow() {
   SFX.tap(); finding = true;
   sheet(`<div class="radar">⚡</div><h3 style="text-align:center">${t().searching}</h3><button class="ghost" id="x-cancel">${t().cancel}</button>`);
   $("x-cancel").onclick = () => { cancelFind(); hideSheet(); };
@@ -826,7 +839,7 @@ function startFind() {
   const tick = async () => {
     if (!finding) return;
     try {
-      const r = await online.post("/find", {});
+      const r = await online.post("/find", {n: findN});
       if (!finding) return;
       if (r.status === "matched") { finding = false; hideSheet(); return online.enter(r.room); }
       if (Date.now() > findUntil) return notFound();
@@ -840,7 +853,7 @@ function notFound() {
   cancelFind();
   sheet(`<h3>${t().notFound}</h3><p>${t().findS}</p><div style="height:14px"></div><button class="go red" id="x-bot">${t().tryBot}</button><button class="ghost" id="x-keep">${t().keep}</button>`);
   $("x-bot").onclick = () => { hideSheet(); localGame("bot", 2); };
-  $("x-keep").onclick = startFind;
+  $("x-keep").onclick = searchNow;
 }
 function friendSheet() {
   let mode = "2";
@@ -884,10 +897,10 @@ function enterGame() {
 }
 function finish(pi) {
   dropSnap(); G.over = true; clearTimers(); closeTray(); status(); timerRing(0);
-  const p = G.players[pi], meWon = G.mode === "local" ? !p.bot : pi === G.me;
+  const p = G.players[pi], meWon = G.mode === "local" ? !p.bot : G.teams ? pi % 2 === G.me % 2 : pi === G.me;
   let xp = 0;
   if (G.mode !== "local") { P.g++; xp = G.mode === "online" ? (meWon ? 60 : 20) : (meWon ? 30 : 10); if (meWon) P.w++; saveP(); addXP(xp); }
-  $("win-text").textContent = t().wins(p.name); $("win-emoji").textContent = meWon ? "🏆" : "🤝";
+  $("win-text").textContent = G.teams ? (meWon ? t().teamWin : t().teamLose) : t().wins(p.name); $("win-emoji").textContent = meWon ? "🏆" : "🤝";
   $("win-sub").textContent = t().winSub(meWon); $("win-xp").textContent = xp ? t().xp(xp) : "";
   later(() => { $("win").classList.add("on"); if (meWon) { SFX.win(); confetti(); } }, 500);
 }
@@ -909,7 +922,7 @@ $("leave").onclick = () => {
     goHome();
   };
 };
-$("again").onclick = () => { const m = G ? G.mode : "bot", n = G ? G.players.length : 2; if (m === "online") { goHome(); startFind(); } else localGame(m, n); };
+$("again").onclick = () => { const m = G ? G.mode : "bot", n = G ? G.players.length : 2; if (m === "online") { goHome(); findN = n; searchNow(); } else localGame(m, n); };
 $("win-home").onclick = goHome;
 
 // ---------- الرئيسية ----------
@@ -924,6 +937,7 @@ function renderHome() {
   [["t-title", "title"], ["t-sub", "sub"], ["t-find", "find"], ["t-find-s", "findS"], ["t-live", "live"], ["t-friend", "friend"], ["t-friend-s", "friendS"], ["t-bot", "bot"], ["t-bot-s", "botS"],
    ["t-local", "local"], ["t-local-s", "localS"], ["t-skins", "skins"], ["t-stats", "stats"], ["t-w", "w"], ["t-p", "p"], ["t-c", "c"], ["t-rules", "rules"],
    ["leave", "leave"], ["again", "again"], ["win-home", "homeBtn"], ["d-t", "daily"]].forEach(([id, k]) => $(id).textContent = t()[k]);
+  $("t-rules").textContent += " " + t().teamRule;
   $("st-w").textContent = P.w; $("st-p").textContent = P.g; $("st-c").textContent = P.c;
   $("d-s").textContent = P.dc >= DAILY_GOAL ? t().dailyDone : t().dailyS(P.dc, DAILY_GOAL);
   $("d-ring").style.background = `conic-gradient(#ffc933 ${Math.min(1, P.dc / DAILY_GOAL) * 360}deg, rgba(255,255,255,.1) 0)`;

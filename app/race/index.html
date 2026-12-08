@@ -172,6 +172,8 @@ html.embed .game{padding-top:8px}
 .tray button:active{transform:scale(1.2)}
 .stk-big{position:absolute;left:50%;top:50%;width:44%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;animation:stkIn 3.5s var(--spring) forwards}.pp.talk{box-shadow:0 0 0 2px #ffc933,0 0 18px rgba(255,201,51,.5)}
 .stk-big svg{width:100%;height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.pp .stk-big.at{width:78px;left:50%;top:50%;z-index:8}
+.pp .stk-big.at svg{filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
 .stk-big span{background:rgba(0,0,0,.65);padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap}
 @keyframes stkIn{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}14%{transform:translate(-50%,-50%) scale(1.12) rotate(4deg);opacity:1}24%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.9)}}
 .stk-big .a-shake{animation:aShake .35s ease-in-out 5}.stk-big .a-bob{animation:aBob .5s ease-in-out 4}.stk-big .a-spin{animation:aWob .6s ease-in-out 3}
@@ -576,8 +578,10 @@ function react(pi, r) {
   if (r.startsWith("s:")) {
     const k = r.slice(2); if (!STICKERS.includes(k)) return;
     document.querySelectorAll(".stk-big").forEach(x => x.remove());
-    const d = document.createElement("div"); d.className = "stk-big"; d.innerHTML = face(k) + `<span style="box-shadow:inset 0 0 0 2px ${SK.col[G.players[pi].c]}">${G.players[pi].name}</span>`;
-    $("boardw").appendChild(d); SFX[SND[k]](); buzz(15); setTimeout(() => d.remove(), 3600); return;
+    // الملصق يطلع على صورة اللي أرسله جنب اسمه، عشان ما يغطي الطاولة
+    const d = document.createElement("div");
+    if (el) { d.className = "stk-big at"; d.innerHTML = face(k); el.querySelector(".av").appendChild(d); }
+    else { d.className = "stk-big"; d.innerHTML = face(k) + `<span style="box-shadow:inset 0 0 0 2px ${SK.col[G.players[pi].c]}">${G.players[pi].name}</span>`; $("boardw").appendChild(d); } SFX[SND[k]](); buzz(15); setTimeout(() => d.remove(), 3600); return;
   }
   if (!el) return;
   if (r.startsWith("p:")) {

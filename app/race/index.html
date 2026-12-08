@@ -253,7 +253,7 @@ try { if (window.self !== window.top) document.documentElement.classList.add("em
 "use strict";
 const T = {
   ar: {title: "سباق الطاقم", lvl: "مستوى", hero: "مين <em>أسرع</em> واحد يوصّل طاقمه؟", sub: "العب ضد ناس حقيقيين أونلاين، أو تحدّى صاحبك برابط.",
-       find: "دوّر لي خصم", findS: "نطابقك مع أي أحد يلعب الحين", size: "كم لاعب؟", s2: "واحد ضد واحد", s2s: "أنت وخصم", s4: "4 لاعبين، فريقين", s4s: "أنت وزميلك ضد اثنين، ولو ما اكتملوا فزعة يكمل", go4: "دوّر", mate: "زميلك", teamWin: "فاز فريقك! 🎉", teamLose: "فاز الفريق الثاني", teamRule: "بـ4 لاعبين أونلاين: كل اثنين متقابلين فريق، ما تاكل قطع زميلك، ويفوز الفريق اللي يوصّل الاثنين قطعهم كلها.", live: "أونلاين", friend: "تحدّى صاحبك", friendS: "رابط ترسله بالواتساب",
+       find: "دوّر لي خصم", findS: "نطابقك مع أي أحد يلعب الحين", size: "كم لاعب؟", s2: "واحد ضد واحد", s2s: "أنت وخصم", s4: "4 لاعبين، فريقين", s4s: "أنت وزميلك ضد اثنين، ولو ما اكتملوا فزعة يكمل", go4: "دوّر", mate: "زميلك", teamWin: "فاز فريقك! 🎉", teamLose: "فاز الفريق الثاني", teamRule: "بـ4 لاعبين أونلاين: كل اثنين متقابلين فريق، ما تاكل قطع زميلك، واللي يوصّل قطعه كلها يكمل يرمي ويلعب بقطع زميله، ويفوز الفريق اللي يوصّلون الاثنين.", helping: "يلعب عن زميله 🤝", live: "أونلاين", friend: "تحدّى صاحبك", friendS: "رابط ترسله بالواتساب",
        bot: "ضد فزعة", botS: "تدرّب بدون نت", local: "مع العائلة على نفس الجوال", localS: "مرّروا الجوال بينكم",
        skins: "شكل اللوحة", stats: "إنجازاتك", w: "فوز", p: "جولة", c: "أكلت", rules: "تحتاج 6 عشان تطلع قطعة. الـ6 تعطيك رمية ثانية، وإذا وقفت على قطعة خصم ترجعها لبيتها وتاخذ رمية. ★ ومربعات البداية آمنة. ثلاث ستات ورا بعض يروح الدور.",
        lang: "English", on: "🔊", off: "🔇", you: "أنت", anon: n => `فزعاوي ${n}`, bots: ["فزعة", "سند", "نخوة"], colors: ["الأحمر", "الأخضر", "الذهبي", "الأزرق"],
@@ -269,7 +269,7 @@ const T = {
        phr: {lucky: "يا حظك 😤", dont: "لا تاكلني 😭", hurry: "يلا دورك ⏳", gg: "مبروك يا بطل 👏", revenge: "بردّها لك 😈", oops: "ما قصدت 😅"}, wait: "شوي شوي 😄",
        quips: {cap: ["رجّعته البيت! 😅", "يا ساتر 🏠", "اللعب لعب 😄"], six: ["ستة! 🔥", "ما شاء الله"], home: ["وحدة وصلت ✅", "قربنا 💪"], three: ["ثلاث ستات… راح الدور 🙃"]}},
   en: {title: "Crew Race", lvl: "Level", hero: "Who gets their crew home <em>first</em>?", sub: "Play real people online, or challenge a friend with a link.",
-       find: "Find a match", findS: "We pair you with someone playing now", size: "How many players?", s2: "One on one", s2s: "You and one opponent", s4: "4 players, two teams", s4s: "You and a teammate vs two; Fazaa fills empty seats", go4: "Search", mate: "Teammate", teamWin: "Your team wins! 🎉", teamLose: "The other team wins", teamRule: "In 4-player online games, players sitting opposite are a team. You can't capture your teammate, and the first team to get both players home wins.", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
+       find: "Find a match", findS: "We pair you with someone playing now", size: "How many players?", s2: "One on one", s2s: "You and one opponent", s4: "4 players, two teams", s4s: "You and a teammate vs two; Fazaa fills empty seats", go4: "Search", mate: "Teammate", teamWin: "Your team wins! 🎉", teamLose: "The other team wins", teamRule: "In 4-player online games, players sitting opposite are a team. You can't capture your teammate; once your pieces are all home you keep rolling and move your teammate's pieces, and the first team to get both players home wins.", helping: "Playing for teammate 🤝", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
        bot: "Vs Fazaa", botS: "Practice, works offline", local: "Family on one phone", localS: "Pass the phone around",
        skins: "Board style", stats: "Your stats", w: "Wins", p: "Games", c: "Captures", rules: "Roll a 6 to bring a piece out. A 6 gives another roll; landing on an opponent sends it home and gives you a roll. ★ and start squares are safe. Three sixes in a row loses your turn.",
        lang: "عربي", on: "🔊", off: "🔇", you: "You", anon: n => `Fazaawi ${n}`, bots: ["Fazaa", "Sanad", "Nakhwa"], colors: ["Red", "Green", "Gold", "Blue"],
@@ -481,7 +481,9 @@ function place(instant, hop) {
   if (hop) { const g = TOK[hop[0]][hop[1]]; g.parentNode.appendChild(g); g.classList.remove("hop"); void g.getBBox(); g.classList.add("hop"); }
 }
 const myTurn = () => !!G && (G.mode === "online" ? G.turn === G.me : !G.players[G.turn].bot);
-const canPick = (pi, k) => !!G && !busy && !G.over && G.phase === "move" && pi === G.turn && myTurn() && G.moves.includes(k);
+// مثل لودو ستار: بالفرق اللي وصّل قطعه كلها يلعب بقطع زميله
+const ownerOf = t => G && G.teams && G.players[t] && G.players[t].tok.every(q => q >= LAST) ? (t + 2) % 4 : t;
+const canPick = (pi, k) => !!G && !busy && !G.over && G.phase === "move" && pi === ownerOf(G.turn) && myTurn() && G.moves.includes(k);
 
 // ---------- لوحات اللاعبين والنرد ----------
 const PIPS = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};
@@ -511,7 +513,7 @@ function status() {
     const tg = el.querySelector(".tg"); if (tg) tg.innerHTML = (G.teams && pi !== G.me && pi % 2 === G.me % 2 ? `<span class="pb mt">🤝 ${t().mate}</span>` : "") + playerTag(p);
     const done = p.tok.filter(q => q >= LAST).length;
     el.querySelectorAll(".homes i").forEach((h, i) => h.classList.toggle("in", i < done));
-    el.querySelector("small").textContent = (!on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think) || "\u00a0";
+    el.querySelector("small").textContent = (on && G.teams && done === 4 ? t().helping : !on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think) || "\u00a0";
     const cube = el.querySelector(".cube");
     cube.classList.toggle("ready", on && myTurn() && G.phase === "roll" && !busy);
     if (!cube.classList.contains("spin")) cube.style.transform = FACE_ROT[on && G.dice ? G.dice : 6];
@@ -793,7 +795,7 @@ const online = {
         if (e.auto && e.seat === G.me) toast(t().auto);
         if (e.none) await new Promise(res => later(res, 500));
       } else if (e.t === "move") {
-        G.turn = e.seat; await new Promise(res => animateMove(e.seat, e.k, e.from, e.to, e.caps, res));
+        G.turn = e.seat; await new Promise(res => animateMove(e.own ?? e.seat, e.k, e.from, e.to, e.caps, res));
       } else if (e.t === "react" && e.seat !== G.me) react(e.seat, e.r);
       else if (e.t === "win" && e.forfeit && e.seat === G.me) toast(t().fwin);
     }

@@ -107,7 +107,7 @@ html.ingame .top{display:none}
 .bw{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
 .boardw{width:min(100cqw,100cqh)!important;height:auto}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;direction:ltr}
-.pp{direction:rtl;position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:20px;min-height:66px;transition:all .3s var(--ease);opacity:.55}
+.pp{direction:rtl;position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:20px;height:86px;overflow:visible;transition:all .3s var(--ease);opacity:.55}
 html[dir=ltr] .pp{direction:ltr}
 .pp.empty{visibility:hidden}
 .pp.on{opacity:1;border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset,0 10px 30px -10px var(--pc);transform:translateY(-2px)}
@@ -115,7 +115,9 @@ html[dir=ltr] .pp{direction:ltr}
 .av .tm{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--pc) calc(var(--p,1)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px);opacity:0;transition:opacity .2s}
 .pp.on .av .tm.run{opacity:1}
 .pp .info{flex:1;min-width:0}.pp .info b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pp .info small{display:block;color:var(--muted);font-size:11px;margin-top:2px;white-space:nowrap}
+.pp .info small{display:block;color:var(--muted);font-size:11px;margin-top:2px;white-space:nowrap;min-height:15px}
+.prow{height:86px}
+html.embed .game{padding-top:8px}
 .pp .info .tg{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px}
 .pb{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;line-height:1.6;white-space:nowrap}
 .pb.el{background:linear-gradient(90deg,#ffe08a,#ffb020 55%,#ff8a00);color:#3a2300;box-shadow:0 0 10px rgba(255,176,32,.55)}
@@ -240,6 +242,7 @@ html[dir=ltr] .pp{direction:ltr}
 <div class="win" id="win"><div class="card glass"><div class="big" id="win-emoji">🏆</div><h2 id="win-text"></h2><p id="win-sub"></p><div class="xp" id="win-xp"></div><button class="go" id="again"></button><button class="ghost" id="win-home"></button></div></div>
 
 <script>
+try { if (window.self !== window.top) document.documentElement.classList.add("embed"); } catch (e) { document.documentElement.classList.add("embed"); }
 (() => {
 "use strict";
 const T = {
@@ -343,15 +346,31 @@ function cellOf(c, p, k) {
 
 // ---------- صوت واهتزاز ----------
 let AC = null;
+// iOS يوقف الصوت لما تطلع من التطبيق وترجع؛ نرجّعه، ولو علق نسوي واحد جديد مع أول لمسة
+function ac() {
+  if (AC && AC.state === "closed") AC = null;
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state !== "running") AC.resume().catch(() => {});
+  return AC;
+}
+function wake(touch) {
+  if (!AC) return;
+  if (AC.state !== "running") AC.resume().catch(() => {});
+  if (touch) setTimeout(() => { if (AC && AC.state !== "running") { try { AC.close(); } catch (e) {} AC = null; } }, 300);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(false); });
+addEventListener("pageshow", () => wake(false));
+addEventListener("focus", () => wake(false));
+document.addEventListener("pointerdown", () => wake(true), true);
 function tone(f, d = .07, type = "sine", v = .05, slide = 0) {
   if (!sound) return;
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime;
+  try { const AC = ac(); const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime;
     o.type = type; o.frequency.setValueAtTime(f, n); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, n + d);
     g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d); } catch (e) {}
 }
 function noise(d = .2, v = .05, f = 1000) {
   if (!sound) return;
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const n = AC.currentTime, len = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, len, AC.sampleRate), ch = b.getChannelData(0);
+  try { const AC = ac(); const n = AC.currentTime, len = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, len, AC.sampleRate), ch = b.getChannelData(0);
     for (let i = 0; i < len; i++) ch[i] = rnd() * 2 - 1;
     const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = b; bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = .8;
     g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d); src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(n); src.stop(n + d); } catch (e) {}
@@ -486,7 +505,7 @@ function status() {
     const tg = el.querySelector(".tg"); if (tg) tg.innerHTML = playerTag(p);
     const done = p.tok.filter(q => q >= LAST).length;
     el.querySelectorAll(".homes i").forEach((h, i) => h.classList.toggle("in", i < done));
-    el.querySelector("small").textContent = !on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think;
+    el.querySelector("small").textContent = (!on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think) || "\u00a0";
     const cube = el.querySelector(".cube");
     cube.classList.toggle("ready", on && myTurn() && G.phase === "roll" && !busy);
     if (!cube.classList.contains("spin")) cube.style.transform = FACE_ROT[on && G.dice ? G.dice : 6];

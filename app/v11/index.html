@@ -2170,7 +2170,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         cols.y = wheel(years, years.indexOf(now.getFullYear()));
         W.append(cols.d, cols.m, cols.y);
       } else {
-        const st = step || 5, cnt = 60 / st;
+        const st = step || 1, cnt = 60 / st;      // الدقايق كلها من 00 إلى 59 (طلب حامد)
         const mins = Array.from({ length: cnt }, (_, i) => String(i * st).padStart(2, "0"));
         const h = now.getHours(), mi = Math.round(now.getMinutes() / st) % cnt;
         cols.h = wheel(Array.from({ length: 12 }, (_, i) => i + 1), (h % 12 || 12) - 1);
@@ -2192,7 +2192,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
           done(new Date(y, m, Math.min(cols.d._get() + 1, last), 12, 0));
         } else {
           const d = new Date(now); let h = cols.h._get() + 1; h = h % 12 + (cols.p._get() ? 12 : 0);
-          d.setHours(h, cols.mi._get() * (step || 5), 0, 0); done(d);
+          d.setHours(h, cols.mi._get() * (step || 1), 0, 0); done(d);
         }
       };
     });
@@ -3362,7 +3362,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       nm.oninput = () => { n.name = nm.value; };
       const ds = b.querySelector("#mn-dose"); ds.oninput = () => { n.dose = ds.value; };
       b.querySelectorAll("[data-mcnt]").forEach(x => x.onclick = () => { n.times = (MED_DEF[+x.dataset.mcnt] || []).slice(); redraw(); });
-      b.querySelectorAll("[data-mt]").forEach(x => x.onclick = async () => { const k = +x.dataset.mt; const d = await wheelPick("time", hm(n.times[k]), 5); if (!d) return;
+      b.querySelectorAll("[data-mt]").forEach(x => x.onclick = async () => { const k = +x.dataset.mt; const d = await wheelPick("time", hm(n.times[k]), 1); if (!d) return;
         n.times[k] = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); redraw(); });
       b.querySelectorAll("[data-mdays]").forEach(x => x.onclick = () => { n.days = +x.dataset.mdays; redraw(); });
       b.querySelectorAll("[data-mstart]").forEach(x => x.onclick = () => { n.mstart = +x.dataset.mstart; redraw(); });
@@ -4103,12 +4103,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#ap-end-b").onclick = async () => {
     const base = apMins($("#ap-end").value) ?? (apMins($("#ap-time").value) || 540) + 60;
     const d0 = new Date(); d0.setHours(Math.floor(base / 60) % 24, base % 60, 0, 0);
-    const d = await wheelPick("time", d0, 5); if (!d) return;
+    const d = await wheelPick("time", d0, 1); if (!d) return;
     $("#ap-end").value = pad2(d.getHours()) + ":" + pad2(d.getMinutes()); syncApEnd();
   };
   $("#ap-time-b").onclick = async () => {
     const [h, m] = ($("#ap-time").value || "09:00").split(":").map(Number); const d0 = new Date(); d0.setHours(h, m, 0, 0);
-    const d = await wheelPick("time", d0, 5); if (!d) return;
+    const d = await wheelPick("time", d0, 1); if (!d) return;
     $("#ap-time").value = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); syncApTime(); syncApEnd();
   };
   function apQuick() {

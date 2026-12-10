@@ -4884,8 +4884,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const INC_EV = [[1, L("شهري", "Monthly")], [3, L("كل 3 أشهر", "Every 3 months")], [6, L("كل 6 أشهر", "Every 6 months")], [12, L("سنوي", "Yearly")], [0, L("بدون موعد محدد", "No set date")]];
   const nDays = n => EN ? `${n} day${n === 1 ? "" : "s"}` : n === 1 ? "يوم" : n === 2 ? "يومين" : n <= 10 ? `${AR(n)} أيام` : `${AR(n)} يوم`;
   let moneyOn = false;     // قبل الإطلاق: تطلع بس للمختبرين (السيرفر يرد 404 للباقين)
-  async function checkMoney() { try { MONEY = await api("/money"); moneyOn = true; $("#me-money").style.display = ""; const tm = $("#tab-money"); if (tm) { tm.hidden = false; $(".tabs").style.gridTemplateColumns = "repeat(5,1fr)"; } } catch {} }
-  setTimeout(checkMoney, 1800);
+  // زر «مصاريفي»: يطلع على طول من آخر مرة (محفوظ في الجوال)، عشان ما يدخل الشريط بعد ما يفتح التطبيق. بعدها نتأكد من السيرفر.
+  const moneyTab = on => { try { on ? localStorage.setItem("fz-money", "1") : localStorage.removeItem("fz-money"); } catch {}
+    const tm = $("#tab-money"); if (tm) { tm.hidden = !on; $(".tabs").style.gridTemplateColumns = on ? "repeat(5,1fr)" : ""; } $("#me-money").style.display = on ? "" : "none"; };
+  try { if (localStorage.getItem("fz-money") === "1") { moneyOn = true; moneyTab(true); } } catch {}
+  // نخفيه بس لو السيرفر قال صراحة إنها مو لك (404)، مو لو النت فاصل أو الدخول لسا ما خلص
+  async function checkMoney() { if (!S.token) return setTimeout(checkMoney, 800);
+    let r; try { r = await fetch(API + "/money", { headers: { "Authorization": "Bearer " + S.token, ...(TZN ? { "X-Fazaa-TZ": TZN } : {}), "X-Fazaa-V": "1.1" } }); } catch { return; }
+    if (r.ok) { try { MONEY = await r.json(); moneyOn = true; moneyTab(true); } catch {} } else if (r.status === 404) { moneyOn = false; moneyTab(false); } }
+  checkMoney();
   // «شارك المحادثة مع الدعم» و«ساعدنا نحسّن فزعة»: قبل الإطلاق تطلع بس للمختبرين (السيرفر يرد 404 للباقين)
   let supportOn = false;
   async function checkSupport() {

@@ -863,21 +863,31 @@ html{touch-action:manipulation}
 [dir=ltr] .ob-s.on{animation-name:obInL}@keyframes obInL{from{opacity:0;transform:translateX(26px)}}
 .onb.ob2 .ob-s h1{font-size:34px;line-height:1.25;margin-top:18px}
 .onb.ob2 .ob-s p{margin:12px auto 0;max-width:32ch;font-size:16px;line-height:1.7}
-.ob-art{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:14px 0;min-height:0}
+.ob-art{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:14px 0;min-height:0}
 .ob-foot{flex:none;padding-top:10px}
 .ob-later{margin-top:8px;background:transparent;color:var(--ink)}
 .ob-terms{text-align:center}
-@media (max-height:740px){.onb.ob2 .ob-s h1{font-size:28px;margin-top:8px}.onb.ob2 .ob-s p{font-size:15px}.ob-dial{--d:190px!important}}
+@media (max-height:700px){.ob-orb{--d:168px!important;margin-top:4px}.o1 .ob-b{--r:-52px!important}.o2 .ob-b{--r:-78px!important}.ob-b{width:30px!important;height:30px!important;margin:-15px!important}.ob-b i{font-size:13px}.ob-core{width:52px!important;height:52px!important;margin:-26px!important;border-radius:15px}.ob-core svg{border-radius:15px}.ob-chips{height:90px!important}.ob-phone,.ob-lock{height:min(40vh,300px)}}
+@media (max-height:740px){.onb.ob2 .ob-s h1{font-size:28px;margin-top:8px}.onb.ob2 .ob-s p{font-size:15px}.ob-orb{--d:186px!important}.o1 .ob-b{--r:-60px}.o2 .ob-b{--r:-90px}.ob-core{width:64px!important;height:64px!important;margin:-32px!important}.ob-money{gap:8px}.ob-tot b{font-size:28px}.ob-cats{gap:6px}.ob-chips{height:84px}.ob-sms{min-height:50px}.ob-art{gap:14px!important;padding:8px 0!important}}
 /* ١: الساعة */
-.ob-dial{--d:210px;position:relative;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle,#18181b 0 60%,#111113 61%);box-shadow:0 0 0 1px rgba(245,245,242,.07),0 30px 80px -30px rgba(200,16,46,.55);flex:none}
-.ob-ticks{position:absolute;inset:0;width:100%;height:100%}
-.ob-sweep{position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,rgba(224,33,59,0) 0deg,rgba(224,33,59,0) 300deg,rgba(224,33,59,.42) 360deg);animation:obSpin 8s linear infinite}
-.ob-hand{position:absolute;left:50%;top:50%;width:3px;height:42%;margin-left:-1.5px;background:linear-gradient(var(--red2),#ff5a6e);border-radius:3px;transform-origin:50% 0;transform:rotate(180deg);animation:obHand 8s linear infinite;box-shadow:0 0 12px rgba(224,33,59,.8)}
-@keyframes obSpin{to{transform:rotate(360deg)}}@keyframes obHand{from{transform:rotate(180deg)}to{transform:rotate(540deg)}}
-.ob-hub{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 4px #18181b}
-.ob-ic{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;display:grid;place-items:center;font-size:17px;border-radius:50%;transform:rotate(var(--a)) translateY(calc(var(--d) / -2 + 26px)) rotate(calc(-1 * var(--a)))}
-.ob-ev{background:#202024;box-shadow:0 0 0 1px rgba(245,245,242,.08);opacity:.35;transition:opacity .4s,box-shadow .4s,transform .4s}
-.ob-ev.hit{opacity:1;box-shadow:0 0 0 2px var(--red2),0 0 22px rgba(224,33,59,.7)}
+.ob-orb{--d:216px;margin-top:14px;position:relative;width:var(--d);height:var(--d);flex:none}
+.ob-rg{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(245,245,242,.07)}
+.ob-rg:nth-child(2){inset:36px;border-style:dashed;border-color:rgba(245,245,242,.1)}.ob-rg:nth-child(3){inset:72px;border-color:rgba(224,33,59,.25)}
+.ob-ring{position:absolute;inset:0;animation:obSpin 30s linear infinite}.ob-ring.o2{animation-duration:44s;animation-direction:reverse}
+.ob-b{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;transform:rotate(var(--a)) translateY(var(--r)) rotate(calc(-1 * var(--a)))}
+.o1 .ob-b{--r:-70px}.o2 .ob-b{--r:-100px}
+.ob-b i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:rgba(32,32,36,.9);box-shadow:0 0 0 1px rgba(245,245,242,.1),0 8px 20px -8px #000;font-style:normal;font-size:16px;animation:obSpin 30s linear infinite reverse;transition:opacity .4s,transform .4s}
+.o2 .ob-b i{animation-duration:44s;animation-direction:normal}
+.ob-b.gone i{opacity:0;transform:scale(.4)}
+.ob-core{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:22px;box-shadow:0 0 0 8px rgba(224,33,59,.12),0 0 60px 6px rgba(224,33,59,.55);animation:obBreath 3s ease-in-out infinite}
+.ob-core svg{width:100%;height:100%;border-radius:22px}
+.ob-core.eat{animation:obEat .5s var(--ease)}
+@keyframes obBreath{50%{box-shadow:0 0 0 14px rgba(224,33,59,.06),0 0 80px 12px rgba(224,33,59,.45)}}
+@keyframes obEat{40%{transform:scale(1.16)}}
+.ob-rip{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:50%;border:2px solid rgba(224,33,59,.7);pointer-events:none;animation:obRip 1s ease-out forwards}
+@keyframes obRip{to{transform:scale(3.2);opacity:0}}
+.ob-fly{position:fixed;z-index:70;display:grid;place-items:center;border-radius:50%;background:#2a2a2f;font-size:18px;pointer-events:none}
+@keyframes obSpin{to{transform:rotate(360deg)}}
 .ob-chips{display:flex;flex-direction:column-reverse;align-items:center;gap:7px;height:136px;justify-content:flex-end;width:100%;overflow:hidden}
 .ob-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;white-space:nowrap;border-radius:999px;background:var(--s1);border:1px solid var(--line);font-size:14px;font-weight:600;animation:obPop .5s var(--ease) both;max-width:100%}
 .ob-chip .ok{color:var(--green);font-weight:800}
@@ -930,7 +940,7 @@ html{touch-action:manipulation}
 .ob-cat .cb{flex:1;height:8px;border-radius:4px;background:rgba(245,245,242,.07);overflow:hidden}.ob-cat .cb i{display:block;height:100%;width:0;border-radius:4px;transition:width 1s var(--ease)}
 .ob-cat .cv{width:58px;text-align:end;color:var(--muted);font-size:13px;direction:ltr}
 .ob-cat.bump .cv{color:var(--ink);font-weight:800}
-.ob-tier{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,184,154,.4);color:var(--sand)}
+.ob-tier{font-size:11px;font-weight:700;padding:2px 9px;margin-inline-start:6px;vertical-align:1px;border-radius:999px;border:1px solid rgba(201,184,154,.4);color:var(--sand)}
 /* ٥: الطاقم */
 .ob-crew{width:min(100%,340px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ob-cw{padding:14px 12px;border-radius:20px;background:var(--s1);border:1px solid var(--line);text-align:start;min-height:118px;display:flex;flex-direction:column;gap:6px;animation:obPop .5s var(--ease) both;position:relative;overflow:hidden}
@@ -1752,14 +1762,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button type="button" class="ob-skip" id="ob-skip" data-en="Skip">تخطَّ</button>
   </div>
   <div class="ob-s" data-k="clock">
-    <h1 data-en="Working for you,<br>day and night">يعمل عنك<br>ليلاً ونهاراً</h1>
-    <p data-en="Fazaa keeps track of your appointments, documents and occasions, and nudges you at the right time, even while you sleep.">يتابع مواعيدك وأوراقك ومناسباتك، وينبّهك في الوقت المناسب، حتى وأنت نائم.</p>
-    <div class="ob-art"><div class="ob-dial">
-      <div class="ob-sweep"></div>
-      <svg class="ob-ticks" viewBox="0 0 200 200" aria-hidden="true"></svg>
-      <span class="ob-ic" style="--a:0deg">🌙</span><span class="ob-ic" style="--a:180deg">☀️</span>
-      <span class="ob-ic ob-ev" style="--a:62deg" data-n="0">⏰</span><span class="ob-ic ob-ev" style="--a:128deg" data-n="1">📄</span><span class="ob-ic ob-ev" style="--a:230deg" data-n="2">🎂</span><span class="ob-ic ob-ev" style="--a:300deg" data-n="3">✍️</span>
-      <div class="ob-hand"></div><div class="ob-hub"></div>
+    <h1 data-en="Leave the details<br>to Fazaa">اترك التفاصيل<br>على فزعة</h1>
+    <p data-en="Appointments, documents, occasions and messages: Fazaa keeps track of them and nudges you at the right time.">مواعيدك وأوراقك ومناسباتك ورسائلك، يتابعها فزعة عنك وينبّهك في وقتها.</p>
+    <div class="ob-art"><div class="ob-orb" id="ob-orb">
+      <i class="ob-rg"></i><i class="ob-rg"></i><i class="ob-rg"></i>
+      <div class="ob-ring o1"><span class="ob-b" style="--a:20deg" data-n="0"><i>⏰</i></span><span class="ob-b" style="--a:140deg" data-n="2"><i>🎂</i></span><span class="ob-b" style="--a:260deg" data-n="4"><i>✍️</i></span></div>
+      <div class="ob-ring o2"><span class="ob-b" style="--a:60deg" data-n="1"><i>📄</i></span><span class="ob-b" style="--a:130deg"><i>🛒</i></span><span class="ob-b" style="--a:200deg" data-n="3"><i>✈️</i></span><span class="ob-b" style="--a:270deg"><i>📅</i></span><span class="ob-b" style="--a:335deg"><i>💊</i></span></div>
+      <div class="ob-core" id="ob-core"><svg><use href="#logo"/></svg></div>
     </div>
     <div class="ob-chips" id="ob-chips"></div></div>
   </div>
@@ -1774,9 +1783,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div class="ob-art"><div class="ob-docs" id="ob-docs"></div></div>
   </div>
   <div class="ob-s" data-k="money">
-    <h1 data-en="Know where<br>your money goes">اعرف أين<br>يذهب راتبك</h1>
+    <h1 data-en="Know where<br>your money goes">اعرف وين<br>يروح راتبك</h1>
     <p data-en="From your bank texts, Fazaa sorts your spending by category and tells you how your month is going.">من رسائل البنك يرتّب فزعة مصاريفك حسب نوعها، ويخبرك كيف يسير شهرك.</p>
-    <div class="ob-art"><div class="ob-money"><div class="ob-sms" id="ob-sms"></div><div class="ob-tot"><small data-en="Spent this month">مصاريف هذا الشهر</small><b id="ob-tot">0</b></div><div class="ob-cats" id="ob-cats"></div></div><span class="ob-tier" data-en="With Prime">مع برايم</span></div>
+    <div class="ob-art"><div class="ob-money"><div class="ob-sms" id="ob-sms"></div><div class="ob-tot"><small data-en="Spent this month">مصاريف هذا الشهر</small> <span class="ob-tier" data-en="With Prime">مع برايم</span><b id="ob-tot">0</b></div><div class="ob-cats" id="ob-cats"></div></div></div>
   </div>
   <div class="ob-s" data-k="crew">
     <h1 data-en="A crew that<br>works for you">طاقم عمل<br>يشتغل لك</h1>
@@ -5040,18 +5049,27 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const obLogo = '<svg><use href="#logo"/></svg>';
   const OBA = {
     clock() {
-      const tk = $(".ob-ticks"); if (tk && !tk.childElementCount) { let h = ""; for (let k = 0; k < 48; k++) { const a = k * 7.5 * Math.PI / 180, big = k % 4 === 0, r1 = big ? 82 : 86; h += `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + 92 * Math.sin(a)}" y2="${100 - 92 * Math.cos(a)}" stroke="rgba(245,245,242,${big ? .35 : .14})" stroke-width="${big ? 2 : 1}" stroke-linecap="round"/>`; } tk.innerHTML = h; }
-      const C = [[L("ذكّرتك بموعد الطبيب", "Reminded you of the doctor visit"), "⏰"], [L("نبّهتك قبل انتهاء الاستمارة", "Flagged your car registration before it expired"), "📄"], [L("ذكّرتك بعيد ميلاد أمك", "Reminded you of Mom's birthday"), "🎂"], [L("جهّزت تهنئة لخالد", "Drafted a congrats note for Khalid"), "✍️", L("راجعها", "Review it")]];
-      const box = $("#ob-chips"); box.innerHTML = ""; $$(".ob-ev").forEach(e => e.classList.remove("hit"));
-      const step = n => {
-        if (n >= C.length) { obT(() => { box.innerHTML = ""; $$(".ob-ev").forEach(e => e.classList.remove("hit")); step(0); }, 2600); return; }
-        const [t, ic, tag] = C[n]; const ev = $(`.ob-ev[data-n="${n}"]`); if (ev) ev.classList.add("hit");
-        box.querySelectorAll(".ob-chip").forEach(c => c.classList.add("old"));
+      const C = [[L("ذكّرتك بموعد الطبيب", "Reminded you of the doctor visit"), "⏰"], [L("نبّهتك قبل انتهاء الاستمارة", "Flagged your car registration before it expired"), "📄"], [L("ذكّرتك بعيد ميلاد أمك", "Reminded you of Mom's birthday"), "🎂"], [L("لقيت لك رحلة أرخص بـ 18%", "Found you a flight 18% cheaper"), "✈️"], [L("جهّزت تهنئة لخالد", "Drafted a congrats note for Khalid"), "✍️", L("راجعها", "Review it")]];
+      const box = $("#ob-chips"), orb = $("#ob-orb"), core = $("#ob-core"); box.innerHTML = ""; $$("#ob-orb .ob-b").forEach(e => e.classList.remove("gone"));
+      const chip = n => { const [t, ic, tag] = C[n]; box.querySelectorAll(".ob-chip").forEach(c => c.classList.add("old"));
         const c = document.createElement("div"); c.className = "ob-chip";
         c.innerHTML = `<span>${ic}</span><span>${esc(t)}</span>` + (tag ? `<span class="tag">${esc(tag)}</span>` : `<span class="ok">✓</span>`);
-        box.appendChild(c); while (box.children.length > 3) box.firstChild.remove(); obT(() => step(n + 1), 1500);
+        box.appendChild(c); while (box.children.length > 3) box.firstChild.remove(); };
+      const step = n => {
+        if (n >= C.length) { obT(() => { box.innerHTML = ""; step(0); }, 2400); return; }
+        const b = $(`#ob-orb .ob-b[data-n="${n}"]`), bi = b && b.querySelector("i"), r0 = OB.run;
+        const eat = () => { core.classList.remove("eat"); void core.offsetWidth; core.classList.add("eat"); const r = document.createElement("i"); r.className = "ob-rip"; orb.appendChild(r); setTimeout(() => r.remove(), 1000); chip(n); obT(() => b && b.classList.remove("gone"), 2600); };
+        if (bi && bi.animate) {
+          const r1 = bi.getBoundingClientRect(), r2 = core.getBoundingClientRect();
+          const f = document.createElement("div"); f.className = "ob-fly"; f.textContent = bi.textContent;
+          Object.assign(f.style, { left: r1.left + "px", top: r1.top + "px", width: r1.width + "px", height: r1.height + "px" });
+          document.body.appendChild(f); b.classList.add("gone");
+          const dx = r2.left + r2.width / 2 - (r1.left + r1.width / 2), dy = r2.top + r2.height / 2 - (r1.top + r1.height / 2);
+          f.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx * .55}px,${dy * .55 - 16}px) scale(1.1)`, opacity: 1, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(.2)`, opacity: 0 }], { duration: 650, easing: "cubic-bezier(.5,0,.75,0)" }).onfinish = () => { f.remove(); if (r0 === OB.run) eat(); else if (b) b.classList.remove("gone"); };
+        } else eat();
+        obT(() => step(n + 1), 1700);
       };
-      obT(() => step(0), 700);
+      obT(() => step(0), 800);
     },
     chat() {
       const box = $("#ob-msgs"); box.innerHTML = "";

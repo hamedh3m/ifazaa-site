@@ -3960,7 +3960,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         : slotsFull && tier === "elite" ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت (التحديث كل 6 أو 12 ساعة)`, `You've reached the maximum: ${slots} crew members updating every 6 or 12 hours at the same time`)
         : slotsFull && tier === "family" ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت`, `You've reached the maximum: ${slots} crew members at the same time`)
         : slotsFull ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل بتحديث كل 12 ساعة. اشترك في إيليت لتحصل على 4 بتحديث كل 6 أو 12 ساعة`, `You've reached the maximum: ${slots} crew members updating every 12 hours. Subscribe to Elite for 4 updating every 6 or 12 hours`)
-        : tier === "free" ? L("التحديث كل 12 ساعة أو كل 6 ساعات متاح بالاشتراك: برايم لموظفين، وإيليت لـ 4", "Updating every 12 or 6 hours comes with a subscription: Prime for 2 crew members, Elite for 4")
+        : tier === "free" ? L("التحديث كل 12 ساعة متاح بالاشتراك: برايم لموظفين، وإيليت لـ 4 (واحد منهم يقدر يكون كل 6 ساعات)", "Updating every 12 hours comes with a subscription: Prime for 2 crew members, Elite for 4 (one of them can be every 6 hours)")
         : L("التحديث كل 6 ساعات متاح في إيليت", "Updating every 6 hours comes with Elite");
       hint.textContent = why; hint.hidden = !why;
     }

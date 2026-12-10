@@ -2235,6 +2235,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // كل قائمة منسدلة في التطبيق تفتح نفس العجلة اللي تدور زي الآيفون، مع صوت التك والهزة
   function wheelSelect(sel) {
     if (!sel || sel._ws) return; sel._ws = true;
+    if (sel.getAttribute("aria-hidden") === "true") return;   // قائمة مخفية لها زرها الخاص (مثل «يتكرر»): لا نضيف زر ثاني
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "tbtn wsel";
     sel.hidden = true; sel.after(btn);
     const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");

@@ -3180,7 +3180,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     $("#c-line").textContent = reply.replace(/\s+/g, " ").slice(0, 160);
     try {
       const r = await fetch(API + "/speak", { method: "POST", headers: { "Authorization": "Bearer " + S.token, "Content-Type": "application/json" }, body: JSON.stringify({ text: reply }) });
-      if (!r.ok) throw new Error(r.status === 429 ? "rate" : r.status === 402 ? "speak-limit" : "server");
+      if (r.status === 402) { const j = await r.json().catch(() => ({})); const er = new Error(j.plan ? "speak-cap" : "speak-limit"); er.info = j; throw er; }
+      if (!r.ok) throw new Error(r.status === 429 ? "rate" : "server");
       const buf = await CALL.ctx.decodeAudioData(await r.arrayBuffer());
       if (!CALL.on) return;
       cStatus(L("فزعة يتكلم… تكلم أو اضغط الدائرة لمقاطعته", "Fazaa is speaking… talk or tap the circle to interrupt")); $("#c-orb").classList.remove("think");
@@ -3189,6 +3190,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       node.start(); bargeWatch(node);
     } catch (e) {
       if (!CALL.on) return;
+      if (e.message === "speak-cap") { const n = (e.info && e.info.limit) || ""; cStatus(L(`وصلت حد الردود بالصوت لهالشهر (${n}). الرد مكتوب تحت، ويرجع الصوت أول الشهر.`, `You've reached this month's spoken replies (${n}). The reply is written below, and voice is back on the 1st.`)); return; }
       if (e.message === "speak-limit") { cStatus(L("خلصت ردود المكالمة المجانية لهالشهر (70). الرد مكتوب تحت، ومع برايم المكالمة مفتوحة.", "You've used this month's 70 free call replies. The reply is written below, and Prime opens up calls.")); return; }
       cStatus(e.message === "rate" ? errText(e) : L("لم أتمكن من التحدث، اقرأ الرد بالأسفل", "Couldn't speak, read the reply below")); setTimeout(listen, 2500);
     }
@@ -3951,12 +3953,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const evAllowed = AG_RULES && AG_RULES.allowed ? AG_RULES.allowed.filter(k => EVN[k]) : EV_ALL;
     const slots = AG_RULES && AG_RULES.fast_slots != null ? AG_RULES.fast_slots : null;
     const slotsFull = slots != null && AG.filter(a => a.active && a.every.startsWith("hours:") && (!ag || a.id !== ag.id)).length >= slots;
-    const evOk = EV_ALL.filter(k => evAllowed.includes(k) && !(k.startsWith("hours:") && slotsFull));
+    // «كل 6 ساعات»: إيليت بس، موظف واحد. ينقله لموظف ثاني بعد ما يلغيه من الأول ويمر 24 ساعة
+    const six = AG_RULES && AG_RULES.six, me6 = ag && ag.id;
+    const sixBy = six && six.used_by && six.used_by !== me6 ? AG.find(a => a.id === six.used_by) : null;
+    const sixWait = six && !six.used_by && six.until && six.hold_aid !== me6 ? new Date(six.until) : null;
+    const evOk = EV_ALL.filter(k => evAllowed.includes(k) && !(k.startsWith("hours:") && slotsFull) && !(k === "hours:6" && (sixBy || sixWait)));
     const locked = EV_ALL.filter(k => !evOk.includes(k));
     $("#agf-every").innerHTML = EV_ALL.map(k => `<option value="${k}"${evOk.includes(k) ? "" : " disabled"}>${EVN[k]}${evOk.includes(k) ? "" : " 🔒"}</option>`).join("");
     const hint = $("#agf-every-hint");
     if (hint) {
-      const why = !locked.length ? "" : slotsFull && tier === "elite" ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت (التحديث كل 6 أو 12 ساعة)`, `You've reached the maximum: ${slots} crew members updating every 6 or 12 hours at the same time`)
+      const why = !locked.length ? "" : sixBy && !slotsFull ? L(`«كل 6 ساعات» لموظف واحد بس، وهو الحين عند «${sixBy.title}». تقدر تنقله بعد ما تلغيه منه ويمر 24 ساعة.`, `“Every 6 hours” is for one crew member only, and “${sixBy.title}” has it now. You can move it 24 hours after you cancel it there.`)
+        : sixWait && !slotsFull ? L(`«كل 6 ساعات» يرجع متاح ${fmtWhen(sixWait)} (بعد 24 ساعة من إلغائه).`, `“Every 6 hours” is available again ${fmtWhen(sixWait)} (24 hours after you cancelled it).`)
+        : slotsFull && tier === "elite" ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت (التحديث كل 6 أو 12 ساعة)`, `You've reached the maximum: ${slots} crew members updating every 6 or 12 hours at the same time`)
         : slotsFull && tier === "family" ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل في نفس الوقت`, `You've reached the maximum: ${slots} crew members at the same time`)
         : slotsFull ? L(`وصلت للحد الأقصى: ${slots} من طاقم العمل بتحديث كل 12 ساعة. اشترك في إيليت لتحصل على 4 بتحديث كل 6 أو 12 ساعة`, `You've reached the maximum: ${slots} crew members updating every 12 hours. Subscribe to Elite for 4 updating every 6 or 12 hours`)
         : tier === "free" ? L("التحديث كل 12 ساعة أو كل 6 ساعات متاح بالاشتراك: برايم لموظفين، وإيليت لـ 4", "Updating every 12 or 6 hours comes with a subscription: Prime for 2 crew members, Elite for 4")

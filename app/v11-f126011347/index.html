@@ -1213,7 +1213,7 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .remx .rx-ic{font-size:56px;line-height:1}.remx .rx-t{font-size:28px;font-weight:800;line-height:1.3;margin:0}.remx .rx-w{font-size:17px;color:var(--muted)}
 .remx .rx-m{font-size:16px;line-height:1.6;background:var(--s1,rgba(127,127,127,.12));border-radius:16px;padding:12px 14px;white-space:pre-wrap;text-align:start}
 .remx .rx-done{height:58px;border-radius:18px;border:0;font-size:19px;font-weight:800;background:var(--ink);color:var(--bg);margin-top:10px}
-.remx .rx-sl{font-size:14px;color:var(--muted);margin-top:6px}.remx .rx-sn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.remx .rx-sl{font-size:14px;color:var(--muted);margin-top:6px}.remx .rx-sn{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .remx .rx-sn button{height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;font-weight:700}
 @keyframes remxIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 .tourx{position:fixed;inset:0;z-index:9990}
@@ -3745,15 +3745,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     el.innerHTML = `<div class="rx-ic">⏰</div><h2 class="rx-t">${esc(d.title)}</h2><div class="rx-w">${esc(fmtTime(at))}${place ? " · 📍 " + esc(place) : ""}</div>`
       + (d.memo ? `<div class="rx-m">📝 ${esc(d.memo)}</div>` : "")
       + `<button type="button" class="rx-done">${L("تم ✓", "Done ✓")}</button><div class="rx-sl">${L("ذكّرني مرة ثانية بعد", "Remind me again in")}</div>`
-      + `<div class="rx-sn">${(d.snooze || [5, 10, 15, 30]).map(m => `<button type="button" data-m="${m}">${m} ${L("د", "min")}</button>`).join("")}</div>`;
+      + `<div class="rx-sn">${(d.snooze || [5, 10, 15, 30, 60]).map(m => `<button type="button" data-m="${m}">${m === 60 ? L("ساعة", "1 hr") : m + " " + L("د", "min")}</button>`).join("")}</div>`;
     const close = () => { remxOpen = 0; el.remove(); };
     el.querySelector(".rx-done").onclick = close;
     el.querySelectorAll(".rx-sn button").forEach(b => b.onclick = async () => {
       b.disabled = true;
-      try { await api("/reminders/" + id + "/snooze", { method: "POST", body: JSON.stringify({ minutes: +b.dataset.m }) }); close(); toast(L(`أبشر، أذكّرك بعد ${b.dataset.m} دقيقة`, `OK, I'll remind you in ${b.dataset.m} minutes`)); }
+      try { await api("/reminders/" + id + "/snooze", { method: "POST", body: JSON.stringify({ minutes: +b.dataset.m }) }); close(); toast(+b.dataset.m === 60 ? L("أبشر، أذكّرك بعد ساعة", "OK, I'll remind you in an hour") : L(`أبشر، أذكّرك بعد ${b.dataset.m} دقائق`, `OK, I'll remind you in ${b.dataset.m} minutes`)); }
       catch (e) { b.disabled = false; toast(errText(e)); }
     });
     document.body.appendChild(el);
+    try { const A = ALARM(); if (A && A.stop) A.stop({ id }).catch(() => {}); } catch {}   // المنبّه يسكت أول ما تنفتح شاشة التذكير
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch {}
   }
   function openTarget(hash) {
@@ -4906,47 +4907,50 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   setTimeout(checkSupport, 2000);
   // حامد 10 ديسمبر: كل خدمة أول ما يفتحها المستخدم: شرح خطوة بخطوة، و«تخطي». مرة وحدة بس لكل خدمة.
+  // كل خطوة تأشر على الزر أو المكان اللي يضغطه المستخدم (s: أكثر من مكان بينها «|»، ناخذ أول واحد ظاهر)، والباقي مضبّب
   const TOURS = {
     "v:crew": [
-      { t: L("طاقم عملك", "Your work crew"), b: L("موظفين يشتغلون عنك وأنت مرتاح: يتابعون الأسعار والرحلات والأخبار، ويراسلونك بس لما يلقون شي يهمك.", "Helpers that work for you: they watch prices, flights and news, and message you only when they find something that matters.") },
-      { s: "#ideas-btn", t: L("ابدأ من فكرة جاهزة", "Start from a ready idea"), b: L("اضغط «أفكار جاهزة» واختر فكرة (سعر جهاز، رحلة، أخبار فريقك…)، وفزعة يكمّلها معك.", "Tap «Ready ideas» and pick one (a gadget price, a flight, your team's news…). Fazaa fills in the rest with you.") },
-      { s: "#ag-add-t", t: L("أو أضف موظف بنفسك", "Or add your own"), b: L("اكتب له وش يتابع، مثلاً «نبهني إذا نزل سعر آيفون 17»، واختر كل كم يشيك.", "Tell it what to watch, like «Alert me if the iPhone 17 price drops», and choose how often it checks.") },
-      { s: "#ag-list", t: L("موظفينك هنا", "Your crew lives here"), b: L("كل موظف تشوف آخر نتيجة له، وتقدر تعدله أو توقفه أو تحذفه متى ما بغيت.", "See each one's latest result, and edit, pause or delete it any time.") },
-      { s: "#ag-runall", t: L("حدّث الكل", "Refresh all"), b: L("يشغّل كل الطاقم الحين بدل ما تنتظر موعدهم.", "Runs your whole crew now instead of waiting for their schedule.") }],
+      { s: "#ideas-btn", t: L("طاقم عملك: ابدأ من هنا", "Your work crew: start here"), b: L("موظفين يتابعون لك الأسعار والرحلات والأخبار ويراسلونك بس لما يلقون شي. اضغط «أفكار جاهزة» واختر فكرة، وفزعة يكمّلها معك.", "Helpers that watch prices, flights and news and message you only when it matters. Tap «Ready ideas» and pick one; Fazaa fills in the rest.") },
+      { s: "#ag-add-t", t: L("أو اكتب طلبك هنا", "Or type your own here"), b: L("اكتب له وش يتابع، مثلاً «نبهني إذا نزل سعر آيفون 17»، واختر كل كم يشيك.", "Tell it what to watch, like «Alert me if the iPhone 17 price drops», and choose how often it checks.") },
+      { s: "#ag-list", t: L("موظفينك هنا", "Your crew lives here"), b: L("اضغط على أي موظف تشوف آخر نتيجة له، وتعدله أو توقفه أو تحذفه.", "Tap any crew member to see its latest result, edit, pause or delete it.") },
+      { s: "#ag-runall", t: L("حدّث الكل", "Refresh all"), b: L("اضغط هنا يشتغل كل الطاقم الحين بدل ما تنتظر موعدهم.", "Tap to run your whole crew now instead of waiting for their schedule.") }],
     "v:money": [
-      { t: L("مصاريفي", "My spending"), b: L("فزعة يقرا رسائل البنك ويسجل كل عملية شراء تلقائياً، ويقول لك كم تقدر تصرف اليوم عشان توصل للراتب.", "Fazaa reads your bank texts, logs every purchase, and tells you how much you can spend today to make it to payday.") },
-      { s: ".mhx", t: L("كم تقدر تصرف اليوم", "What you can spend today"), b: L("الرقم الكبير هو حدك اليوم. يتحدث مع كل عملية شراء.", "The big number is today's limit. It updates with every purchase.") },
+      { s: ".mhx", t: L("مصاريفي: كم تقدر تصرف اليوم", "My spending: what you can spend today"), b: L("الرقم الكبير هو حدك اليوم عشان توصل للراتب. يتحدث مع كل عملية شراء.", "The big number is today's limit so you make it to payday. It updates with every purchase.") },
       { s: ".mfz", t: L("فزعة يقول لك", "Fazaa's take"), b: L("نصيحة قصيرة من مصاريفك الفعلية: هل أنت ماشي صح ولا تحتاج تخفف.", "A short note from your real spending: on track, or time to slow down.") },
-      { s: ".mstack", t: L("وين راحت فلوسك", "Where your money went"), b: L("مصاريفك موزعة حسب النوع، ونسبة كل نوع جنبه.", "Your spending by category, with each one's share.") },
-      { s: ".mdock", t: L("أضف بنفسك", "Add things yourself"), b: L("من هنا تضيف مصروف أو التزام شهري (إيجار، قسط، اشتراك) أو دخل إضافي. الالتزامات تعلّم عليها «دفعت» عشان ما تنحسب مرتين.", "Add an expense, a monthly commitment (rent, installment, subscription) or extra income. Mark commitments «Paid» so they're not counted twice.") }],
+      { s: ".mstack", t: L("وين راحت فلوسك", "Where your money went"), b: L("مصاريفك موزعة حسب النوع. اضغط على أي نوع تشوف تفاصيله.", "Your spending by category. Tap one to see the details.") },
+      { s: ".mdock", t: L("أضف بنفسك من هنا", "Add things yourself here"), b: L("اضغط هنا تضيف مصروف أو التزام شهري (إيجار، قسط، اشتراك) أو دخل إضافي.", "Tap here to add an expense, a monthly commitment (rent, installment, subscription) or extra income.") }],
     "v:tasks": [
-      { t: L("تذكيراتي", "My reminders"), b: L("كل مواعيدك وتذكيراتك هنا. تقدر تسجلها من هنا، أو تقول لفزعة في المحادثة «ذكّرني بموعد الأسنان بكرة 10 الصبح».", "All your appointments and reminders. Add them here, or just tell Fazaa in chat: «Remind me of the dentist tomorrow at 10am».") },
-      { t: L("وقت التذكير", "When it rings"), b: L("يوصلك التذكير بشاشة كاملة فيها «تم» و«أجّل 5 أو 10 أو 15 أو 30 دقيقة».", "Reminders open full screen with «Done» and «Snooze 5, 10, 15 or 30 minutes».") }],
+      { s: "#rm-appt", t: L("سجّل موعد", "Add an appointment"), b: L("اضغط هنا وحط اسم الموعد ويومه وساعته، وفزعة يذكّرك قبله.", "Tap here, add the name, day and time, and Fazaa reminds you before it.") },
+      { s: "#rm-rem", t: L("أو تذكير", "Or a reminder"), b: L("لمستنداتك وأدويتك وفواتيرك. التذكير يوصلك بشاشة كاملة فيها «تم» و«ذكّرني بعد».", "For documents, medicines and bills. It opens full screen with «Done» and «Remind me later».") },
+      { s: "#fcal-open", t: L("التقويم", "Calendar"), b: L("اضغط هنا تشوف كل مواعيدك على شكل تقويم.", "Tap to see all your appointments on a calendar.") }],
     "s-appt": [
       { s: "#ap-title", t: L("وش الموعد؟", "What's it for?"), b: L("اكتب اسم الموعد، مثلاً «موعد الأسنان».", "Name it, like «Dentist».") },
-      { s: "#ap-more", t: L("المكان (اختياري)", "Place (optional)"), b: L("حط اسم المكان ورابط قوقل ماب، وفزعة يحسب لك كم تحتاج حتى توصل.", "Add the place and a Google Maps link, and Fazaa works out how long it takes to get there.") },
-      { s: "#ap-before-b", t: L("ذكّرني قبله", "Remind me before"), b: L("اختر متى يذكّرك، وتقدر تختار أكثر من وقت. «وقت الطلعة» يذكّرك قبل الموعد بمدة الطريق.", "Pick when to be reminded, more than once if you like. «Time to leave» reminds you by the drive time.") },
-      { s: "#ap-repeat-b", t: L("يتكرر", "Repeats"), b: L("يومي أو أسبوعي أو شهري أو سنوي، أو «مخصص» مثل كل 3 أيام.", "Daily, weekly, monthly, yearly, or «Custom» like every 3 days.") },
+      { s: "#ap-more", t: L("المكان (اختياري)", "Place (optional)"), b: L("اضغط هنا وحط اسم المكان ورابط قوقل ماب، وفزعة يحسب لك كم تحتاج حتى توصل.", "Tap to add the place and a Google Maps link, and Fazaa works out how long it takes to get there.") },
+      { s: "#ap-before-b", t: L("ذكّرني قبله", "Remind me before"), b: L("اضغط واختر متى يذكّرك، وتقدر تختار أكثر من وقت. «وقت الطلعة» يذكّرك قبل الموعد بمدة الطريق.", "Tap to pick when to be reminded, more than once if you like. «Time to leave» reminds you by the drive time.") },
+      { s: "#ap-repeat-b", t: L("يتكرر", "Repeats"), b: L("اضغط واختر يومي أو أسبوعي أو شهري أو سنوي، أو «مخصص» مثل كل 3 أيام.", "Tap for daily, weekly, monthly, yearly, or «Custom» like every 3 days.") },
       { s: "#ap-memo", t: L("ملاحظات", "Notes"), b: L("أي شي تحتاجه وقت الموعد، ويطلع لك مع التذكير.", "Anything you need at the appointment. It shows with the reminder.") }],
-    "s-paste": [{ t: L("الصق رسالة موعد", "Paste an appointment text"), b: L("جتك رسالة من مستشفى أو عيادة؟ انسخها والصقها هنا كما هي، وفزعة يطلّع التاريخ والوقت والمكان ويسجلها تذكير.", "Got a text from a hospital or clinic? Paste it as is, and Fazaa pulls out the date, time and place and saves the reminder.") }],
-    "s-meds": [{ t: L("سجل أدويتي", "My medicines"), b: L("قل لفزعة دواءك ومواعيده، ويذكّرك بكل جرعة ويسألك «أخذته؟». هنا تشوف السجل. فزعة ما يعطي نصيحة طبية.", "Tell Fazaa your medicine and times; it reminds you at each dose and asks «Taken?». Your log is here. Fazaa gives no medical advice.") }],
-    "s-care": [{ t: L("الطوارئ", "Emergency"), b: L("يطلع لك أقرب المستشفيات والمراكز لمكانك الحين مع أرقامها. في الطوارئ اتصل 997 فوراً.", "Shows the nearest hospitals and centers to where you are, with their numbers. In an emergency call 997 right away.") }],
-    "s-family": [{ t: L("فرد من العائلة", "Family member"), b: L("أضف فرد واحد معك بنفس الاشتراك، وقل لفزعة «ذكّر أمي بالدواء الساعة 9» ويوصلها التذكير على جوالها. كل واحد محادثاته له.", "Add one family member on your plan, then say «Remind Mom of her medicine at 9» and it reaches her phone. Each keeps their own chats.") }],
-    "s-sms": [{ t: L("ربط رسائل البنك", "Link bank texts"), b: L("مرة وحدة وبدقيقتين: انسخ رابطك الخاص، وركّب الاختصار، وبعدها كل رسالة بنك تتسجل في مصاريفك تلقائياً.", "Once, in two minutes: copy your private link, install the shortcut, and every bank text logs itself in your spending.") }],
-    "s-cal": [{ t: L("تقويم جوالك", "Your phone calendar"), b: L("اضغط الزر ووافق على الاشتراك، وبعدها كل موعد تسجله في فزعة يطلع في تقويم جوالك تلقائياً.", "Tap the button and accept the subscription; every appointment you add in Fazaa then shows in your phone calendar.") }],
-    "s-ideas": [{ t: L("أفكار جاهزة", "Ready ideas"), b: L("اضغط أي فكرة ونكمّلها مع بعض، وتصير موظف في طاقمك يتابع لك.", "Tap any idea and we finish it together. It becomes a crew member that watches for you.") }],
-    "s-sites": [{ t: L("مواقعي", "My sites"), b: L("المواقع اللي سواها لك فزعة تلقاها هنا، تفتحها أو تشاركها.", "Sites Fazaa made for you are here to open or share.") }],
-    "s-fcal": [{ t: L("التقويم", "Calendar"), b: L("مواعيدك على شكل تقويم. اضغط أي يوم وتشوف مواعيده.", "Your appointments on a calendar. Tap a day to see what's on it.") }]
+    "s-paste": [
+      { s: "#ps-clip|#ps-txt", t: L("الصق رسالة الموعد", "Paste the appointment text"), b: L("جتك رسالة من مستشفى أو عيادة؟ انسخها، واضغط هنا تنلصق.", "Got a text from a hospital or clinic? Copy it, then tap here to paste it.") },
+      { s: "#ps-go", t: L("سجّلها", "Save it"), b: L("اضغط هنا، وفزعة يطلّع التاريخ والوقت والمكان ويسجلها تذكير.", "Tap here and Fazaa pulls out the date, time and place and saves the reminder.") }],
+    "s-meds": [{ s: "[data-dose]|[data-mopen]|#meds-body", t: L("سجل أدويتي", "My medicines"), b: L("قل لفزعة في المحادثة دواءك ومواعيده، ويطلع هنا. وقت كل جرعة اضغط «أخذته». فزعة ما يعطي نصيحة طبية.", "Tell Fazaa your medicine and times in chat and it shows here. At each dose tap «Taken». Fazaa gives no medical advice.") }],
+    "s-care": [{ s: "#care-find|#loc-on|#em-name", t: L("الطوارئ", "Emergency"), b: L("اضغط هنا يطلع لك أقرب المستشفيات والمراكز لمكانك مع أرقامها. في الطوارئ اتصل 997 فوراً.", "Tap here for the nearest hospitals and centers with their numbers. In an emergency call 997 right away.") }],
+    "s-family": [{ s: "#fam-make|#fam-share|#fam-buy", t: L("فرد من العائلة", "Family member"), b: L("اضغط هنا وأرسل الرابط لفرد من عائلتك. بعدها قل لفزعة «ذكّر أمي بالدواء الساعة 9» ويوصلها على جوالها.", "Tap here and send the link to a family member. Then say «Remind Mom of her medicine at 9» and it reaches her phone.") }],
+    "s-sms": [{ s: "#sms-buy|#sms-steps|#sms-more", t: L("ربط رسائل البنك", "Link bank texts"), b: L("مرة وحدة وبدقيقتين: اتبع الخطوات من هنا، وبعدها كل رسالة بنك تتسجل في مصاريفك تلقائياً.", "Once, in two minutes: follow the steps here, and every bank text logs itself in your spending.") }],
+    "s-cal": [{ s: "#cal-main", t: L("تقويم جوالك", "Your phone calendar"), b: L("اضغط هنا ووافق على الاشتراك، وبعدها كل موعد تسجله في فزعة يطلع في تقويم جوالك.", "Tap here and accept the subscription; every appointment you add then shows in your phone calendar.") }],
+    "s-ideas": [{ s: "#ideas .idea", t: L("أفكار جاهزة", "Ready ideas"), b: L("اضغط أي فكرة ونكمّلها مع بعض، وتصير موظف في طاقمك يتابع لك.", "Tap any idea and we finish it together. It becomes a crew member that watches for you.") }],
+    "s-sites": [{ s: "#st-new|#sites-box .st-act|#sites-box .st-card", t: L("مواقعي", "My websites"), b: L("اضغط هنا وفزعة يصمم لك موقع. ومن هنا تفتح مواقعك أو تنسخ رابطها أو تعدّلها.", "Tap here and Fazaa designs a website for you. Open, copy or edit your sites here.") }],
+    "s-fcal": [{ s: "#fcal-box [data-cday]|#fcal-box", t: L("التقويم", "Calendar"), b: L("اضغط على أي يوم تشوف مواعيده.", "Tap any day to see what's on it.") }]
   };
   let tourOn = false;
-  function tourMaybe(key, delay = 450) {
+  function tourMaybe(key, delay = 450, tries = 5) {
     const steps0 = TOURS[key]; if (!steps0 || tourOn) return;
     try { if (localStorage.getItem("fz-tour-" + key)) return; } catch { return; }
     setTimeout(() => {
       if (tourOn || document.querySelector(".remx") || !S.onb) return;
       const vis = el => el && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
-      const steps = steps0.filter(x => !x.s || vis(document.querySelector(x.s)));
-      if (!steps.length) return;
+      const pick = sel => { for (const q of String(sel || "").split("|")) { const el = [...document.querySelectorAll(q.trim())].find(vis); if (el) return el; } return null; };
+      const steps = steps0.map(x => ({ ...x, el: pick(x.s) })).filter(x => x.el);
+      if (!steps.length) { if (tries > 1) tourMaybe(key, 700, tries - 1); return; }   // المحتوى لسا يحمّل: نجرب بعد شوي
       try { localStorage.setItem("fz-tour-" + key, "1"); } catch {}
       tourOn = true; let i = 0;
       const w = document.createElement("div"); w.className = "tourx"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
@@ -4959,7 +4963,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           .forEach((q, k) => Object.assign(dims[k].style, { left: P(q[0]), top: P(q[1]), width: P(q[2]), height: P(q[3]) })); };
       const end = () => { tourOn = false; w.remove(); };
       const show = () => {
-        const st = steps[i], el = st.s ? document.querySelector(st.s) : null;
+        const st = steps[i], el = st.el && st.el.isConnected ? st.el : pick(st.s);
         w.querySelector(".tx-t").textContent = st.t; w.querySelector(".tx-b").textContent = st.b;
         w.querySelector(".tx-n").textContent = steps.length > 1 ? `${i + 1} / ${steps.length}` : "";
         w.querySelector(".tx-go").textContent = i < steps.length - 1 ? L("التالي", "Next") : L("فهمت", "Got it");

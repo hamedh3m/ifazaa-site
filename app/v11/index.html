@@ -1446,6 +1446,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="field"><span id="ap-l-b">ذكّرني</span><button type="button" class="tbtn sum" id="ap-before-b">قبله بساعة</button></div>
       <div class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><button type="button" class="tbtn sum" id="ap-repeat-b">ما يتكرر</button><select id="ap-repeat" hidden aria-hidden="true" tabindex="-1"></select></div>
     </div>
+    <label class="field" id="ap-memo-w" style="margin-top:12px"><span id="ap-l-m">ملاحظات (اختياري)</span><textarea id="ap-memo" maxlength="1000" rows="2" placeholder="مثلاً: خذ معك الأشعة القديمة" style="resize:vertical"></textarea></label>
     <div class="ap-quick" id="ap-quick" hidden></div>
     <label class="chk" id="ap-call-w" style="margin-top:14px"><input type="checkbox" id="ap-call"><span id="ap-call-t">📞 مهم: فزعة يتصل بي وقت التذكير</span></label>
     <div class="ap-cal" id="ap-cal"></div>
@@ -4077,7 +4078,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-del").hidden = !apEdit; $("#ap-del").textContent = kind === "appt" ? L("احذف الموعد", "Delete appointment") : L("احذف التذكير", "Delete reminder");
     $("#ap-go").textContent = apEdit ? L("احفظ التعديل", "Save changes") : kind === "appt" ? L("احفظ الموعد", "Save appointment") : L("احفظ التذكير", "Save reminder");
     const t = new Date(); t.setDate(t.getDate() + (kind === "appt" ? 1 : 0));
-    $("#ap-title").value = pre.title || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
+    $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
     $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("📞 مهم: فزعة يتصل بي وقت التذكير", "📞 Important: Fazaa calls me at reminder time"); $("#ap-call-w").hidden = PLAT === "ios"; if (PLAT === "ios") $("#ap-call").checked = false;   // الآيفون: ما فيه مكالمة تذكير (أبل 2.5.4)، التذكير يوصل تنبيه عادي
@@ -4136,7 +4137,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const b = $("#ap-go"); b.disabled = true;
     try {
       const leave = apKind === "appt" && befSel.includes(-1), here = leave && loc ? await hereNow() : {};   // «وقت الطلعة»: الطريق من مكانه الحين
-      const r = await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, kind: apKind, call: $("#ap-call").checked, ...(end ? { end } : {}), ...here }) });
+      const r = await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, memo: $("#ap-memo").value.trim(), kind: apKind, call: $("#ap-call").checked, ...(end ? { end } : {}), ...here }) });
       const n = SHS.length; closeSheets(); if (n) history.go(-n);
       toast(r && r.leave_min ? L(`حُفظ ✅ أذكّرك وقت الطلعة: قبله بـ${minsT(r.leave_min)} (الطريق + 10 دقائق احتياط)`, `Saved ✅ I'll remind you when to leave: ${minsT(r.leave_min)} before (route + 10 min spare)`)
         : r && r.leave_fallback ? L("حُفظ ✅ لم أستطع حساب الطريق، فسأذكّرك قبله بساعة", "Saved ✅ I couldn't check the route, so I'll remind you an hour before")
@@ -4188,9 +4189,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openSheet("s-remopts"), 60); };
   if (EN) {
     [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment"], ["#rm-appt-s", "Pick the day and time, and I'll remind you before"],
-     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
+     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
-    $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-loc").placeholder = "Paste from Google Maps";
+    $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
     $("#v-tasks").setAttribute("aria-label", "My reminders"); $("#s-appt").setAttribute("aria-label", "New appointment"); $("#s-remopts").setAttribute("aria-label", "Reminder");
     $$("#s-appt [data-close], #s-remopts [data-close]").forEach(b => b.setAttribute("aria-label", "Back"));
   }
@@ -4325,7 +4326,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function editRem(x) {
     if (!x) return;
     const d = new Date(x.at), bf = x.befores && x.befores.length ? x.befores : [0], sp = splitPlace(x.note);
-    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { id: x.id, call: !!x.call, title: x.title, place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
+    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { id: x.id, call: !!x.call, title: x.title, memo: x.memo || "", place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
   }
   async function renderTasks() {
     drawTasks();

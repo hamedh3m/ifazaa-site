@@ -3206,6 +3206,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // من أزرار الجوال (مركز التحكم، شاشة القفل، زر الأكشن، الاختصارات): fazaa://call أو fazaa://chat أو fazaa://new
   window.fzGo = what => {
     try {
+      if (/^rem:\d+$/.test(what)) { closeThreads(); closeSheets(); showRemAlert(what.slice(4)); return true; }     // «أجّل» في منبّه الآيفون
       if (what === "race" || /^race:[A-Z0-9]{4,8}$/.test(what)) { closeThreads(); closeSheets(); openRace(what.slice(5)); return true; }
       closeThreads(); closeSheets();
       go("chat");
@@ -4113,7 +4114,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
-    $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("📞 مهم: فزعة يتصل بي وقت التذكير", "📞 Important: Fazaa calls me at reminder time"); $("#ap-call-w").hidden = PLAT === "ios"; if (PLAT === "ios") $("#ap-call").checked = false;   // الآيفون: ما فيه مكالمة تذكير (أبل 2.5.4)، التذكير يوصل تنبيه عادي
+    $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("📞 مهم: فزعة يتصل بي وقت التذكير", "📞 Important: Fazaa calls me at reminder time"); $("#ap-call-w").hidden = PLAT === "ios" && !ALARM(); if (PLAT === "ios" && !ALARM()) $("#ap-call").checked = false;
+    if (ALARM()) $("#ap-call-t").textContent = L("⏰ مهم: يرن كمنبّه بشاشة كاملة حتى والجوال صامت", "⏰ Important: rings as a full-screen alarm, even on silent");   // الآيفون: ما فيه مكالمة تذكير (أبل 2.5.4)، التذكير يوصل تنبيه عادي
     $("#ap-eta-w").hidden = !(kind === "appt" && pre.id && /https?:\/\//.test(pre.loc || "")); $("#ap-eta-r").hidden = true;
     $("#ap-eta").textContent = L("🚗 كم أحتاج حتى أصل من مكاني؟", "🚗 How long to get there from here?");
     $("#ap-more").onclick = () => { $("#ap-place-w").hidden = $("#ap-loc-w").hidden = false; $("#ap-more").hidden = true; $("#ap-place").focus(); }; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
@@ -4309,7 +4311,23 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pcalSync(false); });
   setTimeout(() => { drawPcal(); pcalSync(false); }, 2500);
+  // 1.2: التذكير المهم في الآيفون يرن كمنبّه بشاشة كاملة (AlarmKit، iOS 26+). نرسل للجوال كل تنبيهات التذكيرات المهمة.
+  const ALARM = () => PLAT === "ios" && NP.FazaaAlarm ? NP.FazaaAlarm : null;
+  let alarmT = 0;
+  function alarmSync() {
+    const A = ALARM(); if (!A) return;
+    clearTimeout(alarmT); alarmT = setTimeout(async () => {
+      const now = Date.now(), items = [];
+      (reminders || []).filter(x => x.call && !x.paper).forEach(x => {
+        const t = Date.parse(x.at); (x.befores && x.befores.length ? x.befores : [0]).forEach(b => {
+          const at = t - (+b || 0) * 60000; if (at > now + 20000) items.push({ id: x.id, at: new Date(at).toISOString().replace(/\.\d{3}Z$/, "Z"), title: x.title });
+        });
+      });
+      try { await A.sync({ items }); } catch {}
+    }, 600);
+  }
   function drawTasks() {
+    alarmSync();
     pcalSoon();
     const now = Date.now(), up = reminders.filter(x => Date.parse(x.at) > now - 3600e3).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
     // المواعيد والتذكيرات تحت «الجاي عندك»، والمستندات في قسمها «مستنداتك المحفوظة»

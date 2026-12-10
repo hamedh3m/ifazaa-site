@@ -1371,6 +1371,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="field"><span id="ap-l-e">ينتهي الساعة</span><input id="ap-end" type="hidden"><button type="button" class="tbtn" id="ap-end-b">اختر متى ينتهي</button></div>
       <div class="field" hidden><span id="ap-l-dur">المدة</span><button type="button" class="tbtn" id="ap-dur" disabled>—</button></div>
     </div>
+    <label class="field" id="ap-memo-w" style="margin-top:12px"><span id="ap-l-m">ملاحظات (اختياري)</span><textarea id="ap-memo" maxlength="1000" rows="2" placeholder="مثلاً: خذ معك الأشعة القديمة" style="resize:vertical"></textarea></label>
     <div class="ap-quick" id="ap-quick" hidden></div>
     <div class="row2">
       <div class="field"><span id="ap-l-b">ذكّرني</span><button type="button" class="tbtn sum" id="ap-before-b">قبله بساعة</button></div>
@@ -3949,7 +3950,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-del").hidden = !apEdit; $("#ap-del").textContent = kind === "appt" ? L("احذف الموعد", "Delete appointment") : L("احذف التذكير", "Delete reminder");
     $("#ap-go").textContent = apEdit ? L("احفظ التعديل", "Save changes") : kind === "appt" ? L("احفظ الموعد", "Save appointment") : L("احفظ التذكير", "Save reminder");
     const t = new Date(); t.setDate(t.getDate() + (kind === "appt" ? 1 : 0));
-    $("#ap-title").value = pre.title || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt"; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
+    $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt"; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
     $("#ap-time").value = pre.time || (kind === "appt" ? "09:00" : pad2(Math.min(23, new Date().getHours() + 1)) + ":00");
     befSel = pre.befores ? [...pre.befores] : [pre.before != null ? pre.before : kind === "appt" ? 60 : 0]; befExtra = befSel.filter(m => !BEFORE.some(([v]) => v === m)); syncBefore(); syncApTime();
     setRep(pre.repeat || "none");
@@ -3984,7 +3985,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (apKind === "appt" && apMins(end) <= apMins(tm)) { toast(L("وقت النهاية لازم يكون بعد وقت البداية", "The end time must be after the start time")); return; }
     const b = $("#ap-go"); b.disabled = true;
     try {
-      await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, kind: apKind, ...(end ? { end } : {}) }) });
+      await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, memo: $("#ap-memo").value.trim(), kind: apKind, ...(end ? { end } : {}) }) });
       const n = SHS.length; closeSheets(); if (n) history.go(-n);
       toast(apEdit ? L(`انعدّل ✅ ${fmtWhen(when)}`, `Updated ✅ ${fmtWhen(when)}`) : L(`انحفظ ✅ ${fmtWhen(when)}`, `Saved ✅ ${fmtWhen(when)}`));
       try { reminders = (await api("/reminders")).reminders || []; } catch {}
@@ -4033,9 +4034,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openSheet("s-remopts"), 60); };
   if (EN) {
     [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment"], ["#rm-appt-s", "Pick the day and time, and I'll remind you before"],
-     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name (optional)"], ["#ap-l-loc", "Location (optional)"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
+     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Documents, medicines, bills and more"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-p", "Place name (optional)"], ["#ap-l-loc", "Location (optional)"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
-    $("#ap-place").placeholder = "e.g. Smile Dental Clinic"; $("#ap-loc").placeholder = "Paste the Google Maps link";
+    $("#ap-place").placeholder = "e.g. Smile Dental Clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste the Google Maps link";
     $("#v-tasks").setAttribute("aria-label", "My reminders"); $("#s-appt").setAttribute("aria-label", "New appointment"); $("#s-remopts").setAttribute("aria-label", "Reminder");
     $$("#s-appt [data-close], #s-remopts [data-close]").forEach(b => b.setAttribute("aria-label", "Back"));
   }
@@ -4130,7 +4131,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function editRem(x) {
     if (!x) return;
     const d = new Date(x.at), bf = x.befores && x.befores.length ? x.befores : [0], sp = splitPlace(x.note);
-    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { id: x.id, title: x.title, place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
+    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { id: x.id, title: x.title, memo: x.memo || "", place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
   }
   async function renderTasks() {
     drawTasks();

@@ -1202,7 +1202,12 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .mli button.t{background:none;border:0;padding:0;font:inherit;color:inherit}
 .mdh{font-size:12px;color:var(--muted);padding:12px 0 0}
 .mstack{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:3px}.mstack i{display:block;height:100%;min-width:4px}
-.mlegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:16px;font-size:14px}
+.mlegend{display:flex;flex-direction:column;margin-top:10px;font-size:15px}
+.mlegend div{padding:10px 0;border-top:1px solid var(--line)}.mlegend div:first-child{border-top:0}
+.mlegend span small{color:var(--muted);font-size:12px;margin-inline-start:4px}.mlegend b{min-width:64px;text-align:end}
+.mdock{position:sticky;bottom:8px;z-index:5;margin-top:18px;padding:8px;border-radius:24px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line)}
+.mdock .mact{margin:0;gap:8px}.mdock .mact button{height:50px;border-radius:999px;flex-direction:row;gap:6px;font-size:14px;background:var(--s1)}
+.mdock .mact button:first-child{background:#e0213b;border-color:#e0213b;color:#fff}.mdock .mact button:first-child svg{stroke:#fff}.mdock .mact svg{width:18px;height:18px}
 .mlegend div{display:flex;align-items:center;gap:8px;min-width:0}.mlegend i{width:10px;height:10px;border-radius:3px;flex:none}.mlegend span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
@@ -5009,7 +5014,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const cats = Object.entries(sp.by_category || {}).slice(0, 6), top = cats.length ? cats[0][1] : 0;
     const catSum = cats.reduce((a, [, x]) => a + x, 0) || 1;
     const catH = cats.length ? `<div class="mlist" style="padding:18px 16px"><div class="mstack" aria-hidden="true">${cats.map(([k, val]) => `<i style="width:${(val / catSum * 100).toFixed(1)}%;background:${catC(k)[0]}"></i>`).join("")}</div>
-      <div class="mlegend">${cats.map(([k, val]) => `<div><i style="background:${catC(k)[0]}"></i><span>${esc(catName(k))}</span><b>${SARd(Math.round(val))}</b></div>`).join("")}</div></div>` : "";
+      <div class="mlegend">${cats.map(([k, val]) => `<div><i style="background:${catC(k)[0]}"></i><span>${esc(catName(k))} <small><bdi dir="ltr">${val / catSum < .01 ? "<1%" : AR(Math.round(val / catSum * 100)) + "%"}</bdi></small></span><b>${SARd(Math.round(val))}</b></div>`).join("")}</div></div>` : "";
     const cards = sp.cards || [];
     const recAll = (sp.recent || []).filter(r => (r.kind === "expense" || r.kind === "refund") && (!moneyCard || r.card === moneyCard));
     const rec = (cards.length > 1 ? `<div class="mseg" style="margin:10px 0 2px">${[["", L("كل البطاقات", "All cards")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c}">${t}</button>`).join("")}</div>` : "")
@@ -5018,7 +5023,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           out += `<div class="mli" data-sdel="${r.id}" role="button" tabindex="0" aria-label="${L("حذف", "Delete")} ${nm}">${catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${esc(catName(r.category || "أخرى"))} · ${fmtT(r.at)}${cards.length > 1 && r.card ? " · ••" + esc(r.card) : ""}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+ " : ""}${SARd(r.amount)}${r.orig ? `<small>${esc(r.orig)}</small>` : ""}</span></div>`; });
         return out ? `<div class="mlist" style="margin-top:10px">${out}</div></div>` : ""; })()
       + (recAll.length > 6 && !moneyAll ? `<button type="button" class="linkish" id="mo-all" style="display:block;margin:8px auto 0">${L(`عرض كل العمليات (${AR(recAll.length)})`, `Show all (${recAll.length})`)}</button>` : "");
-    const bankSeen = (sp.recent || []).some(r => r.bank && r.bank !== "app");
+    const bankSeen = (sp.recent || []).some(r => (r.bank || "") !== "app");
     const wait = smsLinked && !bankSeen ? `<div style="margin:6px 0 4px;padding:14px 16px;border-radius:20px;background:rgba(224,33,59,.12);border:1px solid rgba(224,33,59,.4)"><b style="display:block;color:#ff6b7e;font-size:15px">📩 ${L("بانتظار أول رسالة من أحد البنوك", "Waiting for the first text from your bank")}</b><small style="display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px">${L("الربط جاهز. عند وصول أول رسالة شراء من البنك، نبدأ بحساب مصاريفك تلقائياً. ونحتاج أن نرى طريقة صرفك لمدة شهر لتكون الأرقام دقيقة، إلا إذا سجلت مصاريفك بيدك.", "You're connected. As soon as your bank texts you about a purchase, we start tracking your spending on our own. We need to see a month of your spending for accurate numbers, unless you add your expenses by hand.")}</small></div>` : "";
     const paidN = v.items.filter(x => x.status === "paid").length;
     const stats = `<div class="mstat"><div><small>${L("الراتب", "Salary")}</small><b>${MONEY.budget ? SAR(MONEY.budget) : "—"}</b><span>${MONEY.budget ? (MONEY.payday ? L(`يوم ${AR(MONEY.payday)}`, `Day ${MONEY.payday}`) : L("بداية الشهر", "1st of month")) : L("لم يُضف", "Not set")}</span></div>
@@ -5030,7 +5035,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sv = MONEY.savings || { pct: 0, goal: 0, balance: 0, name: "" };
     const savCard = sv.pct || sv.goal || sv.balance ? `<div class="msave"><div style="display:flex;justify-content:space-between;align-items:center"><small>💰 ${esc(sv.name) || L("محفظة الادخار", "Savings wallet")}</small><button type="button" class="linkish" id="mo-sv-open" style="color:#9fd8bd;font-size:13px">${L("إدارة", "Manage")}</button></div><b style="display:block;font-size:28px;margin-top:6px">${SAR(sv.balance)}</b>${sv.goal ? `<div class="pb"><i style="width:${Math.min(100, Math.round(sv.balance / sv.goal * 100))}%"></i></div><small>${AR(Math.min(100, Math.round(sv.balance / sv.goal * 100)))}٪ ${L("من هدفك", "of your goal")} ${SAR(sv.goal)}</small>` : ""}${sv.pct && MONEY.budget ? `<small style="display:block;margin-top:6px">${L(`خطتك ${AR(sv.pct)}٪ من راتبك: ${SAR(MONEY.budget * sv.pct / 100)} كل شهر`, `Your plan: ${sv.pct}% of salary, ${SAR(MONEY.budget * sv.pct / 100)} a month`)}</small>` : ""}<button type="button" class="btn" id="mo-sv-add" style="width:100%;margin-top:12px;background:#3ecf8e;color:#0b1f16;border:0">+ ${L("سجّل مبلغ ادخرته", "Log money you saved")}</button></div>`
       : `<div class="msave" style="background:var(--s1);color:var(--ink);border:1px solid var(--line)"><b style="display:block;font-size:16px">💰 ${L("ادّخر نسبة من راتبك", "Save a share of your salary")}</b><small style="display:block;color:var(--muted);margin-top:4px;line-height:1.6">${L("اختر نسبة (مثلاً 10٪)، وأذكّرك يوم الراتب تحوّلها لحسابك الادخاري، وتشوف هنا كم جمعت.", "Pick a share (say 10%). I'll remind you on payday to move it to your savings account, and you'll see your total here.")}</small><button type="button" class="btn btn-primary" id="mo-sv-open" style="width:100%;margin-top:12px">${L("ابدأ الادخار", "Start saving")}</button></div>`;
-    const MAIN = `${wait}${tiles}${d ? "" : stats}${acts}
+    const MAIN = `${wait}${tiles}${d ? "" : stats}
       <div class="mhd"><h3>${L("الالتزامات", "Commitments")}</h3>${v.items.length ? `<small>${L(`دفعت ${AR(paidN)} من ${AR(v.items.length)}`, `Paid ${paidN} of ${v.items.length}`)}${v.left ? " · " + L("باقي ", "left ") + SARd(Math.round(v.left)) : ""}</small>` : ""}</div>
       ${rows ? `<div class="mlist">${rows}</div>` : (upc ? "" : `<p class="note" style="max-width:none">${L("الإيجار، الأقساط، الاشتراكات، الفواتير… سجلها مرة واحدة وأذكّرك بها في موعدها.", "Rent, installments, subscriptions, bills… add them once and I'll remind you when they're due.")}</p>`)}
       ${upc ? `<p class="sec-t" style="margin-top:12px;font-size:13px">${L("القادمة (ليست هذا الشهر)", "Coming up (not this month)")}</p>${upc}` : ""}
@@ -5038,12 +5043,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${(MONEY.incomes || []).length ? `<div class="mlist">${MONEY.incomes.map(x => `<div class="mli"><button type="button" class="t" data-inc="${x.id}"><b>${esc(x.named ? x.title : L("دخل إضافي", "Extra income"))}</b><small>${(INC_EV.find(e => e[0] === x.every) || INC_EV[4])[1]}${x.due ? " · " + L("القادم ", "Next ") + fmtDate(new Date(x.due + "T12:00")) : ""}</small></button><span class="a in">+ ${SARd(x.amount)}</span></div>`).join("")}</div>`
         : `<p class="note" style="max-width:none;font-size:13px">${L("إيجار، عمل حر، مكافأة… أضفه ليُحسب ضمن ما تقدر تصرفه.", "Rent you collect, freelance work, a bonus… add it and it counts toward what you can spend.")}</p>`}
       ${resv}${sugg}
-      ${savCard}
       <div class="mhd"><h3>${L("وين راحت فلوسك", "Where your money went")}</h3>${sp.total ? `<small>${SARd(Math.round(sp.total))} ${L("ريال", "SAR")}</small>` : ""}</div>
       ${catH ? catH : `<p class="note" style="max-width:none">${L("لا توجد مصاريف هذا الشهر بعد. سجلها من «مصروف»، أو قل لفزعة «صرفت 40 ريال قهوة».", "No spending yet this month. Add it with “Expense”, or tell Fazaa “I spent 40 SAR on coffee”.")}</p>`}
-      ${rec}
+      ${rec ? `<div class="mhd"><h3>${L("العمليات", "Transactions")}</h3>${cards.length === 1 ? `<small>${L("بطاقة", "Card")} <bdi dir="ltr">••${esc(cards[0])}</bdi></small>` : ""}</div>${rec}` : ""}
+      ${savCard}
       ${bankCard}
-      <button type="button" class="mset" id="mo-set"><span>${L("الإعدادات", "Settings")}</span><small>${L("الراتب، التنبيهات، المسح", "Salary, alerts, clear")} ›</small></button>`;
+      <button type="button" class="mset" id="mo-set"><span>${L("الإعدادات", "Settings")}</span><small>${L("الراتب، التنبيهات، المسح", "Salary, alerts, clear")} ›</small></button>
+      <div style="height:6px"></div><div class="mdock">${acts}</div>`;
     const SETT = `<h2 class="h2">${L("الإعدادات", "Settings")}</h2>
       ${MONEY.budget && !salEdit ? `<div class="medl" id="mo-sal-row" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💰 ${L("راتبك ", "Salary ")}${SAR(MONEY.budget)}</b><small>${MONEY.payday ? L(`ينزل يوم ${AR(MONEY.payday)} من كل شهر`, `Lands on day ${MONEY.payday} of each month`) : L("نحسب على بداية كل شهر", "Counted from the start of each month")}</small></div><span class="st">${L("عدّل", "Edit")}</span></div>` : `<p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
       <div class="mbud"><label class="field" style="flex:1;margin:0"><span>${L(`المبلغ (${SYM})`, `Amount (${SYM})`)}</span><input id="mo-bud" inputmode="decimal" placeholder="${L("مثلاً 15000", "e.g. 15000")}" value="${MONEY.budget ? Math.round(MONEY.budget) : ""}"></label><label class="field" style="flex:none;width:132px;margin:0"><span>${L("يوم نزول الراتب", "Payday")}</span><select id="mo-pday" aria-label="${L("يوم الراتب", "Payday")}"><option value="0">${L("بداية كل شهر", "Start of month")}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${MONEY.payday === i + 1 ? " selected" : ""}>${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("")}</select></label><button type="button" class="btn btn-primary" id="mo-bud-s">${L("احفظ", "Save")}</button></div>

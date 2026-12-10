@@ -4337,7 +4337,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawTasks() {
     alarmSync();
     pcalSoon();
-    const now = Date.now(), up = reminders.filter(x => Date.parse(x.at) > now - 3600e3).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    const now = Date.now(), up = reminders.filter(x => Date.parse(x.at) > now).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
     // المواعيد والتذكيرات تحت «الجاي عندك»، والمستندات في قسمها «مستنداتك المحفوظة»
     const rows = [];
     const nextOf = {};      // التذكير الجاي لكل مستند (يطلع في قسم «مستنداتك»)
@@ -5547,7 +5547,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const step = d => { const n = new Date(d); if (rp === "daily" || rp === "weekdays" || rp === "weekends") n.setDate(n.getDate() + 1); else if (rp === "weekly") n.setDate(n.getDate() + 7); else if (rp === "monthly") n.setMonth(n.getMonth() + 1); else if (rp === "yearly") n.setFullYear(n.getFullYear() + 1); else return null; return n; };
       for (let i = 0; i < 400 && t && t < b; i++) {
         const wd = t.getDay(), ok = rp === "weekdays" ? wd !== 5 && wd !== 6 : rp === "weekends" ? wd === 5 || wd === 6 : true;
-        if (t >= a && t.getTime() >= now - 3600e3 && ok) out.push({ k: "up", day: dk(t), t, title: x.title, rp });
+        if (t >= a && t.getTime() > now && ok) out.push({ k: "up", day: dk(t), t, title: x.title, rp });   // عدّى وقته ولو بدقيقة: صار من السابقة
         t = step(t);
       }
     }
@@ -5578,7 +5578,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const box = $("#fcal-box"), up = calList === "up", now = Date.now();
     let rows = "";
     if (up) {
-      const its = (reminders || []).filter(x => !x.paper && new Date(x.at).getTime() >= now - 3600e3).sort((a, b) => new Date(a.at) - new Date(b.at));
+      const its = (reminders || []).filter(x => !x.paper && new Date(x.at).getTime() > now).sort((a, b) => new Date(a.at) - new Date(b.at));
       rows = its.map(x => { const t = new Date(x.at); return `<div class="cal-it"><em style="background:${CAL_C.up}"></em><div><b>${esc(x.title)}</b><small>${esc(fmtDate(t))} · ${esc(fmtTime(t))}${x.repeat && x.repeat !== "none" ? " · 🔁" : ""}</small></div></div>`; }).join("");
     } else {
       const its = (papers || []).filter(p => p.expires && p.days >= 0 && p.days <= 90).sort((a, b) => a.days - b.days);
@@ -5625,6 +5625,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
     $("#fcal-all").onclick = () => $("#past-btn").click();
   }
+  // أول ما يعدّي وقت موعد (والشاشة مفتوحة): ينشال من القادمة ويطلع في السابقة على طول
+  let remTick = Date.now();
+  setInterval(() => {
+    const prev = remTick, now = (remTick = Date.now());
+    if (!(reminders || []).some(x => { const t = Date.parse(x.at); return t > prev && t <= now; })) return;
+    try { if ($("#v-tasks").classList.contains("on")) drawTasks(); } catch {}
+    try { if ($("#s-fcal").classList.contains("on")) { calPast = {}; drawCal(); setTimeout(loadCalPast, 3000); } } catch {}
+    setTimeout(async () => { try { reminders = (await api("/reminders")).reminders || reminders; } catch {} }, 4000);
+  }, 15000);
   async function openCal() {
     if (needSignin()) return;
     const n = new Date(); calM = new Date(n.getFullYear(), n.getMonth(), 1); calSel = dk(n); calPast = {}; calList = "";

@@ -1745,7 +1745,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // ---------- الضيف: المحادثة بس. باقي الميزات والشراء تحتاج دخول بقوقل أو أبل ----------
   const signedIn = () => !!S.email;
   // تطبيق الآيفون: الدخول اختياري (شرط أبل 5.1.1)، فالضيف يشترك ويستخدم كل الميزات. الموقع يبقى يطلب الدخول.
-  const guestOK = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios"); } catch { return false; } };
+  const guestOK = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && ["ios", "android"].includes(Capacitor.getPlatform())); } catch { return false; } };
   const canUse = () => signedIn() || guestOK();
   const GATED_VIEWS = new Set(["crew", "today", "tasks", "papers"]);
   const GATED_SHEETS = new Set(["s-connect", "s-family", "s-papers", "s-meds", "s-care", "s-invite", "s-threads"]);

@@ -1216,6 +1216,13 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .remx .rx-sl{font-size:14px;color:var(--muted);margin-top:6px}.remx .rx-sn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .remx .rx-sn button{height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;font-weight:700}
 @keyframes remxIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.tourx{position:fixed;inset:0;z-index:9990}.tourx .tx-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);transition:all .25s ease;pointer-events:none}
+.tourx .tx-hole.none{left:50%;top:40%;width:0;height:0}
+.tourx .tx-card{position:fixed;left:calc(env(safe-area-inset-left,0px) + 16px);right:calc(env(safe-area-inset-right,0px) + 16px);max-width:460px;margin:0 auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.tourx .tx-t{font-size:17px;font-weight:800;margin:0 0 6px}.tourx .tx-b{font-size:15px;line-height:1.65;margin:0;color:var(--ink)}
+.tourx .tx-f{display:flex;align-items:center;gap:8px;margin-top:14px}.tourx .tx-n{font-size:13px;color:var(--muted);margin-inline-end:auto}
+.tourx .tx-f button{height:42px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.tourx .tx-f .tx-go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1871,6 +1878,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (v === "tasks") renderTasks();
     if (v === "me") { renderMe(); loadLimits(); }
     if (v === "crew") { agBack(); loadAgents(); }
+    if (v !== "money") tourMaybe("v:" + v, v === "crew" ? 900 : 450);   // المصاريف: الجولة بعد ما ترسم اللوحة
   };
   $$(".tab").forEach(t => t.addEventListener("click", () => t.dataset.v === "money" ? openMoney() : go(t.dataset.v)));
   $("#today-btn").onclick = () => go($("#v-today").classList.contains("on") ? "chat" : "today");
@@ -1878,7 +1886,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // ---------- sheets ----------
   const openSheet = id => { if (id === "s-papers") { go("papers"); return; }      // مستنداتي صارت تبويب تحت
     if (GATED_SHEETS.has(id) && needSignin()) return; const el = $("#" + id); if (el.classList.contains("on")) return;
-    SHS.push(id); el.style.zIndex = String(40 + SHS.length); el.classList.add("on"); history.pushState({ sheet: id }, ""); };
+    SHS.push(id); el.style.zIndex = String(40 + SHS.length); el.classList.add("on"); history.pushState({ sheet: id }, ""); tourMaybe(id, 500); };
   // الصفحات فوق بعض: «رجوع» يقفل اللي فوق بس ويرجعك للي قبلها
   const closeSheets = () => { SHS.length = 0; $$(".sheet.on").forEach(s => s.classList.remove("on")); };
   $$("[data-sheet]").forEach(b => b.addEventListener("click", () => openSheet(b.dataset.sheet)));
@@ -4872,6 +4880,76 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } catch {}
   }
   setTimeout(checkSupport, 2000);
+  // حامد 10 ديسمبر: كل خدمة أول ما يفتحها المستخدم: شرح خطوة بخطوة، و«تخطي». مرة وحدة بس لكل خدمة.
+  const TOURS = {
+    "v:crew": [
+      { t: L("طاقم عملك", "Your work crew"), b: L("موظفين يشتغلون عنك وأنت مرتاح: يتابعون الأسعار والرحلات والأخبار، ويراسلونك بس لما يلقون شي يهمك.", "Helpers that work for you: they watch prices, flights and news, and message you only when they find something that matters.") },
+      { s: "#ideas-btn", t: L("ابدأ من فكرة جاهزة", "Start from a ready idea"), b: L("اضغط «أفكار جاهزة» واختر فكرة (سعر جهاز، رحلة، أخبار فريقك…)، وفزعة يكمّلها معك.", "Tap «Ready ideas» and pick one (a gadget price, a flight, your team's news…). Fazaa fills in the rest with you.") },
+      { s: "#ag-add-t", t: L("أو أضف موظف بنفسك", "Or add your own"), b: L("اكتب له وش يتابع، مثلاً «نبهني إذا نزل سعر آيفون 17»، واختر كل كم يشيك.", "Tell it what to watch, like «Alert me if the iPhone 17 price drops», and choose how often it checks.") },
+      { s: "#ag-list", t: L("موظفينك هنا", "Your crew lives here"), b: L("كل موظف تشوف آخر نتيجة له، وتقدر تعدله أو توقفه أو تحذفه متى ما بغيت.", "See each one's latest result, and edit, pause or delete it any time.") },
+      { s: "#ag-runall", t: L("حدّث الكل", "Refresh all"), b: L("يشغّل كل الطاقم الحين بدل ما تنتظر موعدهم.", "Runs your whole crew now instead of waiting for their schedule.") }],
+    "v:money": [
+      { t: L("مصاريفي", "My spending"), b: L("فزعة يقرا رسائل البنك ويسجل كل عملية شراء تلقائياً، ويقول لك كم تقدر تصرف اليوم عشان توصل للراتب.", "Fazaa reads your bank texts, logs every purchase, and tells you how much you can spend today to make it to payday.") },
+      { s: ".mhx", t: L("كم تقدر تصرف اليوم", "What you can spend today"), b: L("الرقم الكبير هو حدك اليوم. يتحدث مع كل عملية شراء.", "The big number is today's limit. It updates with every purchase.") },
+      { s: ".mfz", t: L("فزعة يقول لك", "Fazaa's take"), b: L("نصيحة قصيرة من مصاريفك الفعلية: هل أنت ماشي صح ولا تحتاج تخفف.", "A short note from your real spending: on track, or time to slow down.") },
+      { s: ".mstack", t: L("وين راحت فلوسك", "Where your money went"), b: L("مصاريفك موزعة حسب النوع، ونسبة كل نوع جنبه.", "Your spending by category, with each one's share.") },
+      { s: ".mdock", t: L("أضف بنفسك", "Add things yourself"), b: L("من هنا تضيف مصروف أو التزام شهري (إيجار، قسط، اشتراك) أو دخل إضافي. الالتزامات تعلّم عليها «دفعت» عشان ما تنحسب مرتين.", "Add an expense, a monthly commitment (rent, installment, subscription) or extra income. Mark commitments «Paid» so they're not counted twice.") }],
+    "v:tasks": [
+      { t: L("تذكيراتي", "My reminders"), b: L("كل مواعيدك وتذكيراتك هنا. تقدر تسجلها من هنا، أو تقول لفزعة في المحادثة «ذكّرني بموعد الأسنان بكرة 10 الصبح».", "All your appointments and reminders. Add them here, or just tell Fazaa in chat: «Remind me of the dentist tomorrow at 10am».") },
+      { t: L("وقت التذكير", "When it rings"), b: L("يوصلك التذكير بشاشة كاملة فيها «تم» و«أجّل 5 أو 10 أو 15 أو 30 دقيقة».", "Reminders open full screen with «Done» and «Snooze 5, 10, 15 or 30 minutes».") }],
+    "s-appt": [
+      { s: "#ap-title", t: L("وش الموعد؟", "What's it for?"), b: L("اكتب اسم الموعد، مثلاً «موعد الأسنان».", "Name it, like «Dentist».") },
+      { s: "#ap-more", t: L("المكان (اختياري)", "Place (optional)"), b: L("حط اسم المكان ورابط قوقل ماب، وفزعة يحسب لك كم تحتاج حتى توصل.", "Add the place and a Google Maps link, and Fazaa works out how long it takes to get there.") },
+      { s: "#ap-before-b", t: L("ذكّرني قبله", "Remind me before"), b: L("اختر متى يذكّرك، وتقدر تختار أكثر من وقت. «وقت الطلعة» يذكّرك قبل الموعد بمدة الطريق.", "Pick when to be reminded, more than once if you like. «Time to leave» reminds you by the drive time.") },
+      { s: "#ap-repeat-b", t: L("يتكرر", "Repeats"), b: L("يومي أو أسبوعي أو شهري أو سنوي، أو «مخصص» مثل كل 3 أيام.", "Daily, weekly, monthly, yearly, or «Custom» like every 3 days.") },
+      { s: "#ap-memo", t: L("ملاحظات", "Notes"), b: L("أي شي تحتاجه وقت الموعد، ويطلع لك مع التذكير.", "Anything you need at the appointment. It shows with the reminder.") }],
+    "s-paste": [{ t: L("الصق رسالة موعد", "Paste an appointment text"), b: L("جتك رسالة من مستشفى أو عيادة؟ انسخها والصقها هنا كما هي، وفزعة يطلّع التاريخ والوقت والمكان ويسجلها تذكير.", "Got a text from a hospital or clinic? Paste it as is, and Fazaa pulls out the date, time and place and saves the reminder.") }],
+    "s-meds": [{ t: L("سجل أدويتي", "My medicines"), b: L("قل لفزعة دواءك ومواعيده، ويذكّرك بكل جرعة ويسألك «أخذته؟». هنا تشوف السجل. فزعة ما يعطي نصيحة طبية.", "Tell Fazaa your medicine and times; it reminds you at each dose and asks «Taken?». Your log is here. Fazaa gives no medical advice.") }],
+    "s-care": [{ t: L("الطوارئ", "Emergency"), b: L("يطلع لك أقرب المستشفيات والمراكز لمكانك الحين مع أرقامها. في الطوارئ اتصل 997 فوراً.", "Shows the nearest hospitals and centers to where you are, with their numbers. In an emergency call 997 right away.") }],
+    "s-family": [{ t: L("فرد من العائلة", "Family member"), b: L("أضف فرد واحد معك بنفس الاشتراك، وقل لفزعة «ذكّر أمي بالدواء الساعة 9» ويوصلها التذكير على جوالها. كل واحد محادثاته له.", "Add one family member on your plan, then say «Remind Mom of her medicine at 9» and it reaches her phone. Each keeps their own chats.") }],
+    "s-sms": [{ t: L("ربط رسائل البنك", "Link bank texts"), b: L("مرة وحدة وبدقيقتين: انسخ رابطك الخاص، وركّب الاختصار، وبعدها كل رسالة بنك تتسجل في مصاريفك تلقائياً.", "Once, in two minutes: copy your private link, install the shortcut, and every bank text logs itself in your spending.") }],
+    "s-cal": [{ t: L("تقويم جوالك", "Your phone calendar"), b: L("اضغط الزر ووافق على الاشتراك، وبعدها كل موعد تسجله في فزعة يطلع في تقويم جوالك تلقائياً.", "Tap the button and accept the subscription; every appointment you add in Fazaa then shows in your phone calendar.") }],
+    "s-ideas": [{ t: L("أفكار جاهزة", "Ready ideas"), b: L("اضغط أي فكرة ونكمّلها مع بعض، وتصير موظف في طاقمك يتابع لك.", "Tap any idea and we finish it together. It becomes a crew member that watches for you.") }],
+    "s-sites": [{ t: L("مواقعي", "My sites"), b: L("المواقع اللي سواها لك فزعة تلقاها هنا، تفتحها أو تشاركها.", "Sites Fazaa made for you are here to open or share.") }],
+    "s-fcal": [{ t: L("التقويم", "Calendar"), b: L("مواعيدك على شكل تقويم. اضغط أي يوم وتشوف مواعيده.", "Your appointments on a calendar. Tap a day to see what's on it.") }]
+  };
+  let tourOn = false;
+  function tourMaybe(key, delay = 450) {
+    const steps0 = TOURS[key]; if (!steps0 || tourOn) return;
+    try { if (localStorage.getItem("fz-tour-" + key)) return; } catch { return; }
+    setTimeout(() => {
+      if (tourOn || document.querySelector(".remx") || !S.onb) return;
+      const vis = el => el && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
+      const steps = steps0.filter(x => !x.s || vis(document.querySelector(x.s)));
+      if (!steps.length) return;
+      try { localStorage.setItem("fz-tour-" + key, "1"); } catch {}
+      tourOn = true; let i = 0;
+      const w = document.createElement("div"); w.className = "tourx"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+      w.innerHTML = `<div class="tx-hole"></div><div class="tx-card"><p class="tx-t"></p><p class="tx-b"></p><div class="tx-f"><span class="tx-n"></span><button type="button" class="tx-skip">${L("تخطي", "Skip")}</button><button type="button" class="tx-go"></button></div></div>`;
+      document.body.appendChild(w);
+      const hole = w.querySelector(".tx-hole"), card = w.querySelector(".tx-card");
+      const end = () => { tourOn = false; w.remove(); };
+      const show = () => {
+        const st = steps[i], el = st.s ? document.querySelector(st.s) : null;
+        w.querySelector(".tx-t").textContent = st.t; w.querySelector(".tx-b").textContent = st.b;
+        w.querySelector(".tx-n").textContent = steps.length > 1 ? `${i + 1} / ${steps.length}` : "";
+        w.querySelector(".tx-go").textContent = i < steps.length - 1 ? L("التالي", "Next") : L("فهمت", "Got it");
+        w.querySelector(".tx-skip").hidden = i >= steps.length - 1;
+        if (el) { try { el.scrollIntoView({ block: "center" }); } catch {} }
+        requestAnimationFrame(() => {
+          const H = window.innerHeight;
+          if (el) { const r = el.getBoundingClientRect(), p = 6; hole.classList.remove("none");
+            Object.assign(hole.style, { left: r.left - p + "px", top: r.top - p + "px", width: r.width + 2 * p + "px", height: r.height + 2 * p + "px" });
+            const below = r.bottom + 14, ch = card.offsetHeight;
+            if (below + ch < H - 20) { card.style.top = below + "px"; card.style.bottom = ""; } else { card.style.top = ""; card.style.bottom = Math.max(20, H - r.top + 14) + "px"; }
+          } else { hole.classList.add("none"); hole.removeAttribute("style"); card.style.top = ""; card.style.bottom = "calc(env(safe-area-inset-bottom,0px) + 110px)"; }
+        });
+      };
+      w.querySelector(".tx-go").onclick = () => { if (++i >= steps.length) end(); else show(); };
+      w.querySelector(".tx-skip").onclick = end;
+      show();
+    }, delay);
+  }
   function openMoney() {
     if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 الآن تقدر تسجلها تذكيراً شهرياً", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; go("money"); drawMoney(); loadMoney(); }
   let smsLinked = null;
@@ -5089,6 +5167,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${bankCard}
       <button type="button" class="mset" id="mo-set"><span>${L("الإعدادات", "Settings")}</span><small>${L("الراتب، التنبيهات، المسح", "Salary, alerts, clear")} ›</small></button>
       <div style="height:6px"></div><div class="mdock">${acts}</div>`;
+    tourMaybe("v:money", 700);
     const SETT = `<h2 class="h2">${L("الإعدادات", "Settings")}</h2>
       ${MONEY.budget && !salEdit ? `<div class="medl" id="mo-sal-row" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💰 ${L("راتبك ", "Salary ")}${SAR(MONEY.budget)}</b><small>${MONEY.payday ? L(`ينزل يوم ${AR(MONEY.payday)} من كل شهر`, `Lands on day ${MONEY.payday} of each month`) : L("نحسب على بداية كل شهر", "Counted from the start of each month")}</small></div><span class="st">${L("عدّل", "Edit")}</span></div>` : `<p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
       <div class="mbud"><label class="field" style="flex:1;margin:0"><span>${L(`المبلغ بالريال`, `Amount (${SYM})`)}</span><input id="mo-bud" inputmode="decimal" placeholder="${L("مثلاً 15000", "e.g. 15000")}" value="${MONEY.budget ? Math.round(MONEY.budget) : ""}"></label><label class="field" style="flex:none;width:132px;margin:0"><span>${L("يوم نزول الراتب", "Payday")}</span><select id="mo-pday" aria-label="${L("يوم الراتب", "Payday")}"><option value="0">${L("بداية كل شهر", "Start of month")}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${MONEY.payday === i + 1 ? " selected" : ""}>${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("")}</select></label><button type="button" class="btn btn-primary" id="mo-bud-s">${L("احفظ", "Save")}</button></div>

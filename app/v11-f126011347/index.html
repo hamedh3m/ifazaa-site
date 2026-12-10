@@ -1439,7 +1439,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="field" id="ap-end-w"><span id="ap-l-e">ينتهي الساعة (اختياري)</span><input id="ap-end" type="hidden"><button type="button" class="tbtn" id="ap-end-b">اختر متى ينتهي</button></div>
       <div class="field" hidden><span id="ap-l-dur">المدة</span><button type="button" class="tbtn" id="ap-dur" disabled>—</button></div>
       <div class="field"><span id="ap-l-b">ذكّرني</span><button type="button" class="tbtn sum" id="ap-before-b">قبله بساعة</button></div>
-      <label class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><select id="ap-repeat"></select></label>
+      <div class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><button type="button" class="tbtn sum" id="ap-repeat-b">ما يتكرر</button><select id="ap-repeat" hidden aria-hidden="true" tabindex="-1"></select></div>
     </div>
     <div class="ap-quick" id="ap-quick" hidden></div>
     <label class="chk" id="ap-call-w" style="margin-top:14px"><input type="checkbox" id="ap-call"><span id="ap-call-t">📞 مهم: فزعة يتصل بي وقت التذكير</span></label>
@@ -2127,6 +2127,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         cols.n = wheel(Array.from({ length: 60 }, (_, i) => i + 1), Math.max(0, (init && init.n || 15) - 1));
         cols.u = wheel(BEF_UNITS.map(u => u[1]), init && init.u || 0);
         W.style.direction = EN ? "ltr" : "rtl"; W.append(cols.n, cols.u);
+      } else if (kind === "every") {
+        cols.n = wheel(Array.from({ length: 99 }, (_, i) => i + 1), Math.max(0, (init && init.n || 2) - 1));
+        cols.u = wheel(EVERY_UNITS.map(u => u[1]), init && init.u || 0);
+        W.style.direction = EN ? "ltr" : "rtl"; W.append(cols.n, cols.u);
       } else if (kind === "date") {
         const years = Array.from({ length: 116 }, (_, i) => Y - 100 + i);
         cols.d = wheel(Array.from({ length: 31 }, (_, i) => i + 1), now.getDate() - 1);
@@ -2142,7 +2146,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         cols.p = wheel([L("ص", "AM"), L("م", "PM")], h < 12 ? 0 : 1);
         W.append(cols.h, cols.mi, cols.p);
       }
-      $("#wp-t").textContent = kind === "list" ? (init.title || "") : kind === "before" ? L("ذكّرني قبله بـ", "Remind me before by") : kind === "date" ? L("اختر التاريخ", "Pick a date") : L("اختر الوقت", "Pick a time");
+      $("#wp-t").textContent = kind === "list" ? (init.title || "") : kind === "before" ? L("ذكّرني قبله بـ", "Remind me before by") : kind === "every" ? L("يتكرر كل", "Repeats every") : kind === "date" ? L("اختر التاريخ", "Pick a date") : L("اختر الوقت", "Pick a time");
       $("#wp").hidden = false;
       requestAnimationFrame(() => Object.values(cols).forEach(c => c._set(c._init)));
       const done = v => { $("#wp").hidden = true; $("#wp-ok").onclick = $("#wp-x").onclick = $("#wp").onclick = null; res(v); };
@@ -2150,7 +2154,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       $("#wp").onclick = e => { if (e.target.id === "wp") done(null); };
       $("#wp-ok").onclick = () => {
         if (kind === "list") { done(cols.v._get()); return; }
-        if (kind === "before") { done({ n: cols.n._get() + 1, u: cols.u._get() }); return; }
+        if (kind === "before" || kind === "every") { done({ n: cols.n._get() + 1, u: cols.u._get() }); return; }
         if (kind === "date") {
           const y = new Date().getFullYear() - 100 + cols.y._get(), m = cols.m._get(), last = new Date(y, m + 1, 0).getDate();
           done(new Date(y, m, Math.min(cols.d._get() + 1, last), 12, 0));
@@ -3957,6 +3961,26 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     [1440, L("أيام", "days"), "day", ["يوم", "يومين", "أيام", "يوم"]], [10080, L("أسابيع", "weeks"), "week", ["أسبوع", "أسبوعين", "أسابيع", "أسبوع"]]];
   const BEFORE = [[-1, L("وقت الطلعة (حسب الطريق)", "Time to leave (traffic)")], [0, L("وقت الموعد", "At the time")], [15, L("قبله بربع ساعة", "15 min before")], [60, L("قبله بساعة", "1 hour before")], [180, L("قبله بثلاث ساعات", "3 hours before")], [1440, L("قبله بيوم", "1 day before")], [10080, L("قبله بأسبوع", "1 week before")]];
   const REPEAT = [["none", L("ما يتكرر", "Doesn't repeat")], ["daily", L("كل يوم", "Every day")], ["weekly", L("كل أسبوع", "Every week")], ["monthly", L("كل شهر", "Every month")], ["yearly", L("كل سنة", "Every year")]];
+  const EVERY_UNITS = [["day", L("أيام", "days"), ["يوم", "يومين", "أيام", "يوم"]], ["week", L("أسابيع", "weeks"), ["أسبوع", "أسبوعين", "أسابيع", "أسبوع"]],
+    ["month", L("أشهر", "months"), ["شهر", "شهرين", "أشهر", "شهر"]], ["year", L("سنين", "years"), ["سنة", "سنتين", "سنوات", "سنة"]]];
+  const everyOf = r => { const m = /^every:(\d{1,2}):(day|week|month|year)$/.exec(r || ""); return m ? { n: +m[1], u: EVERY_UNITS.findIndex(x => x[0] === m[2]) } : null; };
+  const everyTxt = r => { const e = everyOf(r); if (!e) return ""; const [key, , f] = EVERY_UNITS[e.u];
+    if (EN) return e.n === 1 ? `Every ${key}` : `Every ${e.n} ${key}s`;
+    return e.n === 1 ? `كل ${f[0]}` : e.n === 2 ? `كل ${f[1]}` : e.n <= 10 ? `كل ${e.n} ${f[2]}` : `كل ${e.n} ${f[3]}`; };
+  const setRep = v => { const sel = $("#ap-repeat"); v = v || "none";
+    if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML("beforeend", `<option value="${v}">${everyTxt(v) || v}</option>`);
+    sel.value = v; $("#ap-repeat-b").textContent = (REPEAT.find(([k]) => k === v) || [0, everyTxt(v) || v])[1]; };
+  $("#ap-repeat-b").onclick = async () => {
+    const cur = $("#ap-repeat").value, items = [...REPEAT.map(r => r[1]), L("مخصص…", "Custom…")];
+    const at = REPEAT.findIndex(([k]) => k === cur);
+    const i = await wheelPick("list", { items, idx: at >= 0 ? at : items.length - 1, title: L("يتكرر", "Repeats") }); if (i === null || i === undefined) return;
+    if (i < REPEAT.length) { setRep(REPEAT[i][0]); return; }
+    const e = everyOf(cur) || { n: 2, u: 0 };
+    const r = await wheelPick("every", e); if (!r) return;
+    const unit = EVERY_UNITS[r.u][0];
+    const simple = r.n === 1 && { day: "daily", week: "weekly", month: "monthly", year: "yearly" }[unit];
+    setRep(simple || `every:${r.n}:${unit}`);
+  };
   const befLabel = (n, u) => {
     if (EN) return `${n} ${BEF_UNITS[u][2]}${n === 1 ? "" : "s"} before`;
     const [one, two, few, many] = BEF_UNITS[u][3];
@@ -3993,7 +4017,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#bp").onclick = e => { if (e.target.id === "bp") done(false); };
     $("#bp-ok").onclick = () => done(true);
   };
-  $("#ap-repeat").innerHTML = REPEAT.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+  $("#ap-repeat").innerHTML = REPEAT.map(([v, n]) => `<option value="${v}">${n}</option>`).join(""); setRep("none");
   let apKind = "appt", apEdit = 0;
   const syncApTime = () => { const [h, m] = ($("#ap-time").value || "09:00").split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); $("#ap-time-b").textContent = fmtTime(d); };
   // «ينتهي الساعة» للموعد: اختياري (بدون قيمة افتراضية)، والمستخدم يختار أي وقت (مو مدد جاهزة)، والمدة تنحسب لحالها
@@ -4050,7 +4074,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-more").onclick = () => { $("#ap-place-w").hidden = $("#ap-loc-w").hidden = false; $("#ap-more").hidden = true; $("#ap-place").focus(); }; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
     $("#ap-time").value = pre.time || (kind === "appt" ? "09:00" : pad2(Math.min(23, new Date().getHours() + 1)) + ":00");
     befSel = pre.befores ? [...pre.befores] : [pre.before != null ? pre.before : kind === "appt" ? 60 : 0]; befExtra = befSel.filter(m => !BEFORE.some(([v]) => v === m)); syncBefore(); syncApTime();
-    $("#ap-repeat").value = pre.repeat || "none";
+    setRep(pre.repeat || "none");
     $("#ap-l-h").textContent = kind === "appt" ? L("يبدأ الساعة", "Starts at") : L("الساعة", "Time");
     $("#ap-end-w").hidden = kind !== "appt"; $("#ap-rep-w").classList.toggle("wide", kind === "appt"); $("#ap-end").value = pre.end || ""; syncApEnd();
     apQuick(); apCal();
@@ -4190,7 +4214,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     ["قبل نهاية الشهر: ما تبقّى من الميزانية", "كل شهر · يوم 25", "ذكرني يوم 25 أشيك على الميزانية"]
   ];
   const DAYN = EN ? { sun: "Sun", mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat" } : { sun: "الأحد", mon: "الاثنين", tue: "الثلاثاء", wed: "الأربعاء", thu: "الخميس", fri: "الجمعة", sat: "السبت" };
-  const repTxt = r => REP[r] || (String(r || "").startsWith("days:") ? r.slice(5).split(",").map(d => DAYN[d.trim().slice(0, 3).toLowerCase()] || "").filter(Boolean).join(EN ? ", " : "، ") : "");
+  const repTxt = r => REP[r] || everyTxt(r) || (String(r || "").startsWith("days:") ? r.slice(5).split(",").map(d => DAYN[d.trim().slice(0, 3).toLowerCase()] || "").filter(Boolean).join(EN ? ", " : "، ") : "");
   const REP = EN ? { daily: "Daily", weekdays: "Sun–Thu", weekends: "Fri & Sat", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" } : { daily: "يومياً", weekdays: "الأحد للخميس", weekends: "الجمعة والسبت", weekly: "كل أسبوع", monthly: "كل شهر", yearly: "كل سنة" };
   // مكان الموعد: اسم، أو رابط خريطة (يطلع زر «افتح الموقع»)، أو الثنين
   // المكان محفوظ «📍 الاسم الرابط»: نفصلهم. زر الخريطة يطلع بس لو حط لوكيشن

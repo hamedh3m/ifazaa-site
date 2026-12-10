@@ -4114,8 +4114,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function apCal() {
     const el = $("#ap-cal");
     if (calLinked) el.innerHTML = `<span>📅</span><span><b>${L("سيظهر في تقويم جوالك تلقائياً", "It'll show up in your phone calendar")}</b></span>`;
-    else if (calLinked === false) { el.innerHTML = `<span>📅</span><span>${L("تبي مواعيدك تظهر في تقويم جوالك؟", "Want your appointments in your phone calendar?")}</span><button type="button" id="ap-link">${L("اربطه", "Link it")}</button>`;
-      $("#ap-link").onclick = () => { history.back(); setTimeout(openCal, 340); }; }
+    else if (calLinked === false) { el.innerHTML = `<span>📅</span><span>${L("التنبيه يوصلك من فزعة. وتبيه يظهر بعد في تقويم جوالك؟ (اختياري)", "Fazaa will notify you. Want it in your phone calendar too? (optional)")}</span><button type="button" id="ap-link">${L("اربطه", "Link it")}</button>`;
+      $("#ap-link").onclick = () => openCal(); }      // تقويم الجوال فوق النموذج: «رجوع» يرجّعه لموعده
     else el.innerHTML = "";
   }
   function openAppt(kind, pre = {}) {
@@ -4126,7 +4126,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-title").placeholder = kind === "appt" ? L("مثلاً: موعد الأسنان", "e.g. Dentist appointment") : L("مثلاً: أدفع الإيجار", "e.g. Pay the rent");
     $("#ap-del").hidden = !apEdit; $("#ap-del").textContent = kind === "appt" ? L("احذف الموعد", "Delete appointment") : L("احذف التذكير", "Delete reminder");
     $("#ap-go").textContent = apEdit ? L("احفظ التعديل", "Save changes") : kind === "appt" ? L("احفظ الموعد", "Save appointment") : L("احفظ التذكير", "Save reminder");
-    const t = new Date(); t.setDate(t.getDate() + (kind === "appt" ? 1 : 0));
+    const t = new Date(Date.now() + 3600e3);        // الساعة الجاية، ولو عدّت نص الليل صار بكرة
     $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
@@ -4135,7 +4135,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-eta-w").hidden = !(kind === "appt" && pre.id && /https?:\/\//.test(pre.loc || "")); $("#ap-eta-r").hidden = true;
     $("#ap-eta").textContent = L("🚗 كم أحتاج حتى أصل من مكاني؟", "🚗 How long to get there from here?");
     $("#ap-more").onclick = () => { $("#ap-place-w").hidden = $("#ap-loc-w").hidden = false; $("#ap-more").hidden = true; $("#ap-place").focus(); }; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
-    $("#ap-time").value = pre.time || (kind === "appt" ? "09:00" : pad2(Math.min(23, new Date().getHours() + 1)) + ":00");
+    $("#ap-time").value = pre.time || pad2(t.getHours()) + ":00";
     befSel = pre.befores ? [...pre.befores] : [pre.before != null ? pre.before : kind === "appt" ? 60 : 0]; befExtra = befSel.filter(m => !BEFORE.some(([v]) => v === m)); syncBefore(); syncApTime();
     setRep(pre.repeat || "none");
     $("#ap-l-h").textContent = kind === "appt" ? L("يبدأ الساعة", "Starts at") : L("الساعة", "Time");
@@ -5648,13 +5648,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try { if ($("#s-fcal").classList.contains("on")) { calPast = {}; drawCal(); setTimeout(loadCalPast, 3000); } } catch {}
     setTimeout(async () => { try { reminders = (await api("/reminders")).reminders || reminders; } catch {} }, 4000);
   }, 15000);
-  async function openCal() {
+  async function openFullCal() {      // تقويم التطبيق (كان اسمه openCal نفس دالة «تقويم الجوال» فغطّاها: «اربطه» كان يفتح هذا)
     if (needSignin()) return;
     const n = new Date(); calM = new Date(n.getFullYear(), n.getMonth(), 1); calSel = dk(n); calPast = {}; calList = "";
     $("#fcal-hd").textContent = L("التقويم", "Calendar"); openSheet("s-fcal"); drawCal(); loadCalPast();
     try { reminders = (await api("/reminders")).reminders || []; papers = (await api("/papers")).papers || papers; drawCal(); } catch {}
   }
-  $("#fcal-open").onclick = openCal;
+  $("#fcal-open").onclick = openFullCal;
   // «رجوع» فوق وهو في قائمة (القادمة أو المستندات): يرجع للتقويم، مو للتذكيرات
   $("#s-fcal [data-close]").addEventListener("click", e => { if (!calList) return; e.stopImmediatePropagation(); calList = ""; drawCal(); }, true);
   if (EN) $("#fcal-t").innerHTML = 'Calendar<small>Past and upcoming, and your documents</small>';

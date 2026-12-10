@@ -3535,11 +3535,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function openTarget(hash) {
     const m = /^#crew-(\d+)$/.exec(String(hash || ""));
     try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
+    if (hash === "#crew") { go("crew"); return; }                  // تنبيه يجمع أكثر من نتيجة للطاقم
     if (!m) { go("chat"); lastId = 0; loadHistory(); return; }
     agWant = +m[1]; go("crew");
   }
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "fz-open") openTarget(e.data.hash); }); } catch {}
-  if (/^#crew-\d+$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
+  if (/^#(crew(-\d+)?)$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
   const redrawHomeCards = () => drawHome();
   const fmtT = iso => { try { const d = new Date(iso), h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"), h12 = h % 12 || 12;
     return EN ? `${h12}:${m} ${h < 12 ? "AM" : "PM"}` : `${h12}:${m} ${h < 12 ? "صباحاً" : "مساءً"}`; } catch { return ""; } };

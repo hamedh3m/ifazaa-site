@@ -1209,6 +1209,13 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .mdock .mact{margin:0;gap:8px}.mdock .mact button{height:50px;border-radius:999px;flex-direction:row;gap:6px;font-size:14px;background:var(--s1)}
 .mdock .mact button:first-child{background:#e0213b;border-color:#e0213b;color:#fff}.mdock .mact button:first-child svg{stroke:#fff}.mdock .mact svg{width:18px;height:18px}
 .mlegend div{display:flex;align-items:center;gap:8px;min-width:0}.mlegend i{width:10px;height:10px;border-radius:3px;flex:none}.mlegend span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.remx{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 24px) calc(env(safe-area-inset-right,0px) + 22px) calc(env(safe-area-inset-bottom,0px) + 24px) calc(env(safe-area-inset-left,0px) + 22px);background:var(--bg);color:var(--ink);text-align:center;animation:remxIn .25s ease}
+.remx .rx-ic{font-size:56px;line-height:1}.remx .rx-t{font-size:28px;font-weight:800;line-height:1.3;margin:0}.remx .rx-w{font-size:17px;color:var(--muted)}
+.remx .rx-m{font-size:16px;line-height:1.6;background:var(--s1,rgba(127,127,127,.12));border-radius:16px;padding:12px 14px;white-space:pre-wrap;text-align:start}
+.remx .rx-done{height:58px;border-radius:18px;border:0;font-size:19px;font-weight:800;background:var(--ink);color:var(--bg);margin-top:10px}
+.remx .rx-sl{font-size:14px;color:var(--muted);margin-top:6px}.remx .rx-sn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.remx .rx-sn button{height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;font-weight:700}
+@keyframes remxIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -3718,7 +3725,31 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (agWant && AG.some(a => a.id === agWant)) { agOpen = agWant; agMarkSeen(agWant); } agWant = 0;
     drawAgents(); syncBusy(); drawStarters(); }
   // ضغطة تنبيه من موظف في الطاقم: يفتح «طاقم عملك» وبطاقة الموظف نفسه (مو المحادثة)
+  // حامد 10 ديسمبر: التذكير يفتح بشاشة كاملة فيها «تم» و«أجّل 5/10/15/30 دقيقة»
+  let remxOpen = 0;
+  async function showRemAlert(id) {
+    id = +id; if (!id || remxOpen === id) return;
+    let d; try { d = await api("/reminders/" + id + "/alert"); } catch { go("tasks"); return; }
+    remxOpen = id; const old = document.querySelector(".remx"); if (old) old.remove();
+    const at = new Date(d.at), place = (d.note || "").replace(/^📍\s*/, "").replace(/https?:\/\/\S+/g, "").trim();
+    const el = document.createElement("div"); el.className = "remx"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-modal", "true");
+    el.innerHTML = `<div class="rx-ic">⏰</div><h2 class="rx-t">${esc(d.title)}</h2><div class="rx-w">${esc(fmtTime(at))}${place ? " · 📍 " + esc(place) : ""}</div>`
+      + (d.memo ? `<div class="rx-m">📝 ${esc(d.memo)}</div>` : "")
+      + `<button type="button" class="rx-done">${L("تم ✓", "Done ✓")}</button><div class="rx-sl">${L("ذكّرني مرة ثانية بعد", "Remind me again in")}</div>`
+      + `<div class="rx-sn">${(d.snooze || [5, 10, 15, 30]).map(m => `<button type="button" data-m="${m}">${m} ${L("د", "min")}</button>`).join("")}</div>`;
+    const close = () => { remxOpen = 0; el.remove(); };
+    el.querySelector(".rx-done").onclick = close;
+    el.querySelectorAll(".rx-sn button").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await api("/reminders/" + id + "/snooze", { method: "POST", body: JSON.stringify({ minutes: +b.dataset.m }) }); close(); toast(L(`أبشر، أذكّرك بعد ${b.dataset.m} دقيقة`, `OK, I'll remind you in ${b.dataset.m} minutes`)); }
+      catch (e) { b.disabled = false; toast(errText(e)); }
+    });
+    document.body.appendChild(el);
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch {}
+  }
   function openTarget(hash) {
+    const rm = /^#rem-(\d+)$/.exec(String(hash || ""));
+    if (rm) { try { history.replaceState(null, "", location.pathname + location.search); } catch {} showRemAlert(rm[1]); return; }
     const m = /^#crew-(\d+)$/.exec(String(hash || ""));
     try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
     if (hash === "#money") { go("money"); return; }                // تنبيه الشراء والمصاريف يفتح مصاريفي
@@ -3727,7 +3758,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     agWant = +m[1]; go("crew");
   }
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "fz-open") openTarget(e.data.hash); }); } catch {}
-  if (/^#(crew(-\d+)?|money)$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
+  if (/^#(crew(-\d+)?|money|rem-\d+)$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
   const redrawHomeCards = () => drawHome();
   const fmtT = iso => { try { const d = new Date(iso), h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"), h12 = h % 12 || 12;
     return EN ? `${h12}:${m} ${h < 12 ? "AM" : "PM"}` : `${h12}:${m} ${h < 12 ? "صباحاً" : "مساءً"}`; } catch { return ""; } };
@@ -5985,6 +6016,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       apnsWired = true;
       P.addListener("registration", t => { pushErr = ""; if (pushWait) { pushWait(t.value); pushWait = null; } api(PLAT === "android" ? "/push/fcm" : "/push/apns", { method: "POST", body: JSON.stringify({ token: t.value, name: S.name || "", test: !!S.pushTest, lang: L("ar", "en") }) }).catch(() => {}); S.pushTest = false; });
       P.addListener("registrationError", e => { pushErr = String((e && e.error) || "error").slice(0, 120); if (pushWait) { pushWait(""); pushWait = null; } });
+      P.addListener("pushNotificationReceived", n => { const u = String((n && n.data && n.data.url) || ""), m = /#rem-(\d+)/.exec(u); if (m) showRemAlert(m[1]); });   // التطبيق مفتوح وجاه تذكير
       P.addListener("pushNotificationActionPerformed", a => { const u = String((a && a.notification && a.notification.data && a.notification.data.url) || ""); const i = u.indexOf("#"); openTarget(i >= 0 ? u.slice(i) : ""); });
     }
     S.pushTest = !!test; await P.register();

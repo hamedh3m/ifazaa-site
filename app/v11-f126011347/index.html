@@ -1805,8 +1805,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const titles = EN ? { money: "My spending", chat: "Fazaa", crew: "Your crew", today: "Your day", papers: "My documents", tasks: "Reminders", me: "Account" } : { money: "مصاريفي", chat: "فزعة", crew: "طاقم عملك", today: "يومك", papers: "مستنداتي", tasks: "تذكيراتي", me: "حسابي" };
   // ---------- الضيف: المحادثة بس. باقي الميزات والشراء تحتاج دخول بقوقل أو أبل ----------
   const signedIn = () => !!S.email;
-  // تطبيق الآيفون: الدخول اختياري (شرط أبل 5.1.1)، فالضيف يشترك ويستخدم كل الميزات. الموقع يبقى يطلب الدخول.
-  const guestOK = () => { if (location.pathname.indexOf("/v11-") >= 0) return true; /* معاينة 1.1: تتصرف مثل تطبيق الآيفون (الضيف يستخدم كل شيء) */ try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios"); } catch { return false; } };
+  // تطبيق الآيفون والأندرويد: الدخول اختياري (شرط أبل 5.1.1، ونفس الشي لقوقل)، فالضيف يستخدم كل الميزات. الموقع يبقى يطلب الدخول.
+  const guestOK = () => { if (location.pathname.indexOf("/v11-") >= 0) return true; /* معاينة 1.1: تتصرف مثل تطبيق الآيفون (الضيف يستخدم كل شيء) */ try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && ["ios", "android"].includes(Capacitor.getPlatform())); } catch { return false; } };
   const canUse = () => signedIn() || guestOK();
   const GATED_VIEWS = new Set(["crew", "today", "tasks", "papers"]);
   const GATED_SHEETS = new Set(["s-connect", "s-family", "s-papers", "s-meds", "s-care", "s-invite", "s-threads"]);
@@ -6030,8 +6030,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (outcome === "accepted") { history.back(); }
   };
 
-  if (NATIVE) { const gp = $("#g-in p"); if (gp) gp.textContent = guestOK() ? L("اختياري: ادخل بحساب قوقل أو أبل حتى لا تضيع محادثاتك وتذكيراتك واشتراكك، وتفتحها من أي جهاز.", "Optional: sign in with Google or Apple so you never lose your chats, reminders and plan, and can open them on any device.")
-    : noApple(L("ادخل بحساب قوقل أو أبل حتى لا تضيع محادثاتك وتذكيراتك، وتفتحها من أي جهاز.", "Sign in with Google or Apple so you never lose your chats and reminders, and can open them from any device.")); }
+  if (NATIVE) { const gp = $("#g-in p"); if (gp) gp.textContent = noApple(guestOK() ? L("اختياري: ادخل بحساب قوقل أو أبل حتى لا تضيع محادثاتك وتذكيراتك واشتراكك، وتفتحها من أي جهاز.", "Optional: sign in with Google or Apple so you never lose your chats, reminders and plan, and can open them on any device.")
+    : noApple(L("ادخل بحساب قوقل أو أبل حتى لا تضيع محادثاتك وتذكيراتك، وتفتحها من أي جهاز.", "Sign in with Google or Apple so you never lose your chats and reminders, and can open them from any device."))); }
   // ---------- boot ----------
   if (!S.onb) showOnb();
   updateHello(); renderChat(); renderMe(); loadHistory(); refreshDay(); loadThreads(); syncHead("chat");

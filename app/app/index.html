@@ -5158,9 +5158,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (last) { gButton($("#g-onb")); setTimeout(() => $("#onb-name").focus(), 400); }
     else if (OBA[k]) OBA[k]();
   }
+  // شاشة المصاريف: للمختبرين بس (/app/test و /app/app أو حساب مفتوح له «مصاريفي») إلى أن تنفتح رسائل البنك للكل مع 1.1
+  const obMoney = () => { try { return /\/app\/(test|app)\//.test(location.pathname) || localStorage.getItem("fz-money") === "1"; } catch { return false; } };
   function showOnb() {
     try { localStorage.setItem(INTRO_DONE, "1"); } catch {}      // المستخدم الجديد يشوف الشاشات بدل بطاقة الفيديو
-    OB.list = ["clock", "chat", "docs", "money", "crew"].concat(obCanPush() ? ["push"] : [], ["name"]);
+    OB.list = ["clock", "chat", "docs"].concat(obMoney() ? ["money"] : [], ["crew"]).concat(obCanPush() ? ["push"] : [], ["name"]);
     $("#onb").hidden = false; $("#step1") && ($("#step1").hidden = true); obGo(0);
   }
   async function obPush() {

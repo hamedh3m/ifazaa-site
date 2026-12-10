@@ -852,6 +852,140 @@ html{touch-action:manipulation}
 .onb .logo-big{width:64px;height:64px;border-radius:18px}
 .onb .step2[hidden],.onb .step1[hidden]{display:none}
 
+/* onboarding v2: شاشات تعريف متحركة */
+.onb.ob2{justify-content:flex-start;padding-top:calc(var(--top) + 8px);padding-bottom:calc(var(--bot) + 18px)}
+.onb.ob2::before{opacity:.55}
+.ob-top{display:flex;align-items:center;gap:10px;height:44px;flex:none}
+.ob-back{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none}
+.ob-back svg{width:22px;height:22px}[dir=ltr] .ob-back svg{transform:scaleX(-1)}
+.ob-back.off{visibility:hidden}
+.ob-prog{flex:1;display:flex;gap:6px;justify-content:center}
+.ob-prog i{width:24px;height:4px;border-radius:2px;background:rgba(245,245,242,.14);overflow:hidden;position:relative}
+.ob-prog i.d::after,.ob-prog i.on::after{content:"";position:absolute;inset:0;background:var(--ink);border-radius:2px}
+.ob-prog i.on::after{animation:obFill .5s var(--ease) both;transform-origin:right}
+[dir=ltr] .ob-prog i.on::after{transform-origin:left}
+@keyframes obFill{from{transform:scaleX(0)}}
+.onb.ob2 .lang-t{position:static;flex:none}
+.ob-skip{flex:none;color:var(--muted);font-size:14px;font-weight:700;padding:7px 10px;min-width:64px}
+.ob-s,.onb.ob2 .step2{flex:1;display:none;flex-direction:column;align-items:center;text-align:center;min-height:0}
+.ob-s.on,.onb.ob2 .step2.on{display:flex;animation:obIn .55s var(--ease) both}
+.onb.ob2 .step2{text-align:start;align-items:stretch}
+@keyframes obIn{from{opacity:0;transform:translateX(-26px)}}
+[dir=ltr] .ob-s.on{animation-name:obInL}@keyframes obInL{from{opacity:0;transform:translateX(26px)}}
+.onb.ob2 .ob-s h1{font-size:34px;line-height:1.25;margin-top:18px}
+.onb.ob2 .ob-s p{margin:12px auto 0;max-width:32ch;font-size:16px;line-height:1.7}
+.ob-art{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:14px 0;min-height:0}
+.ob-foot{flex:none;padding-top:10px}
+.ob-later{margin-top:8px;background:transparent;color:var(--ink)}
+.ob-terms{text-align:center}
+@media (max-height:700px){.ob-orb{--d:168px!important;margin-top:4px}.o1 .ob-b{--r:-52px!important}.o2 .ob-b{--r:-78px!important}.ob-b{width:30px!important;height:30px!important;margin:-15px!important}.ob-b i{font-size:13px}.ob-core{width:52px!important;height:52px!important;margin:-26px!important;border-radius:15px}.ob-core svg{border-radius:15px}.ob-chips{height:90px!important}.ob-phone,.ob-lock{height:min(40vh,300px)}}
+@media (max-height:740px){.onb.ob2 .ob-s h1{font-size:28px;margin-top:8px}.onb.ob2 .ob-s p{font-size:15px}.ob-orb{--d:186px!important}.o1 .ob-b{--r:-60px}.o2 .ob-b{--r:-90px}.ob-core{width:64px!important;height:64px!important;margin:-32px!important}.ob-money{gap:8px}.ob-tot b{font-size:28px}.ob-cats{gap:6px}.ob-chips{height:84px}.ob-sms{min-height:50px}.ob-art{gap:14px!important;padding:8px 0!important}}
+/* ١: الساعة */
+.ob-orb{--d:216px;margin-top:14px;position:relative;width:var(--d);height:var(--d);flex:none}
+.ob-rg{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(245,245,242,.07)}
+.ob-rg:nth-child(2){inset:36px;border-style:dashed;border-color:rgba(245,245,242,.1)}.ob-rg:nth-child(3){inset:72px;border-color:rgba(224,33,59,.25)}
+.ob-ring{position:absolute;inset:0;animation:obSpin 30s linear infinite}.ob-ring.o2{animation-duration:44s;animation-direction:reverse}
+.ob-b{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;transform:rotate(var(--a)) translateY(var(--r)) rotate(calc(-1 * var(--a)))}
+.o1 .ob-b{--r:-70px}.o2 .ob-b{--r:-100px}
+.ob-b i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:rgba(32,32,36,.9);box-shadow:0 0 0 1px rgba(245,245,242,.1),0 8px 20px -8px #000;font-style:normal;font-size:16px;animation:obSpin 30s linear infinite reverse;transition:opacity .4s,transform .4s}
+.o2 .ob-b i{animation-duration:44s;animation-direction:normal}
+.ob-b.gone i{opacity:0;transform:scale(.4)}
+.ob-core{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:22px;box-shadow:0 0 0 8px rgba(224,33,59,.12),0 0 60px 6px rgba(224,33,59,.55);animation:obBreath 3s ease-in-out infinite}
+.ob-core svg{width:100%;height:100%;border-radius:22px}
+.ob-core.eat{animation:obEat .5s var(--ease)}
+@keyframes obBreath{50%{box-shadow:0 0 0 14px rgba(224,33,59,.06),0 0 80px 12px rgba(224,33,59,.45)}}
+@keyframes obEat{40%{transform:scale(1.16)}}
+.ob-rip{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:50%;border:2px solid rgba(224,33,59,.7);pointer-events:none;animation:obRip 1s ease-out forwards}
+@keyframes obRip{to{transform:scale(3.2);opacity:0}}
+.ob-fly{position:fixed;z-index:70;display:grid;place-items:center;border-radius:50%;background:#2a2a2f;font-size:18px;pointer-events:none}
+@keyframes obSpin{to{transform:rotate(360deg)}}
+.ob-chips{display:flex;flex-direction:column-reverse;align-items:center;gap:7px;height:136px;justify-content:flex-end;width:100%;overflow:hidden}
+.ob-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;white-space:nowrap;border-radius:999px;background:var(--s1);border:1px solid var(--line);font-size:14px;font-weight:600;animation:obPop .5s var(--ease) both;max-width:100%}
+.ob-chip .ok{color:var(--green);font-weight:800}
+.ob-chip .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(224,33,59,.16);color:#ff6b7a}
+.ob-chip.old{opacity:.55}
+@keyframes obPop{from{opacity:0;transform:translateY(12px) scale(.92)}}
+/* ٢: المحادثة */
+.ob-phone{width:min(100%,330px);height:min(46vh,340px);border-radius:28px;background:linear-gradient(#131315,#0e0e10);border:1px solid var(--line);padding:16px 12px;overflow:hidden;position:relative;box-shadow:0 30px 80px -40px rgba(200,16,46,.6)}
+.ob-phone::after{content:"";position:absolute;inset:0 0 auto;height:40px;background:linear-gradient(#131315,transparent);pointer-events:none}
+.ob-msgs{position:absolute;inset:auto 12px 14px;display:flex;flex-direction:column;gap:8px}
+.ob-m{max-width:86%;padding:10px 13px;border-radius:18px;font-size:14.5px;line-height:1.6;text-align:start;animation:obPop .4s var(--ease) both}
+.ob-m.me{align-self:flex-start;background:var(--red);color:#fff;border-end-start-radius:6px}
+.ob-m.bot{align-self:flex-end;background:var(--s2);border-end-end-radius:6px}
+[dir=ltr] .ob-m.me{align-self:flex-end}[dir=ltr] .ob-m.bot{align-self:flex-start}
+.ob-m.dots{display:flex;gap:4px;padding:13px 14px}.ob-m.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:obDot 1s infinite}
+.ob-m.dots i:nth-child(2){animation-delay:.15s}.ob-m.dots i:nth-child(3){animation-delay:.3s}
+@keyframes obDot{50%{opacity:.3;transform:translateY(-3px)}}
+.ob-m .car{display:inline-block;width:2px;height:1em;background:#fff;vertical-align:-2px;margin-inline-start:1px;animation:obBlink .8s steps(1) infinite}
+@keyframes obBlink{50%{opacity:0}}
+.ob-wave{display:flex;align-items:center;gap:3px;height:22px}.ob-wave i{width:3px;border-radius:2px;background:#fff;animation:obWave 1s ease-in-out infinite}
+@keyframes obWave{50%{transform:scaleY(.35)}}
+.ob-voice{display:flex;align-items:center;gap:10px}.ob-voice small{opacity:.8;font-size:12px}
+.ob-pic{width:150px;padding:6px}.ob-card{border-radius:12px;background:linear-gradient(135deg,#f3efe6,#dcd4c3);color:#3a3326;padding:10px;font-size:11px;font-weight:800;text-align:start;position:relative;overflow:hidden}
+.ob-card span{display:block;height:5px;border-radius:3px;background:rgba(58,51,38,.25);margin-top:6px}.ob-card span:nth-child(3){width:60%}
+.ob-card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(224,33,59,.55) 50%,transparent 60%);animation:obScan 1.4s ease-in-out 2}
+@keyframes obScan{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+/* ٣: المستندات */
+.ob-docs{width:min(100%,340px);display:flex;flex-direction:column;gap:8px}
+.ob-doc .dt b{font-size:14px}
+.ob-doc{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:var(--s1);border:1px solid var(--line);text-align:start;animation:obPop .5s var(--ease) both}
+.ob-doc .di{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--s2);flex:none}
+.ob-doc .dt{flex:1;min-width:0}.ob-doc b{display:block;font-size:15px}
+.ob-doc .obb{display:block;height:5px;border-radius:3px;background:rgba(245,245,242,.08);margin-top:8px;overflow:hidden}
+.ob-doc .obb i{display:block;height:100%;width:0;border-radius:3px;background:var(--green);transition:width 1.2s var(--ease)}
+.ob-doc small{font-size:12px;color:var(--muted);white-space:nowrap}
+.ob-doc.warn{border-color:rgba(224,33,59,.55);box-shadow:0 0 0 0 rgba(224,33,59,.5);animation:obPop .5s var(--ease) both,obPulse 1.8s 1.4s infinite}
+.ob-doc.warn .obb i{background:var(--red2)}.ob-doc.warn small{color:#ff6b7a;font-weight:700}
+@keyframes obPulse{70%{box-shadow:0 0 0 10px rgba(224,33,59,0)}100%{box-shadow:0 0 0 0 rgba(224,33,59,0)}}
+.ob-rem{align-self:center;margin-top:4px;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:rgba(224,33,59,.14);color:#ff8a97;animation:obPop .5s var(--ease) both}
+/* ٤: المصاريف */
+.ob-money{width:min(100%,340px);display:flex;flex-direction:column;gap:12px}
+.ob-sms{min-height:58px}
+.ob-sms .s{padding:10px 13px;border-radius:16px;background:var(--s2);font-size:13px;line-height:1.6;text-align:start;animation:obDrop .5s var(--ease) both;transition:transform .5s var(--ease),opacity .5s}
+.ob-sms .s.go{transform:translateY(30px) scale(.9);opacity:0}
+.ob-sms .s b{display:block;font-size:11px;color:var(--muted)}
+.ob-tot{text-align:center}.ob-tot small{color:var(--muted);font-size:13px}.ob-tot b{display:block;font-size:34px;font-weight:800}
+.ob-cats{display:flex;flex-direction:column;gap:9px}
+.ob-cat{display:flex;align-items:center;gap:10px;font-size:14px;text-align:start}
+.ob-cat .ci{width:30px;text-align:center;font-size:17px}.ob-cat .cn{width:72px;font-weight:700}
+.ob-cat .cb{flex:1;height:8px;border-radius:4px;background:rgba(245,245,242,.07);overflow:hidden}.ob-cat .cb i{display:block;height:100%;width:0;border-radius:4px;transition:width 1s var(--ease)}
+.ob-cat .cv{width:58px;text-align:end;color:var(--muted);font-size:13px;direction:ltr}
+.ob-cat.bump .cv{color:var(--ink);font-weight:800}
+.ob-tier{font-size:11px;font-weight:700;padding:2px 9px;margin-inline-start:6px;vertical-align:1px;border-radius:999px;border:1px solid rgba(201,184,154,.4);color:var(--sand)}
+/* ٥: الطاقم */
+.ob-crew{width:min(100%,340px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-cw{padding:14px 12px;border-radius:20px;background:var(--s1);border:1px solid var(--line);text-align:start;min-height:118px;display:flex;flex-direction:column;gap:6px;animation:obPop .5s var(--ease) both;position:relative;overflow:hidden}
+.ob-cw .e{font-size:24px}.ob-cw b{font-size:14px}
+.ob-cw small{font-size:12px;color:var(--muted);line-height:1.5;display:flex;align-items:center;gap:6px}
+.ob-cw .spin{width:11px;height:11px;border-radius:50%;border:2px solid rgba(245,245,242,.2);border-top-color:var(--ink);animation:obSpin .8s linear infinite;flex:none}
+.ob-cw.found{border-color:rgba(37,211,102,.35)}.ob-cw.found small{color:var(--ink)}
+.ob-cw.scan::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(245,245,242,.06) 50%,transparent 70%);animation:obShine 1.2s linear infinite}
+@keyframes obShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* ٦: التنبيهات */
+.ob-lock{width:min(100%,330px);height:min(46vh,340px);border-radius:30px;padding:22px 12px 12px;background:radial-gradient(120% 80% at 50% 0%,rgba(200,16,46,.35),transparent 60%),linear-gradient(#141416,#0b0b0c);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.ob-time{font-size:54px;font-weight:300;letter-spacing:1px;line-height:1;direction:ltr}.ob-lock small{color:var(--muted);margin-top:6px;font-size:13px}
+.ob-notes{width:100%;margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.ob-note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:18px;background:rgba(40,40,44,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:start;animation:obDrop .55s var(--ease) both}
+.ob-note svg{width:30px;height:30px;border-radius:8px;flex:none}
+.ob-note div{flex:1;min-width:0;font-size:13px;line-height:1.5}.ob-note b{font-size:13px}.ob-note em{font-style:normal;color:var(--muted);font-size:11px;float:inline-end}
+.ob-note.old{opacity:.6;transform:scale(.97)}
+@keyframes obDrop{from{opacity:0;transform:translateY(-24px) scale(.96)}}
+/* النهاية */
+.ob-done{position:fixed;inset:0;z-index:95;background:var(--bg);display:grid;place-items:center;transition:opacity .45s}
+.ob-done.out{opacity:0}
+.ob-burst{position:relative;width:96px;height:96px}
+.ob-logo,.ob-tick{position:absolute;inset:0;width:96px;height:96px}
+.ob-logo{animation:obGrow .7s var(--ease) both}
+.ob-tick{inset:22px;width:52px;height:52px;background:var(--red2);border-radius:50%;padding:10px;opacity:0;animation:obTick .5s .75s var(--ease) both}
+.ob-tick path{stroke-dasharray:30;stroke-dashoffset:30;animation:obDraw .4s 1s ease-out forwards}
+@keyframes obGrow{from{transform:scale(.1);opacity:0;border-radius:50%}}
+@keyframes obTick{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1.9)}}
+@keyframes obDraw{to{stroke-dashoffset:0}}
+.ob-burst i{position:absolute;left:50%;top:50%;width:4px;height:14px;margin:-7px -2px;border-radius:2px;background:var(--ink);opacity:0;transform:rotate(calc(var(--k) * 36deg)) translateY(-78px);animation:obRay .6s 1.05s var(--ease) both}
+.ob-burst i:nth-of-type(1){--k:0}.ob-burst i:nth-of-type(2){--k:1}.ob-burst i:nth-of-type(3){--k:2}.ob-burst i:nth-of-type(4){--k:3}.ob-burst i:nth-of-type(5){--k:4}.ob-burst i:nth-of-type(6){--k:5}.ob-burst i:nth-of-type(7){--k:6}.ob-burst i:nth-of-type(8){--k:7}.ob-burst i:nth-of-type(9){--k:8}.ob-burst i:nth-of-type(10){--k:9}
+@keyframes obRay{0%{opacity:0;transform:rotate(calc(var(--k) * 36deg)) translateY(-50px) scaleY(.3)}50%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--k) * 36deg)) translateY(-92px) scaleY(1)}}
+.hi-sub .car,.hi .car{display:inline-block;width:2px;height:1em;background:currentColor;vertical-align:-2px;margin-inline-start:2px;animation:obBlink .8s steps(1) infinite}
+
 /* toast & confirm */
 .toast{position:fixed;left:50%;bottom:calc(var(--bot) + 88px);transform:translate(-50%,20px);opacity:0;z-index:80;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--on);font-weight:700;font-size:14px;transition:opacity .25s,transform .25s var(--ease);pointer-events:none;white-space:normal;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -1779,12 +1913,48 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button class="ract" type="button" id="r-act"></button>
   </div>
 </section>
-<section class="onb" id="onb" hidden>
-  <button class="lang-t" type="button" id="onb-lang" lang="en">English</button>
-  <div class="step1" id="step1">
-    <svg class="logo-big"><use href="#logo"/></svg>
-    <h1>كل شيء يعتمد عليك؟ دعه لفزعة</h1>
-    <p>يذكّرك بمواعيدك ومستنداتك ومناسباتك، ويكتب ويدوّر ويرتب عنك. بكلامك العادي.</p>
+<section class="onb ob2" id="onb" hidden>
+  <div class="ob-top">
+    <button type="button" class="ob-back" id="ob-back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="ob-prog" id="ob-prog" aria-hidden="true"></div>
+    <button class="lang-t" type="button" id="onb-lang" lang="en">English</button>
+    <button type="button" class="ob-skip" id="ob-skip" data-en="Skip">تخطَّ</button>
+  </div>
+  <div class="ob-s" data-k="clock">
+    <h1 data-en="Leave the details<br>to Fazaa">اترك التفاصيل<br>على فزعة</h1>
+    <p data-en="Appointments, documents, occasions and messages: Fazaa keeps track of them and nudges you at the right time.">مواعيدك وأوراقك ومناسباتك ورسائلك، يتابعها فزعة عنك وينبّهك في وقتها.</p>
+    <div class="ob-art"><div class="ob-orb" id="ob-orb">
+      <i class="ob-rg"></i><i class="ob-rg"></i><i class="ob-rg"></i>
+      <div class="ob-ring o1"><span class="ob-b" style="--a:20deg" data-n="0"><i>⏰</i></span><span class="ob-b" style="--a:140deg" data-n="2"><i>🎂</i></span><span class="ob-b" style="--a:260deg" data-n="4"><i>✍️</i></span></div>
+      <div class="ob-ring o2"><span class="ob-b" style="--a:60deg" data-n="1"><i>📄</i></span><span class="ob-b" style="--a:130deg"><i>🛒</i></span><span class="ob-b" style="--a:200deg" data-n="3"><i>✈️</i></span><span class="ob-b" style="--a:270deg"><i>📅</i></span><span class="ob-b" style="--a:335deg"><i>💊</i></span></div>
+      <div class="ob-core" id="ob-core"><svg><use href="#logo"/></svg></div>
+    </div>
+    <div class="ob-chips" id="ob-chips"></div></div>
+  </div>
+  <div class="ob-s" data-k="chat">
+    <h1 data-en="Just say it">قلها بكلامك</h1>
+    <p data-en="Type, or send a voice note or a photo, the way you'd talk to a friend.">اكتب، أو أرسل رسالة صوتية أو صورة، كما تكلّم صديقك.</p>
+    <div class="ob-art"><div class="ob-phone"><div class="ob-msgs" id="ob-msgs"></div></div></div>
+  </div>
+  <div class="ob-s" data-k="docs">
+    <h1 data-en="All your documents<br>in one place">أوراقك كلها<br>في مكان واحد</h1>
+    <p data-en="Snap your ID, car registration or passport, and Fazaa tracks their expiry for you.">صوّر الهوية أو الاستمارة أو الجواز، ويتابع فزعة تواريخ انتهائها عنك.</p>
+    <div class="ob-art"><div class="ob-docs" id="ob-docs"></div></div>
+  </div>
+  <div class="ob-s" data-k="money">
+    <h1 data-en="Know where<br>your money goes">اعرف وين<br>يروح راتبك</h1>
+    <p data-en="From your bank texts, Fazaa sorts your spending by category and tells you how your month is going.">من رسائل البنك يرتّب فزعة مصاريفك حسب نوعها، ويخبرك كيف يسير شهرك.</p>
+    <div class="ob-art"><div class="ob-money"><div class="ob-sms" id="ob-sms"></div><div class="ob-tot"><small data-en="Spent this month">مصاريف هذا الشهر</small> <span class="ob-tier" data-en="With Prime">مع برايم</span><b id="ob-tot">0</b></div><div class="ob-cats" id="ob-cats"></div></div></div>
+  </div>
+  <div class="ob-s" data-k="crew">
+    <h1 data-en="A crew that<br>works for you">طاقم عمل<br>يشتغل لك</h1>
+    <p data-en="Add a crew member to follow prices, flights, your team or the news, and it reports back when there's something new.">أضف موظفاً يتابع لك الأسعار أو الطيران أو فريقك أو الأخبار، ويخبرك إذا جدّ شيء.</p>
+    <div class="ob-art"><div class="ob-crew" id="ob-crew"></div></div>
+  </div>
+  <div class="ob-s" data-k="push">
+    <h1 data-en="Never miss a thing">لا يفوتك شيء</h1>
+    <p data-en="Turn on notifications so Fazaa's reminders reach you on time, even when your phone is locked.">فعّل التنبيهات ليصلك تذكير فزعة في وقته، حتى والجوال مقفل.</p>
+    <div class="ob-art"><div class="ob-lock"><b class="ob-time" id="ob-time"></b><small id="ob-date"></small><div class="ob-notes" id="ob-notes"></div></div></div>
   </div>
   <div class="step2" id="step2" hidden>
     <svg class="logo-big"><use href="#logo"/></svg>
@@ -1795,11 +1965,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button class="a-btn" type="button" data-apple hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM13.9 4.9c.7-.9 1.2-2 1-3.2-1 .1-2.2.7-3 1.6-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.5Z"/></svg>المتابعة باستخدام Apple</button><button class="a-btn" type="button" data-gnative hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>المتابعة باستخدام Google</button>
     <p class="note" style="text-align:center;font-size:14px;color:var(--muted);max-width:none;margin-top:12px">بحساب قوقل تُحفظ بياناتك وتفتحها من أي جهاز</p>
   </div>
-  <div>
-    <button class="btn btn-primary" id="onb-go">ابدأ</button>
-    <p class="note" style="text-align:center" data-en='By continuing you agree to the <a href="/en/terms.html" style="text-decoration:underline">Terms</a> and <a href="/en/privacy.html" style="text-decoration:underline">Privacy policy</a>'>بالمتابعة توافق على <a href="/terms" style="text-decoration:underline">الشروط</a> و<a href="/privacy" style="text-decoration:underline">الخصوصية</a></p>
+  <div class="ob-foot">
+    <button class="btn btn-primary" id="onb-go">التالي</button>
+    <button class="btn ob-later" type="button" id="ob-later" hidden data-en="Not now">ليس الآن</button>
+    <p class="note ob-terms" id="ob-terms" style="text-align:center" data-en='By continuing you agree to the <a href="/en/terms.html" style="text-decoration:underline">Terms</a> and <a href="/en/privacy.html" style="text-decoration:underline">Privacy policy</a>'>بالمتابعة توافق على <a href="/terms" style="text-decoration:underline">الشروط</a> و<a href="/privacy" style="text-decoration:underline">الخصوصية</a></p>
   </div>
 </section>
+<div class="ob-done" id="ob-done" hidden aria-hidden="true"><div class="ob-burst"><svg class="ob-logo"><use href="#logo"/></svg><svg class="ob-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 
 <div class="confirm" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="cf-t">
   <div class="box"><h3 id="cf-t"></h3><p id="cf-p"></p><button class="btn btn-red" id="cf-yes"></button><button class="btn btn-ghost" id="cf-no">إلغاء</button></div>
@@ -6005,11 +6177,164 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
 
   // ---------- onboarding ----------
   const updateHello = () => { $("#hello").textContent = greeting(); $("#hello-sub").textContent = L("اطلب أي شيء، وفزعة ينجزه. اكتب أو أرسل رسالة صوتية أو صورة.", "Ask for anything, Fazaa gets it done. Type, or send a voice note or photo."); };
-  function showOnb() { $("#onb").hidden = false; $("#step1").hidden = false; $("#step2").hidden = true; $("#onb-go").textContent = L("ابدأ", "Get started"); }
-  $("#onb-go").onclick = () => {
-    if (!$("#step1").hidden) { $("#step1").hidden = true; $("#step2").hidden = false; $("#onb-go").textContent = L("يلا", "Let's go"); gButton($("#g-onb")); setTimeout(() => $("#onb-name").focus(), 50); return; }
-    S.name = $("#onb-name").value.trim(); S.onb = true; save(); $("#onb").hidden = true; updateHello(); renderMe(); syncPushUI(); joinFamily(); introMaybe(); setTimeout(askPushOnce, 800);
+  // شاشات التعريف (أول فتح): ساعة، محادثة، أوراق، تنبيهات، ثم الاسم والدخول. الفيديو يبقى في «حسابي» بس
+  const OB = { i: 0, list: [], t: [], run: 0 };
+  const obT = (f, ms) => { const r = OB.run; OB.t.push(setTimeout(() => { if (r === OB.run) f(); }, ms)); };
+  const obStop = () => { OB.run++; OB.t.forEach(clearTimeout); OB.t = []; };
+  const obCanPush = () => { try { return NATIVE ? !(S.pushOn || S.pushDenied || S.pushAsked) : (pushOK && Notification.permission === "default" && (!ios || standalone)); } catch { return false; } };
+  const obLogo = '<svg><use href="#logo"/></svg>';
+  const OBA = {
+    clock() {
+      const C = [[L("ذكّرتك بموعد الطبيب", "Reminded you of the doctor visit"), "⏰"], [L("نبّهتك قبل انتهاء الاستمارة", "Flagged your car registration before it expired"), "📄"], [L("ذكّرتك بعيد ميلاد أمك", "Reminded you of Mom's birthday"), "🎂"], [L("لقيت لك رحلة أرخص بـ 18%", "Found you a flight 18% cheaper"), "✈️"], [L("جهّزت تهنئة لخالد", "Drafted a congrats note for Khalid"), "✍️", L("راجعها", "Review it")]];
+      const box = $("#ob-chips"), orb = $("#ob-orb"), core = $("#ob-core"); box.innerHTML = ""; $$("#ob-orb .ob-b").forEach(e => e.classList.remove("gone"));
+      const chip = n => { const [t, ic, tag] = C[n]; box.querySelectorAll(".ob-chip").forEach(c => c.classList.add("old"));
+        const c = document.createElement("div"); c.className = "ob-chip";
+        c.innerHTML = `<span>${ic}</span><span>${esc(t)}</span>` + (tag ? `<span class="tag">${esc(tag)}</span>` : `<span class="ok">✓</span>`);
+        box.appendChild(c); while (box.children.length > 3) box.firstChild.remove(); };
+      const step = n => {
+        if (n >= C.length) { obT(() => { box.innerHTML = ""; step(0); }, 2400); return; }
+        const b = $(`#ob-orb .ob-b[data-n="${n}"]`), bi = b && b.querySelector("i"), r0 = OB.run;
+        const eat = () => { core.classList.remove("eat"); void core.offsetWidth; core.classList.add("eat"); const r = document.createElement("i"); r.className = "ob-rip"; orb.appendChild(r); setTimeout(() => r.remove(), 1000); chip(n); obT(() => b && b.classList.remove("gone"), 2600); };
+        if (bi && bi.animate) {
+          const r1 = bi.getBoundingClientRect(), r2 = core.getBoundingClientRect();
+          const f = document.createElement("div"); f.className = "ob-fly"; f.textContent = bi.textContent;
+          Object.assign(f.style, { left: r1.left + "px", top: r1.top + "px", width: r1.width + "px", height: r1.height + "px" });
+          document.body.appendChild(f); b.classList.add("gone");
+          const dx = r2.left + r2.width / 2 - (r1.left + r1.width / 2), dy = r2.top + r2.height / 2 - (r1.top + r1.height / 2);
+          f.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx * .55}px,${dy * .55 - 16}px) scale(1.1)`, opacity: 1, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(.2)`, opacity: 0 }], { duration: 650, easing: "cubic-bezier(.5,0,.75,0)" }).onfinish = () => { f.remove(); if (r0 === OB.run) eat(); else if (b) b.classList.remove("gone"); };
+        } else eat();
+        obT(() => step(n + 1), 1700);
+      };
+      obT(() => step(0), 800);
+    },
+    chat() {
+      const box = $("#ob-msgs"); box.innerHTML = "";
+      const add = (cls, html) => { const m = document.createElement("div"); m.className = "ob-m " + cls; m.innerHTML = html; box.appendChild(m); while (box.children.length > 6) box.firstChild.remove(); return m; };
+      const typeIn = (txt, then) => { const m = add("me", '<span></span><i class="car"></i>'); const sp = m.firstChild; let k = 0; const tick = () => { sp.textContent = txt.slice(0, ++k); if (k < txt.length) obT(tick, 42); else { m.querySelector(".car").remove(); obT(then, 350); } }; obT(tick, 200); };
+      const reply = (txt, then) => { const d = add("bot dots", "<i></i><i></i><i></i>"); obT(() => { d.remove(); add("bot", esc(txt)); obT(then, 1300); }, 1000); };
+      const seq = () => {
+        box.innerHTML = "";
+        typeIn(L("ذكرني أتصل على أبوي بكرة العصر", "Remind me to call Dad tomorrow afternoon"), () =>
+          reply(L("أبشر ✅ بكرة الساعة 4:00 العصر أذكّرك تتصل على أبوك", "Sure ✅ I'll remind you tomorrow at 4:00 PM to call Dad"), () => {
+            add("me ob-voice", `<span class="ob-wave">${[8, 14, 20, 12, 18, 9, 16, 22, 11, 15, 7, 13].map((h, k) => `<i style="height:${h}px;animation-delay:${k * 70}ms"></i>`).join("")}</span><small>0:04</small>`);
+            obT(() => reply(L("كتبت لك التهنئة 🎉 هذي هي، انسخها وأرسلها لخالد", "Here's your congrats note for Khalid 🎉 copy and send it"), () => {
+              add("me ob-pic", `<div class="ob-card">${L("استمارة مركبة", "Vehicle registration")}<span></span><span></span></div>`);
+              obT(() => reply(L("حفظتها 📄 تنتهي 10 يناير، وأذكّرك قبلها بأسبوع", "Saved 📄 It expires January 10, I'll remind you a week before"), () => obT(seq, 2200)), 1600);
+            }), 1200);
+          }));
+      };
+      seq();
+    },
+    docs() {
+      const box = $("#ob-docs"); box.innerHTML = "";
+      const D = [["🪪", L("الهوية الوطنية", "National ID"), 412, 86], ["🚗", L("رخصة القيادة", "Driving licence"), 96, 46], ["📄", L("استمارة المركبة", "Car registration"), 12, 7, 1], ["🛂", L("جواز السفر", "Passport"), 640, 92]];
+      D.forEach(([ic, t, d, w, warn], n) => obT(() => {
+        const el = document.createElement("div"); el.className = "ob-doc" + (warn ? " warn" : "");
+        el.innerHTML = `<span class="di">${ic}</span><span class="dt"><b>${esc(t)}</b><span class="obb"><i></i></span></span><small>${L("باقي", "")} <span class="n">0</span> ${L("يوماً", "days left")}</small>`;
+        box.appendChild(el);
+        obT(() => { el.querySelector(".obb i").style.width = w + "%"; const nn = el.querySelector(".n"); const t0 = performance.now(); const f = () => { const p = Math.min(1, (performance.now() - t0) / 1100); nn.textContent = Math.round(d * (1 - Math.pow(1 - p, 3))); if (p < 1 && el.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f); }, 120);
+      }, 250 + n * 380));
+      obT(() => { const r = document.createElement("div"); r.className = "ob-rem"; r.textContent = L("⏰ سأذكّرك بتجديد الاستمارة قبل انتهائها", "⏰ I'll remind you to renew it before it expires"); box.appendChild(r); }, 2300);
+    },
+    money() {
+      const sms = $("#ob-sms"), cats = $("#ob-cats"), tot = $("#ob-tot"); sms.innerHTML = ""; cats.innerHTML = "";
+      const CUR = L("ريال", "SAR");
+      const K = [["🍔", L("مطاعم", "Dining"), 1120, "#e0213b"], ["🛒", L("بقالة", "Groceries"), 1460, "#25d366"], ["⛽", L("بنزين", "Fuel"), 540, "#c9b89a"], ["🛍️", L("تسوّق", "Shopping"), 980, "#5b8cff"]];
+      const max = 1800; let total = K.reduce((a, k) => a + k[2], 0);
+      const setTot = v => { tot.textContent = `${Math.round(v).toLocaleString("en")} ${CUR}`; };
+      const count = (el, from, to, fmt) => { const t0 = performance.now(); const f = () => { const p = Math.min(1, (performance.now() - t0) / 900); fmt(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1 && el.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+      cats.innerHTML = K.map(([ic, n, v, c], i) => `<div class="ob-cat" data-i="${i}"><span class="ci">${ic}</span><span class="cn">${esc(n)}</span><span class="cb"><i style="background:${c}"></i></span><span class="cv">${v.toLocaleString("en")}</span></div>`).join("");
+      setTot(0);
+      obT(() => { count(tot, 0, total, setTot); cats.querySelectorAll(".cb i").forEach((b, i) => b.style.width = (K[i][2] / max * 100) + "%"); }, 300);
+      const IN = [[L("شراء عبر Apple Pay", "Apple Pay purchase"), L("مبلغ: 86.50 ريال\nلدى: مطعم البيك", "Amount: SAR 86.50\nAt: Albaik"), 0, 86.5], [L("شراء", "Purchase"), L("مبلغ: 120 ريال\nلدى: محطة بنزين", "Amount: SAR 120\nAt: Petrol station"), 2, 120], [L("شراء عبر مدى", "mada purchase"), L("مبلغ: 342 ريال\nلدى: بنده", "Amount: SAR 342\nAt: Panda"), 1, 342]];
+      const step = n => {
+        if (n >= IN.length) return;
+        const [h, b, ci, amt] = IN[n]; sms.innerHTML = `<div class="s"><b>${L("رسالة البنك", "Bank text")} · ${esc(h)}</b>${esc(b).replace(/\n/g, "<br>")}</div>`;
+        obT(() => {
+          const s1 = sms.firstChild; if (s1) s1.classList.add("go");
+          const row = cats.querySelector(`[data-i="${ci}"]`); K[ci][2] += amt; const old = total; total += amt;
+          row.classList.add("bump"); row.querySelector(".cb i").style.width = Math.min(100, K[ci][2] / max * 100) + "%";
+          row.querySelector(".cv").textContent = Math.round(K[ci][2]).toLocaleString("en"); count(tot, old, total, setTot);
+          obT(() => row.classList.remove("bump"), 900); obT(() => step(n + 1), 1100);
+        }, 1500);
+      };
+      obT(() => step(0), 1300);
+    },
+    crew() {
+      const box = $("#ob-crew");
+      const W = [["☀️", L("موجز الصباح", "Morning brief"), L("مواعيدك والطقس جاهزة", "Your day and weather are ready")], ["🏷️", L("متابعة سعر", "Price watch"), L("نزل السعر 300 ريال", "Price dropped by SAR 300")], ["✈️", L("أسعار الطيران", "Flight prices"), L("رحلتك أرخص بـ 18%", "Your flight is 18% cheaper")], ["⚽", L("فريقك المفضل", "Your team"), L("فاز 2-1 الليلة", "Won 2-1 tonight")]];
+      box.innerHTML = W.map(([e, t], i) => `<div class="ob-cw scan" style="animation-delay:${i * 120}ms"><span class="e">${e}</span><b>${esc(t)}</b><small><i class="spin"></i>${L("يدوّر…", "Searching…")}</small></div>`).join("");
+      W.forEach(([, , r], i) => obT(() => { const c = box.children[i]; if (!c) return; c.classList.remove("scan"); c.classList.add("found"); c.querySelector("small").innerHTML = `<span style="color:var(--green);font-weight:800">✓</span>${esc(r)}`; }, 1200 + i * 900));
+    },
+    push() {
+      const now = new Date(); $("#ob-time").textContent = `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, "0")}`;
+      try { $("#ob-date").textContent = now.toLocaleDateString(EN ? "en-US" : "ar-SA-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long" }); } catch {}
+      const N = [L("صباح الخير ☀️ عندك اليوم موعدان ومهمة واحدة", "Good morning ☀️ You have 2 appointments and 1 task today"), L("موعدك مع طبيب الأسنان بعد ساعة 🦷", "Your dentist appointment is in an hour 🦷"), L("هويتك تنتهي بعد 30 يوماً، لا تنسَ تجديدها", "Your ID expires in 30 days, don't forget to renew it"), L("لا تنسَ تهنئة خالد بالمولود 🎉", "Don't forget to congratulate Khalid on the baby 🎉")];
+      const box = $("#ob-notes"); box.innerHTML = "";
+      const step = n => {
+        box.querySelectorAll(".ob-note").forEach(c => c.classList.add("old"));
+        const c = document.createElement("div"); c.className = "ob-note";
+        c.innerHTML = `${obLogo}<div><b>${L("فزعة", "Fazaa")}</b><em>${L("الآن", "now")}</em><br>${esc(N[n % N.length])}</div>`;
+        box.prepend(c); while (box.children.length > 3) box.lastChild.remove();
+        obT(() => step(n + 1), 1900);
+      };
+      obT(() => step(0), 500);
+    }
   };
+  function obGo(i) {
+    obStop(); OB.i = Math.max(0, Math.min(i, OB.list.length - 1));
+    const k = OB.list[OB.i], last = k === "name";
+    $$("#onb .ob-s").forEach(e => e.classList.toggle("on", e.dataset.k === k));
+    $("#step2").hidden = !last; $("#step2").classList.toggle("on", last);
+    $("#ob-prog").innerHTML = OB.list.map((_, n) => `<i class="${n < OB.i ? "d" : n === OB.i ? "on" : ""}"></i>`).join("");
+    $("#ob-back").classList.toggle("off", OB.i === 0);
+    $("#onb-lang").hidden = OB.i !== 0; $("#ob-skip").hidden = OB.i === 0 || last;
+    $("#ob-later").hidden = k !== "push"; $("#ob-terms").hidden = !last;
+    $("#onb-go").textContent = k === "push" ? L("فعّل التنبيهات", "Turn on notifications") : last ? L("يلا", "Let's go") : L("التالي", "Next");
+    if (last) { gButton($("#g-onb")); setTimeout(() => $("#onb-name").focus(), 400); }
+    else if (OBA[k]) OBA[k]();
+  }
+  function showOnb() {
+    try { localStorage.setItem(INTRO_DONE, "1"); } catch {}      // المستخدم الجديد يشوف الشاشات بدل بطاقة الفيديو
+    OB.list = ["clock", "chat", "docs", "money", "crew"].concat(obCanPush() ? ["push"] : [], ["name"]);
+    $("#onb").hidden = false; $("#step1") && ($("#step1").hidden = true); obGo(0);
+  }
+  async function obPush() {
+    S.pushAsked = true; save();
+    try {
+      if (NATIVE) await nativePush(false);
+      else if ((await Notification.requestPermission()) === "granted") await subscribePush(false);
+    } catch {}
+    syncPushUI();
+  }
+  function obFinish() {
+    obStop(); S.name = $("#onb-name").value.trim(); S.onb = true; save();
+    const d = $("#ob-done"); d.hidden = false; d.classList.remove("out");
+    setTimeout(() => { $("#onb").hidden = true; updateHello(); obHello(); renderMe(); syncPushUI(); joinFamily(); setTimeout(askPushOnce, 800); }, 900);
+    setTimeout(() => { d.classList.add("out"); setTimeout(() => { d.hidden = true; }, 460); }, 1900);
+  }
+  // أول ترحيب: فزعة يكتب التحية باسمه حرف حرف
+  function obHello() {
+    const h = $("#hello"), sb = $("#hello-sub"); if (!h || !sb) return;
+    const nm = (S.name || "").split(/\s+/)[0];
+    const t1 = nm ? L(`أهلاً ${nm} 👋`, `Hi ${nm} 👋`) : L("أهلاً بك 👋", "Welcome 👋");
+    const t2 = L("اليوم أول يوم نعمل فيه معاً. اطلب ما تريد بكلامك: تذكير، رسالة، صورة، أو اسألني «وش عندي اليوم؟»", "Today is our first day working together. Ask for anything in your own words: a reminder, a message, an image, or ask me “What do I have today?”");
+    const type = (el, txt, then) => { let k = 0; el.innerHTML = '<span></span><i class="car"></i>'; const sp = el.firstChild; const chars = Array.from(txt); const f = () => { sp.textContent = chars.slice(0, ++k).join(""); if (k < chars.length) setTimeout(f, 28); else { const c = el.querySelector(".car"); if (c) c.remove(); then && then(); } }; setTimeout(f, 60); };
+    setTimeout(() => type(h, t1, () => type(sb, t2)), 1500);
+  }
+  $("#ob-back").onclick = () => obGo(OB.i - 1);
+  $("#ob-skip").onclick = () => obGo(OB.list.length - 1);
+  $("#ob-later").onclick = () => { S.pushAsked = true; save(); obGo(OB.i + 1); };
+  $("#onb-go").onclick = () => {
+    const k = OB.list[OB.i];
+    if (k === "push") { obPush(); obGo(OB.i + 1); return; }
+    if (k !== "name") { obGo(OB.i + 1); return; }
+    obFinish();
+  };
+  (() => { let x0 = 0, y0 = 0; const o = $("#onb");
+    o.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    o.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) || OB.list[OB.i] === "name") return; const fwd = EN ? dx < 0 : dx > 0; if (fwd && OB.list[OB.i] !== "push") obGo(OB.i + 1); else if (!fwd) obGo(OB.i - 1); }, { passive: true });
+  })();
   $("#onb-name").addEventListener("keydown", e => { if (e.key === "Enter") $("#onb-go").click(); });
 
   // ---------- اللغة ----------
@@ -6121,7 +6446,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function afterSignin(r) {
     S.email = r.email || ""; if (r.name && (r.returning || !S.name)) S.name = r.name;
     else if (!r.returning && S.name && S.name !== r.name) api("/profile", { method: "POST", body: JSON.stringify({ name: S.name }) }).catch(() => {});   // حساب جديد: الاسم اللي كتبه يصير اسم الحساب
-    if (!$("#onb").hidden) { if (!S.name) S.name = $("#onb-name").value.trim(); S.onb = true; $("#onb").hidden = true; joinFamily(); introMaybe(); }
+    if (!$("#onb").hidden) { if (!S.name) S.name = $("#onb-name").value.trim(); obFinish(); }
     save(); lastId = 0; updateHello(); renderMe(); syncPushUI();
     await loadHistory();
     toast(r.returning ? L("هلا فيك من جديد 👋 رجعت لك بياناتك", "Welcome back 👋 your data is restored") : L("تم ✅ حسابك محفوظ", "Done ✅ your account is saved"));

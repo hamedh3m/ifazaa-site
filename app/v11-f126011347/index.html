@@ -4980,7 +4980,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   // ---------- رسائل الجوال (SMS) ----------
   let smsUrl = "";
-  const SMS_APP = "https://github.com/bogkonstantin/android_income_sms_gateway_webhook/releases";
   const shot = (o) => `<div class="shot${o.dark ? " dark" : ""}"><div class="tb"><span>9:41</span><span>${o.app || ""}</span></div>${o.title ? `<div class="ttl">${o.title}</div>` : ""}` +
     o.rows.map((x, i) => `<div class="row${i === o.hi ? " hi" : ""}"><span>${x[0]}</span>${x[1] ? `<small>${x[1]}</small>` : ""}</div>`).join("") +
     (o.tabs ? `<div class="tabs2">${o.tabs.map(t => t.startsWith("*") ? `<b>${t.slice(1)}</b>` : `<span>${t}</span>`).join("")}</div>` : "") +
@@ -5032,11 +5031,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           L("اضغط الزر تحت، وبعدها <b>سماح</b>.<br><br>خلاص ✅ الحين انتظر أي رسالة من البنك، وبتنسجل في «مصاريفي» لحالها.<br><br>🔒 فزعة يقرا رسائل البنك والفواتير بس، وفي جوالك نفسه. أكواد التحقق والرسائل الشخصية ما تطلع من جوالك أبداً.",
             "Tap the button below, then <b>Allow</b>.<br><br>Done ✅ Now just wait for any bank text, and it lands in “My spending” on its own.<br><br>🔒 Fazaa only reads bank and bill texts, on your phone itself. Verification codes and personal texts never leave your phone. Turn it off any time."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل البنك", "Bank texts"), rows: [[L("اسمح بالرسائل", "Allow texts"), ""]], hi: 0, dark: true }),
-           shot({ app: "Android", rows: [[L("السماح لفزعة بإرسال الرسائل وعرضها؟", "Allow Fazaa to send and view SMS?"), ""], [L("سماح", "Allow"), ""]], hi: 1, dark: true })], "native"]] : [
-        [L("ثبّت تطبيق تحويل الرسائل", "Install the SMS forwarder app"), L(`ثبّت تطبيق <a href="${SMS_APP}" target="_blank" rel="noopener" style="text-decoration:underline">SMS to URL Forwarder</a>، واسمح له بالوصول إلى الرسائل.`, `Download <a href="${SMS_APP}" target="_blank" rel="noopener" style="text-decoration:underline">SMS to URL Forwarder</a> and allow SMS access.`),
-          [sc({ title: "SMS to URL Forwarder", rows: [[L("تثبيت", "Install"), ""]], hi: 0 }), sc({ rows: [[L("السماح بالرسائل؟", "Allow SMS access?"), ""], [L("سماح", "Allow"), ""]], hi: 1 })]],
-        [L("الصق رابطك واحفظ", "Paste your link and save"), L("اضغط <b>نسخ الرابط</b> أدناه. في التطبيق اضغط <b>+</b>، واكتب <b>*</b> في حقل <b>Sender</b>، والصق رابطك في حقل <b>URL</b>، ثم احفظ.", "Tap <b>Copy my link</b> below. In the app tap <b>+</b>, type <b>*</b> in <b>Sender</b>, paste your link in <b>URL</b>, and save."),
-          [sc({ title: L("قاعدة جديدة", "New rule"), rows: [["Sender", "*"], ["URL", L("الصق", "Paste")]], hi: 1 }), sc({ title: L("قاعدة جديدة", "New rule"), rows: [["Save", ""]], hi: 0 })], "copy"]],
+           shot({ app: "Android", rows: [[L("السماح لفزعة بإرسال الرسائل وعرضها؟", "Allow Fazaa to send and view SMS?"), ""], [L("سماح", "Allow"), ""]], hi: 1, dark: true })], "native"]] : [],
     };
     return S[p];
   }
@@ -5044,6 +5039,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     smsPlat = p || smsPlat; const steps = smsGuide(smsPlat), box = $("#sms-steps");
     $$("[data-smsplat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.smsplat === smsPlat));
     clearInterval(smsSteps.t); clearInterval(smsPoll);
+    if (!steps.length) {   // أندرويد ونسخة فزعة ما فيها قراءة الرسائل: ما نطلب منه تطبيق ثاني (قرار حامد)، يجيه مع التحديث
+      box.innerHTML = `<div class="stp sw" style="text-align:center"><div class="sw-pulse">📩</div><p class="sw-h" style="justify-content:center">${L("ربط رسائل البنك يجيك مع تحديث فزعة الجاي", "Bank texts arrive with the next Fazaa update")}</p>
+        <p class="sw-t">${L(NATIVE ? "فزعة بيقرا رسائل البنك بنفسه، بدون أي تطبيق ثاني. أول ما ينزل التحديث في Google Play حدّث فزعة وارجع هنا." : "في الأندرويد فزعة يقرا رسائل البنك بنفسه من تطبيق فزعة، بدون أي تطبيق ثاني. يجيك مع تحديث التطبيق في Google Play.",
+          NATIVE ? "Fazaa reads bank texts itself, with no other app. As soon as the update is on Google Play, update Fazaa and come back here." : "On Android, the Fazaa app reads bank texts itself, with no other app. It comes with the app update on Google Play.")}</p>
+        <p class="note" style="max-width:none;font-size:13px">${L("تقدر الحين تضيف مصاريفك بنفسك من «مصاريفي».", "Meanwhile you can add your spending yourself in “My spending”.")}</p></div>`;
+      return;
+    }
     if (smsI >= steps.length) return smsWait();
     const [t, txt, frames, act] = steps[smsI], vid = SMS_VID[`${smsPlat}-${smsI + 1}`];
     const btn = act === "open" ? `<button class="btn btn-red" type="button" data-sms-sc style="width:100%;margin-top:12px">${L("إضافة الاختصار ونسخ الرابط", "Add the shortcut and copy the link")}</button>`
@@ -6905,7 +6907,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v126".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v127".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

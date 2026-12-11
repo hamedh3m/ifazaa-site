@@ -4922,12 +4922,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
        sc({ title: L("الصق رابطك من تطبيق فزعة", "Paste your link from the Fazaa app"), rows: [[L("لصق", "Paste"), ""], [L("إضافة", "Add"), ""]], hi: 1 })], "open"];
     const S = {
       ios27: [
-        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر تحت: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، وبعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>."),
+        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر تحت: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، وبعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.<br><br>خلاص ✅ الحين انتظر أي رسالة من البنك، وبتنسجل في «مصاريفي» لحالها.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>.<br><br>Done ✅ Now just wait for any bank text, and it lands in “My spending” on its own."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
            sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إعداد الاختصار", "Set Up Shortcut"), ""]], hi: 0 }),
-           sc({ title: L("تكوين هذا الاختصار", "Set up this shortcut"), rows: [[L("رابط", "Link"), L("لصق", "Paste")], [L("إضافة اختصار", "Add Shortcut"), ""]], hi: 1 })], "open"],
-        [L("شغّل التحكم التلقائي", "Turn on the automation"), L("في تطبيق الاختصارات: <b>المكتبة</b> (فوق) ← <b>التحكم التلقائي</b> ← شغّل الزرين اللي جنب «عند تلقي رسالة». خلاص.", "In Shortcuts: <b>Library</b> (top) → <b>Automation</b> → turn on both switches next to “When I get a message”. That's it."),
-          [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("عند تلقي رسالة تحتوي على «ا»", "When I get a message containing “ا”"), "●"], [L("عند تلقي رسالة تحتوي على «a»", "When I get a message containing “a”"), "●"]], hi: 0 })], "shortcuts"]],
+           sc({ title: L("تكوين هذا الاختصار", "Set up this shortcut"), rows: [[L("رابط", "Link"), L("لصق", "Paste")], [L("إضافة اختصار", "Add Shortcut"), ""]], hi: 1 })], "open"]],
       ios: [
         [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر تحت: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، وبعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
@@ -4944,8 +4942,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “a”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “ا”"), "✓"]], hi: 1 })], "alefa"]],
       and: NATIVE_SMS() ? [
         [L("اسمح لفزعة يقرا رسائل البنك", "Let Fazaa read your bank texts"),
-          L("اضغط الزر، وبعدها <b>سماح</b>. بس كذا.<br><br>🔒 فزعة يقرا رسائل البنك والفواتير بس، وفي جوالك نفسه. أكواد التحقق والرسائل الشخصية ما تطلع من جوالك أبداً. وتقدر توقفه متى ما بغيت.",
-            "Tap the button, then <b>Allow</b>. That's it.<br><br>🔒 Fazaa only reads bank and bill texts, on your phone itself. Verification codes and personal texts never leave your phone. Turn it off any time."),
+          L("اضغط الزر تحت، وبعدها <b>سماح</b>.<br><br>خلاص ✅ الحين انتظر أي رسالة من البنك، وبتنسجل في «مصاريفي» لحالها.<br><br>🔒 فزعة يقرا رسائل البنك والفواتير بس، وفي جوالك نفسه. أكواد التحقق والرسائل الشخصية ما تطلع من جوالك أبداً.",
+            "Tap the button below, then <b>Allow</b>.<br><br>Done ✅ Now just wait for any bank text, and it lands in “My spending” on its own.<br><br>🔒 Fazaa only reads bank and bill texts, on your phone itself. Verification codes and personal texts never leave your phone. Turn it off any time."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل البنك", "Bank texts"), rows: [[L("اسمح بالرسائل", "Allow texts"), ""]], hi: 0, dark: true }),
            shot({ app: "Android", rows: [[L("السماح لفزعة بإرسال الرسائل وعرضها؟", "Allow Fazaa to send and view SMS?"), ""], [L("سماح", "Allow"), ""]], hi: 1, dark: true })], "native"]] : [
         [L("ثبّت تطبيق تحويل الرسائل", "Install the SMS forwarder app"), L(`ثبّت تطبيق <a href="${SMS_APP}" target="_blank" rel="noopener" style="text-decoration:underline">SMS to URL Forwarder</a>، واسمح له بالوصول إلى الرسائل.`, `Download <a href="${SMS_APP}" target="_blank" rel="noopener" style="text-decoration:underline">SMS to URL Forwarder</a> and allow SMS access.`),
@@ -4966,7 +4964,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       : act === "alef" || act === "alefa" ? `<button class="btn btn-red" type="button" data-alef="${act === "alef" ? "ا" : "a"}" style="width:100%;margin-top:12px">${act === "alef" ? L("انسخ حرف «ا»", "Copy the letter “ا”") : L("انسخ حرف «a»", "Copy the letter “a”")}</button>`
       : act === "native" ? `<button class="btn btn-red" type="button" id="sms-native" style="width:100%;margin-top:12px">${L("اسمح بقراءة رسائل البنك", "Allow reading bank texts")}</button>`
       : act === "copy" ? `<button class="btn btn-red" type="button" id="sms-copy2" style="width:100%;margin-top:12px">${L("نسخ الرابط", "Copy the link")}</button>` : "";
-    box.innerHTML = `<div class="sw-dots" aria-hidden="true">${steps.map((_, i) => `<i class="${i === smsI ? "on" : i < smsI ? "done" : ""}"></i>`).join("")}</div>
+    const pv = smsPlat === "ios27" ? "ios27" : smsPlat === "ios" ? "ios26" : NATIVE_SMS() ? "android" : "";
+    const vtop = pv && smsI === 0 ? `<div style="text-align:center;margin:4px 0 14px"><p class="note" style="max-width:none;margin:0 0 8px">${L("🎬 شاهد الشرح (أقل من دقيقة)", "🎬 Watch how (under a minute)")}</p><video src="/app/img/sms/${pv}.mp4" poster="/app/img/sms/${pv}.jpg" controls playsinline preload="none" style="width:100%;max-width:240px;border-radius:18px;background:#000"></video></div>` : "";
+    box.innerHTML = vtop + `<div class="sw-dots" aria-hidden="true">${steps.map((_, i) => `<i class="${i === smsI ? "on" : i < smsI ? "done" : ""}"></i>`).join("")}</div>
       <div class="stp sw"><p class="sw-h"><span class="n">${AR(smsI + 1)}</span>${t}</p>
       ${vid ? `<video src="${vid}" autoplay muted loop playsinline style="width:100%;max-width:280px;display:block;margin:0 auto;border-radius:22px"></video>`
             : `<div class="demo sw-v" aria-label="${L("مقطع توضيحي", "Short demo")}">${frames.map((f, i) => `<div class="fr${i ? "" : " on"}">${f}</div>`).join("")}</div>`}

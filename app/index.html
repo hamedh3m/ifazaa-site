@@ -1586,6 +1586,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <h2 class="h2" id="agf-title"></h2>
       <p class="sub" id="agf-sub"></p>
       <div id="agf-fields"></div>
+      <label class="field" id="agf-lang-w"><span id="agf-lang-l">لغة النتائج</span><select id="agf-lang"></select></label>
       <div class="row2">
         <label class="field"><span id="agf-every-l">كم مرة يشيّك لك؟</span><select id="agf-every"></select></label>
         <p class="note" id="agf-every-hint" hidden></p>
@@ -4254,6 +4255,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     let evW = ag ? ag.every : v[4]; if (!evOk.includes(evW)) evW = evW.startsWith("hours:") && evOk.includes("hours:12") ? "hours:12" : "daily";
     $("#agf-every").value = evW; $("#agf-at").value = ag ? ag.at : v[5]; $("#agf-day").value = ag ? String(ag.day) : "3";
     if (ag) { const c = ag.config || {}; $$("[data-agf]").forEach(el => { if (el.type === "checkbox") el.checked = !!c[el.dataset.agf]; else if (c[el.dataset.agf] != null) el.value = c[el.dataset.agf]; }); if (trip) trip.onchange(); }
+    // لغة النتائج (11 ديسمبر): عربي، إنجليزي، أو كل خبر بلغة مصدره
+    $("#agf-lang-l").textContent = L("لغة النتائج", "Results language");
+    $("#agf-lang").innerHTML = [["ar", L("عربي", "Arabic")], ["en", "English"], ["mix", L("عربي وإنجليزي (كل خبر بلغة مصدره)", "Arabic and English (each item in its source language)")]].map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join("");
+    $("#agf-lang").value = (ag && ag.config && ag.config.lang) || (EN ? "en" : "ar");
     $("#agf-every").onchange();
     $("#ag-main").hidden = true; $("#ag-form").hidden = false; $("#v-crew").scrollTop = 0;
     const f = $('#agf-fields input:not([type="hidden"])'); if (f && !ag) setTimeout(() => f.focus(), 120);
@@ -4263,6 +4268,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#agf-go").onclick = async () => {
     const cfg = {}; let missing = false;
     AGF[agKind].forEach(([k, , , req]) => { const el = $(`[data-agf="${k}"]`); const v = !el ? "" : el.type === "checkbox" ? (el.checked ? "3" : "") : el.value.trim(); if (v) cfg[k] = v; else if (req) missing = true; });
+    cfg.lang = $("#agf-lang").value || "ar";
     if (cfg.trip !== "round") delete cfg.back;
     else if (!cfg.back) missing = true;                 // ذهاب وعودة: تاريخ العودة لازم
     if (cfg.back && cfg.date && cfg.back < cfg.date) { toast(L("تاريخ العودة لازم يكون بعد الذهاب", "The return date must be after departure")); return; }
@@ -6956,7 +6962,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v135".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v136".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

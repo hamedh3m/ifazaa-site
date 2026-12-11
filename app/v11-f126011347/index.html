@@ -4904,6 +4904,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // دليل الربط: خطوة خطوة، كل خطوة لها مقطع متحرك قصير (ولو فيه تسجيل شاشة حقيقي في SMS_VID يطلع بداله)
   const SMS_VID = {};          // مثل: { "ios27-2": "/app/img/sms/ios27-2.mp4" } تسجيلات شاشة من آيفون حقيقي
   let smsPlat = "ios27", smsI = 0, smsWaitFrom = "", smsPoll = 0;
+  const NATIVE_SMS = () => { try { return NATIVE && CAP.getPlatform() === "android" && CAP.Plugins && CAP.Plugins.FazaaSms || null; } catch { return null; } };
+  // نسخة iOS: من Safari «Version/NN» (الأدق)، وإلا «OS NN_» (سفاري 26 يثبّتها على 18_6، فـ18 بدون Version ما نعتمدها)
+  function smsDefaultPlat() {
+    const ua = navigator.userAgent;
+    if (/Android/i.test(ua)) return "and";
+    const v = +(ua.match(/Version\/(\d+)/) || [])[1] || 0, o = +(ua.match(/OS (\d+)_/) || [])[1] || 0;
+    const ios = v || (o && o !== 18 ? o : 0);
+    return ios && ios < 27 ? "ios" : "ios27";
+  }
   function smsGuide(p) {
     const ios = p !== "and", sc = (o) => shot({ ...o, app: o.app || (ios ? L("الاختصارات", "Shortcuts") : "Android"), dark: !ios });
     const add = [L("أضف اختصار فزعة", "Add the Fazaa shortcut"),
@@ -4913,21 +4922,20 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
        sc({ title: L("الصق رابطك من تطبيق فزعة", "Paste your link from the Fazaa app"), rows: [[L("لصق", "Paste"), ""], [L("إضافة", "Add"), ""]], hi: 1 })], "open"];
     const S = {
       ios27: [
-        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر تحت، وبعدها <b>إضافة اختصار</b>.", "Tap the button below, then <b>Add Shortcut</b>."),
+        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر تحت: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، وبعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
-           sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إضافة اختصار", "Add Shortcut"), ""]], hi: 0 })], "open"],
-        [L("افتح اختصار «فزعة رسائل»", "Open the “Fazaa Messages” shortcut"), L("اضغط مطوّل على <b>فزعة رسائل</b> ← <b>تعديل</b>.", "Long-press <b>Fazaa Messages</b> → <b>Edit</b>."),
-          [sc({ title: L("كل الاختصارات", "All Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: 0 }), sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("تعديل", "Edit"), ""]], hi: 0 })], "shortcuts"],
-        [L("أضف «رسالة» من التحكم التلقائي", "Add “Message” from Automation"), L("🔍 تحت ← <b>التحكم التلقائي</b> ← <b>رسالة</b>.", "🔍 at the bottom → <b>Automation</b> → <b>Message</b>."),
-          [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("بريد إلكتروني", "Email"), ""], [L("رسالة", "Message"), ""]], hi: 1 })]],
-        [L("غيّر «المرسل» إلى «رسالة»", "Change “Sender” to “Message”"), L("اضغط <b>المرسل</b> وغيّرها إلى <b>رسالة</b>.", "Tap <b>Sender</b> and switch it to <b>Message</b>."),
-          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("المرسل", "Sender"), "✓"], [L("رسالة", "Message"), ""]], hi: 1 })]],
-        [L("اكتب حرف الألف «ا»", "Type the letter “a”"), L("اضغط <b>نص</b> واكتب حرف الألف <b>ا</b> فقط.", "Tap <b>Text</b> and type just <b>a</b>."),
-          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("رسالة تحتوي على", "Message contains"), L("ا", "a")]], hi: 0 })]],
-        [L("اجعله يعمل دون سؤال", "Let it run without asking"), L("السهم ⟩ جنب الشرط ← طفّ <b>التأكيد قبل التشغيل</b> ← <b>تم</b>.", "Arrow ⟩ by the trigger → turn off <b>Ask Before Running</b> → <b>Done</b>."),
-          [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("التحكم التلقائي", "Automation"), "✓"], [L("التأكيد قبل التشغيل", "Ask Before Running"), "✕"]], hi: 1 })]],
-        [L("رسائل البنك بالإنجليزي", "Bank texts in Arabic"), L("بنكك يرسل بالإنجليزي؟ كرّر 3 إلى 6 بحرف <b>a</b>.", "Bank texts in Arabic? Repeat 3 to 6 with <b>ا</b>."),
-          [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “a”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “ا”"), "✓"]], hi: 1 })]]],
+           sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إعداد الاختصار", "Set Up Shortcut"), ""]], hi: 0 }),
+           sc({ title: L("تكوين هذا الاختصار", "Set up this shortcut"), rows: [[L("رابط", "Link"), L("لصق", "Paste")], [L("إضافة اختصار", "Add Shortcut"), ""]], hi: 1 })], "open"],
+        [L("افتح اختصار «فزعة رسائل»", "Open the “Fazaa Messages” shortcut"), L("في تطبيق الاختصارات اضغط على <b>فزعة رسائل</b>.", "In the Shortcuts app, tap <b>Fazaa Messages</b>."),
+          [sc({ title: L("كل الاختصارات", "All Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: 0 })], "shortcuts"],
+        [L("أضف «رسالة»", "Add “Message”"), L("في <b>البحث</b> تحت اكتب <b>رسالة</b>، واختر <b>رسالة</b>.", "In <b>Search</b> at the bottom, type <b>Message</b> and pick <b>Message</b>."),
+          [sc({ title: L("بحث: رسالة", "Search: Message"), rows: [[L("رسالة", "Message"), ""]], hi: 0 })]],
+        [L("غيّر «المرسِل» إلى «رسالة»", "Change “Sender” to “Message”"), L("اضغط <b>المرسِل</b> وغيّرها إلى <b>رسالة</b>.", "Tap <b>Sender</b> and switch it to <b>Message</b>."),
+          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("المرسِل", "Sender"), "✓"], [L("رسالة", "Message"), ""]], hi: 1 })]],
+        [L("الصق حرف الألف «ا»", "Paste the letter “ا”"), L("اضغط الزر تحت (ينسخ «ا»)، وبعدها اضغط <b>نص</b> ← اضغط مطوّل ← <b>لصق</b>. لا تكتبه بيدك: الكيبورد يغيّره إلى «أ».", "Tap the button below (it copies “ا”), then tap <b>Text</b> → long-press → <b>Paste</b>. Don't type it: the keyboard turns it into “أ”."),
+          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("رسالة تحتوي على", "Message contains"), "ا"]], hi: 0 })], "alef"],
+        [L("رسائل البنك بالإنجليزي", "Bank texts in English"), L("بنكك يرسل بالإنجليزي؟ كرّر الخطوات 3 إلى 5، والصق <b>a</b> بدل <b>ا</b>. لو عربي بس اضغط «تم».", "Bank texts in English? Repeat steps 3 to 5 and paste <b>a</b> instead of <b>ا</b>. If Arabic only, tap “Done”."),
+          [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “ا”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “a”"), "✓"]], hi: 1 })], "alefa"]],
       ios: [
         [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر أدناه، وسيُنسخ رابطك تلقائياً وتُفتح صفحة الاختصار. اضغط <b>إضافة اختصار</b> (Add Shortcut). وإذا طُلب منك الرابط، فاضغط مطولاً داخل الحقل واختر <b>لصق</b>، ثم <b>إضافة</b>.", "Tap the red button below. It copies your link and opens the shortcut page. Tap <b>Add Shortcut</b>. If it asks for a link: long-press the box → <b>Paste</b> → <b>Add</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
@@ -4936,13 +4944,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           [sc({ title: L("الاختصارات", "Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: -1, tabs: [L("الاختصارات", "Shortcuts"), "*" + L("التحكم التلقائي", "Automation"), L("المعرض", "Gallery")] })], "shortcuts"],
         [L("أنشئ تحكماً تلقائياً جديداً", "Create a new automation"), L("اضغط <b>+</b> في الأعلى (أو <b>تحكم تلقائي جديد</b>)، ثم اختر <b>رسالة</b> (Message) من القائمة.", "Tap <b>+</b> at the top (or <b>New Automation</b>). Scroll down and pick <b>Message</b>."),
           [sc({ title: L("التحكم التلقائي", "Automation"), rows: [["+", ""]], hi: 0 }), sc({ title: L("متى", "When"), rows: [[L("البريد", "Email"), ""], [L("رسالة", "Message"), ""], ["Wi-Fi", ""]], hi: 1 })]],
-        [L("حدّد الرسائل وطريقة التشغيل", "Set the messages and how it runs"), L("في حقل <b>الرسالة تحتوي على</b> (Message Contains) اكتب الحرف <b>ا</b> فقط، ثم اختر <b>تشغيل فوراً</b> (Run Immediately)، واضغط <b>التالي</b>.", "In <b>Message Contains</b> type just <b>a</b>. Below, pick <b>Run Immediately</b>, then tap <b>Next</b>."),
-          [sc({ title: L("رسالة", "Message"), rows: [[L("الرسالة تحتوي على", "Message Contains"), L("ا", "a")], [L("تشغيل فوراً", "Run Immediately"), "✓"]], hi: 0 })]],
+        [L("حدّد الرسائل وطريقة التشغيل", "Set the messages and how it runs"), L("في حقل <b>الرسالة تحتوي على</b> (Message Contains) اكتب الحرف <b>ا</b> فقط، ثم اختر <b>تشغيل فوراً</b> (Run Immediately)، واضغط <b>التالي</b>.", "In <b>Message Contains</b> type just the Arabic letter <b>ا</b>. Below, pick <b>Run Immediately</b>, then tap <b>Next</b>."),
+          [sc({ title: L("رسالة", "Message"), rows: [[L("الرسالة تحتوي على", "Message Contains"), "ا"], [L("تشغيل فوراً", "Run Immediately"), "✓"]], hi: 0 })]],
         [L("اختر «فزعة رسائل»", "Choose “Fazaa Messages”"), L("ستظهر قائمة اختصاراتك. اختر <b>فزعة رسائل</b>، ثم اضغط <b>تم</b>. اكتمل الربط.", "You'll see your shortcuts. Tap <b>Fazaa Messages</b>, then <b>Done</b>. That's it."),
           [sc({ title: L("اختصاراتي", "My Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: 0 }), sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("عندما أتلقى رسالة تحتوي على «ا»", "When I get a message containing “a”"), "✓"]], hi: 0 })]],
-        [L("رسائل البنك باللغة الإنجليزية", "Bank texts in Arabic"), L("إذا كان بنكك يرسل رسائله بالإنجليزية، فكرّر الخطوات من 2 إلى 5 مع كتابة الحرف <b>a</b> بدلاً من <b>ا</b>. وإن كانت رسائله بالعربية، فاضغط «تم».", "If your bank texts in Arabic, repeat steps 2 to 5 once more with <b>ا</b> instead of <b>a</b>. Otherwise tap “Done”."),
+        [L("رسائل البنك باللغة الإنجليزية", "Bank texts in English"), L("إذا كان بنكك يرسل رسائله بالإنجليزية، فكرّر الخطوات من 2 إلى 5 مع كتابة الحرف <b>a</b> بدلاً من <b>ا</b>. وإن كانت رسائله بالعربية، فاضغط «تم».", "If your bank texts in English, repeat steps 2 to 5 once more with <b>a</b> instead of <b>ا</b>. Otherwise tap “Done”."),
           [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “a”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “ا”"), "✓"]], hi: 1 })]]],
-      and: [
+      and: NATIVE_SMS() ? [
+        [L("اسمح لفزعة يقرا رسائل البنك", "Let Fazaa read your bank texts"),
+          L("اضغط الزر، وبعدها <b>سماح</b>. بس كذا.<br><br>🔒 فزعة يقرا رسائل البنك والفواتير بس، وفي جوالك نفسه. أكواد التحقق والرسائل الشخصية ما تطلع من جوالك أبداً. وتقدر توقفه متى ما بغيت.",
+            "Tap the button, then <b>Allow</b>. That's it.<br><br>🔒 Fazaa only reads bank and bill texts, on your phone itself. Verification codes and personal texts never leave your phone. Turn it off any time."),
+          [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل البنك", "Bank texts"), rows: [[L("اسمح بالرسائل", "Allow texts"), ""]], hi: 0, dark: true }),
+           shot({ app: "Android", rows: [[L("السماح لفزعة بإرسال الرسائل وعرضها؟", "Allow Fazaa to send and view SMS?"), ""], [L("سماح", "Allow"), ""]], hi: 1, dark: true })], "native"]] : [
         [L("ثبّت تطبيق تحويل الرسائل", "Install the SMS forwarder app"), L(`ثبّت تطبيق <a href="${SMS_APP}" target="_blank" rel="noopener" style="text-decoration:underline">SMS to URL Forwarder</a>، واسمح له بالوصول إلى الرسائل.`, `Download <a href="${SMS_APP}" target="_blank" rel="noopener" style="text-decoration:underline">SMS to URL Forwarder</a> and allow SMS access.`),
           [sc({ title: "SMS to URL Forwarder", rows: [[L("تثبيت", "Install"), ""]], hi: 0 }), sc({ rows: [[L("السماح بالرسائل؟", "Allow SMS access?"), ""], [L("سماح", "Allow"), ""]], hi: 1 })]],
         [L("الصق رابطك واحفظ", "Paste your link and save"), L("اضغط <b>نسخ الرابط</b> أدناه. في التطبيق اضغط <b>+</b>، واكتب <b>*</b> في حقل <b>Sender</b>، والصق رابطك في حقل <b>URL</b>، ثم احفظ.", "Tap <b>Copy my link</b> below. In the app tap <b>+</b>, type <b>*</b> in <b>Sender</b>, paste your link in <b>URL</b>, and save."),
@@ -4958,6 +4971,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const [t, txt, frames, act] = steps[smsI], vid = SMS_VID[`${smsPlat}-${smsI + 1}`];
     const btn = act === "open" ? `<button class="btn btn-red" type="button" data-sms-sc style="width:100%;margin-top:12px">${L("إضافة الاختصار ونسخ الرابط", "Add the shortcut and copy the link")}</button>`
       : act === "shortcuts" ? `<a class="btn btn-ghost" href="shortcuts://" style="width:100%;margin-top:12px;display:flex;justify-content:center">${L("فتح تطبيق الاختصارات", "Open the Shortcuts app")}</a>`
+      : act === "alef" || act === "alefa" ? `<button class="btn btn-red" type="button" data-alef="${act === "alef" ? "ا" : "a"}" style="width:100%;margin-top:12px">${act === "alef" ? L("انسخ حرف «ا»", "Copy the letter “ا”") : L("انسخ حرف «a»", "Copy the letter “a”")}</button>`
+      : act === "native" ? `<button class="btn btn-red" type="button" id="sms-native" style="width:100%;margin-top:12px">${L("اسمح بقراءة رسائل البنك", "Allow reading bank texts")}</button>`
       : act === "copy" ? `<button class="btn btn-red" type="button" id="sms-copy2" style="width:100%;margin-top:12px">${L("نسخ الرابط", "Copy the link")}</button>` : "";
     box.innerHTML = `<div class="sw-dots" aria-hidden="true">${steps.map((_, i) => `<i class="${i === smsI ? "on" : i < smsI ? "done" : ""}"></i>`).join("")}</div>
       <div class="stp sw"><p class="sw-h"><span class="n">${AR(smsI + 1)}</span>${t}</p>
@@ -4967,6 +4982,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="sw-nav"><button type="button" class="btn btn-ghost" id="sw-back"${smsI ? "" : " disabled"}>${L("السابق", "Back")}</button><button type="button" class="btn btn-primary" id="sw-next">${smsI === steps.length - 1 ? L("تم ✅", "Done ✅") : L("التالي", "Next")}</button></div>`;
     $$("[data-sms-sc]").forEach(b => b.onclick = openSmsShortcut);
     const c2 = $("#sms-copy2"); if (c2) c2.onclick = () => $("#sms-copy").click();
+    $$("[data-alef]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.alef); toast(L("نسخناه ✅ الصقه في «نص»", "Copied ✅ paste it into “Text”")); } catch { prompt(L("انسخ الحرف:", "Copy the letter:"), b.dataset.alef); } });
+    const nv = $("#sms-native"); if (nv) nv.onclick = async () => {
+      try {
+        const r = await NATIVE_SMS().enable({ url: smsUrl });
+        if (!r.permission) { toast(L("ما انعطى الإذن. تقدر تسمح له من إعدادات الجوال ← التطبيقات ← فزعة ← الأذونات ← الرسائل", "Permission not given. Allow it in Settings → Apps → Fazaa → Permissions → SMS")); return; }
+        smsI = steps.length; smsSteps();
+      } catch (e) { toast(errText(e)); }
+    };
     $("#sw-back").onclick = () => { smsI = Math.max(0, smsI - 1); smsSteps(); };
     $("#sw-next").onclick = () => { smsI++; smsSteps(); box.scrollIntoView({ block: "start", behavior: "smooth" }); };
     const fr = $$("#sms-steps .fr");
@@ -5025,7 +5048,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }
     smsUrl = r.url; $("#sms-prime").hidden = true; $("#sms-on").hidden = false;
     openSheet("s-sms"); loadSpend(); loadConn();
-    smsI = 0; smsWaitFrom = ""; smsSteps(/Android/i.test(navigator.userAgent) ? "and" : "ios27"); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
+    smsI = 0; smsWaitFrom = ""; smsSteps(smsDefaultPlat()); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
   }
   $("#sms-guide").onclick = async () => {
     if (!smsUrl) return;
@@ -5045,11 +5068,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   $("#sms-reset").onclick = async () => {
     if (!(await ask(L("تغيّر الرابط؟", "Change the link?"), L("سيتوقف الرابط القديم، ويجب أن تضع الجديد في جوالك مرة أخرى.", "The old link stops working, and you'll need to put the new one on your phone again."), L("غيّر الرابط", "Change link")))) return;
-    try { smsUrl = (await api("/sms", { method: "POST", body: JSON.stringify({ reset: true }) })).url; const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl; toast(L("تغيّر ✅ انسخ الرابط الجديد", "Changed ✅ copy the new link")); } catch (e) { toast(errText(e)); }
+    try { smsUrl = (await api("/sms", { method: "POST", body: JSON.stringify({ reset: true }) })).url; const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl; toast(L("تغيّر ✅ انسخ الرابط الجديد", "Changed ✅ copy the new link")); try { const ns = NATIVE_SMS(); if (ns && (await ns.status()).linked) await ns.enable({ url: smsUrl }); } catch {} } catch (e) { toast(errText(e)); }
   };
   $("#sms-off").onclick = async () => {
     if (!(await ask(L("توقف رسائل الجوال؟", "Turn off phone texts?"), L("سيتوقف الرابط، ولن تصل إلى فزعة أي رسالة جديدة. تبقى مصاريفك المسجلة.", "The link stops working and no new texts reach Fazaa. Your recorded spending stays."), L("أوقف", "Turn off")))) return;
-    try { await api("/sms", { method: "POST", body: JSON.stringify({ off: true }) }); smsUrl = ""; history.back(); loadConn(); toast(L("انوقفت", "Turned off")); } catch (e) { toast(errText(e)); }
+    try { await api("/sms", { method: "POST", body: JSON.stringify({ off: true }) }); smsUrl = ""; try { const ns = NATIVE_SMS(); if (ns) await ns.off(); } catch {} history.back(); loadConn(); toast(L("انوقفت", "Turned off")); } catch (e) { toast(errText(e)); }
   };
   function syncConn(cal) {
     calLinked = !!cal;

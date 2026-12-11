@@ -1411,6 +1411,25 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .mz-txd .m{font-size:48px;font-weight:800;margin:16px 0 4px;font-variant-numeric:tabular-nums}.mz-txd .m span{font-size:17px;color:var(--muted);font-weight:400}.mz-txd .m.in{color:#3ecf8e}.mz-txd .d{display:block;font-size:13px;color:var(--muted)}
 .mz-rvtop{display:flex;justify-content:space-between;align-items:baseline}.mz-rvtop b{font-size:22px;font-weight:800}.mz-rvtop span{font-size:15px;color:var(--muted);font-weight:700}
 .mz-done{text-align:center;padding:60px 10px}.mz-done b{display:block;font-size:22px}.mz-done p{color:var(--muted);font-size:15px;line-height:1.7;margin:10px 0 24px}
+/* ---- صفحات «مصاريفي» الفرعية بنفس مقاسات الخط ---- */
+.mz-pg{padding-bottom:20px}
+.mz-h{font-size:28px;font-weight:800;margin:4px 2px 6px;line-height:1.3}
+.mz-note{font-size:13px;color:var(--muted);line-height:1.7;margin:12px 4px 0}
+.mz-pg .sub,.mz-pg .note{font-size:13px!important;color:var(--muted);line-height:1.7}
+.mz-pg .sec-t{font-size:17px;font-weight:700;color:var(--ink);margin:26px 2px 10px}
+.mz-pg .msec{margin:28px 2px 10px}.mz-pg .msec h3{font-size:22px;font-weight:800;margin:0}
+.mz-pg .field span{font-size:13px;color:var(--muted)}.mz-pg .field input,.mz-pg .field select{font-size:17px}
+.mz-pg .mgrid{gap:10px}.mz-pg .mgrid button{min-height:76px;border-radius:18px;font-size:13px}.mz-pg .mgrid button i{font-size:24px}
+.mz-pg .mseg button{min-height:40px;font-size:15px}
+.mz-pg .mstat b{font-size:20px}.mz-pg .mcats{border-radius:24px;padding:10px 18px}.mz-pg .mcat{font-size:15px;padding:10px 0}
+.mz-pg .rep-row b{font-size:17px}
+.mz-amt{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:18px 0 4px;padding:18px 0;border-bottom:1px solid var(--line)}
+.mz-amt input{width:70%;text-align:center;background:none;border:0;outline:0;color:var(--ink);font-family:inherit;font-size:48px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.mz-amt span{font-size:17px;color:var(--muted)}
+.mz-save{width:100%;margin-top:22px;background:#e0213b;color:#fff;min-height:54px;font-size:17px;font-weight:800}
+.mz-set .medl{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:10px}.mz-set .medl b{font-size:17px}.mz-set .medl small{font-size:13px}
+.mz-set .chk{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 16px}.mz-set .chk span{font-size:15px;font-weight:700}
+#money-body .h2{font-size:28px;font-weight:800;margin-top:4px}#money-body .sub{font-size:13px;color:var(--muted);line-height:1.7}#money-body .sec-t{font-size:17px;font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -5527,13 +5546,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const fab = `<div class="mz-fabw"><button type="button" class="mz-fab" id="${mTab === "bills" ? "mo-add" : "mo-exp"}">${mTab === "bills" ? L("+ التزام", "+ Commitment") : L("+ مصروف", "+ Expense")}</button></div>`;
     const MAIN = `${seg}${mTab === "tx" ? TX : mTab === "bills" ? BILLS : `${hero}${rvCard}${eq}${cats2}${upcoming}${links}`}${fab}`;
     tourMaybe("v:money", 700);
-    const SETT = `<h2 class="h2">${L("الإعدادات", "Settings")}</h2>
+    const SETT = `<div class="mz-pg mz-set"><h2 class="mz-h">${L("إعدادات مصاريفي", "Spending settings")}</h2>
       ${MONEY.budget && !salEdit ? `<div class="medl" id="mo-sal-row" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💰 ${L("راتبك ", "Salary ")}${SAR(MONEY.budget)}</b><small>${MONEY.payday ? L(`ينزل يوم ${AR(MONEY.payday)} من كل شهر`, `Lands on day ${MONEY.payday} of each month`) : L("نحسب على بداية كل شهر", "Counted from the start of each month")}</small></div><span class="st">${L("عدّل", "Edit")}</span></div>` : `<p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
       <div class="mbud"><label class="field" style="flex:1;margin:0"><span>${L(`المبلغ بالريال`, `Amount (${SYM})`)}</span><input id="mo-bud" inputmode="decimal" placeholder="${L("مثلاً 15000", "e.g. 15000")}" value="${MONEY.budget ? Math.round(MONEY.budget) : ""}"></label><label class="field" style="flex:none;width:132px;margin:0"><span>${L("يوم نزول الراتب", "Payday")}</span><select id="mo-pday" aria-label="${L("يوم الراتب", "Payday")}"><option value="0">${L("بداية كل شهر", "Start of month")}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${MONEY.payday === i + 1 ? " selected" : ""}>${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("")}</select></label><button type="button" class="btn btn-primary" id="mo-bud-s">${L("احفظ", "Save")}</button></div>
       <p class="note" style="max-width:none;font-size:13px">${L("نقسم الباقي على الأيام الباقية لراتبك، ويطلع لك «حد اليوم»، ونتوقع لك توصل للراتب ولا لا. وتقدر تقولها لفزعة بالمحادثة: «راتبي 15000 وينزل يوم 27».", "We split what's left over the days to payday, show “today's limit” and forecast whether you'll make it. You can also just tell Fazaa: “My salary is 15000 and lands on the 27th”.")}</p>`}
       <label class="chk" style="margin-top:16px"><input type="checkbox" id="mo-perbuy"${MONEY.per_buy !== false ? " checked" : ""}><span>${L("نبهني بعد كل شراء", "Notify me after every purchase")}<br><small class="note">${L("مثل: «قهوة 22 ريال · باقي لك اليوم 86» (من رسائل البنك)", "e.g. “Coffee 22 SAR · 86 left today” (from bank texts)")}</small></span></label>
       ${smsLinked ? `<button type="button" class="linkish" id="mo-smsoff" style="display:block;margin:22px auto 0;color:var(--muted)">${L("إيقاف ربط رسائل البنك", "Disconnect bank texts")}</button>` : `<div class="gbox" style="margin-top:22px"><b>📩 ${L("دع رسائل البنك تسجل مصاريفك تلقائياً", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة واحدة من تطبيق الاختصارات خلال دقيقتين، وبعدها تُسجَّل هنا كل عملية شراء تصلك رسالتها.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms2">${L("أرِني الطريقة", "Show me how")}</button></div>`}
-      <button type="button" class="linkish" id="mo-reset" style="display:block;margin:30px auto 8px;color:#ff5a6e">${L("امسح معلومات مصاريفي وابدأ من جديد", "Clear my spending info and start over")}</button>`;
+      <button type="button" class="linkish" id="mo-reset" style="display:block;margin:30px auto 8px;color:#ff5a6e">${L("امسح معلومات مصاريفي وابدأ من جديد", "Clear my spending info and start over")}</button></div>`;
     b.innerHTML = moneyMode === "settings" ? SETT : MAIN;
     $$("#money-body [data-bill]").forEach(x => x.onclick = () => { const it = MONEY.bills.items.find(i => i.id === +x.dataset.bill) || (MONEY.bills.upcoming || []).find(i => i.id === +x.dataset.bill); billEdit = it ? { ...it, every: it.every || 1, first: (it.due || "").slice(0, 7) } : null; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
     $$("#money-body [data-bpay]").forEach(x => x.onclick = async () => {
@@ -5704,7 +5723,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const cats = d.cats.map(([k, v, p]) => `<div class="mcat"><span>${esc(catName(k))}</span><i><b style="width:${Math.max(4, Math.round(v / mx * 100))}%"></b></i><span>${AR(Math.round(v).toLocaleString("en"))}${p ? `<small class="${v > p ? "up" : "down"}">${v > p ? "+" : "−"}${AR(Math.abs(Math.round((v - p) / p * 100)))}٪</small>` : ""}</span></div>`).join("");
     const tipsH = r.tips && r.tips.length ? r.tips.map((t, i) => `<div class="rep-tip"><i>${AR(i + 1)}</i><div style="flex:1"><b>${esc(t.title)}</b><small>${esc(t.detail)}</small></div>${t.saving ? `<em>${L("توفّر ", "Save ")}~${SAR(t.saving)}</em>` : ""}</div>`).join("")
       : `<p style="margin:0 0 12px;line-height:1.7">${L("أقدر أعطيك نصائح تخفف مصروفك وتساعدك تدّخر، مبنية على طريقة صرفك هذا الشهر. تبيها؟", "I can give you tips to cut your spending and save more, based on how you spent this month. Want them?")}</p><button type="button" class="btn btn-primary" id="rep-tips" style="width:100%">✨ ${L("أعطني نصائح", "Give me tips")}</button>`;
-    b.innerHTML = `<h2 class="h2">${L(`تقرير ${r.label}`, `${d.month} report`)}</h2>
+    b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${L(`تقرير ${r.label}`, `${d.month} report`)}</h2>
       <div class="mstat"><div><small>${L("المصروفات", "Spent")}</small><b>${SAR(d.total)}</b><span style="${pct > 0 ? "color:#ff6b7e" : ""}">${pct === null ? AR(d.count) + L(" عملية", " purchases") : (pct > 0 ? L("أكثر بـ ", "Up ") : L("أقل بـ ", "Down ")) + AR(Math.abs(pct)) + "٪"}</span></div><div><small>${L("الالتزامات", "Commitments")}</small><b>${SAR(d.commits)}</b><span>${AR(d.commits_paid)}/${AR(d.commits_n)}</span></div><div><small>${L("الباقي", "Left")}</small><b>${d.left === null ? "—" : SAR(d.left)}</b><span>${L("بعد الكل", "After all")}</span></div></div>
       <div class="msec"><h3>✨ ${L("خلاصة فزعة", "Fazaa's summary")}</h3></div>
       <ul class="rep-sum" style="margin:0;padding-inline-start:20px">${(r.summary || []).map(s => `<li>${esc(s)}</li>`).join("")}</ul>
@@ -5712,7 +5731,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="msec"><h3>${L("نصائح لك", "Tips for you")}</h3></div><div>${tipsH}</div>
       <button type="button" class="btn btn-ghost" id="rep-pdf" style="width:100%;margin-top:18px">⬇︎ ${L("نزّل التقرير PDF", "Download the PDF")}</button>
       <button type="button" class="linkish" id="rep-del" style="display:block;margin:16px auto 0;color:#ff5a6e">${L("احذف هذا التقرير", "Delete this report")}</button>
-      <div class="rep-disc"><b>${L("تنبيه: ", "Note: ")}</b>${REP_DISC}</div>`;
+      <div class="rep-disc"><b>${L("تنبيه: ", "Note: ")}</b>${REP_DISC}</div></div>`;
     const tb = $("#rep-tips"); if (tb) tb.onclick = async () => { tb.disabled = true; tb.textContent = L("فزعة يجهّز نصائحك…", "Preparing your tips…"); try { await api(`/money/reports/${repSel}/tips`, { method: "POST", body: "{}" }); drawSavedReport(); } catch (e) { tb.disabled = false; tb.textContent = L("أعطني نصائح", "Give me tips"); toast(errText(e)); } };
     $("#rep-pdf").onclick = () => downloadReport(r.id, r.month);
     $("#rep-del").onclick = async () => { if (await deleteReport(r.id, r.label)) { moneyMode = "report"; drawMoney(); } };
@@ -5720,16 +5739,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawSavings(focusAdd) {
     const b = $("#money-body"), sv = MONEY.savings || { pct: 0, goal: 0, name: "", balance: 0, entries: [] };
     const sal = MONEY.budget || 0;
-    b.innerHTML = `<h2 class="h2">${L("محفظة الادخار", "Savings wallet")}</h2>
-      <p class="sub">${L("حوّل لحسابك الادخاري بنفسك، وسجّل المبلغ هنا لتعرف كم جمعت. فزعة لا يمسك فلوسك ولا ينقلها.", "Move money to your own savings account, then log it here to track what you've saved. Fazaa never holds or moves your money.")}</p>
-      <div class="msave" style="margin-top:14px"><small>${esc(sv.name) || L("رصيد ادخارك", "Saved so far")}</small><b style="display:block;font-size:30px;margin-top:4px">${SAR(sv.balance)}</b>${sv.goal ? `<div class="pb"><i style="width:${Math.min(100, Math.round(sv.balance / sv.goal * 100))}%"></i></div><small>${AR(Math.min(100, Math.round(sv.balance / sv.goal * 100)))}٪ ${L("من هدفك", "of your goal")} ${SAR(sv.goal)}</small>` : ""}</div>
+    const gp = sv.goal ? Math.min(100, Math.round(sv.balance / sv.goal * 100)) : 0;
+    b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${esc(sv.name) || L("الادخار", "Savings")}</h2>
+      <div class="mz-card"><div class="mz-hl">${L("جنّبت إلى الآن", "Saved so far")}</div><div class="mz-big"><b style="color:#3ecf8e">${AR(Math.round(sv.balance).toLocaleString("en"))}</b><span>${L("ريال", "SAR")}</span></div>
+      ${sv.goal ? `<div class="mz-bar"><i style="width:${gp}%;background:#3ecf8e"></i></div><div class="mz-cap">${L(`يعني ${AR(gp)}% من هدفك ${SARd(Math.round(sv.goal))}`, `That's ${gp}% of your ${SARd(Math.round(sv.goal))} goal`)}</div>` : `<div class="mz-exp">${L("فلوس جنّبتها بعيد عن مصروفك، ما تنحسب ضمن اللي تقدر تصرفه.", "Money you set aside. It doesn't count toward what you can spend.")}</div>`}</div>
+      <p class="mz-note">${L("تحوّلها لحسابك الادخاري بنفسك وتسجّلها هنا. فزعة ما يمسك فلوسك ولا ينقلها.", "You move it to your own savings account and log it here. Fazaa never holds or moves your money.")}</p>
       <div class="mbud" style="margin-top:14px"><label class="field" style="flex:1;margin:0"><span>${L(`كم ادّخرت بالريال؟`, `How much did you save? (${SYM})`)}</span><input id="sv-add" inputmode="decimal" placeholder="${sal && sv.pct ? Math.round(sal * sv.pct / 100) : "1000"}"></label><button type="button" class="btn btn-primary" id="sv-add-s">${L("سجّل", "Log it")}</button></div>
       <p class="sec-t" style="margin-top:22px">${L("كم تبي تدّخر من راتبك؟", "How much of your salary to save?")}</p>
       <div class="mseg">${[0, 5, 10, 15, 20, 25].map(n => `<button type="button" data-svp="${n}" aria-pressed="${(sv.pct || 0) === n}">${n ? AR(n) + "٪" : L("بدون", "None")}</button>`).join("")}</div>
       ${sal ? `<p class="note" style="max-width:none;font-size:13px">${sv.pct ? L(`يعني ${SAR(sal * sv.pct / 100)} كل شهر. أذكّرك يوم نزول راتبك تحوّلها.`, `That's ${SAR(sal * sv.pct / 100)} a month. I'll remind you on payday.`) : L("اختر نسبة وأذكّرك يوم نزول راتبك.", "Pick a share and I'll remind you on payday.")}</p>` : `<p class="note" style="max-width:none;font-size:13px">${L("أضف راتبك من الإعدادات حتى أحسب لك المبلغ وأذكّرك يوم نزوله.", "Add your salary in settings so I can work out the amount and remind you on payday.")}</p>`}
       <div class="row2 auto" style="margin-top:10px"><label class="field" style="margin:0"><span>${L("هدفك (اختياري)", "Your goal (optional)")}</span><input id="sv-goal" inputmode="decimal" value="${sv.goal ? Math.round(sv.goal) : ""}" placeholder="15000"></label><label class="field" style="margin:0"><span>${L("اسمه (اختياري)", "Name (optional)")}</span><input id="sv-name" maxlength="40" value="${esc(sv.name)}" placeholder="${L("مثلاً: صندوق الطوارئ", "e.g. Emergency fund")}"></label></div>
       <button type="button" class="btn btn-ghost" id="sv-save" style="width:100%;margin-top:10px">${L("احفظ الهدف", "Save goal")}</button>
-      ${(sv.entries || []).length ? `<p class="sec-t" style="margin-top:22px">${L("آخر ما سجلته", "Recent entries")}</p>` + sv.entries.map(e => `<div class="rep-row"><div><b>${SAR(e.amount)}</b><small>${esc(fmtDate(new Date(e.at)))}</small></div><button type="button" class="ic" data-svdel="${e.id}" aria-label="${L("احذف", "Delete")}">🗑</button></div>`).join("") : ""}`;
+      ${(sv.entries || []).length ? `<p class="sec-t" style="margin-top:22px">${L("آخر ما سجلته", "Recent entries")}</p>` + sv.entries.map(e => `<div class="rep-row"><div><b>${SAR(e.amount)}</b><small>${esc(fmtDate(new Date(e.at)))}</small></div><button type="button" class="ic" data-svdel="${e.id}" aria-label="${L("احذف", "Delete")}">🗑</button></div>`).join("") : ""}</div>`;
     if (focusAdd) setTimeout(() => $("#sv-add") && $("#sv-add").focus(), 60);
     let pct = sv.pct || 0;
     $$("#money-body [data-svp]").forEach(t => t.onclick = async () => { pct = +t.dataset.svp; try { await moneyCall("/money/savings", { pct }); drawSavings(); } catch (e) { toast(errText(e)); } });
@@ -5746,15 +5767,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const cats = Object.entries(r.by_category || {}), top = cats.length ? Math.max(...cats.map(c => c[1])) : 0;
     const rows = cats.map(([k, v]) => { const p = (r.prev_by_category || {})[k] || 0, dd = p ? Math.round((v - p) / p * 100) : null;
       return `<div class="mcat"><span>${esc(catName(k))}</span><i><b style="width:${Math.max(4, Math.round(v / top * 100))}%"></b></i><span>${AR(Math.round(v).toLocaleString("en"))}${dd === null ? "" : `<small class="${dd > 0 ? "up" : "down"}">${dd > 0 ? "▲" : "▼"} ${AR(Math.abs(dd))}٪</small>`}</span></div>`; }).join("");
-    b.innerHTML = `<h2 class="h2">${L(`تقرير ${mon}`, `${mon} report`)}</h2>
-      <div class="mtiles"><div class="mtile"><small>${L("صرفت", "Spent")}</small><b>${SAR(r.total)}</b><small>${AR(r.count)} ${L("عملية", "purchases")}</small></div>
-      <div class="mtile"><small>${L(`مقارنة بـ ${pmon}`, `vs ${pmon}`)}</small><b class="${diff > 0 ? "up" : "down"}" style="color:${diff > 0 ? "#ff7a8a" : "#5fe39a"}">${diff === null ? "—" : (diff > 0 ? "▲ " : "▼ ") + AR(Math.abs(diff)) + "٪"}</b><small>${L("كان ", "Was ")}${SAR(r.prev_total)}</small></div></div>
+    b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${L(`تقرير ${mon}`, `${mon} report`)}</h2>
+      <div class="mz-card"><div class="mz-hl">${L(`صرفت في ${mon}`, `Spent in ${mon}`)}</div><div class="mz-big"><b>${AR(Math.round(r.total).toLocaleString("en"))}</b><span>${L("ريال", "SAR")}</span></div>
+      <div class="mz-exp">${L(`${AR(r.count)} عملية`, `${r.count} purchases`)}${diff === null ? "" : " · " + (diff > 0 ? L(`أكثر من ${pmon} بـ <b style="color:#f5a524">${AR(Math.abs(diff))}%</b>`, `<b style="color:#f5a524">${Math.abs(diff)}%</b> more than ${pmon}`) : diff < 0 ? L(`أقل من ${pmon} بـ <b style="color:#3ecf8e">${AR(Math.abs(diff))}%</b>`, `<b style="color:#3ecf8e">${Math.abs(diff)}%</b> less than ${pmon}`) : L(`نفس ${pmon}`, `same as ${pmon}`))}</div></div>
       <p class="sec-t" style="margin-top:22px">${L("حسب الفئة", "By category")}</p>
       ${rows ? `<div class="mcats mrep">${rows}</div>` : `<p class="note" style="max-width:none">${L("لا توجد مصاريف هذا الشهر حتى الآن.", "No spending this month yet.")}</p>`}
       <div class="msec"><h3>${L("التقارير الشهرية", "Monthly reports")}</h3></div>
       <div id="rep-list">${repRows()}</div>
       <button type="button" class="btn btn-ghost" id="rep-make" style="width:100%;margin-top:6px">${L("اطلع تقرير الشهر الماضي الآن", "Make last month's report now")}</button>
-      <button type="button" class="btn btn-ghost" id="rep-back" style="width:100%;margin-top:14px">${L("رجوع", "Back")}</button>`;
+      <button type="button" class="btn btn-ghost" id="rep-back" style="width:100%;margin-top:14px">${L("رجوع", "Back")}</button></div>`;
     $("#rep-back").onclick = () => { moneyMode = ""; drawMoney(); };
     const relist = () => { const el = $("#rep-list"); if (!el) return; el.innerHTML = repRows(); bindRepRows(relist); const mk = $("#rep-make"); if (mk) mk.hidden = (repList || []).some(x => x.month === (() => { const n = new Date(); const p = new Date(n.getFullYear(), n.getMonth() - 1, 1); return `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, "0")}`; })()); };
     try { repList = (await api("/money/reports")).reports || []; } catch { repList = []; }
@@ -5812,15 +5833,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let expCat = "مطاعم";
   function drawExpForm() {
     const b = $("#money-body");
-    b.innerHTML = `<h2 class="h2">${L("مصروف جديد", "New expense")}</h2>
-      <div class="row2">
-      <label class="field" style="margin-top:14px"><span>${L(`المبلغ بالريال`, `Amount (${SYM})`)}</span><input id="ef-a" inputmode="decimal" placeholder="45"></label>
-      <label class="field" style="margin-top:14px"><span>${L("المحل (اختياري)", "Where (optional)")}</span><input id="ef-m" maxlength="60" placeholder="${L("مثلاً: البيك", "e.g. Al Baik")}"></label>
-      </div>
-      <p class="sec-t">${L("على ماذا؟", "What for?")}</p>
+    b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${L("مصروف جديد", "New expense")}</h2>
+      <label class="mz-amt"><input id="ef-a" inputmode="decimal" placeholder="0" aria-label="${L("المبلغ بالريال", "Amount")}"><span>${L("ريال", "SAR")}</span></label>
+      <label class="field" style="margin-top:18px"><span>${L("وين صرفت؟ (اختياري)", "Where? (optional)")}</span><input id="ef-m" maxlength="60" placeholder="${L("مثلاً: البيك", "e.g. Al Baik")}"></label>
+      <div class="mz-st"><h3>${L("وش نوعه؟", "What was it?")}</h3></div>
       <div class="mgrid">${CATS.filter(k => k !== "تحويلات").map(k => `<button type="button" data-ecat="${k}" aria-pressed="${expCat === k}"><i>${CAT_IC[k] || "📌"}</i>${esc(catName(k))}</button>`).join("")}</div>
-      <button type="button" class="btn btn-primary" id="ef-save" style="width:100%;margin-top:12px">${L("سجّل", "Add")}</button>
-      <button type="button" class="btn btn-ghost" id="ef-cancel" style="width:100%;margin-top:8px">${L("إلغاء", "Cancel")}</button>`;
+      <button type="button" class="btn mz-save" id="ef-save">${L("احفظ", "Save")}</button>
+      <button type="button" class="btn btn-ghost" id="ef-cancel" style="width:100%;margin-top:10px">${L("إلغاء", "Cancel")}</button></div>`;
     setTimeout(() => $("#ef-a").focus(), 50);
     $$("#money-body [data-ecat]").forEach(t => t.onclick = () => { expCat = t.dataset.ecat; $$("#money-body [data-ecat]").forEach(z => z.setAttribute("aria-pressed", z === t)); });
     $("#ef-cancel").onclick = () => { moneyMode = ""; drawMoney(); };

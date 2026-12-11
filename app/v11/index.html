@@ -6151,7 +6151,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!(await ask(L("تفك الربط؟", "Remove the link?"), fam && fam.role === "member" ? L("بترجع للباقة المجانية، وتذكيراتك تبقى.", "You'll go back to the free plan, and your reminders stay.") : L("الشخص الذي معك سيعود إلى الباقة المجانية، وتبقى تذكيراته لديه.", "Your family member goes back to the free plan, and keeps their reminders."), L("فك الربط", "Remove")))) return;
     try { fam = await api("/family/leave", { method: "POST" }); syncFam(); renderMe(); toast(L("أُلغي الربط", "Removed")); } catch (e) { toast(errText(e)); }
   };
+  // «ادعُ صديقك»: صفحة ifazaa.com/invite تحفظ رقم الداعي، ونرسله مرة وحدة بعد ما يصير عنده حساب
+  async function sendRef() {
+    let r = ""; try { r = new URLSearchParams(location.search).get("r") || ""; } catch {}
+    if (/^\d{1,9}$/.test(r)) { try { localStorage.setItem("fz-ref", r); const u = new URL(location.href); u.searchParams.delete("r"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch {} }
+    let ref = ""; try { ref = localStorage.getItem("fz-ref") || ""; } catch {}
+    if (!/^\d{1,9}$/.test(ref)) return;
+    try { await api("/ref", { method: "POST", body: JSON.stringify({ r: ref }) }); localStorage.removeItem("fz-ref"); } catch {}
+  }
   async function joinFamily() {
+    sendRef();
     let t = ""; try { t = new URLSearchParams(location.search).get("join") || ""; } catch {}
     if (!t) return;
     try { const u = new URL(location.href); u.searchParams.delete("join"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch {}
@@ -6940,7 +6949,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v131".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v132".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

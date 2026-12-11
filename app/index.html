@@ -1390,6 +1390,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .mdock .mact button:first-child{background:#e0213b;border-color:#e0213b;color:#fff}.mdock .mact button:first-child svg{stroke:#fff}.mdock .mact svg{width:18px;height:18px}
 .mlegend div{display:flex;align-items:center;gap:8px;min-width:0}.mlegend i{width:10px;height:10px;border-radius:3px;flex:none}.mlegend span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .remx{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 24px) calc(env(safe-area-inset-right,0px) + 22px) calc(env(safe-area-inset-bottom,0px) + 24px) calc(env(safe-area-inset-left,0px) + 22px);background:var(--bg);color:var(--ink);text-align:center;animation:remxIn .25s ease}
+.snzbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);inset-inline:12px;z-index:9000;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(28,28,31,.96);border:1px solid rgba(224,33,59,.45);box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:14px}.snzbar b{color:#ff5c6e;font-variant-numeric:tabular-nums;font-size:16px}.snzbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snzbar button{width:28px;height:28px;border-radius:50%;background:var(--s3);color:var(--ink);font-size:16px;line-height:1}
 .remx .rx-ic{font-size:56px;line-height:1}.remx .rx-t{font-size:28px;font-weight:800;line-height:1.3;margin:0}.remx .rx-w{font-size:17px;color:var(--muted)}
 .remx .rx-m{font-size:16px;line-height:1.6;background:var(--s1,rgba(127,127,127,.12));border-radius:16px;padding:12px 14px;white-space:pre-wrap;text-align:start}
 .remx .rx-done{height:58px;border-radius:18px;border:0;font-size:19px;font-weight:800;background:var(--ink);color:var(--bg);margin-top:10px}
@@ -4064,6 +4065,27 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ضغطة تنبيه من موظف في الطاقم: يفتح «طاقم عملك» وبطاقة الموظف نفسه (مو المحادثة)
   // حامد 10 ديسمبر: التذكير يفتح بشاشة كاملة فيها «تم» و«أجّل 5/10/15/30 دقيقة»
   let remxOpen = 0;
+  // حامد 11 ديسمبر: بعد «أجّل» عدّ تنازلي فوق الشاشة للتنبيه الجاي، وعلى شاشة القفل (الآيفون: منبّه أبل بعدّ تنازلي، الأندرويد: تنبيه فيه عدّاد)
+  let snzT = 0;
+  function snzStart(z) {
+    S.snz = z; save();
+    try { const A = ALARM(); if (A) { remRefresh(); } } catch {}
+    try { const FC = PLAT === "android" ? NP.FazaaCall : null; if (FC && FC.countdown) FC.countdown({ id: z.id, title: z.title || L("تذكير", "Reminder"), at: z.at }).catch(() => {}); } catch {}
+    snzDraw();
+  }
+  function snzDraw() {
+    clearInterval(snzT); let bar = document.querySelector(".snzbar");
+    const z = S.snz; if (!z || !(z.at > Date.now())) { if (bar) bar.remove(); if (z) { delete S.snz; save(); } return; }
+    if (!bar) { bar = document.createElement("div"); bar.className = "snzbar"; bar.setAttribute("role", "status");
+      bar.innerHTML = `<span></span><b></b><button type="button" aria-label="${L("إخفاء", "Hide")}">×</button>`; document.body.appendChild(bar);
+      bar.querySelector("button").onclick = () => { clearInterval(snzT); bar.remove(); delete S.snz; save(); }; }
+    bar.querySelector("span").textContent = "⏰ " + (z.title || L("تذكير", "Reminder")) + L(" · يرن بعد", " · rings in");
+    const tick = () => { const left = Math.max(0, Math.round((S.snz ? S.snz.at : 0) - Date.now()) / 1000 | 0);
+      if (!left) { clearInterval(snzT); bar.remove(); delete S.snz; save(); return; }
+      bar.querySelector("b").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; };
+    tick(); snzT = setInterval(tick, 1000);
+  }
+  setTimeout(snzDraw, 800);
   async function showRemAlert(id) {
     id = +id; if (!id || remxOpen === id) return;
     let d; try { d = await api("/reminders/" + id + "/alert"); } catch { go("tasks"); return; }
@@ -4082,7 +4104,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       pickM = +b.dataset.m; el.querySelectorAll(".rx-sn button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); ok.disabled = false; try { haptic(); } catch {}
     });
     ok.onclick = async () => { if (!pickM) return; ok.disabled = true;
-      try { await api("/reminders/" + id + "/snooze", { method: "POST", body: JSON.stringify({ minutes: pickM }) }); close(); toast(pickM === 60 ? L("أبشر، أذكّرك بعد ساعة", "OK, I'll remind you in an hour") : L(`أبشر، أذكّرك بعد ${pickM} دقائق`, `OK, I'll remind you in ${pickM} minutes`)); }
+      try { const sr = await api("/reminders/" + id + "/snooze", { method: "POST", body: JSON.stringify({ minutes: pickM }) }); close();
+        snzStart({ id: sr.id, title: d.title, at: Date.parse(sr.at) || (Date.now() + pickM * 60000) }); toast(pickM === 60 ? L("أبشر، أذكّرك بعد ساعة", "OK, I'll remind you in an hour") : L(`أبشر، أذكّرك بعد ${pickM} دقائق`, `OK, I'll remind you in ${pickM} minutes`)); }
       catch (e) { ok.disabled = false; toast(errText(e)); } };
     document.body.appendChild(el);
     try { const A = ALARM(); if (A && A.stop) A.stop({ id }).catch(() => {}); } catch {}   // المنبّه يسكت أول ما تنفتح شاشة التذكير
@@ -4673,7 +4696,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const now = Date.now(), items = [];
       (reminders || []).filter(x => x.call && !x.paper).forEach(x => {
         const t = Date.parse(x.at); (x.befores && x.befores.length ? x.befores : [0]).forEach(b => {
-          const at = t - (+b || 0) * 60000; if (at > now + 20000) items.push({ id: x.id, at: new Date(at).toISOString().replace(/\.\d{3}Z$/, "Z"), title: x.title });
+          const at = t - (+b || 0) * 60000; if (at > now + 20000) items.push({ id: x.id, at: new Date(at).toISOString().replace(/\.\d{3}Z$/, "Z"), title: x.title, cd: !!(S.snz && S.snz.id === x.id) });
         });
       });
       try { const r = await A.sync({ items });
@@ -6980,7 +7003,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v128".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v129".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

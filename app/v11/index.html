@@ -2666,7 +2666,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     msgs.scrollTop = msgs.scrollHeight;
     const t0 = Date.now(), before = new Set(reminders.map(x => String(x.id)));
     try {
-      const r = await api("/chat", { method: "POST", signal: ac.signal, body: JSON.stringify({ text, name: S.name || "", client: PLAT, thread: S.thread, cid }) });
+      const r = await api("/chat", { method: "POST", signal: ac.signal, body: JSON.stringify({ text, name: S.name || "", client: PLAT, thread: S.thread, cid, lang: EN ? "en" : "ar" }) });
       if (stopped || r.stopped) return;
       setTimeout(loadNotices, 400);
       ty.remove();
@@ -6962,7 +6962,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v136".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v137".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

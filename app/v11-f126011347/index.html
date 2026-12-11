@@ -2167,6 +2167,24 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
   const NP = NATIVE ? (CAP.Plugins || {}) : {};
   const PLAT = NATIVE && CAP.getPlatform ? CAP.getPlatform() : "web";       // ios | android | web
+
+  // حامد 11 ديسمبر: تطبيق 1.0 القديم (يفتح /app/ مو /app/v11/) يطلب منه يحدّث من المتجر. 1.1 وما بعده يفتح /app/v11/.
+  if (NATIVE && !/^\/app\/v11/.test(location.pathname)) {
+    const en = (navigator.language || "").startsWith("en") && !/[?&]lang=ar/.test(location.search);
+    const ios = PLAT === "ios";
+    const url = ios ? "itms-apps://apps.apple.com/app/id6835963098" : "https://play.google.com/store/apps/details?id=com.ifazaa.app";
+    const up = document.createElement("div");
+    up.id = "fz-update";
+    up.setAttribute("role", "dialog"); up.setAttribute("aria-modal", "true");
+    up.style.cssText = "position:fixed;inset:0;z-index:99999;background:#09090a;color:#f5f5f2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom));font-family:inherit;direction:" + (en ? "ltr" : "rtl");
+    up.innerHTML = `<div style="width:84px;height:84px;border-radius:24px;background:#e0213b;display:grid;place-items:center;font-size:46px;font-weight:800;color:#fff;margin-bottom:26px">ف</div>
+      <b style="font-size:28px;font-weight:800;line-height:1.35">${en ? "A new Fazaa update is here" : "فيه تحديث جديد لفزعة"}</b>
+      <p style="font-size:17px;line-height:1.7;color:#b9b9b5;margin:12px 0 30px;max-width:340px">${en ? "Update from the " + (ios ? "App Store" : "Play Store") + " to get My spending, bank texts, monthly plans and everything new." : "حدّث التطبيق من " + (ios ? "App Store" : "Google Play") + " عشان توصلك «مصاريفي» ورسائل البنك والاشتراك الشهري وكل الجديد."}</p>
+      <a href="${url}" style="display:flex;align-items:center;justify-content:center;width:100%;max-width:340px;min-height:56px;border-radius:999px;background:#e0213b;color:#fff;font-size:17px;font-weight:800;text-decoration:none">${en ? "Update now" : "حدّث الحين"}</a>
+      <small style="font-size:13px;color:#9d9da4;margin-top:16px">${en ? "Your reminders and data stay as they are." : "تذكيراتك وبياناتك تبقى مثل ما هي."}</small>`;
+    const put = () => document.body && !document.getElementById("fz-update") && document.body.appendChild(up);
+    if (document.body) put(); else document.addEventListener("DOMContentLoaded", put);
+  }
   const noApple = t => PLAT === "android" ? t.replace(/ أو أبل| or Apple/g, "") : t;   // الأندرويد: ما فيه دخول بأبل
   // «شارك لفزعة»: إضافة المشاركة في الآيفون تحتاج مفتاح الجلسة، فنحفظه في سلسلة المفاتيح المشتركة (Keychain) عن طريق التطبيق
   let nativeTok = "";
@@ -6887,7 +6905,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v125".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v126".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

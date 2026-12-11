@@ -41,6 +41,8 @@ a.b{display:block;padding:16px;border-radius:999px;font-weight:800;font-size:16p
   var $ = function (i) { return document.getElementById(i); };
   // رقم اللي دعاه ينحفظ في المتصفح، وتطبيق الويب يرسله مرة وحدة بعد ما يصير عنده حساب
   try { if (r) localStorage.setItem("fz-ref", r); } catch (e) {}
+  // ولو نزّل التطبيق من المتجر: السيرفر يربطه بنفس الشبكة خلال ساعتين
+  try { if (r) fetch("https://api.ifazaa.com/fz-app/api/ref/click", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ r: r }), keepalive: true }); } catch (e) {}
   if (en) {
     document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; document.title = "Your friend invited you to Fazaa";
     $("h").textContent = "Your friend invited you to Fazaa 🎁";

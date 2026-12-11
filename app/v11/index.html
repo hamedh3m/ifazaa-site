@@ -4979,9 +4979,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let smsPlat = "ios27", smsI = 0, smsWaitFrom = "", smsPoll = 0;
   const NATIVE_SMS = () => { try { return NATIVE && CAP.getPlatform() === "android" && CAP.Plugins && CAP.Plugins.FazaaSms || null; } catch { return null; } };
   // نسخة iOS: من Safari «Version/NN» (الأدق)، وإلا «OS NN_» (سفاري 26 يثبّتها على 18_6، فـ18 بدون Version ما نعتمدها)
+  // حامد 11 ديسمبر: تطبيق الآيفون ما يعرض شرح الأندرويد، وتطبيق الأندرويد ما يعرض شرح الآيفون (المتصفح على الكمبيوتر يشوف الكل)
+  const SMS_AND = PLAT === "android" || (PLAT === "web" && /Android/i.test(navigator.userAgent));
+  const SMS_IOS = PLAT === "ios" || (PLAT === "web" && /iPhone|iPad|iPod/i.test(navigator.userAgent));
   function smsDefaultPlat() {
     const ua = navigator.userAgent;
-    if (/Android/i.test(ua)) return "and";
+    if (SMS_AND) return "and";
     const v = +(ua.match(/Version\/(\d+)/) || [])[1] || 0, o = +(ua.match(/OS (\d+)_/) || [])[1] || 0;
     const ios = v || (o && o !== 18 ? o : 0);
     return ios && ios < 27 ? "ios" : "ios27";
@@ -5096,6 +5099,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     setTimeout(() => { const w = open(scu, "_blank"); if (!w) location.href = scu; }, ok ? 600 : 0);
   }
   $$("[data-smsplat]").forEach(b => b.onclick = () => { smsI = 0; smsSteps(b.dataset.smsplat); });
+  $$("[data-smsplat]").forEach(b => { if ((SMS_IOS && b.dataset.smsplat === "and") || (SMS_AND && b.dataset.smsplat !== "and")) b.remove(); });
+  if (SMS_AND) { const g = $("[data-smsplat]") && $("[data-smsplat]").parentElement; if (g) g.hidden = true; }   // خيار واحد بس: ما نحتاج الأزرار
   async function loadSpend() {
     try {
       const r = await api("/spending");
@@ -6889,7 +6894,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v122".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v123".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

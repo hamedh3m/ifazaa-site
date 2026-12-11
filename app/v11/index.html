@@ -1364,6 +1364,53 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .tourx .tx-f .tx-go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #ap-repeat[hidden]{display:none!important}
 .field textarea{display:block;width:100%;min-height:76px;padding:12px 16px;border-radius:16px;background:var(--s1);border:1px solid var(--line);font:inherit;font-size:16px;color:var(--ink);box-sizing:border-box}
+/* ---- «مصاريفي» الشكل الجديد (11 ديسمبر): مقاسات خط واضحة 48/28/22/17/15/13 ---- */
+.mz-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;background:var(--bg);padding:2px 0 12px}
+.mz-seg{flex:1;display:flex;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:4px}
+.mz-seg button{flex:1;min-height:40px;border-radius:999px;font-size:15px;font-weight:700;color:var(--muted)}
+.mz-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.mz-gear{width:44px;height:44px;border-radius:50%;background:var(--s1);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);flex:none}.mz-gear svg{width:20px;height:20px}
+.mz-card{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:12px}
+.mz-hero{margin-top:2px}
+.mz-hl{font-size:15px;color:var(--muted)}
+.mz-big{display:flex;align-items:baseline;gap:8px;margin-top:2px}.mz-big b{font-size:48px;font-weight:800;line-height:1.05;letter-spacing:-1px;font-variant-numeric:tabular-nums}.mz-big span{font-size:17px;color:var(--muted)}
+.mz-exp{font-size:13px;color:var(--muted);line-height:1.6;margin-top:4px}
+.mz-bar{display:block;height:8px;border-radius:9px;background:rgba(var(--wrgb),.08);overflow:hidden;margin:14px 0 8px}.mz-bar i{display:block;height:100%;border-radius:9px}
+.mz-cap{font-size:13px;color:var(--muted)}
+.mz-fc{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:15px;line-height:1.7}
+.mz-link{color:#e0213b;font-weight:700;font-size:15px;padding:6px 0 0;min-height:36px}
+.mz-st{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:30px 2px 0}.mz-st h3{margin:0;font-size:22px;font-weight:800}.mz-st small{font-size:13px;color:var(--muted);text-align:end}.mz-st button{font-size:15px;font-weight:700;color:#e0213b;min-height:36px}
+.mz-rv{display:flex;align-items:center;gap:12px;margin-top:12px;padding:16px;border-radius:22px;background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.38)}.mz-rv b{display:block;font-size:17px}.mz-rv small{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.mz-pill{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 18px;min-height:44px;font-weight:800;font-size:15px;flex:none}
+.mz-eq{padding:8px 20px}.mz-eq>div{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--muted);cursor:pointer}.mz-eq>div b{color:var(--ink);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.mz-eq .mz-add{color:#e0213b;font-size:15px}
+.mz-eq .tot{border-top:1px solid var(--line);margin-top:4px;padding:10px 0 6px;color:var(--ink);font-weight:700;font-size:17px;cursor:default}.mz-eq .tot b{font-size:28px;font-weight:800}
+.mz-sent{font-size:17px;font-weight:700;line-height:1.55;margin:2px 0 6px}.mz-sent em{font-style:normal;color:#f5a524}
+.mz-cr{display:block;width:100%;text-align:start;padding:12px 0;border-top:1px solid var(--line)}.mz-sent+.mz-cr{border-top:0}
+.mz-cr .h{display:flex;justify-content:space-between;align-items:baseline}.mz-cr .h span{font-size:15px;font-weight:700}.mz-cr .h b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.mz-cr .mz-bar{height:6px;margin:6px 0 6px}.mz-cr small{font-size:13px;color:var(--muted)}.mz-cr small em{font-style:normal;color:#f5a524;font-weight:700}
+.mz-cr.un .h span,.mz-cr.un .h b{color:var(--muted)}.mz-cr.un .mz-bar i{background:repeating-linear-gradient(-45deg,rgba(var(--wrgb),.45) 0 5px,rgba(var(--wrgb),.15) 5px 10px)}
+.mz-more{display:block;margin:10px auto 2px;font-size:15px;font-weight:700;color:var(--muted);min-height:40px}
+.mz-li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.mz-li:first-child{border-top:0}.mz-sent+.mz-li{border-top:1px solid var(--line)}
+.mz-li .t{flex:1;min-width:0}.mz-li .t b{display:block;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.mz-li .t small{display:block;font-size:13px;color:var(--muted);margin-top:2px}.mz-li .t small em{font-style:normal;color:#f5a524;font-weight:700}
+.mz-li .a{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.mz-li .a.in{color:#3ecf8e}
+.mz-li .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}.mz-li .ic svg{width:20px;height:20px}
+.mz-q{background:rgba(245,165,36,.14);color:#f5a524;font-weight:800;font-size:18px}
+.mz-chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(var(--wrgb),.07);color:var(--muted);white-space:nowrap}.mz-chip.soon{background:rgba(245,165,36,.14);color:#f5a524}.mz-chip.late{background:rgba(224,33,59,.14);color:#ff5a6e}
+.mz-list{padding:4px 18px;margin-top:8px}
+.mz-dh{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 0;font-size:15px;font-weight:700}
+.mz-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;scrollbar-width:none}.mz-chips::-webkit-scrollbar{display:none}
+.mz-chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}.mz-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mz-chips button.w{color:#f5a524;border-color:rgba(245,165,36,.45)}.mz-chips button.w[aria-pressed="true"]{background:#f5a524;color:#09090a}
+.mz-ok{display:block;font-size:13px;color:#3ecf8e;font-weight:700;padding:2px 4px}.mz-ok.w{color:#f5a524}.mz-ok.n{color:#e0213b;min-height:36px;text-align:start}
+.mz-links{margin-top:30px;display:grid;gap:10px}
+.mz-lk{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:0 16px;border-radius:20px;background:var(--s1);border:1px solid var(--line);text-align:start}.mz-lk .i{font-size:20px}.mz-lk .t{flex:1;font-size:15px;font-weight:700}.mz-lk small{font-size:13px;color:var(--muted)}.mz-lk .mgo{width:18px;height:18px;color:var(--muted);flex:none}html[dir=rtl] .mz-lk .mgo{transform:scaleX(-1)}
+.mz-empty{font-size:15px;color:var(--muted);line-height:1.65;margin:10px 4px 0}
+.mz-emptyc p{margin:0 0 14px;font-size:15px;color:var(--muted);line-height:1.65}
+.mz-fabw.hide .mz-fab{transform:translateY(120px);opacity:0}.mz-fabw{position:sticky;bottom:12px;display:flex;justify-content:flex-end;margin-top:22px;pointer-events:none;z-index:5}
+.mz-fab{transition:transform .25s cubic-bezier(.23,1,.32,1),opacity .2s;pointer-events:auto;min-height:54px;padding:0 24px;border-radius:999px;background:#e0213b;color:#fff;font-size:15px;font-weight:800;box-shadow:0 8px 24px rgba(224,33,59,.38)}
+.mz-txd{text-align:center;padding:26px 20px}.mz-txd .n{display:block;font-size:22px;font-weight:800;overflow-wrap:anywhere}.mz-txd .raw{display:block;font-size:13px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.mz-txd .m{font-size:48px;font-weight:800;margin:16px 0 4px;font-variant-numeric:tabular-nums}.mz-txd .m span{font-size:17px;color:var(--muted);font-weight:400}.mz-txd .m.in{color:#3ecf8e}.mz-txd .d{display:block;font-size:13px;color:var(--muted)}
+.mz-rvtop{display:flex;justify-content:space-between;align-items:baseline}.mz-rvtop b{font-size:22px;font-weight:800}.mz-rvtop span{font-size:15px;color:var(--muted);font-weight:700}
+.mz-done{text-align:center;padding:60px 10px}.mz-done b{display:block;font-size:22px}.mz-done p{color:var(--muted);font-size:15px;line-height:1.7;margin:10px 0 24px}
 </style>
 </head>
 <body>
@@ -5130,10 +5177,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       { s: "#ag-list", t: L("موظفينك هنا", "Your crew lives here"), b: L("اضغط على أي موظف تشوف آخر نتيجة له، وتعدله أو توقفه أو تحذفه.", "Tap any crew member to see its latest result, edit, pause or delete it.") },
       { s: "#ag-runall", t: L("حدّث الكل", "Refresh all"), b: L("اضغط هنا يشتغل كل الطاقم الحين بدل ما تنتظر موعدهم.", "Tap to run your whole crew now instead of waiting for their schedule.") }],
     "v:money": [
-      { s: ".mhx", t: L("مصاريفي: كم تقدر تصرف اليوم", "My spending: what you can spend today"), b: L("الرقم الكبير هو حدك اليوم عشان توصل للراتب. يتحدث مع كل عملية شراء.", "The big number is today's limit so you make it to payday. It updates with every purchase.") },
-      { s: ".mfz", t: L("فزعة يقول لك", "Fazaa's take"), b: L("نصيحة قصيرة من مصاريفك الفعلية: هل أنت ماشي صح ولا تحتاج تخفف.", "A short note from your real spending: on track, or time to slow down.") },
-      { s: ".mstack", t: L("وين راحت فلوسك", "Where your money went"), b: L("مصاريفك موزعة حسب النوع. اضغط على أي نوع تشوف تفاصيله.", "Your spending by category. Tap one to see the details.") },
-      { s: ".mdock", t: L("أضف بنفسك من هنا", "Add things yourself here"), b: L("اضغط هنا تضيف مصروف أو التزام شهري (إيجار، قسط، اشتراك) أو دخل إضافي.", "Tap here to add an expense, a monthly commitment (rent, installment, subscription) or extra income.") }],
+      { s: ".mz-hero", t: L("مصاريفي: كم تقدر تصرف اليوم", "My spending: what you can spend today"), b: L("الرقم الكبير هو اللي تقدر تصرفه اليوم وتوصل الراتب. يتحدث مع كل عملية شراء.", "The big number is what you can spend today and still reach payday. It updates with every purchase.") },
+      { s: ".mz-seg", t: L("كل شي في مكانه", "Everything in its place"), b: L("الملخص للصورة كاملة، والعمليات لكل شراء، والالتزامات للإيجار والأقساط والفواتير.", "Summary for the big picture, Purchases for every buy, Commitments for rent, installments and bills.") },
+      { s: ".mz-fab", t: L("أضف بنفسك من هنا", "Add things yourself here"), b: L("اضغط هنا تضيف مصروف. وفي تبويب الالتزامات يصير «+ التزام».", "Tap to add an expense. On the Commitments tab it becomes “+ Commitment”.") }],
     "v:tasks": [
       { s: "#rm-appt", t: L("سجّل موعد", "Add an appointment"), b: L("اضغط هنا وحط اسم الموعد ويومه وساعته، وفزعة يذكّرك قبله.", "Tap here, add the name, day and time, and Fazaa reminds you before it.") },
       { s: "#rm-rem", t: L("أو تذكير", "Or a reminder"), b: L("لمستنداتك وأدويتك وفواتيرك. التذكير يوصلك بشاشة كاملة فيها «تم» و«ذكّرني بعد».", "For documents, medicines and bills. It opens full screen with «Done» and «Remind me later».") },
@@ -5354,6 +5400,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (moneyMode === "report") return drawReport();
     if (moneyMode === "saved") return drawSavedReport();
     if (moneyMode === "savings") return drawSavings(savFocus);
+    if (moneyMode === "review") return drawReview();
+    if (moneyMode === "txd") return drawTxd();
     if (!MONEY.setup) return drawSetup();
     const v = MONEY.bills, sp = MONEY.spending, d = sp.daily, mon = MONS[+v.month.slice(5) - 1];
     const check = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -5408,21 +5456,76 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sv = MONEY.savings || { pct: 0, goal: 0, balance: 0, name: "" };
     const savCard = sv.pct || sv.goal || sv.balance ? `<div class="msave"><div style="display:flex;justify-content:space-between;align-items:center"><small>💰 ${esc(sv.name) || L("محفظة الادخار", "Savings wallet")}</small><button type="button" class="linkish" id="mo-sv-open" style="color:#9fd8bd;font-size:13px">${L("إدارة", "Manage")}</button></div><b style="display:block;font-size:28px;margin-top:6px">${SAR(sv.balance)}</b>${sv.goal ? `<div class="pb"><i style="width:${Math.min(100, Math.round(sv.balance / sv.goal * 100))}%"></i></div><small>${AR(Math.min(100, Math.round(sv.balance / sv.goal * 100)))}٪ ${L("من هدفك", "of your goal")} ${SAR(sv.goal)}</small>` : ""}${sv.pct && MONEY.budget ? `<small style="display:block;margin-top:6px">${L(`خطتك ${AR(sv.pct)}٪ من راتبك: ${SAR(MONEY.budget * sv.pct / 100)} كل شهر`, `Your plan: ${sv.pct}% of salary, ${SAR(MONEY.budget * sv.pct / 100)} a month`)}</small>` : ""}<button type="button" class="btn" id="mo-sv-add" style="width:100%;margin-top:12px;background:#3ecf8e;color:#0b1f16;border:0">+ ${L("سجّل مبلغ ادخرته", "Log money you saved")}</button></div>`
       : `<div class="msave" style="background:var(--s1);color:var(--ink);border:1px solid var(--line)"><b style="display:block;font-size:16px">💰 ${L("ادّخر نسبة من راتبك", "Save a share of your salary")}</b><small style="display:block;color:var(--muted);margin-top:4px;line-height:1.6">${L("اختر نسبة (مثلاً 10٪)، وأذكّرك يوم الراتب تحوّلها لحسابك الادخاري، وتشوف هنا كم جمعت.", "Pick a share (say 10%). I'll remind you on payday to move it to your savings account, and you'll see your total here.")}</small><button type="button" class="btn btn-primary" id="mo-sv-open" style="width:100%;margin-top:12px">${L("ابدأ الادخار", "Start saving")}</button></div>`;
-    const MAIN = `${wait}${tiles}${d ? "" : stats}
-      <div class="mhd"><h3>${L("الالتزامات", "Commitments")}</h3>${v.items.length ? `<small>${L(`دفعت ${AR(paidN)} من ${AR(v.items.length)}`, `Paid ${paidN} of ${v.items.length}`)}${v.left ? " · " + L("باقي ", "left ") + SARd(Math.round(v.left)) : ""}</small>` : ""}</div>
-      ${rows ? `<div class="mlist">${rows}</div>` : (upc ? "" : `<p class="note" style="max-width:none">${L("الإيجار، الأقساط، الاشتراكات، الفواتير… سجلها مرة واحدة وأذكّرك بها في موعدها.", "Rent, installments, subscriptions, bills… add them once and I'll remind you when they're due.")}</p>`)}
-      ${upc ? `<p class="sec-t" style="margin-top:12px;font-size:13px">${L("القادمة (ليست هذا الشهر)", "Coming up (not this month)")}</p>${upc}` : ""}
-      <div class="mhd"><h3>${L("الدخل الإضافي", "Extra income")}</h3><button type="button" id="mo-inc-add">${L("إضافة", "Add")}</button></div>
+    // ---- الشكل الجديد (لجنة التصميم، 11 ديسمبر): ثلاث تبويبات، رقم كبير واحد، كل رقم معه جملة تشرحه ----
+    const UNC = "بدون فئة";
+    const uc = sp.uncat || { count: 0, total: 0 };
+    const fcLine = fc && fc.days_done >= 3 && fc.avg_day > 0 ? (fc.reach
+      ? L(`لو كملت بنفس صرفك توصل ${d.payday ? "الراتب" : "آخر الشهر"} ومعك <b style="color:#3ecf8e">${SARd(Math.round(fc.left_at_payday))}</b>`, `Keep this pace and you reach ${d.payday ? "payday" : "month end"} with <b style="color:#3ecf8e">${SARd(Math.round(fc.left_at_payday))}</b> left`)
+      : L(`بنفس صرفك تخلص فلوسك تقريباً <b style="color:#f5a524">${fmtDate(new Date(fc.run_out + "T12:00"))}</b>، قبل ${d.payday ? "الراتب" : "آخر الشهر"}. خفّف شوي وتوصل.`, `At this pace your money runs out around <b style="color:#f5a524">${fmtDate(new Date(fc.run_out + "T12:00"))}</b>, before ${d.payday ? "payday" : "month end"}. Ease off a little.`)) : "";
+    const hero = d ? `<section class="mz-card mz-hero"><div class="mz-hl">${over ? L("تعديت حدّك اليوم بـ", "Over today's limit by") : L("تقدر تصرف اليوم", "You can spend today")}</div>
+      <div class="mz-big"><b>${AR(Math.round(over ? d.spent_today - d.today : d.left_today).toLocaleString("en"))}</b><span>${L("ريال", "SAR")}</span></div>
+      <div class="mz-exp">${over ? L("خفّف بكرة شوي وترجع على الطريق", "Go a little easier tomorrow and you're back on track") : d.payday ? L(`وتوصل الراتب بعد ${nDays(d.days_left)} بدون ما تنقص`, `and still reach payday in ${nDays(d.days_left)}`) : L("وتوصل آخر الشهر بدون ما تنقص", "and still reach month end")}</div>
+      <div class="mz-bar"><i style="width:${pct}%;background:${over ? "#e0213b" : pct >= 80 ? "#f5a524" : "#3ecf8e"}"></i></div>
+      <div class="mz-cap">${L(`صرفت ${SARd(d.spent_today)} من حدّك ${SARd(Math.round(d.today))}`, `Spent ${SARd(d.spent_today)} of today's ${SARd(Math.round(d.today))}`)}</div>
+      ${fcLine ? `<div class="mz-fc">${fcLine}<br><button type="button" class="mz-link" id="mo-fz-ask">${L("اسأل فزعة ›", "Ask Fazaa ›")}</button></div>` : ""}</section>` : tiles;
+    const rvCard = uc.count ? `<div class="mz-rv" id="mz-rvcard"><div style="flex:1;min-width:0"><b>${L(`${AR(uc.count)} ${uc.count === 1 ? "عملية" : uc.count <= 10 ? "عمليات" : "عملية"} بدون فئة`, `${uc.count} without a category`)}</b><small>${L("رتّبها بدقيقة وتعرف وين راحت فلوسك", "Sort them in a minute and see where your money went")}</small></div><button type="button" class="mz-pill" id="mz-rv">${L("رتّبها", "Sort")}</button></div>` : "";
+    const income = (MONEY.budget || 0) + (d && d.extra || 0);
+    const eq = `<div class="mz-st"><h3>${esc(mon)}</h3><small>${L("دخلك ناقص التزاماتك وصرفك", "Income minus commitments and spending")}</small></div>
+      <div class="mz-card mz-eq">${MONEY.budget ? `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b>${SARd(Math.round(income))}</b></div>` : `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b class="mz-add">${L("أضفه", "Add it")}</b></div>`}
+      <div role="button" tabindex="0" data-mztab="bills"><span>${L("التزاماتك", "Commitments")}</span><b dir="ltr">${v.total ? "−" + SARd(Math.round(v.total)) : "0"}</b></div>
+      <div role="button" tabindex="0" data-mztab="tx"><span>${L("صرفت", "Spent")}</span><b dir="ltr">${sp.total ? "−" + SARd(Math.round(sp.total)) : "0"}</b></div>
+      ${MONEY.budget ? `<div class="tot"><span>${L("باقي لك", "Left for you")}</span><b style="color:${income - v.total - sp.total < 0 ? "#f5a524" : "#3ecf8e"}">${SARd(Math.round(income - v.total - sp.total))}</b></div>` : ""}</div>`;
+    const catAll = Object.entries(sp.by_category || {}), catSumAll = catAll.reduce((a, [, x]) => a + x, 0) || 1;
+    const known = catAll.filter(([k]) => k !== UNC), ucPct = Math.round((sp.by_category || {})[UNC] / catSumAll * 100) || 0;
+    const shownC = moneyCatAll ? known : known.slice(0, 3);
+    const cr = (k, val, un) => { const p = Math.round(val / catSumAll * 100), n = (sp.counts || {})[k] || 0;
+      return `<button type="button" class="mz-cr${un ? " un" : ""}" data-mzcat="${esc(k)}"><span class="h"><span>${un ? L("بدون فئة", "No category") : esc(catName(k))}</span><b>${p < 1 ? "<1" : AR(p)}%</b></span><span class="mz-bar"><i style="width:${Math.max(2, p)}%;background:${un ? "" : catC(k)[0]}"></i></span><small>${SARd(Math.round(val))} ${L("ريال", "SAR")} · ${AR(n)} ${L(n === 1 ? "عملية" : n <= 10 ? "عمليات" : "عملية", n === 1 ? "purchase" : "purchases")}${un ? ` · <em>${L("رتّبها", "sort them")}</em>` : ""}</small></button>`; };
+    const topShare = known.slice(0, 3).reduce((a, [, x]) => a + x, 0) / catSumAll * 100;
+    const catSent = ucPct >= 25 ? L(`<em>${AR(ucPct)}%</em> من صرفك ما ندري وين راح. رتّبه وتتضح الصورة`, `We don't know where <em>${ucPct}%</em> of your spending went. Sort it and the picture gets clear`)
+      : known.length >= 3 ? L(`أكثر 3 فئات أخذت <em>${AR(Math.round(topShare))}%</em> من صرفك`, `Your top 3 categories took <em>${Math.round(topShare)}%</em> of your spending`)
+      : known.length ? L(`أكثر شي صرفت عليه: ${esc(catName(known[0][0]))}`, `You spent most on ${esc(catName(known[0][0]))}`) : "";
+    const cats2 = catAll.length ? `<div class="mz-st"><h3>${L("وين راحت فلوسك", "Where your money went")}</h3></div><div class="mz-card" style="padding:16px 20px">${catSent ? `<p class="mz-sent">${catSent}</p>` : ""}
+      ${shownC.map(([k, val]) => cr(k, val, false)).join("")}${ucPct ? cr(UNC, sp.by_category[UNC], true) : ""}
+      ${known.length > 3 ? `<button type="button" class="mz-more" id="mz-catall">${moneyCatAll ? L("أقل", "Less") : L(`كل الفئات (${AR(known.length)}) ›`, `All categories (${known.length}) ›`)}</button>` : ""}</div>`
+      : `<div class="mz-st"><h3>${L("وين راحت فلوسك", "Where your money went")}</h3></div><p class="mz-empty">${L("ما فيه مصاريف هالشهر للحين. سجّلها من «+ مصروف» أو قل لفزعة «صرفت 40 ريال قهوة».", "No spending yet this month. Add it with “+ Expense” or tell Fazaa “I spent 40 SAR on coffee”.")}</p>`;
+    const unpaid = v.items.filter(x => x.status !== "paid"), soon2 = unpaid.slice().sort((a, b) => (a.in_days ?? 99) - (b.in_days ?? 99)).slice(0, 2);
+    const bRow = x => { const [, txt] = billStatus(x), tone = x.status === "overdue" ? "late" : (x.status === "today" || x.status === "soon") ? "soon" : "";
+      return `<div class="mz-li" data-bill="${x.id}" role="button" tabindex="0"><div class="t"><b>${esc(x.title)}</b><small>${x.of ? L(`قسط ${AR(x.n)} من ${AR(x.of)}`, `${x.n} of ${x.of}`) : fmtDate(new Date(x.due + "T12:00"))}</small></div><span class="mz-chip ${tone}">${txt.split(" · ")[0]}</span><span class="a">${SARd(x.amount)}</span></div>`; };
+    const upcoming = `<div class="mz-st"><h3>${L("الجاي قريب", "Coming up")}</h3>${v.items.length ? `<button type="button" data-mztab="bills">${L("الكل ›", "All ›")}</button>` : ""}</div>` + (unpaid.length
+      ? `<div class="mz-card" style="padding:12px 20px"><p class="mz-sent" style="font-size:15px;margin:4px 0 6px">${L(`باقي عليك <b>${AR(unpaid.length)} ${unpaid.length === 1 ? "التزام" : unpaid.length === 2 ? "التزامين" : unpaid.length <= 10 ? "التزامات" : "التزام"}</b> هالشهر بـ <b>${SARd(Math.round(v.left))}</b>`, `<b>${unpaid.length}</b> commitment${unpaid.length === 1 ? "" : "s"} left this month: <b>${SARd(Math.round(v.left))}</b>`)}</p>${soon2.map(bRow).join("")}</div>`
+      : v.items.length ? `<p class="mz-empty">${L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p>`
+      : `<div class="mz-card mz-emptyc"><p>${L("سجّل الإيجار والأقساط والفواتير مرة وحدة، ونذكّرك قبل موعدها ونحسبها قبل لا تصرف.", "Add rent, installments and bills once. We remind you before they're due and set the money aside.")}</p><button type="button" class="mz-pill" data-mzadd="bill">${L("+ أضف التزام", "+ Add commitment")}</button></div>`);
+    const lk = (id, icon, t, s) => `<button type="button" class="mz-lk" id="${id}"><span class="i">${icon}</span><span class="t">${t}</span><small>${s}</small><svg class="mgo"><use href="#i-chev"/></svg></button>`;
+    const links = `<div class="mz-links">${lk("mo-sv-open", "💰", L("الادخار", "Savings"), sv.pct || sv.goal || sv.balance ? (sv.goal ? L(`${SARd(Math.round(sv.balance))} من ${SARd(Math.round(sv.goal))}`, `${SARd(Math.round(sv.balance))} of ${SARd(Math.round(sv.goal))}`) : SAR(sv.balance)) : L("ابدأ بنسبة من راتبك", "Start with a share of salary"))}
+      ${lk("mo-rep-t", "📊", L("تقرير الشهر", "Month report"), L("ملخص فزعة لشهرك", "Fazaa's summary"))}
+      ${smsLinked ? "" : lk("mo-sms", "📩", L("اربط رسائل البنك", "Connect bank texts"), L("وتتسجل مصاريفك لحالها", "and spending logs itself"))}</div>`;
+    // تبويب العمليات
+    const txRows = (sp.recent || []).filter(r => (r.kind === "expense" || r.kind === "refund") && (!moneyCard || r.card === moneyCard) && (!moneyTxCat || (r.category || "أخرى") === moneyTxCat));
+    let txH = "", lastD = "", dayTot = {};
+    txRows.forEach(r => { const dn = dayName(r.at); dayTot[dn] = (dayTot[dn] || 0) + (r.kind === "refund" ? -r.amount : +r.amount); });
+    txRows.slice(0, moneyAll ? 300 : 40).forEach(r => { const dn = dayName(r.at), un = r.category === UNC;
+      if (dn !== lastD) { txH += `${lastD ? "</div>" : ""}<div class="mz-dh"><span>${esc(dn)}</span><span class="mz-chip">${SARd(Math.round(dayTot[dn] * 100) / 100)}</span></div><div class="mz-card mz-list">`; lastD = dn; }
+      const nm = esc(r.name || r.merchant || catName(r.category || "أخرى"));
+      const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? L("مسترجع", "refund") : ""].filter(Boolean).join(" · ");
+      txH += `<div class="mz-li" data-tx="${r.id}" role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
+    if (lastD) txH += "</div>";
+    const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok w">● ${L("مربوطة، وننتظر أول رسالة شراء من البنك", "Connected. Waiting for the first purchase text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك مو مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
+    const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`بدون فئة ${AR(uc.count)}`, `No category ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
+    const TX = `${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هالشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
+      ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
+    // تبويب الالتزامات
+    const BILLS = `${v.items.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0">${v.left ? L(`دفعت ${AR(paidN)} من ${AR(v.items.length)} · باقي عليك ${SARd(Math.round(v.left))}`, `Paid ${paidN} of ${v.items.length} · ${SARd(Math.round(v.left))} left`) : L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p><div class="mz-bar" style="margin-bottom:0"><i style="width:${v.total ? Math.round(v.paid / v.total * 100) : 0}%;background:#3ecf8e"></i></div></div>` : ""}
+      <div class="mz-st"><h3>${L("هالشهر", "This month")}</h3></div>
+      ${rows ? `<div class="mlist">${rows}</div>` : `<p class="mz-empty">${L("الإيجار، الأقساط، الاشتراكات، الفواتير… سجّلها مرة وحدة ونذكّرك قبل موعدها.", "Rent, installments, subscriptions, bills… add them once and we'll remind you before they're due.")}</p>`}
+      ${upc ? `<div class="mz-st"><h3>${L("بعدين", "Later")}</h3><small>${L("مو هالشهر", "Not this month")}</small></div>${upc}` : ""}
+      ${sugg}
+      ${resv}
+      <div class="mz-st"><h3>${L("الدخل الإضافي", "Extra income")}</h3><button type="button" id="mo-inc-add">${L("+ إضافة", "+ Add")}</button></div>
       ${(MONEY.incomes || []).length ? `<div class="mlist">${MONEY.incomes.map(x => `<div class="mli"><button type="button" class="t" data-inc="${x.id}"><b>${esc(x.named ? x.title : L("دخل إضافي", "Extra income"))}</b><small>${(INC_EV.find(e => e[0] === x.every) || INC_EV[4])[1]}${x.due ? " · " + L("القادم ", "Next ") + fmtDate(new Date(x.due + "T12:00")) : ""}</small></button><span class="a in">+ ${SARd(x.amount)}</span></div>`).join("")}</div>`
-        : `<p class="note" style="max-width:none;font-size:13px">${L("إيجار، عمل حر، مكافأة… أضفه ليُحسب ضمن ما تقدر تصرفه.", "Rent you collect, freelance work, a bonus… add it and it counts toward what you can spend.")}</p>`}
-      ${resv}${sugg}
-      <div class="mhd"><h3>${L("وين راحت فلوسك", "Where your money went")}</h3>${sp.total ? `<small>${SARd(Math.round(sp.total))} ${L("ريال", "SAR")}</small>` : ""}</div>
-      ${catH ? catH : `<p class="note" style="max-width:none">${L("لا توجد مصاريف هذا الشهر بعد. سجلها من «مصروف»، أو قل لفزعة «صرفت 40 ريال قهوة».", "No spending yet this month. Add it with “Expense”, or tell Fazaa “I spent 40 SAR on coffee”.")}</p>`}
-      ${rec ? `<div class="mhd"><h3>${L("العمليات", "Transactions")}</h3>${cards.length === 1 ? `<small>${L("بطاقة", "Card")} <bdi dir="ltr">••${esc(cards[0])}</bdi></small>` : ""}</div>${rec}` : ""}
-      ${savCard}
-      ${bankCard}
-      <button type="button" class="mset" id="mo-set"><span>${L("الإعدادات", "Settings")}</span><small>${L("الراتب، التنبيهات، المسح", "Salary, alerts, clear")} ›</small></button>
-      <div style="height:6px"></div><div class="mdock">${acts}</div>`;
+        : `<p class="mz-empty">${L("إيجار تستلمه، عمل حر، مكافأة… أضفه ويتحسب ضمن اللي تقدر تصرفه.", "Rent you collect, freelance work, a bonus… add it and it counts toward what you can spend.")}</p>`}`;
+    const seg = `<div class="mz-top"><div class="mz-seg" role="tablist">${[["sum", L("الملخص", "Summary")], ["tx", L("العمليات", "Purchases")], ["bills", L("الالتزامات", "Commitments")]].map(([k, t]) => `<button type="button" role="tab" data-mztab="${k}" aria-pressed="${mTab === k}">${t}</button>`).join("")}</div><button type="button" class="mz-gear" id="mo-set" aria-label="${L("إعدادات مصاريفي", "Spending settings")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>`;
+    const fab = `<div class="mz-fabw"><button type="button" class="mz-fab" id="${mTab === "bills" ? "mo-add" : "mo-exp"}">${mTab === "bills" ? L("+ التزام", "+ Commitment") : L("+ مصروف", "+ Expense")}</button></div>`;
+    const MAIN = `${seg}${mTab === "tx" ? TX : mTab === "bills" ? BILLS : `${hero}${rvCard}${eq}${cats2}${upcoming}${links}`}${fab}`;
     tourMaybe("v:money", 700);
     const SETT = `<h2 class="h2">${L("الإعدادات", "Settings")}</h2>
       ${MONEY.budget && !salEdit ? `<div class="medl" id="mo-sal-row" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💰 ${L("راتبك ", "Salary ")}${SAR(MONEY.budget)}</b><small>${MONEY.payday ? L(`ينزل يوم ${AR(MONEY.payday)} من كل شهر`, `Lands on day ${MONEY.payday} of each month`) : L("نحسب على بداية كل شهر", "Counted from the start of each month")}</small></div><span class="st">${L("عدّل", "Edit")}</span></div>` : `<p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
@@ -5480,6 +5583,76 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const g = MONEY.suggest[+x.dataset.sugg]; x.disabled = true;
       try { await moneyCall("/bills", { title: g.title, amount: g.amount, day: g.day, kind: "sub", remind: 2, months: 0 }); drawMoney(); toast(L("أضفناها التزام ✅", "Added as a commitment ✅")); } catch (e) { x.disabled = false; toast(errText(e)); }
     });
+    // ---- أزرار الشكل الجديد ----
+    $$("#money-body [data-mztab]").forEach(x => x.onclick = () => { mTab = x.dataset.mztab; if (mTab !== "tx") moneyTxCat = ""; drawMoney(); $("#v-money").scrollTop = 0; });
+    $$("#money-body [data-mzcat]").forEach(x => x.onclick = () => { const k = x.dataset.mzcat;
+      if (k === "بدون فئة" && mTab === "sum") return openReview();
+      moneyTxCat = k; moneyCard = ""; mTab = "tx"; drawMoney(); $("#v-money").scrollTop = 0; });
+    $$("#money-body [data-mcard]").forEach(x => x.onclick = () => { moneyCard = x.dataset.mcard; moneyTxCat = ""; drawMoney(); });
+    $$("#money-body [data-tx]").forEach(x => x.onclick = () => { mTx = +x.dataset.tx; moneyMode = "txd"; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
+    const rvb = $("#mz-rv"); if (rvb) rvb.onclick = openReview;
+    const vm = $("#v-money"); if (vm && !vm._mzs) { vm._mzs = 1; let ly = 0;      // الزر الأحمر يختفي وهو ينزل (ما يغطي المبالغ) ويرجع لما يطلع
+      vm.addEventListener("scroll", () => { const y = vm.scrollTop, f = $(".mz-fabw"); if (f) { if (y > ly + 6 && y > 80) f.classList.add("hide"); else if (y < ly - 6) f.classList.remove("hide"); } ly = y; }, { passive: true }); }
+    const cal = $("#mz-catall"); if (cal) cal.onclick = () => { moneyCatAll = !moneyCatAll; drawMoney(); };
+    const inc = $("#mz-inc"); if (inc) inc.onclick = () => { if (!MONEY.budget) salEdit = true; moneyMode = "settings"; drawMoney(); $("#v-money").scrollTop = 0; };
+    $$("#money-body [data-mzadd]").forEach(x => x.onclick = () => { billEdit = { id: 0, title: "", amount: "", day: new Date().getDate(), kind: "rent", remind: 7, months: 0, every: 12, first: "", noDate: true }; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
+  }
+  let mTab = "sum", moneyTxCat = "", moneyCatAll = false, mTx = 0;
+  // ---- صفحة العملية الوحدة: فئتها، اسم المحل، حذفها ----
+  function drawTxd() {
+    const b = $("#money-body"), r = ((MONEY && MONEY.spending && MONEY.spending.recent) || []).find(i => i.id === mTx);
+    if (!r) { moneyMode = ""; return drawMoney(); }
+    const un = r.category === "بدون فئة", bank = (r.bank || "") !== "app";
+    b.innerHTML = `<div class="mz-card mz-txd"><b class="n">${esc(r.name || r.merchant || catName(r.category || "أخرى"))}</b>
+      ${r.merchant && r.merchant !== r.name ? `<small class="raw">${L("في رسالة البنك:", "In the bank text:")} <bdi dir="ltr">${esc(r.merchant)}</bdi></small>` : ""}
+      <div class="m${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)} <span>${L("ريال", "SAR")}</span></div>
+      <small class="d">${fmtDate(new Date(r.at))} · ${fmtT(r.at)}${r.orig ? " · " + L("دفعت ", "paid ") + esc(r.orig) : ""}${r.card ? ` · <bdi dir="ltr">••${esc(r.card)}</bdi>` : ""}</small></div>
+      <div class="mz-st"><h3>${un ? L("وش نوعها؟", "What was it?") : L("الفئة", "Category")}</h3></div>
+      <div class="mgrid">${CATS.map(k => `<button type="button" data-tcat="${k}" aria-pressed="${r.category === k}"><i>${CAT_IC[k] || "↔️"}</i>${esc(catName(k))}</button>`).join("")}</div>
+      ${r.merchant && bank ? `<label class="chk" style="margin-top:14px"><input type="checkbox" id="tx-rem" checked><span>${L("كل عمليات هالمحل تروح لنفس الفئة", "Every purchase from this place goes to the same category")}</span></label>` : ""}
+      ${r.merchant && bank ? `<label class="field" style="margin-top:18px"><span>${L("سمّه باسم تعرفه (اختياري)", "Give it a name you'll recognise (optional)")}</span><input id="tx-nm" maxlength="40" value="${esc(r.name || "")}"></label><button type="button" class="btn btn-ghost" id="tx-nm-s" style="width:100%">${L("احفظ الاسم", "Save name")}</button>` : ""}
+      <button type="button" class="linkish" id="tx-del" style="display:block;margin:28px auto 8px;color:#ff5a6e">${L("احذف العملية", "Delete this purchase")}</button>`;
+    $$("#money-body [data-tcat]").forEach(x => x.onclick = async () => {
+      const rem = $("#tx-rem"); x.disabled = true;
+      try { const res = await moneyCall(`/expense/${r.id}/category`, { category: x.dataset.tcat, remember: rem ? rem.checked : false });
+        toast(res.n > 1 ? L(`تمام ✅ صنّفنا ${AR(res.n)} عمليات من هالمحل`, `Done ✅ ${res.n} purchases from this place sorted`) : L("تمام ✅", "Done ✅")); moneyMode = ""; drawMoney(); }
+      catch (e) { x.disabled = false; toast(errText(e)); } });
+    const ns = $("#tx-nm-s"); if (ns) ns.onclick = async () => { try { await moneyCall(`/expense/${r.id}/name`, { name: $("#tx-nm").value }); toast(L("حُفظ الاسم ✅", "Name saved ✅")); drawTxd(); } catch (e) { toast(errText(e)); } };
+    $("#tx-del").onclick = async () => {
+      if (!(await ask(L("تحذف هالعملية؟", "Delete this purchase?"), `${r.name || r.merchant || catName(r.category || "أخرى")} · ${SARt(r.amount)}. ${L("تنحذف من مصاريف الشهر.", "It'll be removed from this month's spending.")}`, L("احذف", "Delete")))) return;
+      try { await moneyCall(`/expense/${r.id}/delete`); moneyMode = ""; drawMoney(); toast(L("انحذفت", "Deleted")); } catch (e) { toast(errText(e)); } };
+  }
+  // ---- «رتّبها»: العمليات اللي بدون فئة، محل محل، والأكبر مبلغ أول ----
+  let rvQ = null, rvI = 0, rvRem = true;
+  async function openReview() {
+    moneyMode = "review"; rvQ = null; rvI = 0; drawMoney(); $("#v-money").scrollTop = 0;
+    try { rvQ = (await api("/spending/review")).groups || []; } catch (e) { toast(errText(e)); moneyMode = ""; return drawMoney(); }
+    if (moneyMode === "review") drawReview();
+  }
+  function drawReview() {
+    const b = $("#money-body");
+    if (!rvQ) { b.innerHTML = '<div class="mspin"></div>'; return; }
+    const g = rvQ[rvI];
+    if (!g) {
+      b.innerHTML = `<div class="mz-done"><b>${L("كل عملياتك مرتبة 👏", "All sorted 👏")}</b><p>${L("الحين «وين راحت فلوسك» يوريك الصورة الصح.", "Now “Where your money went” shows the real picture.")}</p><button type="button" class="btn btn-primary" id="rv-back" style="width:100%">${L("رجوع لمصاريفي", "Back to My spending")}</button></div>`;
+      $("#rv-back").onclick = () => { moneyMode = ""; mTab = "sum"; loadMoney(); drawMoney(); }; return;
+    }
+    b.innerHTML = `<div class="mz-rvtop"><b>${L("رتّب عملياتك", "Sort your purchases")}</b><span>${L(`${AR(rvI + 1)} من ${AR(rvQ.length)}`, `${rvI + 1} of ${rvQ.length}`)}</span></div>
+      <div class="mz-bar" style="height:4px;margin:10px 0 0"><i style="width:${Math.round(rvI / rvQ.length * 100)}%;background:var(--ink)"></i></div>
+      <div class="mz-card mz-txd"><b class="n">${esc(g.name)}</b>${g.raw && g.raw !== g.name ? `<small class="raw">${L("في رسالة البنك:", "In the bank text:")} <bdi dir="ltr">${esc(g.raw)}</bdi></small>` : ""}
+      <div class="m">${SARd(g.total)} <span>${L("ريال", "SAR")}</span></div><small class="d">${g.count > 1 ? L(`${AR(g.count)} عمليات من نفس المحل`, `${g.count} purchases from this place`) : fmtDate(new Date(g.last))}</small></div>
+      <div class="mz-st"><h3>${L("وش نوعها؟", "What was it?")}</h3></div>
+      <div class="mgrid">${CATS.map(k => `<button type="button" data-rcat="${k}"><i>${CAT_IC[k] || "↔️"}</i>${esc(catName(k))}</button>`).join("")}</div>
+      ${g.key.startsWith("#") ? "" : `<label class="chk" style="margin-top:14px"><input type="checkbox" id="rv-rem"${rvRem ? " checked" : ""}><span>${L("كل عمليات هالمحل تروح لنفس الفئة", "Every purchase from this place goes to the same category")}</span></label>`}
+      <button type="button" class="linkish" id="rv-skip" style="display:block;margin:22px auto 8px;color:var(--muted)">${L("تخطّها", "Skip")}</button>`;
+    $$("#money-body [data-rcat]").forEach(x => x.onclick = async () => {
+      const rem = $("#rv-rem"); rvRem = rem ? rem.checked : false; $$("#money-body [data-rcat]").forEach(y => y.disabled = true);
+      try {
+        if (rvRem) await moneyCall(`/expense/${g.ids[0]}/category`, { category: x.dataset.rcat, remember: true });
+        else for (const id of g.ids) await moneyCall(`/expense/${id}/category`, { category: x.dataset.rcat, remember: false });
+        rvI++; drawReview(); $("#v-money").scrollTop = 0;
+      } catch (e) { toast(errText(e)); drawReview(); } });
+    $("#rv-skip").onclick = () => { rvI++; drawReview(); $("#v-money").scrollTop = 0; };
   }
   let moneyCard = "", moneyAll = false, moneyRep = null; let savFocus = false; let salEdit = false;
   $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { billEdit = null; incEdit = null; moneyMode = ""; drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا

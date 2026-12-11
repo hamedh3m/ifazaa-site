@@ -5040,7 +5040,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#set-brief").addEventListener("change", e => { if (briefOn && e.target.value) saveBrief(e.target.value); });
   syncBrief("");
   const soon = L("قريباً", "Soon");
-  const apps = [["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
+  const apps = [["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-gmail",L("إرسال Gmail","Gmail sending"),soon,"o:gmail_send"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
   $("#apps").innerHTML = apps.map(([i, n, s, act]) => `<button class="app-t${act && !act.startsWith("o:") ? " live" : ""}"${act ? ` data-act="${act}"` : ""} type="button"><span class="ai"><svg><use href="#${i}"/></svg></span><b>${n}</b><small>${s}</small></button>`).join("");
   $$("#apps .app-t").forEach(b => b.onclick = () => b.dataset.act === "cal" ? openCal() : b.dataset.act === "sms" ? openSms() : (b.dataset.act || "").startsWith("o:") && b.classList.contains("live") ? oauthTap(b.dataset.act.slice(2)) : toast(L("هذا الربط قريباً", "This connection is coming soon")));
   // ---------- تقويم الجوال (رابط اشتراك) ----------
@@ -5969,7 +5969,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ---------- ربط البرامج (قوقل، Notion، أوت لوك) ----------
   let conn = { available: [] };
   const PRIME_SVC = ["gmail"];      // قراءة Gmail: ميزة Prime
-  const svcOf = s => s === "gmail" && !conn.available.includes("gmail") && conn.available.includes("gmail_send") ? "gmail_send" : s;
+  const svcOf = s => s;   // 11 ديسمبر: الإرسال من Gmail له مربع لحاله (مشروع قوقل الأساسي)، والقراءة من Fazaa Mail
   function syncSoon() {   // اللي مو متاح ما ينعرض كمربع «قريباً»: سطر واحد تحت
     const names = [];
     $$("#apps .app-t").forEach(b => { const sm = b.querySelector("small"), soon = sm && /^(قريباً|Soon)$/.test(sm.textContent.trim()); b.hidden = soon; if (soon) names.push(b.querySelector("b").textContent.trim()); });
@@ -7003,7 +7003,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v130".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v131".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

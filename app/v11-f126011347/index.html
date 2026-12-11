@@ -2162,6 +2162,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   async function remRefresh() {
     try { reminders = (await api("/reminders")).reminders || []; } catch { return; }
     try { if (typeof drawTasks === "function") drawTasks(); drawHome(); syncRadar(); } catch {}
+    try { alarmSync(); } catch {}
   }
   // تطبيق الآيفون (Capacitor): نفس الصفحة، مع تنبيهات ودخول أبل من الجوال نفسه
   const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
@@ -3122,7 +3123,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       try {
         reminders = (await api("/reminders")).reminders || [];
         reminders.filter(x => !before.has(String(x.id))).slice(0, 3).forEach(remCard);
-        drawHome(); syncRadar();
+        drawHome(); syncRadar(); try { alarmSync(); } catch {}   // تذكير مهم انضاف من المحادثة: منبّه الآيفون ينجدول على طول (كان ينتظر فتح «تذكيراتي»)
       } catch {}
     }
     // أزرار «نعم / لا» تحت الرد انشالت (29 نوفمبر): كانت تطلع لأسئلة جوابها مو نعم أو لا وتلخبط
@@ -4594,6 +4595,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // 1.2: التذكير المهم في الآيفون يرن كمنبّه بشاشة كاملة (AlarmKit، iOS 26+). نرسل للجوال كل تنبيهات التذكيرات المهمة.
   const ALARM = () => PLAT === "ios" && NP.FazaaAlarm ? NP.FazaaAlarm : null;
   let alarmT = 0;
+  // كل ما رجع للتطبيق: نجيب التذكيرات (ممكن انضافت من البوت أو جهاز ثاني) ونجدول منبّهاتها
+  if (PLAT === "ios") document.addEventListener("visibilitychange", () => { if (!document.hidden && ALARM()) remRefresh(); });
   function alarmSync() {
     const A = ALARM(); if (!A) return;
     clearTimeout(alarmT); alarmT = setTimeout(async () => {
@@ -6907,7 +6910,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v127".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v128".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

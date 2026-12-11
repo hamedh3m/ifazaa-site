@@ -2169,7 +2169,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const PLAT = NATIVE && CAP.getPlatform ? CAP.getPlatform() : "web";       // ios | android | web
 
   // حامد 11 ديسمبر: تطبيق 1.0 القديم (يفتح /app/ مو /app/v11/) يطلب منه يحدّث من المتجر. 1.1 وما بعده يفتح /app/v11/.
-  if (NATIVE && !/^\/app\/v11/.test(location.pathname)) {
+  if (NATIVE && PLAT === "ios" && !/^\/app\/v11/.test(location.pathname)) {   // أندرويد 1.1 لسا في مراجعة قوقل: لا نقفل عليهم شاشة تحديث ما لها نسخة
     const en = (navigator.language || "").startsWith("en") && !/[?&]lang=ar/.test(location.search);
     const ios = PLAT === "ios";
     const url = ios ? "itms-apps://apps.apple.com/app/id6835963098" : "https://play.google.com/store/apps/details?id=com.ifazaa.app";

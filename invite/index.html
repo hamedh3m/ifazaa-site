@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>صديقك يدعوك لفزعة</title>
+<meta property="og:title" content="صديقك يدعوك لفزعة 🎁">
+<meta property="og:description" content="مساعد ذكي يذكّرك ويرتّب يومك، وفيه باقة مجانية.">
+<meta property="og:image" content="https://ifazaa.com/share.jpg">
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 0%,#3a0d16,#09090a 60%);color:#f5f5f2;font-family:-apple-system,"SF Arabic",system-ui,sans-serif;padding:24px}
+.c{width:100%;max-width:380px;text-align:center}.lg{width:64px;height:64px;border-radius:18px;background:#e0213b;display:grid;place-items:center;margin:0 auto 18px;font-weight:800;font-size:32px;color:#fff}
+h1{font-size:26px;margin:0 0 8px}p{color:#b9b9c0;margin:0 0 20px;line-height:1.7}
+ul{list-style:none;padding:0;margin:0 0 22px;color:#dcdce0;line-height:2;font-size:15px}
+a.b{display:block;padding:16px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;margin-top:12px}.p{background:#e0213b;color:#fff}.g{border:1px solid rgba(255,255,255,.2);color:#f5f5f2}.s{color:#b9b9c0;font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="c">
+  <div class="lg" aria-hidden="true">ف</div>
+  <h1 id="h">صديقك يدعوك لفزعة 🎁</h1>
+  <p id="sub">مساعد ذكي يذكّرك بمواعيدك، ويرتّب يومك، ويرد عليك بالكلام والصوت. ابدأ بالباقة المجانية.</p>
+  <ul id="pts">
+    <li>⏰ تذكيرات تفهمها بكلامك</li>
+    <li>🧾 مصاريفك ومستنداتك في مكان واحد</li>
+    <li>🤖 طاقم يتابع لك الأسعار والأخبار</li>
+  </ul>
+  <a class="b p" id="get" href="https://apps.apple.com/app/id6835963098">حمّل فزعة من App Store</a>
+  <a class="b g" id="web" href="/app/">استخدم فزعة من المتصفح</a>
+  <div class="s" id="note">سجّل دخولك في فزعة، وصديقك ياخذ مكافأته بعد ما تبدأ تستخدمه.</div>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var r = (q.get("r") || "").replace(/\D/g, "").slice(0, 9);
+  var nav = (navigator.language || "ar").toLowerCase();
+  var en = q.get("lang") === "en" || (q.get("lang") !== "ar" && nav.indexOf("ar") !== 0);
+  var ua = navigator.userAgent || "", android = /Android/i.test(ua);
+  var $ = function (i) { return document.getElementById(i); };
+  // رقم اللي دعاه ينحفظ في المتصفح، وتطبيق الويب يرسله مرة وحدة بعد ما يصير عنده حساب
+  try { if (r) localStorage.setItem("fz-ref", r); } catch (e) {}
+  if (en) {
+    document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; document.title = "Your friend invited you to Fazaa";
+    $("h").textContent = "Your friend invited you to Fazaa 🎁";
+    $("sub").textContent = "A smart assistant that reminds you of your appointments, plans your day, and answers by text or voice. Start with the free plan.";
+    $("pts").innerHTML = "<li>⏰ Reminders in your own words</li><li>🧾 Your expenses and documents in one place</li><li>🤖 A crew that tracks prices and news for you</li>";
+    $("get").textContent = "Get Fazaa on the App Store"; $("web").textContent = "Use Fazaa in your browser";
+    $("note").textContent = "Sign in to Fazaa, and your friend gets their reward once you start using it.";
+  }
+  $("web").href = "/app/" + (r || en ? "?" : "") + (r ? "r=" + r : "") + (r && en ? "&" : "") + (en ? "lang=en" : "");
+  // أندرويد: تطبيقنا لسا في الاختبار المغلق، فنودّيه لتطبيق الويب بس
+  if (android) { $("get").hidden = true; $("web").className = "b p"; }
+})();
+</script>
+</body>
+</html>

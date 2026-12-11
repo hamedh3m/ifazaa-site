@@ -4933,16 +4933,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
            sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إعداد الاختصار", "Set Up Shortcut"), ""]], hi: 0 }),
            sc({ title: L("تكوين هذا الاختصار", "Set up this shortcut"), rows: [[L("رابط", "Link"), L("لصق", "Paste")], [L("إضافة اختصار", "Add Shortcut"), ""]], hi: 1 })], "open"],
-        [L("افتح اختصار «فزعة رسائل»", "Open the “Fazaa Messages” shortcut"), L("في تطبيق الاختصارات اضغط على <b>فزعة رسائل</b>.", "In the Shortcuts app, tap <b>Fazaa Messages</b>."),
-          [sc({ title: L("كل الاختصارات", "All Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: 0 })], "shortcuts"],
-        [L("أضف «رسالة»", "Add “Message”"), L("في <b>البحث</b> تحت اكتب <b>رسالة</b>، واختر <b>رسالة</b>.", "In <b>Search</b> at the bottom, type <b>Message</b> and pick <b>Message</b>."),
-          [sc({ title: L("بحث: رسالة", "Search: Message"), rows: [[L("رسالة", "Message"), ""]], hi: 0 })]],
-        [L("غيّر «المرسِل» إلى «رسالة»", "Change “Sender” to “Message”"), L("اضغط <b>المرسِل</b> وغيّرها إلى <b>رسالة</b>.", "Tap <b>Sender</b> and switch it to <b>Message</b>."),
-          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("المرسِل", "Sender"), "✓"], [L("رسالة", "Message"), ""]], hi: 1 })]],
-        [L("الصق حرف الألف «ا»", "Paste the letter “ا”"), L("اضغط الزر تحت (ينسخ «ا»)، وبعدها اضغط <b>نص</b> ← اضغط مطوّل ← <b>لصق</b>. لا تكتبه بيدك: الكيبورد يغيّره إلى «أ».", "Tap the button below (it copies “ا”), then tap <b>Text</b> → long-press → <b>Paste</b>. Don't type it: the keyboard turns it into “أ”."),
-          [sc({ title: L("عندما أستلم رسالة", "When I get a message"), rows: [[L("رسالة تحتوي على", "Message contains"), "ا"]], hi: 0 })], "alef"],
-        [L("رسائل البنك بالإنجليزي", "Bank texts in English"), L("بنكك يرسل بالإنجليزي؟ كرّر الخطوات 3 إلى 5، والصق <b>a</b> بدل <b>ا</b>. لو عربي بس اضغط «تم».", "Bank texts in English? Repeat steps 3 to 5 and paste <b>a</b> instead of <b>ا</b>. If Arabic only, tap “Done”."),
-          [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “ا”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “a”"), "✓"]], hi: 1 })], "alefa"]],
+        [L("شغّل التحكم التلقائي", "Turn on the automation"), L("في تطبيق الاختصارات: <b>المكتبة</b> (فوق) ← <b>التحكم التلقائي</b> ← شغّل الزرين اللي جنب «عند تلقي رسالة». خلاص.", "In Shortcuts: <b>Library</b> (top) → <b>Automation</b> → turn on both switches next to “When I get a message”. That's it."),
+          [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("عند تلقي رسالة تحتوي على «ا»", "When I get a message containing “ا”"), "●"], [L("عند تلقي رسالة تحتوي على «a»", "When I get a message containing “a”"), "●"]], hi: 0 })], "shortcuts"]],
       ios: [
         [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر تحت: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، وبعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
@@ -5027,13 +5019,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     smsPoll = setInterval(check, 5000); check();
   }
   const SMS_SC = "https://www.icloud.com/shortcuts/7b7215e1e692400493847a49e944dcbd";
+  const SMS_SC27 = "https://www.icloud.com/shortcuts/7fecd750227943f58ff28d96028049db";   // iOS 27: التحكم التلقائي («ا» و «a») جاهز داخل الاختصار
   async function openSmsShortcut() {
     if (!smsUrl) return;
     let ok = true;
     try { await navigator.clipboard.writeText(smsUrl); } catch { ok = false; }
     if (!ok) { prompt(L("انسخ رابطك، وبعدها الصقه في الاختصار:", "Copy your link, then paste it into the shortcut:"), smsUrl); }
     else toast(L("نسخنا رابطك ✅ الصقه لما يسألك الاختصار", "Your link is copied ✅ paste it when the shortcut asks"));
-    setTimeout(() => { const w = open(SMS_SC, "_blank"); if (!w) location.href = SMS_SC; }, ok ? 600 : 0);
+    const scu = smsPlat === "ios27" ? SMS_SC27 : SMS_SC;
+    setTimeout(() => { const w = open(scu, "_blank"); if (!w) location.href = scu; }, ok ? 600 : 0);
   }
   $$("[data-smsplat]").forEach(b => b.onclick = () => { smsI = 0; smsSteps(b.dataset.smsplat); });
   async function loadSpend() {

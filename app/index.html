@@ -1540,7 +1540,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <symbol id="a-notion" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#fff"/><path d="M8 7.5v9M8 7.5l8 9M16 7.5v9" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="a-slack" viewBox="0 0 24 24"><rect x="10" y="2" width="4" height="9" rx="2" fill="#36c5f0"/><rect x="13" y="10" width="9" height="4" rx="2" fill="#2eb67d"/><rect x="10" y="13" width="4" height="9" rx="2" fill="#ecb22e"/><rect x="2" y="10" width="9" height="4" rx="2" fill="#e01e5a"/></symbol>
   <symbol id="a-sms" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#34c759"/><path fill="#fff" d="M12 6c-3.9 0-7 2.5-7 5.6 0 1.8 1 3.3 2.6 4.4L7 18.5l3-1.6c.6.1 1.3.2 2 .2 3.9 0 7-2.5 7-5.5S15.9 6 12 6Z"/></symbol>
-  <symbol id="a-icloud" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#3a8ef6"/><path fill="#fff" d="M8 16.5a3 3 0 0 1-.4-6 4.2 4.2 0 0 1 8.1-.9 3.5 3.5 0 0 1 .3 6.9Z"/></symbol>
+  <symbol id="a-icloud" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#3a8ef6"/><path fill="#fff" d="M8 16.5a3 3 0 0 1-.4-6 4.2 4.2 0 0 1 8.1-.9 3.5 3.5 0 0 1 .3 6.9Z"/></symbol><symbol id="a-health" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z" fill="#ff375f"/><path d="M5 12h3l1.5-3 2.5 6 1.7-3H19" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <div class="app">
@@ -2215,13 +2215,20 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   }
   // تطبيق الآيفون (Capacitor): نفس الصفحة، مع تنبيهات ودخول أبل من الجوال نفسه
   const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
-  // ربط الخطوات (صحة أبل / Health Connect): بعد موافقة المستخدم نرسل مجموع اليوم بس (خطوات + سعرات محروقة)
+  // ربط الصحة (صحة أبل / Health Connect، نسخة 1.3): بعد موافقة المستخدم نرسل مجموع اليوم بس
   const FH = NATIVE && CAP.Plugins && CAP.Plugins.FazaaHealth;
   let healthAt = 0;
   async function healthSync(force) {
     if (!FH || !S.healthOn || !S.token || (!force && Date.now() - healthAt < 15 * 60000)) return;
     healthAt = Date.now();
-    try { const d = await FH.today(); await api("/health/day", { method: "POST", body: JSON.stringify({ day: d.day, steps: d.steps, active_kcal: d.active_kcal, source: /Android/i.test(navigator.userAgent) ? "google" : "apple" }) }); } catch {}
+    try { const d = await FH.today(); await api("/health/day", { method: "POST", body: JSON.stringify(Object.assign({}, d, { source: /Android/i.test(navigator.userAgent) ? "google" : "apple" })) }); } catch {}
+  }
+  async function healthConnect() {
+    let ok = false; try { ok = (await FH.request()).ok; } catch {}
+    if (!ok) { toast(L("لم يتم الربط. اسمح لفزعة بقراءة البيانات من إعدادات تطبيق الصحة.", "Not connected. Allow Fazaa to read your data in the health app settings.")); return false; }
+    S.healthOn = true; save(); healthSync(true);
+    toast(L("تم الربط ✅ ستظهر خطواتك ونومك ونشاطك في تقرير يومك", "Connected ✅ your steps, sleep and activity will show in your daily report"));
+    return true;
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) healthSync(); });
   setTimeout(() => healthSync(), 4000);
@@ -4178,9 +4185,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     syncAt(); };
   $("#agf-health").onchange = async e => {
     if (!e.target.checked) { S.healthOn = false; save(); return; }
-    let ok = false; try { ok = (await FH.request()).ok; } catch {}
-    if (!ok) { e.target.checked = false; toast(L("ما انربط. اسمح لفزعة يقرا الخطوات من إعدادات تطبيق الصحة.", "Not connected. Allow Fazaa to read steps in the health app settings.")); return; }
-    S.healthOn = true; save(); healthSync(true); toast(L("انربط ✅ خطواتك بتطلع في تقرير يومك", "Connected ✅ your steps will show in your daily report"));
+    if (!(await healthConnect())) e.target.checked = false;
   };
   let agEdit = null;     // رقم الموظف لو يعدّل، وإلا null (إضافة جديدة)
   $$("[data-agk]").forEach(b => b.onclick = () => openAgForm(b.dataset.agk, null));
@@ -5047,9 +5052,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#set-brief").addEventListener("change", e => { if (briefOn && e.target.value) saveBrief(e.target.value); });
   syncBrief("");
   const soon = L("قريباً", "Soon");
-  const apps = [["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-gmail",L("إرسال Gmail","Gmail sending"),soon,"o:gmail_send"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
+  const apps = [...(FH ? [["a-health",L("الصحة والخطوات","Health & steps"),S.healthOn ? L("مربوط","Linked") : L("اربط","Link"),"health"]] : []),["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-gmail",L("إرسال Gmail","Gmail sending"),soon,"o:gmail_send"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
   $("#apps").innerHTML = apps.map(([i, n, s, act]) => `<button class="app-t${act && !act.startsWith("o:") ? " live" : ""}"${act ? ` data-act="${act}"` : ""} type="button"><span class="ai"><svg><use href="#${i}"/></svg></span><b>${n}</b><small>${s}</small></button>`).join("");
-  $$("#apps .app-t").forEach(b => b.onclick = () => b.dataset.act === "cal" ? openCal() : b.dataset.act === "sms" ? openSms() : (b.dataset.act || "").startsWith("o:") && b.classList.contains("live") ? oauthTap(b.dataset.act.slice(2)) : toast(L("هذا الربط قريباً", "This connection is coming soon")));
+  $$("#apps .app-t").forEach(b => b.onclick = () => b.dataset.act === "health" ? (S.healthOn ? toast(L("مربوط ✅ يمكنك تعديل الصلاحيات من تطبيق الصحة", "Linked ✅ change permissions in the health app")) : healthConnect().then(ok => { if (ok) b.querySelector("small").textContent = L("مربوط", "Linked"); })) : b.dataset.act === "cal" ? openCal() : b.dataset.act === "sms" ? openSms() : (b.dataset.act || "").startsWith("o:") && b.classList.contains("live") ? oauthTap(b.dataset.act.slice(2)) : toast(L("هذا الربط قريباً", "This connection is coming soon")));
   // ---------- تقويم الجوال (رابط اشتراك) ----------
   let calUrls = null;
   function calLinks(u) {
@@ -7025,7 +7030,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v138".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v139".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

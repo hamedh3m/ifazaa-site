@@ -3017,8 +3017,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const DAY = 864e5;
   const startOf = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
   function conflicts() {   // موعدين بينهم أقل من ساعة، في الأسبوع الجاي
-    const now = Date.now(), up = reminders.map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && x.t < now + 7 * DAY).sort((a, b) => a.t - b.t), out = [];
-    for (let i = 1; i < up.length; i++) if (up[i].t - up[i - 1].t < 3600e3) out.push([up[i - 1], up[i]]);
+    // حامد 12 ديسمبر: تعارض حقيقي بس: مواعيد (مو أدوية ولا سداد ولا مستندات)، والثاني يبدأ قبل ما يخلص الأول (أو خلال 30 دقيقة لو ما له مدة)
+    const now = Date.now(), up = reminders.filter(x => !x.paper && !isMedRem(x.title) && !isBill(x.title)).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && x.t < now + 7 * DAY).sort((a, b) => a.t - b.t), out = [];
+    for (let i = 1; i < up.length; i++) if (up[i].t - up[i - 1].t < Math.max(30, +up[i - 1].dur || 0) * 60e3) out.push([up[i - 1], up[i]]);
     return out;
   }
   const arDays = n => n === 1 ? "يوم" : n === 2 ? "يومين" : n >= 3 && n <= 10 ? `${AR(n)} أيام` : `${AR(n)} يوم`;
@@ -7245,7 +7246,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v166".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v167".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

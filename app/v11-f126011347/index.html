@@ -5295,7 +5295,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const catName = k => EN ? (CAT_EN[k] || k) : k;
   const SAR = v => EN ? `${SYM}\u00a0${AR(Math.round(+v || 0).toLocaleString("en"))}` : `${AR(Math.round(+v || 0).toLocaleString("en"))}\u00a0${SYM}`;
   const SARt = v => `${AR(Math.round(+v || 0).toLocaleString("en"))} ${L("ريال", "SAR")}`;   // نص بدون رمز (للتنبيهات والنوافذ)
-  const SARd = v => { const n = Math.round((+v || 0) * 100) / 100; return AR(n.toLocaleString("en", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })); };
+  const SARd = v => { const n = Math.round((+v || 0) * 100) / 100, t = AR(n.toLocaleString("en", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })); return EN ? `${SYM}\u00a0${t}` : `${t}\u00a0${SYM}`; };      // حامد: علامة الريال مع كل رقم في مصاريفي
   const CATC = { "مطاعم": ["#2fbf7f", "rgba(47,191,127,.14)", '<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/>'], "بقالة": ["#f2a33a", "rgba(242,163,58,.15)", '<path d="M4 6h2l2 10h10l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>'], "بنزين": ["#7c6cf2", "rgba(124,108,242,.14)", '<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>'], "تسوق": ["#e0213b", "rgba(224,33,59,.12)", '<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>'], "فواتير": ["#3b8cf2", "rgba(59,140,242,.14)", '<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/>'], "صحة": ["#e2537c", "rgba(226,83,124,.13)", '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'], "سفر": ["#1aa3b8", "rgba(26,163,184,.14)", '<path d="M3 13l18-7-7 18-2-8z"/>'], "ترفيه": ["#c056d6", "rgba(192,86,214,.13)", '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="m10 10 4 2-4 2z"/>'], "تحويلات": ["#5b6472", "rgba(91,100,114,.14)", '<path d="M4 8h14l-3-3M20 16H6l3 3"/>'] };
   const catC = k => CATC[k] || ["#8f8f8b", "rgba(var(--wrgb),.07)", '<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>'];
   const catIc = k => { const c = catC(k); return `<span class="ic" style="background:${c[1]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="${c[0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c[2]}</svg></span>`; };
@@ -5569,7 +5569,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const over = d && d.spent_today > d.today, fc = d && d.forecast;
     const pct = d ? Math.max(0, Math.min(100, Math.round((d.today ? d.spent_today / d.today : 0) * 100))) : 0;
     const tiles = d ? `<section class="mhx"><small>${over ? L("تعديت حدك اليوم بـ", "Over today's limit by") : L("يمكنك أن تصرف اليوم", "You can spend today")}</small>
-      <div class="n"><b>${AR(Math.round(over ? d.spent_today - d.today : d.left_today).toLocaleString("en"))}</b><span>${L("ريال", "SAR")}</span></div>
+      <div class="n"><b>${AR(Math.round(over ? d.spent_today - d.today : d.left_today).toLocaleString("en"))}</b><span>${SYM}</span></div>
       <div class="mhbar"><i style="width:${pct}%;background:${over ? "#e0213b" : "#3ecf8e"}"></i></div>
       <div class="meta"><span>${L("صرفت ", "Spent ")}${SARd(d.spent_today)} ${L("من", "of")} ${SARd(Math.round(d.today))}</span><span>${d.payday ? L(`${AR(d.days_left)} يوماً على الراتب`, `${d.days_left} days to payday`) : L("المتبقي هذا الشهر ", "Left this month ") + SAR(Math.max(0, d.left_month))}</span></div>
       <div class="tri"><div><small>${L("الدخل", "Income")}</small><b>${SARd(Math.round((MONEY.budget || 0) + (d.extra || 0)))}</b></div><div><small>${L("الالتزامات", "Commitments")}</small><b>${SARd(Math.round(v.total))}</b></div><div><small>${L("المصروف", "Spent")}</small><b>${SARd(Math.round(sp.total))}</b></div></div></section>
@@ -5621,7 +5621,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ? L(`إذا واصلت الصرف بهذا المعدل، تصل إلى ${d.payday ? "يوم راتبك" : "نهاية الشهر"} ويبقى معك <b style="color:#3ecf8e">${SARd(Math.round(fc.left_at_payday))}</b>.`, `Keep this pace and you reach ${d.payday ? "payday" : "month end"} with <b style="color:#3ecf8e">${SARd(Math.round(fc.left_at_payday))}</b> left`)
       : L(`بهذا المعدل ستنفد أموالك نحو <b style="color:#f5a524">${fmtDate(new Date(fc.run_out + "T12:00"))}</b>، قبل ${d.payday ? "يوم راتبك" : "نهاية الشهر"}. قلّل صرفك قليلاً حتى تصل إلى ${d.payday ? "راتبك" : "نهاية الشهر"} وما زال معك مال.`, `At this pace your money runs out around <b style="color:#f5a524">${fmtDate(new Date(fc.run_out + "T12:00"))}</b>, before ${d.payday ? "payday" : "month end"}. Spend a little less to reach ${d.payday ? "payday" : "month end"} with money left.`)) : "";
     const hero = d ? `<section class="mz-card mz-hero"><div class="mz-hl">${over ? L("تجاوزت حدّك اليوم بمبلغ", "Over today's limit by") : L("يمكنك أن تصرف اليوم", "You can spend today")}</div>
-      <div class="mz-big"><b>${AR(Math.round(over ? d.spent_today - d.today : d.left_today).toLocaleString("en"))}</b><span>${L("ريال", "SAR")}</span></div>
+      <div class="mz-big"><b>${AR(Math.round(over ? d.spent_today - d.today : d.left_today).toLocaleString("en"))}</b><span>${SYM}</span></div>
       <div class="mz-exp">${over ? L("قلّل صرفك غداً قليلاً لتعود إلى خطتك.", "Go a little easier tomorrow and you're back on track") : d.payday ? L(`ويبقى معك ما يكفيك حتى راتبك بعد ${nDays(d.days_left)}`, `and still have enough until payday in ${nDays(d.days_left)}`) : L("ويبقى معك ما يكفيك حتى نهاية الشهر", "and still have enough until month end")}</div>
       <div class="mz-bar"><i style="width:${pct}%;background:${over ? "#e0213b" : pct >= 80 ? "#f5a524" : "#3ecf8e"}"></i></div>
       <div class="mz-cap">${L(`صرفت ${SARd(d.spent_today)} من حدّك اليومي ${SARd(Math.round(d.today))}`, `Spent ${SARd(d.spent_today)} of today's ${SARd(Math.round(d.today))}`)}</div>
@@ -5637,7 +5637,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const known = catAll.filter(([k]) => k !== UNC), ucPct = Math.round((sp.by_category || {})[UNC] / catSumAll * 100) || 0;
     const shownC = moneyCatAll ? known : known.slice(0, 3);
     const cr = (k, val, un) => { const p = Math.round(val / catSumAll * 100), n = (sp.counts || {})[k] || 0;
-      return `<button type="button" class="mz-cr${un ? " un" : ""}" data-mzcat="${esc(k)}"><span class="h"><span>${un ? L("بدون فئة", "No category") : esc(catName(k))}</span><b>${p < 1 ? "<1" : AR(p)}%</b></span><span class="mz-bar"><i style="width:${Math.max(2, p)}%;background:${un ? "" : catC(k)[0]}"></i></span><small>${SARd(Math.round(val))} ${L("ريال", "SAR")} · ${AR(n)} ${L(n === 1 ? "عملية" : n <= 10 ? "عمليات" : "عملية", n === 1 ? "purchase" : "purchases")}${un ? ` · <em>${L("رتّبها", "sort them")}</em>` : ""}</small></button>`; };
+      return `<button type="button" class="mz-cr${un ? " un" : ""}" data-mzcat="${esc(k)}"><span class="h"><span>${un ? L("بدون فئة", "No category") : esc(catName(k))}</span><b>${p < 1 ? "<1" : AR(p)}%</b></span><span class="mz-bar"><i style="width:${Math.max(2, p)}%;background:${un ? "" : catC(k)[0]}"></i></span><small>${SARd(Math.round(val))} · ${AR(n)} ${L(n === 1 ? "عملية" : n <= 10 ? "عمليات" : "عملية", n === 1 ? "purchase" : "purchases")}${un ? ` · <em>${L("رتّبها", "sort them")}</em>` : ""}</small></button>`; };
     const topShare = known.slice(0, 3).reduce((a, [, x]) => a + x, 0) / catSumAll * 100;
     const catSent = ucPct >= 25 ? L(`<em>${AR(ucPct)}%</em> من صرفك ما ندري وين راح. رتّبه وتتضح الصورة`, `We don't know where <em>${ucPct}%</em> of your spending went. Sort it and the picture gets clear`)
       : known.length >= 3 ? L(`أكثر 3 فئات أخذت <em>${AR(Math.round(topShare))}%</em> من صرفك`, `Your top 3 categories took <em>${Math.round(topShare)}%</em> of your spending`)
@@ -5771,7 +5771,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const un = r.category === "بدون فئة", bank = (r.bank || "") !== "app";
     b.innerHTML = `<div class="mz-card mz-txd"><b class="n">${esc(r.name || r.merchant || catName(r.category || "أخرى"))}</b>
       ${r.merchant && r.merchant !== r.name ? `<small class="raw">${L("في رسالة البنك:", "In the bank text:")} <bdi dir="ltr">${esc(r.merchant)}</bdi></small>` : ""}
-      <div class="m${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)} <span>${L("ريال", "SAR")}</span></div>
+      <div class="m${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</div>
       <small class="d">${fmtDate(new Date(r.at))} · ${fmtT(r.at)}${r.orig ? " · " + L("دفعت ", "paid ") + esc(r.orig) : ""}${r.card ? ` · <bdi dir="ltr">••${esc(r.card)}</bdi>` : ""}</small></div>
       <div class="mz-st"><h3>${un ? L("وش نوعها؟", "What was it?") : L("الفئة", "Category")}</h3></div>
       <div class="mgrid">${CATS.map(k => `<button type="button" data-tcat="${k}" aria-pressed="${r.category === k}"><i>${CAT_IC[k] || "↔️"}</i>${esc(catName(k))}</button>`).join("")}</div>
@@ -5806,7 +5806,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     b.innerHTML = `<div class="mz-rvtop"><b>${L("رتّب عملياتك", "Sort your purchases")}</b><span>${L(`${AR(rvI + 1)} من ${AR(rvQ.length)}`, `${rvI + 1} of ${rvQ.length}`)}</span></div>
       <div class="mz-bar" style="height:4px;margin:10px 0 0"><i style="width:${Math.round(rvI / rvQ.length * 100)}%;background:var(--ink)"></i></div>
       <div class="mz-card mz-txd"><b class="n">${esc(g.name)}</b>${g.raw && g.raw !== g.name ? `<small class="raw">${L("في رسالة البنك:", "In the bank text:")} <bdi dir="ltr">${esc(g.raw)}</bdi></small>` : ""}
-      <div class="m">${SARd(g.total)} <span>${L("ريال", "SAR")}</span></div><small class="d">${g.count > 1 ? L(`${AR(g.count)} عمليات من نفس المحل`, `${g.count} purchases from this place`) : fmtDate(new Date(g.last))}</small></div>
+      <div class="m">${SARd(g.total)}</div><small class="d">${g.count > 1 ? L(`${AR(g.count)} عمليات من نفس المحل`, `${g.count} purchases from this place`) : fmtDate(new Date(g.last))}</small></div>
       <div class="mz-st"><h3>${L("وش نوعها؟", "What was it?")}</h3></div>
       <div class="mgrid">${CATS.map(k => `<button type="button" data-rcat="${k}"><i>${CAT_IC[k] || "↔️"}</i>${esc(catName(k))}</button>`).join("")}</div>
       ${g.key.startsWith("#") ? "" : `<label class="chk" style="margin-top:14px"><input type="checkbox" id="rv-rem"${rvRem ? " checked" : ""}><span>${L("كل عمليات هالمحل تروح لنفس الفئة", "Every purchase from this place goes to the same category")}</span></label>`}
@@ -5867,7 +5867,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     let r; try { r = await api(`/money/reports/${repSel}`); } catch (e) { toast(errText(e)); moneyMode = "report"; return drawMoney(); }
     const d = r.data, mx = Math.max(1, ...d.cats.map(c => c[1]));
     const pct = d.prev_total ? Math.round((d.total - d.prev_total) / d.prev_total * 100) : null;
-    const cats = d.cats.map(([k, v, p]) => `<div class="mcat"><span>${esc(catName(k))}</span><i><b style="width:${Math.max(4, Math.round(v / mx * 100))}%"></b></i><span>${AR(Math.round(v).toLocaleString("en"))}${p ? `<small class="${v > p ? "up" : "down"}">${v > p ? "+" : "−"}${AR(Math.abs(Math.round((v - p) / p * 100)))}٪</small>` : ""}</span></div>`).join("");
+    const cats = d.cats.map(([k, v, p]) => `<div class="mcat"><span>${esc(catName(k))}</span><i><b style="width:${Math.max(4, Math.round(v / mx * 100))}%"></b></i><span>${SAR(v)}${p ? `<small class="${v > p ? "up" : "down"}">${v > p ? "+" : "−"}${AR(Math.abs(Math.round((v - p) / p * 100)))}٪</small>` : ""}</span></div>`).join("");
     const tipsH = r.tips && r.tips.length ? r.tips.map((t, i) => `<div class="rep-tip"><i>${AR(i + 1)}</i><div style="flex:1"><b>${esc(t.title)}</b><small>${esc(t.detail)}</small></div>${t.saving ? `<em>${L("توفّر ", "Save ")}~${SAR(t.saving)}</em>` : ""}</div>`).join("")
       : `<p style="margin:0 0 12px;line-height:1.7">${L("أقدر أعطيك نصائح تخفف مصروفك وتساعدك تدّخر، مبنية على طريقة صرفك هذا الشهر. تبيها؟", "I can give you tips to cut your spending and save more, based on how you spent this month. Want them?")}</p><button type="button" class="btn btn-primary" id="rep-tips" style="width:100%">✨ ${L("أعطني نصائح", "Give me tips")}</button>`;
     b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${L(`تقرير ${r.label}`, `${d.month} report`)}</h2>
@@ -5888,7 +5888,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sal = MONEY.budget || 0;
     const gp = sv.goal ? Math.min(100, Math.round(sv.balance / sv.goal * 100)) : 0;
     b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${esc(sv.name) || L("الادخار", "Savings")}</h2>
-      <div class="mz-card"><div class="mz-hl">${L("جنّبت إلى الآن", "Saved so far")}</div><div class="mz-big"><b style="color:#3ecf8e">${AR(Math.round(sv.balance).toLocaleString("en"))}</b><span>${L("ريال", "SAR")}</span></div>
+      <div class="mz-card"><div class="mz-hl">${L("جنّبت إلى الآن", "Saved so far")}</div><div class="mz-big"><b style="color:#3ecf8e">${AR(Math.round(sv.balance).toLocaleString("en"))}</b><span>${SYM}</span></div>
       ${sv.goal ? `<div class="mz-bar"><i style="width:${gp}%;background:#3ecf8e"></i></div><div class="mz-cap">${L(`يعني ${AR(gp)}% من هدفك ${SARd(Math.round(sv.goal))}`, `That's ${gp}% of your ${SARd(Math.round(sv.goal))} goal`)}</div>` : `<div class="mz-exp">${L("فلوس جنّبتها بعيد عن مصروفك، ما تنحسب ضمن اللي تقدر تصرفه.", "Money you set aside. It doesn't count toward what you can spend.")}</div>`}</div>
       <p class="mz-note">${L("تحوّلها لحسابك الادخاري بنفسك وتسجّلها هنا. فزعة ما يمسك فلوسك ولا ينقلها.", "You move it to your own savings account and log it here. Fazaa never holds or moves your money.")}</p>
       <div class="mbud" style="margin-top:14px"><label class="field" style="flex:1;margin:0"><span>${L(`كم ادّخرت بالريال؟`, `How much did you save? (${SYM})`)}</span><input id="sv-add" inputmode="decimal" placeholder="1000" value="${sal && sv.pct ? Math.round(sal * sv.pct / 100) : ""}"></label><button type="button" class="btn btn-primary" id="sv-add-s">${L("سجّل", "Log it")}</button></div>
@@ -5913,9 +5913,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const diff = r.prev_total ? Math.round((r.total - r.prev_total) / r.prev_total * 100) : null;
     const cats = Object.entries(r.by_category || {}), top = cats.length ? Math.max(...cats.map(c => c[1])) : 0;
     const rows = cats.map(([k, v]) => { const p = (r.prev_by_category || {})[k] || 0, dd = p ? Math.round((v - p) / p * 100) : null;
-      return `<div class="mcat"><span>${esc(catName(k))}</span><i><b style="width:${Math.max(4, Math.round(v / top * 100))}%"></b></i><span>${AR(Math.round(v).toLocaleString("en"))}${dd === null ? "" : `<small class="${dd > 0 ? "up" : "down"}">${dd > 0 ? "▲" : "▼"} ${AR(Math.abs(dd))}٪</small>`}</span></div>`; }).join("");
+      return `<div class="mcat"><span>${esc(catName(k))}</span><i><b style="width:${Math.max(4, Math.round(v / top * 100))}%"></b></i><span>${SAR(v)}${dd === null ? "" : `<small class="${dd > 0 ? "up" : "down"}">${dd > 0 ? "▲" : "▼"} ${AR(Math.abs(dd))}٪</small>`}</span></div>`; }).join("");
     b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${L(`تقرير ${mon}`, `${mon} report`)}</h2>
-      <div class="mz-card"><div class="mz-hl">${L(`صرفت في ${mon}`, `Spent in ${mon}`)}</div><div class="mz-big"><b>${AR(Math.round(r.total).toLocaleString("en"))}</b><span>${L("ريال", "SAR")}</span></div>
+      <div class="mz-card"><div class="mz-hl">${L(`صرفت في ${mon}`, `Spent in ${mon}`)}</div><div class="mz-big"><b>${AR(Math.round(r.total).toLocaleString("en"))}</b><span>${SYM}</span></div>
       <div class="mz-exp">${L(`${AR(r.count)} عملية`, `${r.count} purchases`)}${diff === null ? "" : " · " + (diff > 0 ? L(`أكثر من ${pmon} بـ <b style="color:#f5a524">${AR(Math.abs(diff))}%</b>`, `<b style="color:#f5a524">${Math.abs(diff)}%</b> more than ${pmon}`) : diff < 0 ? L(`أقل من ${pmon} بـ <b style="color:#3ecf8e">${AR(Math.abs(diff))}%</b>`, `<b style="color:#3ecf8e">${Math.abs(diff)}%</b> less than ${pmon}`) : L(`نفس ${pmon}`, `same as ${pmon}`))}</div></div>
       <p class="sec-t" style="margin-top:22px">${L("حسب الفئة", "By category")}</p>
       ${rows ? `<div class="mcats mrep">${rows}</div>` : `<p class="note" style="max-width:none">${L("لا توجد مصاريف هذا الشهر حتى الآن.", "No spending this month yet.")}</p>`}
@@ -5981,7 +5981,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawExpForm() {
     const b = $("#money-body");
     b.innerHTML = `<div class="mz-pg"><h2 class="mz-h">${L("مصروف جديد", "New expense")}</h2>
-      <label class="mz-amt"><input id="ef-a" inputmode="decimal" placeholder="0" aria-label="${L("المبلغ بالريال", "Amount")}"><span>${L("ريال", "SAR")}</span></label>
+      <label class="mz-amt"><input id="ef-a" inputmode="decimal" placeholder="0" aria-label="${L("المبلغ بالريال", "Amount")}"><span>${SYM}</span></label>
       <label class="field" style="margin-top:18px"><span>${L("وين صرفت؟ (اختياري)", "Where? (optional)")}</span><input id="ef-m" maxlength="60" placeholder="${L("مثلاً: البيك", "e.g. Al Baik")}"></label>
       <div class="mz-st"><h3>${L("وش نوعه؟", "What was it?")}</h3></div>
       <div class="mgrid">${CATS.filter(k => k !== "تحويلات").map(k => `<button type="button" data-ecat="${k}" aria-pressed="${expCat === k}"><i>${CAT_IC[k] || "📌"}</i>${esc(catName(k))}</button>`).join("")}</div>
@@ -7100,7 +7100,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v147".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v148".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -6172,12 +6172,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const all = [...past, ...calUpcoming(y, m), ...docs, ...meds];
     if (calScope === "all") return all;
     if (calScope === "docs") return all.filter(x => x.k === "doc" && !x.med);
-    if (calScope === "health") return all.filter(x => x.med || (x.k !== "doc" && isHealth(x.title)));
+    if (calScope === "health") return all.filter(x => x.med || (x.k !== "doc" && isHealth(x.title) && !isMedRem(x.title)));
     return all.filter(x => x.k !== "doc" && !isHealth(x.title) && !isBill(x.title));
   }
   // موعد صحي (طبيب، تطعيم، تحليل، دواء…): يطلع في «صحتي»، والباقي في «موعد أو تذكير»
   function isBill(t) { return /^(آخر موعد لسداد|Payment due)/.test(String(t || "")); }      // سداد فاتورة أو بطاقة: مكانه مصاريفي، مو المواعيد
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mzpay]"); if (!b) return; const x = (reminders || []).find(r => String(r.id) === b.dataset.mzpay); if (x) editRem(x); });
+  function isMedRem(t) { return /^(دواء|Medicine): /.test(String(t || "")); }      // تذكير دواء: يطلع في «أدويتك» مو في المواعيد
   function isHealth(t) { return /طبيب|دكتور|مستشفى|مستوصف|عياد|تطعيم|تحليل|أسنان|اسنان|دواء|علاج|أشعة|اشعة|موعد صحي|اشرب ماء|المشي|doctor|clinic|hospital|dentist|vaccin|blood test|x-ray|medicine|drink water|walk/i.test(String(t || "")); }
   async function loadCalPast() {
     const y = calM.getFullYear(), m = calM.getMonth(), mk = `${y}-${String(m + 1).padStart(2, "0")}`;
@@ -6257,7 +6258,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // كل اللي محفوظ في القسم، بنفس شكل صفوف التقويم
   function secList(onPage) {
     const now = Date.now(), row = (attr, color, title, sub) => `<button type="button" class="cal-it cal-ed" ${attr}><em style="background:${color}"></em><div><b>${esc(title)}</b><small>${sub}</small></div><svg class="chev"><use href="#i-chev"/></svg></button>`;
-    const up = (reminders || []).filter(x => !x.paper && !isBill(x.title) && new Date(x.at).getTime() > now && isHealth(x.title) === (calScope === "health")).sort((a, b) => new Date(a.at) - new Date(b.at))
+    const up = (reminders || []).filter(x => !x.paper && !isBill(x.title) && !isMedRem(x.title) && new Date(x.at).getTime() > now && isHealth(x.title) === (calScope === "health")).sort((a, b) => new Date(a.at) - new Date(b.at))
       .map(x => { const t = new Date(x.at); return row(`data-cedit="${x.id}"`, CAL_C.up, x.title, esc(fmtDate(t)) + " · " + esc(fmtTime(t))); }).join("");
     if (calScope === "docs") {
       const ps = (papers || []).slice().sort((a, b) => (a.expires || "").localeCompare(b.expires || ""));
@@ -7152,7 +7153,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v151".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v152".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

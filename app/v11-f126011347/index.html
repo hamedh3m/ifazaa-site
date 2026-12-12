@@ -588,6 +588,8 @@ a.il{display:inline-block;margin:2px 4px;padding:2px 9px;border-radius:999px;bac
 .idea i{position:absolute;inset-inline-end:13px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-style:normal;font-size:20px;line-height:1}
 .starters{margin-top:20px}.starters:empty{display:none}
 .rm-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.mpack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.mpack .field span{font-size:12px}
+.cal-it .chev{width:16px;height:16px;color:var(--muted);flex:none;margin-inline-start:auto;align-self:center}
 .row.tap{cursor:pointer;transition:transform 140ms var(--ease)}.row.tap:active{transform:scale(.985)}
 .row .tag.clash{background:rgba(224,33,59,.16);color:#ff8a98;margin-inline-start:6px}
 .row .tag.soon{background:rgba(245,177,76,.16);color:#f5c26b}
@@ -2179,6 +2181,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   async function remRefresh() {
     try { reminders = (await api("/reminders")).reminders || []; } catch { return; }
     try { if (typeof drawTasks === "function") drawTasks(); drawHome(); syncRadar(); } catch {}
+    try { if ($("#s-fcal").classList.contains("on")) drawCal(); } catch {}      // صفحة القسم مفتوحة: اللي انحفظ يطلع فيها على طول
     try { alarmSync(); } catch {}
   }
   // تطبيق الآيفون (Capacitor): نفس الصفحة، مع تنبيهات ودخول أبل من الجوال نفسه
@@ -3632,7 +3635,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           <p class="note" style="margin-top:6px">${n.days ? L(`${AR(n.days)} ${n.days <= 10 ? "أيام" : "يوم"}، ويتوقف التذكير تلقائياً بعد آخر يوم.`, `${n.days} days, and reminders stop by themselves after the last day.`) : L("اختر كم يوم", "Pick how many days")}</p>`
         : `${step(L("أي أيام؟", "Which days?"))}${seg("mwd", [[0, L("كل يوم", "Every day")], [1, L("أيام محددة", "Specific days")]])}
           ${n.mwd ? `<div class="mwk">${["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map(d => `<button type="button" data-mday="${d}" aria-pressed="${n.weekdays.includes(d)}">${WD[d]}</button>`).join("")}</div>` : ""}
-          <p class="note" style="margin-top:6px">${L("يذكّرك على طول بدون نهاية، وتقدر تحذفه متى ما وقّفه الطبيب.", "Reminds you with no end date, and you can delete it whenever your doctor stops it.")}</p>`}
+          <p class="note" style="margin-top:6px">${L("يذكّرك على طول بدون نهاية، وتقدر تحذفه متى ما وقّفه الطبيب.", "Reminds you with no end date, and you can delete it whenever your doctor stops it.")}
+          ${step(L("تذكير بشراء عبوة جديدة", "Remind me to buy a new pack"), 1)}
+          <div class="mpack"><label class="field"><span>${L("كم حبة في العبوة؟", "Pills in a pack")}</span><input id="mn-pack" type="number" inputmode="numeric" min="0" max="1000" value="${n.pack_size || ""}" placeholder="${L("مثلاً: 30", "e.g. 30")}"></label>
+          <label class="field"><span>${L("كم عبوة عندك الحين؟", "Packs you have now")}</span><input id="mn-packs" type="number" inputmode="numeric" min="0" max="50" value="${n.packs || ""}" placeholder="${L("مثلاً: 2", "e.g. 2")}"></label>
+          <label class="field"><span>${L("كم حبة كل مرة؟", "Pills each time")}</span><input id="mn-per" type="number" inputmode="decimal" min="0.25" max="20" step="0.25" value="${n.per_dose || 1}"></label></div>
+          <p class="mstep" style="margin-top:10px">${L("ذكّرني قبل ما يخلص بـ", "Remind me before it runs out by")}</p>
+          ${seg("mrefill", [[0, L("لا تذكّرني", "Don't remind me")], [3, L("3 أيام", "3 days")], [5, L("5 أيام", "5 days")], [7, L("أسبوع", "A week")], [10, L("10 أيام", "10 days")]])}
+          <p class="note" style="margin-top:6px">${L("نحسب كم يكفيك من عدد الحبات ومواعيدك، ولما تشتري عبوة جديدة حدّث عدد العبوات هنا.", "We work out how long it lasts from the pills and your times. When you buy a new pack, update the packs here.")}</p></p>`}
         ${step(L("مع الأكل؟", "With food?"), 1)}
         ${seg("meal", [["before", MEAL.before], ["with", MEAL.with], ["after", MEAL.after], ["", L("ما يفرق", "Doesn't matter")]])}
         <div class="acts" style="margin-top:16px"><button type="button" class="btn btn-ghost" id="mn-x">${L("إلغاء", "Cancel")}</button><button type="button" class="btn btn-primary" id="mn-save">${L("احفظ الدواء", "Save medicine")}</button></div></div>`;
@@ -3655,6 +3665,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       b.querySelectorAll("[data-mwd]").forEach(x => x.onclick = () => { n.mwd = +x.dataset.mwd; redraw(); });
       b.querySelectorAll("[data-mday]").forEach(x => x.onclick = () => { const d = x.dataset.mday, w = n.weekdays; n.weekdays = w.includes(d) ? w.filter(y => y !== d) : [...w, d]; redraw(); });
       b.querySelectorAll("[data-meal]").forEach(x => x.onclick = () => { n.meal = x.dataset.meal; redraw(); });
+      b.querySelectorAll("[data-mrefill]").forEach(x => x.onclick = () => { n.mrefill = +x.dataset.mrefill; redraw(); });
+      const num = v => parseFloat(String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c))) || 0;
+      [["#mn-pack", "pack_size"], ["#mn-packs", "packs"], ["#mn-per", "per_dose"]].forEach(([q, k]) => { const el = b.querySelector(q); if (el) el.oninput = () => { n[k] = num(el.value); }; });
       const dd = b.querySelector("#mn-days"); if (dd) dd.onchange = () => { n.days = Math.max(0, Math.min(90, parseInt(String(dd.value).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)), 10) || 0)); redraw(); };
       b.querySelector("#mn-save").onclick = async () => {
         if (!n.name.trim()) { nm.closest(".field").classList.add("bad"); toast(L("اكتب اسم الدواء", "Type the medicine name")); nm.focus(); return; }
@@ -3663,6 +3676,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         if (!course && n.mwd && !n.weekdays.length) { toast(L("اختر الأيام", "Pick the days")); return; }
         const body = { name: n.name.trim(), times: n.times, dose: n.dose.trim(), meal: n.meal, days: course ? n.days : 0,
                        start_in: course ? n.mstart : 0, weekdays: !course && n.mwd ? n.weekdays : [] };
+        if (!course) { if (n.mrefill && !(n.pack_size && n.packs)) { toast(L("اكتب كم حبة في العبوة وكم عبوة عندك، أو اختر «لا تذكّرني»", "Add pills per pack and packs, or choose «Don't remind me»")); return; }
+          Object.assign(body, { pack_size: Math.round(n.pack_size || 0), packs: Math.round(n.packs || 0), per_dose: n.per_dose || 1, refill_days: n.mrefill || 0 }); }
         await save(body);
       };
     }
@@ -3685,7 +3700,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const card = p => {
       const chips = [p.kind === "course" ? `<span class="mchip c">⏳ ${L(`اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Day ${p.day_n} of ${p.days}`)}</span>` : `<span class="mchip">🔁 ${p.weekdays && p.weekdays.length ? wdNames(p.weekdays) : L("كل يوم", "Every day")}</span>`,
         p.dose ? `<span class="mchip">${esc(p.dose)}</span>` : "", p.meal && MEAL[p.meal] ? `<span class="mchip">🍽️ ${MEAL[p.meal]}</span>` : "",
-        `<span class="mchip">${p.times.length ? times(p.times.length) : L("بدون وقت ثابت", "No fixed time")}</span>`].join("");
+        `<span class="mchip">${p.times.length ? times(p.times.length) : L("بدون وقت ثابت", "No fixed time")}</span>`,
+        p.stock && p.stock.days_left != null ? `<span class="mchip${p.stock.refill_days && p.stock.days_left <= p.stock.refill_days ? " c" : ""}">📦 ${L(`يكفيك ${AR(p.stock.days_left)} يوم`, `Lasts ${p.stock.days_left} days`)}</span>` : ""].join("");
       const bar = p.kind === "course" ? `<div class="mbar"><i style="width:${Math.round(p.day_n / p.days * 100)}%"></i></div><small class="mleft">${p.left ? L(`باقي ${AR(p.left)} ${p.left === 1 ? "يوم" : p.left === 2 ? "يومين" : p.left <= 10 ? "أيام" : "يوم"} · يخلص ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.left} day${p.left === 1 ? "" : "s"} left · ends ${fmtDate(new Date(p.ends + "T12:00"))}`) : L("اليوم آخر يوم 💪", "Last day today 💪")}</small>` : "";
       const ds = p.times.length ? `<div class="mdoses">${p.doses.map(d => { const on = d.status === "taken";
           return `<button type="button" class="mdose ${on ? "on" : d.status === "due" || d.status === "pending" ? "due" : d.status === "missed" ? "miss" : ""}" data-dose="${p.id}" data-t="${d.time}" aria-pressed="${on}"><i>${check}</i><span><b>${fmtTime(hm(d.time))}</b><small>${on ? L("أخذتها ", "Taken ") + (d.taken_at ? fmtTime(new Date(d.taken_at)) : "") : d.status === "due" || d.status === "pending" ? L("حان وقتها", "Due now") : d.status === "missed" ? L("فاتتك", "Missed") : L("لاحقاً", "Later")}</small></span></button>`; }).join("")}</div>`
@@ -3708,7 +3724,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${pendH ? `<p class="sec-t" style="margin-top:22px">${L("ينتظر ردك", "Waiting for you")}</p><div class="care-box">${pendH}</div>` : ""}
       ${endedH ? `<details class="mhist"><summary>${L("كورسات خلصت", "Finished courses")}</summary><div class="care-box">${endedH}</div></details>` : ""}
       ${rows ? `<details class="mhist"><summary>${L("السجل: ماذا أخذت ومتى بالضبط", "History: what you took and exactly when")}</summary><div class="care-box">${rows}</div></details>` : ""}`;
-    const after = r => { if (r && r.plans) MEDS.plans = r.plans; drawMeds(); drawHome(); remRefresh(); };
+    const after = r => { if (r && r.plans) MEDS.plans = r.plans; drawMeds(); drawHome(); remRefresh(); };      // remRefresh يحدّث صفحة «صحتي» لو مفتوحة
     b.querySelectorAll("[data-dose]").forEach(x => x.onclick = async () => {
       const on = x.getAttribute("aria-pressed") !== "true"; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on);
       try { tick.prep(); tick.fire(); } catch {}
@@ -3721,7 +3737,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
     b.querySelectorAll("[data-med]").forEach(x => x.onclick = async () => { try { await medTake("", +x.dataset.med); toast(L("تم التسجيل ✅", "Logged ✅")); } catch { toast(L("لم أتمكن من تسجيله", "Couldn't log it")); } });
     b.querySelectorAll("[data-mopen]").forEach(x => { x.onclick = () => openMed(+x.dataset.mopen); x.onkeydown = e => { if (e.key === "Enter") openMed(+x.dataset.mopen); }; });
-    const add = $("#mn-add"); if (add) add.onclick = () => { medNew = { type: "", name: "", dose: "", times: [], days: 7, mstart: 0, mwd: 0, weekdays: [], meal: "" }; drawMeds(); };
+    const add = $("#mn-add"); if (add) add.onclick = () => { medNew = { type: "", name: "", dose: "", times: [], days: 7, mstart: 0, mwd: 0, weekdays: [], meal: "", pack_size: 0, packs: 0, per_dose: 1, mrefill: 0 }; drawMeds(); };
     if (medNew) wireMedForm(b, medNew, drawMeds, () => { medNew = null; drawMeds(); }, async body => {
       try { const r = await api("/meds/plan", { method: "POST", body: JSON.stringify(body) }); medNew = null; after(r); toast(L("أُضيف الدواء ✅", "Medicine added ✅")); }
       catch (e) { toast(e.message === "limit" ? L("وصلت حد الأدوية", "You've reached the medicines limit") : errText(e)); }
@@ -3743,7 +3759,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const info = [p.dose && ["💊", L("الجرعة", "Dose"), esc(p.dose)],
       ["⏰", L("الأوقات", "Times"), p.times.length ? p.times.map(t => fmtTime(hm(t))).join(EN ? ", " : "، ") : L("بدون وقت ثابت", "No fixed time")],
       [course ? "⏳" : "🔁", L("المدة", "Duration"), course ? L(`${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · من ${fmtDate(new Date(p.start + "T12:00"))} إلى ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days} days · ${fmtDate(new Date(p.start + "T12:00"))} to ${fmtDate(new Date(p.ends + "T12:00"))}`) : (p.weekdays && p.weekdays.length ? wdNames(p.weekdays) : L("كل يوم، بدون نهاية", "Every day, no end date"))],
-      p.meal && MEAL[p.meal] && ["🍽️", L("مع الأكل", "Food"), MEAL[p.meal]]].filter(Boolean);
+      p.meal && MEAL[p.meal] && ["🍽️", L("مع الأكل", "Food"), MEAL[p.meal]],
+      p.stock && ["📦", L("العبوات", "Packs"), L(`${AR(p.stock.packs)} × ${AR(p.stock.pack_size)} حبة`, `${p.stock.packs} × ${p.stock.pack_size} pills`) + (p.stock.days_left != null ? L(` · باقي تقريباً ${AR(p.stock.pills_left)} حبة، يكفيك ${AR(p.stock.days_left)} يوم`, ` · about ${p.stock.pills_left} left, lasts ${p.stock.days_left} days`) : "") + (p.stock.refill_days ? L(` · أذكّرك قبلها بـ ${AR(p.stock.refill_days)} أيام`, ` · reminder ${p.stock.refill_days} days before`) : "")]].filter(Boolean);
     const past = s.full + s.part + s.miss, pct = past ? Math.round(s.full / past * 100) : 0;
     const head = course
       ? `<div class="mbig"><div class="mring big" style="--p:${p.done ? 1 : Math.max(0, p.day_n) / p.days}"><b>${p.done ? "✓" : p.day_n ? AR(p.day_n) : "—"}</b><small>${p.done ? L("خلص", "Done") : L(`من ${AR(p.days)}`, `of ${p.days}`)}</small></div>
@@ -3768,7 +3785,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
     $("#med1-edit").onclick = () => {
       const n = { id: p.id, type: course ? "course" : "chronic", name: p.name, dose: p.dose || "", times: p.times.slice(), days: p.days || 7, mstart: 0,
-                  mwd: p.weekdays && p.weekdays.length ? 1 : 0, weekdays: (p.weekdays || []).slice(), meal: p.meal || "" };
+                  mwd: p.weekdays && p.weekdays.length ? 1 : 0, weekdays: (p.weekdays || []).slice(), meal: p.meal || "",
+                  pack_size: (p.stock || {}).pack_size || 0, packs: (p.stock || {}).packs || 0, per_dose: (p.stock || {}).per_dose || 1, mrefill: (p.stock || {}).refill_days || 0 };
       const redraw = () => { b.innerHTML = medFormHTML(n, MEAL); wireMedForm(b, n, redraw, () => drawMed(d), async body => {
         try { const r = await api(`/meds/plan/${p.id}/edit`, { method: "POST", body: JSON.stringify(body) }); if (r.plans) MEDS.plans = r.plans; drawMeds(); drawHome(); remRefresh(); if (r.detail) drawMed(r.detail); else openMed(p.id); toast(L("تعدّل الدواء ✅", "Medicine updated ✅")); }
         catch (e) { toast(errText(e)); } }); b.parentElement.scrollTop = 0; };
@@ -4536,19 +4554,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["⏰", L("تذكير جديد", "New reminder"), L("أي شيء، بيوم وساعة، ويتكرر لو تبي", "Anything, on a day and time, repeating if you like"), () => openAppt("rem")],
         ["📋", L("وصلتك رسالة موعد؟", "Got an appointment message?"), L("الصقها وأسجّلها لك", "Paste it and I'll save it"), () => openPaste()],
       ]],
-      ["📅", L("أمثلة مواعيد", "Appointment examples"), [
-        ["", L("موعد طبيب أو مستشفى", "Doctor or hospital"), L("أذكّرك قبله بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("موعد ", "Appointment: "), before: 1440 })],
-        ["", L("الفحص الدوري للسيارة", "Car inspection"), L("أذكّرك قبل موعده بأسبوع", "A reminder a week before"), () => openAppt("appt", { title: L("الفحص الدوري للسيارة", "Car inspection"), before: 10080 })],
-        ["", L("تطعيمات الأطفال", "Kids' vaccines"), L("موعد التطعيم القادم", "The next vaccine date"), () => openAppt("appt", { title: L("تطعيم ", "Vaccine: "), before: 1440 })],
+      ["💡", L("أمثلة", "Examples"), [
         ["", L("موعد رحلتك", "Your flight"), L("أذكّرك قبلها بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("رحلة إلى ", "Flight to "), before: 1440 })],
-      ]],
-      ["💰", L("فواتيري", "My bills"), [
-        ["", L("التزاماتي الشهرية", "My monthly commitments"), L("الإيجار والأقساط والاشتراكات بمكان واحد، وأذكّرك قبلها", "Rent, installments and subscriptions in one place, reminded before"), () => openMoney()],
-        ["", L("فاتورة الكهرباء", "Electricity bill"), L("كل شهر بيومها", "Every month on its day"), () => openAppt("rem", { title: L("فاتورة الكهرباء", "Electricity bill"), repeat: "monthly", time: "10:00" })],
-        ["", L("الإيجار", "Rent"), L("كل شهر قبلها بيوم", "Every month, a day before"), () => openAppt("rem", { title: L("دفع الإيجار", "Pay the rent"), repeat: "monthly", before: 1440, time: "10:00" })],
-        ["", L("الاشتراكات", "Subscriptions"), L("نتفلكس، شاهد، الجوال… قبل التجديد", "Netflix, phone plan… before renewal"), () => openAppt("rem", { title: L("تجديد اشتراك ", "Subscription renewal: "), repeat: "monthly", before: 1440, time: "10:00" })],
+        ["", L("اجتماع أو موعد عمل", "Meeting or work appointment"), L("أذكّرك قبله بساعة", "A reminder an hour before"), () => openAppt("appt", { title: L("اجتماع ", "Meeting: "), before: 60 })],
       ]],
       ["🚗", L("سيارتي", "My car"), [
+        ["", L("الفحص الدوري", "Car inspection"), L("أذكّرك قبل موعده بأسبوع", "A reminder a week before"), () => openAppt("appt", { title: L("الفحص الدوري للسيارة", "Car inspection"), before: 10080 })],
         ["", L("تغيير الزيت", "Oil change"), L("تذكير كل 3 شهور", "A reminder every 3 months"), V(() => { go("chat"); cardSay(L("ذكّرني أغيّر زيت السيارة كل 3 شهور، وأول مرة ", "Remind me to change the car oil every 3 months, starting ")); })],
       ]],
       ["👨‍👩‍👧", L("العائلة", "Family"), [
@@ -4559,8 +4570,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ["", "", [
         ["💊", L("سجل أدويتي", "My medicines"), L("مواعيد أدويتك، وتسجّل ماذا أخذت ومتى", "Your medicine times, and a log of what you took and when"), () => { openSheet("s-meds"); drawMeds(); loadMeds(); }],
         ...(FH ? [["👟", L("الخطوات والنوم", "Steps & sleep"), S.healthOn ? L("مربوط ✅ اسأل فزعة: كم مشيت اليوم؟", "Linked ✅ ask Fazaa: how much did I walk today?") : L("اربط تطبيق الصحة، ويوصلك عدد خطواتك ونومك", "Link the health app to get your steps and sleep"),
-          () => { if (S.healthOn) { history.back(); go("chat"); cardSay(L("كم مشيت اليوم وكم نمت؟", "How much did I walk today and how did I sleep?")); } else healthConnect().then((ok) => { if (ok) openOpts("health"); }); }]] : []),
+          S.healthOn ? V(() => { go("chat"); cardSay(L("كم مشيت اليوم وكم نمت؟", "How much did I walk today and how did I sleep?")); }) : () => healthConnect().then((ok) => { if (ok) openOpts("health"); })]] : []),
         ["🩺", L("موعد طبيب", "Doctor appointment"), L("أذكّرك قبله بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("موعد طبيب ", "Doctor: "), before: 1440 })],
+        ["💉", L("تطعيمات الأطفال", "Kids' vaccines"), L("موعد التطعيم القادم، وأذكّرك قبله بيوم", "The next vaccine date, a day before"), () => openAppt("appt", { title: L("تطعيم ", "Vaccine: "), before: 1440 })],
       ]],
       ["💡", L("أمثلة", "Examples"), [
         ["", L("شرب الماء", "Drink water"), L("تذكير كل يوم", "A daily reminder"), () => openAppt("rem", { title: L("اشرب ماء", "Drink water"), repeat: "daily", time: "11:00" })],
@@ -4569,6 +4581,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ]],
     ]],
   };
+  OPTS.docs = () => [L("مستنداتي", "My documents"), L("اختر المستند، وأذكّرك قبل انتهائه بشهر وبأسبوع ويوم انتهائه", "Pick the document, and I'll remind you a month, a week and on the day it expires"), [
+    ["", "", [["📄", L("مستند جديد", "New document"), L("أي مستند أو بطاقة لها تاريخ انتهاء", "Any document or card with an expiry date"), V(() => papNew(""))]]],
+    ["💡", L("أمثلة", "Examples"), [
+      ["🪪", L("الهوية الوطنية", "National ID"), L("أو الإقامة", "Or Iqama"), V(() => papNew("national_id"))],
+      ["🛂", L("جواز السفر", "Passport"), L("قبل السفر تأكد أنه ساري", "Make sure it's valid before you travel"), V(() => papNew("passport"))],
+      ["🚘", L("رخصة القيادة", "Driving licence"), L("أذكّرك قبل انتهائها", "A reminder before it expires"), V(() => papNew("driving_license"))],
+      ["📃", L("استمارة السيارة", "Vehicle registration"), L("أذكّرك قبل انتهائها", "A reminder before it expires"), V(() => papNew("vehicle_registration"))],
+      ["🛡️", L("التأمين", "Insurance"), L("تأمين السيارة أو الطبي", "Car or medical insurance"), V(() => papNew("insurance"))],
+    ]],
+  ]];
   let roFns = [];
   function openOpts(mode) {
     const o = OPTS[mode], [h, sub, groups] = typeof o === "function" ? o() : o; roFns = [];
@@ -4577,13 +4599,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const i = roFns.push(fn) - 1;
       return `<button type="button" class="idea" data-ro="${i}"><b>${e ? e + " " : ""}${esc(hh)}</b><span>${esc(p)}</span><i aria-hidden="true">+</i></button>`;
     }).join("")).join("");
-    $$("#remopts [data-ro]").forEach(b => b.onclick = () => { const fn = roFns[+b.dataset.ro]; if (fn.view) { fn(); history.back(); } else fn(); });      // الصفحة تتبدل تحت النافذة قبل ما تنزل: ما تبان صفحة التذكيرات لحظة
+    $$("#remopts [data-ro]").forEach(b => b.onclick = () => { const fn = roFns[+b.dataset.ro];
+      if (!fn.view) return fn();
+      const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(fn, 90); });      // يروح لصفحة ثانية (المحادثة أو المستندات): نقفل كل اللي فوق أول      // الصفحة تتبدل تحت النافذة قبل ما تنزل: ما تبان صفحة التذكيرات لحظة
     openSheet("s-remopts");
   }
   papFrom = false;      // دخل «مستنداتي» من صفحة «تذكيراتي»؟ الرجوع يرجّعه لها
-  $("#rm-appt").onclick = () => { if (!needSignin()) openOpts("appt"); };
-  $("#rm-health").onclick = () => { if (!needSignin()) openOpts("health"); };
-  $("#rm-docs").onclick = () => { if (!needSignin()) { go("papers"); papFrom = false; } };
+  $("#rm-appt").onclick = () => openFullCal("appt");
+  $("#rm-health").onclick = () => openFullCal("health");
+  $("#rm-docs").onclick = () => openFullCal("docs");
   $("#ag-runall").onclick = async () => { const b = $("#ag-runall"); b.disabled = true; try { await crewRunAll(); } finally { b.disabled = false; } };
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
@@ -5337,6 +5361,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       // انتقل لصفحة ثانية قبل ما تطلع الجولة: لا تطلع جولة صفحة على صفحة غيرها (ونعرضها لما يرجع لها)
       const home = key.startsWith("v:") ? document.getElementById("v-" + key.slice(2)) : /^s-/.test(key) ? document.getElementById(key) : null;
       if (home && !home.classList.contains("on")) return;
+      if (/^s-/.test(key) && SHS.length && SHS[SHS.length - 1] !== key) return;      // صفحة ثانية فوقها: لا تطلع جولتها من تحت
       const vis = el => el && el.offsetParent !== null && el.getBoundingClientRect().height > 0;
       const pick = sel => { for (const q of String(sel || "").split("|")) { const el = [...document.querySelectorAll(q.trim())].find(vis); if (el) return el; } return null; };
       const steps = steps0.map(x => ({ ...x, el: pick(x.s) })).filter(x => x.el);
@@ -6074,8 +6099,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const y = calM.getFullYear(), m = calM.getMonth(), mk = `${y}-${String(m + 1).padStart(2, "0")}`;
     const docs = (papers || []).filter(p => (p.expires || "").startsWith(mk)).map(p => ({ k: "doc", day: p.expires, title: p.label, t: null }));
     const past = (calPast[mk] || []).map(x => ({ k: "past", day: dk(new Date(x.at)), t: new Date(x.at), title: x.title, id: x.id }));
-    return [...past, ...calUpcoming(y, m), ...docs];
+    const meds = calScope === "health" ? ((MEDS && MEDS.plans) || []).filter(p => p.stock && p.stock.runs_out && p.stock.runs_out.startsWith(mk))
+      .map(p => ({ k: "doc", day: p.stock.runs_out, title: L("يخلص دواء: ", "Medicine runs out: ") + p.name, t: null, med: p.id })) : [];
+    const all = [...past, ...calUpcoming(y, m), ...docs, ...meds];
+    if (calScope === "all") return all;
+    if (calScope === "docs") return all.filter(x => x.k === "doc" && !x.med);
+    if (calScope === "health") return all.filter(x => x.med || (x.k !== "doc" && isHealth(x.title)));
+    return all.filter(x => x.k !== "doc" && !isHealth(x.title));
   }
+  // موعد صحي (طبيب، تطعيم، تحليل، دواء…): يطلع في «صحتي»، والباقي في «موعد أو تذكير»
+  const isHealth = t => /طبيب|دكتور|مستشفى|مستوصف|عياد|تطعيم|تحليل|أسنان|اسنان|دواء|علاج|أشعة|اشعة|موعد صحي|اشرب ماء|المشي|doctor|clinic|hospital|dentist|vaccin|blood test|x-ray|medicine|drink water|walk/i.test(String(t || ""));
   async function loadCalPast() {
     const y = calM.getFullYear(), m = calM.getMonth(), mk = `${y}-${String(m + 1).padStart(2, "0")}`;
     if (calPast[mk] || calBusy || new Date(y, m, 1) > new Date()) return;
@@ -6123,11 +6156,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sel = (by[calSel] || []).sort((a, b) => (a.k === "doc") - (b.k === "doc") || ((a.t || 0) - (b.t || 0)));
     const tag = { past: L("سابق", "Past"), up: L("قادم", "Upcoming"), doc: L("ينتهي المستند", "Document expires") };
     const selD = calSel ? new Date(calSel + "T12:00") : null;
-    box.innerHTML = `<div class="cal-h"><button type="button" id="fcal-prev" aria-label="${L("الشهر السابق", "Previous month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m9 6 6 6-6 6"/></svg></button><b>${EN ? first.toLocaleString("en", { month: "long", year: "numeric" }) : `${MONS[m]} ${AR(y)}`}</b><button type="button" id="fcal-next" aria-label="${L("الشهر القادم", "Next month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m15 6-6 6 6 6"/></svg></button></div>
+    const secTop = calScope === "all" ? "" : `<button type="button" class="btn btn-primary" id="sec-add" style="margin:0 0 14px"><svg><use href="#i-plus"/></svg>${calScope === "docs" ? L("أضف مستند", "Add a document") : calScope === "health" ? L("أضف دواء أو موعد صحي", "Add a medicine or health appointment") : L("أضف موعد أو تذكير", "Add an appointment or reminder")}</button>`;
+    box.innerHTML = secTop + `<div class="cal-h"><button type="button" id="fcal-prev" aria-label="${L("الشهر السابق", "Previous month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m9 6 6 6-6 6"/></svg></button><b>${EN ? first.toLocaleString("en", { month: "long", year: "numeric" }) : `${MONS[m]} ${AR(y)}`}</b><button type="button" id="fcal-next" aria-label="${L("الشهر القادم", "Next month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m15 6-6 6 6 6"/></svg></button></div>
       <div class="cal-g">${WD.map(w => `<span class="wd">${w}</span>`).join("")}${cells.join("")}</div>
-      <div class="cal-leg"><span><b style="background:${CAL_C.up}"></b>${L("قادمة", "Upcoming")}</span><span><b style="background:${CAL_C.past}"></b>${L("سابقة", "Past")}</span><span><b style="background:${CAL_C.doc}"></b>${L("انتهاء مستند", "Document expiry")}</span></div>
+      <div class="cal-leg"><span><b style="background:${CAL_C.up}"></b>${L("قادمة", "Upcoming")}</span><span><b style="background:${CAL_C.past}"></b>${L("سابقة", "Past")}</span><span><b style="background:${CAL_C.doc}"></b>${calScope === "health" ? L("يخلص دواء", "Medicine runs out") : L("انتهاء مستند", "Document expiry")}</span></div>
       ${selD ? `<p class="sec-t" style="margin-top:4px">${esc(fmtDate(selD))}</p>${sel.length ? sel.map(x => `<${x.k === "up" ? `button type="button" class="cal-it cal-ed" data-cedit="${x.id}"` : `div class="cal-it"`}><em style="background:${CAL_C[x.k]}"></em><div><b>${esc(x.title)}</b><small>${tag[x.k]}${x.t ? " · " + esc(fmtTime(x.t)) : ""}${x.rp && x.rp !== "none" ? " · 🔁" : ""}</small></div>${x.k === "up" ? `<span class="cal-pen">${L("تعديل", "Edit")}</span>` : ""}${x.k === "past" ? `<button type="button" class="past-x" data-cdel="${x.id}" aria-label="${L("امسح", "Delete")} ${esc(x.title)}">🗑</button>` : ""}</${x.k === "up" ? "button" : "div"}>`).join("") : `<p class="sub" style="padding:6px 0">${L("لا شيء في هذا اليوم.", "Nothing on this day.")}</p>`}` : ""}
-      <div style="margin-top:18px">
+      ${calScope === "all" ? "" : secList()}
+      <div style="margin-top:18px"${calScope === "all" ? "" : " hidden"}>
         <button type="button" class="past-btn" id="fcal-up" style="margin-top:8px"><span>📅</span><b>${L("المواعيد القادمة", "Upcoming appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" class="past-btn" id="fcal-docs" style="margin-top:8px"><span>🪪</span><b>${L("مستندات تنتهي قريباً", "Documents expiring soon")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" class="past-btn" id="fcal-all" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -6142,7 +6177,34 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       try { await api(`/reminders/history/${b.dataset.cdel}/delete`, { method: "POST", body: "{}" }); Object.keys(calPast).forEach(k => calPast[k] = calPast[k].filter(x => String(x.id) !== b.dataset.cdel)); drawCal(); toast(L("مُسح", "Deleted")); } catch (e) { toast(errText(e)); }
     });
     $("#fcal-all").onclick = () => $("#past-btn").click();
+    const sa = $("#sec-add"); if (sa) sa.onclick = () => openOpts(calScope);
+    const sp = $("#sec-past"); if (sp) sp.onclick = () => $("#past-btn").click();
+    const sm = $("#sec-meds"); if (sm) sm.onclick = () => { openSheet("s-meds"); drawMeds(); loadMeds(); };
+    $$("#fcal-box [data-cmed]").forEach(b => b.onclick = () => openMed(+b.dataset.cmed));
+    $$("#fcal-box [data-cpap]").forEach(b => b.onclick = () => papView(+b.dataset.cpap));
     calEditBind();
+  }
+  // كل اللي محفوظ في القسم، بنفس شكل صفوف التقويم
+  function secList() {
+    const now = Date.now(), row = (attr, color, title, sub) => `<button type="button" class="cal-it cal-ed" ${attr}><em style="background:${color}"></em><div><b>${esc(title)}</b><small>${sub}</small></div><svg class="chev"><use href="#i-chev"/></svg></button>`;
+    const up = (reminders || []).filter(x => !x.paper && new Date(x.at).getTime() > now && isHealth(x.title) === (calScope === "health")).sort((a, b) => new Date(a.at) - new Date(b.at))
+      .map(x => { const t = new Date(x.at); return row(`data-cedit="${x.id}"`, CAL_C.up, x.title, esc(fmtDate(t)) + " · " + esc(fmtTime(t))); }).join("");
+    if (calScope === "docs") {
+      const ps = (papers || []).slice().sort((a, b) => (a.expires || "").localeCompare(b.expires || ""));
+      return `<p class="sec-t" style="margin-top:18px">${L("مستنداتك", "Your documents")}</p>` + (ps.length ? ps.map(p => row(`data-cpap="${p.id}"`, CAL_C.doc, p.label,
+        L("الانتهاء: ", "Expires ") + esc(fmtDate(new Date(p.expires + "T12:00"))) + (p.days != null ? " · " + (p.days < 0 ? L("منتهي", "Expired") : p.days === 0 ? L("اليوم", "Today") : L(`بعد ${AR(p.days)} يوم`, `in ${p.days} days`)) : ""))).join("")
+        : `<p class="sub" style="text-align:center;padding:18px 0">${L("ما أضفت مستندات للحين.", "No documents yet.")}</p>`);
+    }
+    if (calScope === "health") {
+      const ms = ((MEDS && MEDS.plans) || []).filter(p => !p.done);
+      const medRows = ms.map(p => row(`data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
+        p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${AR(p.stock.days_left)} يوم`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
+      return `<p class="sec-t" style="margin-top:18px">${L("أدويتك", "Your medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية للحين.", "No medicines yet.")}</p>`}
+        <button type="button" class="past-btn" id="sec-meds" style="margin-top:8px"><span>💊</span><b>${L("جرعات اليوم وسجل أدويتي", "Today's doses and my log")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
+        <p class="sec-t" style="margin-top:18px">${L("مواعيدك الصحية القادمة", "Upcoming health appointments")}</p>${up || `<p class="sub" style="text-align:center;padding:12px 0">${L("لا توجد مواعيد صحية قادمة.", "No upcoming health appointments.")}</p>`}`;
+    }
+    return `<p class="sec-t" style="margin-top:18px">${L("القادمة", "Upcoming")}</p>${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
+      <button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`;
   }
   // الموعد القادم في التقويم: الضغط عليه يفتح صفحة التعديل (وبعد الحفظ يرجع للتقويم)
   function calEditBind() {
@@ -6157,13 +6219,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try { if ($("#s-fcal").classList.contains("on")) { calPast = {}; drawCal(); setTimeout(loadCalPast, 3000); } } catch {}
     setTimeout(async () => { try { reminders = (await api("/reminders")).reminders || reminders; } catch {} }, 4000);
   }, 15000);
-  async function openFullCal() {      // تقويم التطبيق (كان اسمه openCal نفس دالة «تقويم الجوال» فغطّاها: «اربطه» كان يفتح هذا)
+  // كل قسم (موعد أو تذكير، صحتي، مستنداتي) صفحة بنفس الشكل: زر «أضف» وتقويم القسم وكل اللي محفوظ فيه، والضغط على أي شي يفتحه للعرض
+  let calScope = "all";
+  const SEC_T = { all: L("التقويم", "Calendar"), appt: L("موعد أو تذكير", "Appointment or reminder"), health: L("صحتي", "My health"), docs: L("مستنداتي", "My documents") };
+  async function openFullCal(scope) {      // تقويم التطبيق (كان اسمه openCal نفس دالة «تقويم الجوال» فغطّاها: «اربطه» كان يفتح هذا)
     if (needSignin()) return;
+    calScope = typeof scope === "string" && SEC_T[scope] ? scope : "all";
     const n = new Date(); calM = new Date(n.getFullYear(), n.getMonth(), 1); calSel = dk(n); calPast = {}; calList = "";
-    $("#fcal-hd").textContent = L("التقويم", "Calendar"); openSheet("s-fcal"); drawCal(); loadCalPast();
+    $("#fcal-hd").textContent = SEC_T[calScope]; $("#s-fcal").setAttribute("aria-label", SEC_T[calScope]); openSheet("s-fcal"); drawCal(); loadCalPast();
     try { reminders = (await api("/reminders")).reminders || []; papers = (await api("/papers")).papers || papers; drawCal(); } catch {}
+    if (calScope === "health") { try { await loadMeds(); } catch {} drawCal(); }
   }
-  $("#fcal-open").onclick = openFullCal;
+  $("#fcal-open").onclick = () => openFullCal("all");
   // «رجوع» فوق وهو في قائمة (القادمة أو المستندات): يرجع للتقويم، مو للتذكيرات
   $("#s-fcal [data-close]").addEventListener("click", e => { if (!calList) return; e.stopImmediatePropagation(); calList = ""; drawCal(); }, true);
   if (EN) $("#fcal-t").innerHTML = 'Calendar<small>Past and upcoming, and your documents</small>';
@@ -6272,6 +6339,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ✏️ يفتح نموذج نفس المستند معبّى، مو صفحة ثانية
   dateBtn($("#pap-exp"), $("#pap-exp-b"));
   const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (p) { papForm(true, p); viewLock($("#pap-form"), true, { onBack: () => { papForm(false); go("tasks"); } }); } };
+  // من صفحة «مستنداتي»: مستند جديد بنوع جاهز، أو فتح مستند محفوظ للعرض (وتحته «تعديل»)
+  function papNew(kind) { go("papers"); papFrom = false; const run = () => { papForm(true); if (kind && [...$("#pap-kind").options].some(o => o.value === kind)) { $("#pap-kind").value = kind; papKind(); } viewLock($("#pap-form"), false); };
+    if (papList.length || $("#pap-kind").options.length) run(); else loadPapers().then(run, run); }
+  function papView(id) { const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(() => { go("papers"); papFrom = false; const run = () => papOpenEdit(id); if (papList.some(x => x.id === id)) run(); else loadPapers().then(run, run); }, 80); }
   $("#pap-add").onclick = () => { papForm(true); viewLock($("#pap-form"), false); };
   $("#pap-cancel").onclick = () => { papForm(false); go("tasks"); };
   $("#pap-del").onclick = async () => {   // يحذف المستند وتذكيراته، ويرجع لتذكيراتي
@@ -7011,7 +7082,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v143".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v144".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -3710,7 +3710,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   function drawMeds() {
     const b = $("#meds-body"); if (!b) return;
-    const st = { taken: [L("أخذته", "Taken"), "ok"], pending: [L("ينتظر", "Waiting"), ""], skipped: [L("ما أخذته", "Skipped"), "no"], missed: [L("فاتك", "Missed"), "no"] };
+    const st = { taken: [L("أخذته", "Taken"), "ok"], pending: [L("ما أخذته للحين", "Not taken yet"), "no"], skipped: [L("ما أخذته", "Skipped"), "no"], missed: [L("فاتك", "Missed"), "no"] };
     const day = d => DAYS[d.getDay()] + L("، ", ", ") + fmtDate(d);
     const all = MEDS.plans || [], plans = all.filter(p => !p.done), ended = all.filter(p => p.done);
     const check = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -3747,7 +3747,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${chronic.length ? `<p class="sec-t">🔁 ${L("أدوية مستمرة", "Ongoing medicines")}</p>${chronic.map(card).join("")}` : ""}
       ${course.length ? `<p class="sec-t">⏳ ${L("كورسات لها مدة", "Courses with an end date")}</p>${course.map(card).join("")}` : ""}
       ${form}
-      ${pendH ? `<p class="sec-t" style="margin-top:22px">${L("ينتظر ردك", "Waiting for you")}</p><div class="care-box">${pendH}</div>` : ""}
+      ${pendH ? `<p class="sec-t" style="margin-top:22px">${L("ما أخذتها للحين", "Not taken yet")}</p><div class="care-box">${pendH}</div>` : ""}
       ${endedH ? `<details class="mhist"><summary>${L("كورسات خلصت", "Finished courses")}</summary><div class="care-box">${endedH}</div></details>` : ""}
       ${rows ? `<details class="mhist"><summary>${L("السجل: ماذا أخذت ومتى بالضبط", "History: what you took and exactly when")}</summary><div class="care-box">${rows}</div></details>` : ""}`;
     const after = r => { if (r && r.plans) MEDS.plans = r.plans; drawMeds(); drawHome(); remRefresh(); };      // remRefresh يحدّث صفحة «صحتي» لو مفتوحة
@@ -7230,7 +7230,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v163".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v164".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1569,8 +1569,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <h2 class="h2" id="rm-h">تذكيراتي</h2>
       <p class="sub" id="rm-sub">مواعيدك وتذكيراتك في مكان واحد.</p>
       <div class="rm-pick">
-        <button type="button" class="t-blue" id="rm-appt"><i>📅</i><b id="rm-appt-t">موعد</b><span id="rm-appt-s">طبيب، رحلة، فحص السيارة، أو أي موعد</span></button>
-        <button type="button" class="t-red" id="rm-rem"><i>⏰</i><b id="rm-rem-t">تذكير</b><span id="rm-rem-s">فواتيرك ومناسباتك وأي شيء تبي تتذكره</span></button>
+        <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">طبيب، رحلة، فواتير، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
         <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">صحتي</b><span id="rm-health-s">أدويتك وخطواتك ونومك</span></button>
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
@@ -4535,24 +4534,20 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   // صفحة «تذكير»: سريع + مستنداتي + أدويتي + رسالة موعد + أفكار
   const V = fn => { fn.view = true; return fn; };     // يفتح تبويب (مو صفحة فوق): نقفل صفحة «تذكير» أول
-  // صفحة «تذكيراتي» (حامد 12 ديسمبر): أربع مربعات، كل واحد يفتح خياراته: موعد، تذكير، صحتي، مستنداتي
+  // صفحة «تذكيراتي» (حامد 12 ديسمبر): ثلاث مربعات، كل واحد يفتح خياراته: موعد أو تذكير، صحتي، مستنداتي
   const docsGo = V(() => { go("papers"); papFrom = true; });
   const OPTS = {
-    appt: [L("موعد", "Appointment"), L("موعد جديد، أو اختر مثال وكمّله", "A new appointment, or pick an example"), [
+    appt: [L("موعد أو تذكير", "Appointment or reminder"), L("سجّل جديد، أو اختر مثال وكمّله", "Add a new one, or pick an example"), [
       ["", "", [
-        ["📅", L("موعد جديد", "New appointment"), L("اختر اليوم والساعة، وأذكّرك قبله", "Pick the day and time, and I'll remind you before"), () => openAppt("appt")],
+        ["📅", L("موعد جديد", "New appointment"), L("اختر اليوم والساعة والمكان، وأذكّرك قبله", "Pick the day, time and place, and I'll remind you before"), () => openAppt("appt")],
+        ["⏰", L("تذكير جديد", "New reminder"), L("أي شيء، بيوم وساعة، ويتكرر لو تبي", "Anything, on a day and time, repeating if you like"), () => openAppt("rem")],
         ["📋", L("وصلتك رسالة موعد؟", "Got an appointment message?"), L("الصقها وأسجّلها لك", "Paste it and I'll save it"), () => openPaste()],
       ]],
-      ["💡", L("أمثلة", "Examples"), [
+      ["📅", L("أمثلة مواعيد", "Appointment examples"), [
         ["", L("موعد طبيب أو مستشفى", "Doctor or hospital"), L("أذكّرك قبله بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("موعد ", "Appointment: "), before: 1440 })],
         ["", L("الفحص الدوري للسيارة", "Car inspection"), L("أذكّرك قبل موعده بأسبوع", "A reminder a week before"), () => openAppt("appt", { title: L("الفحص الدوري للسيارة", "Car inspection"), before: 10080 })],
         ["", L("تطعيمات الأطفال", "Kids' vaccines"), L("موعد التطعيم القادم", "The next vaccine date"), () => openAppt("appt", { title: L("تطعيم ", "Vaccine: "), before: 1440 })],
         ["", L("موعد رحلتك", "Your flight"), L("أذكّرك قبلها بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("رحلة إلى ", "Flight to "), before: 1440 })],
-      ]],
-    ]],
-    rem: [L("تذكير", "Reminder"), L("بماذا تبيني أذكّرك؟", "What should I remind you about?"), [
-      ["", "", [
-        ["⏰", L("تذكير عادي", "A simple reminder"), L("أي شيء، بيوم وساعة، ويتكرر لو تبي", "Anything, on a day and time, repeating if you like"), () => openAppt("rem")],
       ]],
       ["💰", L("فواتيري", "My bills"), [
         ["", L("التزاماتي الشهرية", "My monthly commitments"), L("الإيجار والأقساط والاشتراكات بمكان واحد، وأذكّرك قبلها", "Rent, installments and subscriptions in one place, reminded before"), () => openMoney()],
@@ -4598,11 +4593,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#rm-docs").onclick = () => { if (!needSignin()) { go("papers"); papFrom = false; } };
   $("#ag-runall").onclick = async () => { const b = $("#ag-runall"); b.disabled = true; try { await crewRunAll(); } finally { b.disabled = false; } };
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
-  $("#rm-rem").onclick = () => { if (!needSignin()) openOpts("rem"); };
-  $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("rem"), 60); };
+  $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
-    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment"], ["#rm-appt-s", "Doctor, flight, car inspection, or any appointment"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines, steps and sleep"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
-     ["#rm-rem-t", "Reminder"], ["#rm-rem-s", "Bills, special days and anything you want to remember"], ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
+    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "Doctor, flight, bills, special days, or anything to be reminded of"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines, steps and sleep"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
+     ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
     $("#v-tasks").setAttribute("aria-label", "My reminders"); $("#s-appt").setAttribute("aria-label", "New appointment"); $("#s-remopts").setAttribute("aria-label", "Reminder");
@@ -5320,8 +5314,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       { s: ".mz-seg", t: L("كل شي في مكانه", "Everything in its place"), b: L("الملخص للصورة كاملة، والعمليات لكل شراء، والالتزامات للإيجار والأقساط والفواتير.", "Summary for the big picture, Purchases for every buy, Commitments for rent, installments and bills.") },
       { s: ".mz-fab", t: L("أضف بنفسك من هنا", "Add things yourself here"), b: L("اضغط هنا تضيف مصروف. وفي تبويب الالتزامات يصير «+ التزام».", "Tap to add an expense. On the Commitments tab it becomes “+ Commitment”.") }],
     "v:tasks": [
-      { s: "#rm-appt", t: L("سجّل موعد", "Add an appointment"), b: L("اضغط هنا وحط اسم الموعد ويومه وساعته، وفزعة يذكّرك قبله.", "Tap here, add the name, day and time, and Fazaa reminds you before it.") },
-      { s: "#rm-rem", t: L("أو تذكير", "Or a reminder"), b: L("لفواتيرك ومناسباتك. التذكير يوصلك بشاشة كاملة فيها «تم» و«ذكّرني بعد». والأدوية في «صحتي»، والمستندات في «مستنداتي».", "For bills and special days. It opens full screen with «Done» and «Remind me later». Medicines are in «My health», documents in «My documents».") },
+      { s: "#rm-appt", t: L("سجّل موعد أو تذكير", "Add an appointment or reminder"), b: L("اضغط هنا واختر موعد جديد أو تذكير، أو مثال جاهز. التذكير يوصلك بشاشة كاملة فيها «تم» و«ذكّرني بعد».", "Tap here for a new appointment or reminder, or a ready example. Reminders open full screen with «Done» and «Remind me later».") },
+      { s: "#rm-health", t: L("صحتي", "My health"), b: L("أدويتك وخطواتك ونومك هنا، ومستنداتك في «مستنداتي» جنبها.", "Your medicines, steps and sleep are here, and your documents in «My documents» next to it.") },
       { s: "#fcal-open", t: L("التقويم", "Calendar"), b: L("اضغط هنا تشوف كل مواعيدك على شكل تقويم.", "Tap to see all your appointments on a calendar.") }],
     "s-appt": [
       { s: "#ap-title", t: L("وش الموعد؟", "What's it for?"), b: L("اكتب اسم الموعد، مثلاً «موعد الأسنان».", "Name it, like «Dentist».") },
@@ -7024,7 +7018,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v142".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v143".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

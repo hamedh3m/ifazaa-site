@@ -1437,6 +1437,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .mz-set .medl{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:10px}.mz-set .medl b{font-size:17px}.mz-set .medl small{font-size:13px}
 .mz-set .chk{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 16px}.mz-set .chk span{font-size:15px;font-weight:700}
 #money-body .h2{font-size:28px;font-weight:800;margin-top:4px}#money-body .sub{font-size:13px;color:var(--muted);line-height:1.7}#money-body .sec-t{font-size:17px;font-weight:700;color:var(--ink)}
+.viewing input,.viewing textarea,.viewing select,.viewing .tbtn,.viewing .chk,.viewing label.field{pointer-events:none}.viewing input,.viewing textarea{caret-color:transparent}.viewing [data-vhide]{display:none!important}.vbar{display:flex;gap:10px;margin-top:18px}.vbar .btn{flex:1}
 </style>
 </head>
 <body>
@@ -1549,10 +1550,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <label class="field"><span id="pap-label-t">اسم يميّزه (اختياري)</span><input id="pap-label" maxlength="60" placeholder="مثلاً: استمارة الديفندر، تأمين السيارة، جواز سفري" autocomplete="off"></label>
         <div class="field"><span>تاريخ الانتهاء (ميلادي)</span><input id="pap-exp" type="hidden"><button type="button" class="tbtn empty" id="pap-exp-b">اختر التاريخ</button></div>
         <p class="note" id="pap-err" hidden></p>
-        <button class="btn btn-primary" type="submit" id="pap-save" style="margin-top:16px">احفظ</button>
-        <button class="btn btn-ghost" type="button" id="pap-del" hidden style="margin-top:8px;color:#ff6b7e">احذف المستند</button>
-        <button class="btn btn-ghost" type="button" id="pap-photo" style="margin-top:8px">📷 صوّر المستند أو أرفقه</button><input type="file" id="pap-file" accept="image/*" hidden>
-        <button class="btn btn-ghost" type="button" id="pap-cancel" style="margin-top:8px">إلغاء</button>
+        <button class="btn btn-primary" type="submit" id="pap-save" data-vhide style="margin-top:16px">احفظ</button>
+        <button class="btn btn-ghost" type="button" id="pap-del" data-vhide hidden style="margin-top:8px;color:#ff6b7e">احذف المستند</button>
+        <button class="btn btn-ghost" type="button" id="pap-photo" data-vhide style="margin-top:8px">📷 صوّر المستند أو أرفقه</button><input type="file" id="pap-file" accept="image/*" hidden>
+        <button class="btn btn-ghost" type="button" id="pap-cancel" data-vhide style="margin-top:8px">إلغاء</button>
       </form>
     </div>
     </section>
@@ -1600,7 +1601,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <p class="note" id="agf-at-hint" hidden></p>
       </div>
       <label class="field" id="agf-day-w" hidden><span id="agf-day-l">أي يوم؟</span><select id="agf-day"></select></label>
-      <div class="acts"><button class="btn btn-ghost" type="button" id="agf-back">رجوع</button><button class="btn btn-primary" type="button" id="agf-go">ضيفه للطاقم</button></div>
+      <div class="acts" data-vhide><button class="btn btn-ghost" type="button" id="agf-back">رجوع</button><button class="btn btn-primary" type="button" id="agf-go">ضيفه للطاقم</button></div>
     </div>
     </section>
 
@@ -1661,7 +1662,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="ap-h">موعد جديد</h1><span style="width:42px"></span></header>
   <div class="body">
     <label class="field"><span id="ap-l-t">ما الموعد؟</span><input id="ap-title" maxlength="120" placeholder="مثلاً: موعد الأسنان"></label>
-    <button type="button" class="btn btn-ghost ap-more" id="ap-more" hidden>📍 أضف مكان الموعد (اختياري)</button>
+    <button type="button" class="btn btn-ghost ap-more" id="ap-more" data-vhide hidden>📍 أضف مكان الموعد (اختياري)</button>
     <div class="row2">
     <label class="field" id="ap-place-w"><span id="ap-l-p">اسم المكان</span><input id="ap-place" maxlength="120" placeholder="مثلاً: العيادة" autocomplete="off"></label>
     <label class="field" id="ap-loc-w"><span id="ap-l-loc">رابط الخريطة</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="الصقه من قوقل ماب" autocomplete="off"></label>
@@ -1676,11 +1677,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><button type="button" class="tbtn sum" id="ap-repeat-b">ما يتكرر</button><select id="ap-repeat" hidden aria-hidden="true" tabindex="-1"></select></div>
     </div>
     <label class="field" id="ap-memo-w" style="margin-top:12px"><span id="ap-l-m">ملاحظات (اختياري)</span><textarea id="ap-memo" maxlength="1000" rows="2" placeholder="مثلاً: خذ معك الأشعة القديمة" style="resize:vertical"></textarea></label>
-    <div class="ap-quick" id="ap-quick" hidden></div>
+    <div class="ap-quick" id="ap-quick" data-vhide hidden></div>
     <label class="chk" id="ap-call-w" style="margin-top:14px"><input type="checkbox" id="ap-call"><span id="ap-call-t">📞 مهم: فزعة يتصل بي وقت التذكير</span></label>
-    <div class="ap-cal" id="ap-cal"></div>
-    <button class="btn btn-primary" type="button" id="ap-go" style="margin-top:18px">احفظ الموعد</button>
-    <button class="btn btn-ghost" type="button" id="ap-del" hidden style="margin-top:10px;color:#ff6b7e">احذف</button>
+    <div class="ap-cal" id="ap-cal" data-vhide></div>
+    <button class="btn btn-primary" type="button" data-vhide id="ap-go" style="margin-top:18px">احفظ الموعد</button>
+    <button class="btn btn-ghost" type="button" data-vhide id="ap-del" hidden style="margin-top:10px;color:#ff6b7e">احذف</button>
   </div>
 </section>
 <section class="sheet" id="s-remopts" aria-label="تذكير">
@@ -2141,6 +2142,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (GATED_SHEETS.has(id) && needSignin()) return; const el = $("#" + id); if (el.classList.contains("on")) return;
     SHS.push(id); el.style.zIndex = String(40 + SHS.length); el.classList.add("on"); history.pushState({ sheet: id }, ""); tourMaybe(id, 500); };
   // الصفحات فوق بعض: «رجوع» يقفل اللي فوق بس ويرجعك للي قبلها
+  // عرض قبل التعديل (حامد 12 ديسمبر): الشي المحفوظ (موعد، مستند، موظف) ينفتح للقراءة بس، و«تعديل» تحت يفتح الخانات، عشان ما يغيّر شي بالغلط
+  const viewLock = (box, on, o = {}) => { if (!box) return; box.classList.toggle("viewing", on);
+    let bar = box.querySelector(".vbar");
+    if (!bar) { bar = document.createElement("div"); bar.className = "vbar"; bar.innerHTML = '<button type="button" class="btn btn-ghost vb-back"></button><button type="button" class="btn btn-primary vb-edit"></button>'; box.appendChild(bar); }
+    bar.querySelector(".vb-back").textContent = L("رجوع", "Back"); bar.querySelector(".vb-edit").textContent = L("تعديل", "Edit"); bar.hidden = !on;
+    bar.querySelector(".vb-edit").onclick = () => { viewLock(box, false, o); if (o.onEdit) o.onEdit(); };
+    bar.querySelector(".vb-back").onclick = () => o.onBack ? o.onBack() : history.back(); };
   const closeSheets = () => { SHS.length = 0; $$(".sheet.on").forEach(s => s.classList.remove("on")); };
   $$("[data-sheet]").forEach(b => b.addEventListener("click", () => openSheet(b.dataset.sheet)));
   $$("[data-close]").forEach(b => b.addEventListener("click", () => history.back()));
@@ -4236,8 +4244,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     inp.addEventListener("blur", () => setTimeout(hide, 150));
   }
   function openAgForm(kind, ag) {
-    agKind = kind; agEdit = ag ? ag.id : null; const v = AGK[agKind];
-    $("#agf-title").textContent = ag ? L("تعديل: ", "Edit: ") + agTitle(ag) : v[0] + " " + v[1]; $("#agf-sub").textContent = v[2];
+    agKind = kind; agEdit = ag ? ag.id : null; const v = AGK[agKind]; setTimeout(() => viewLock($("#ag-form"), !!ag, { onBack: () => agBack(), onEdit: () => { $("#agf-title").textContent = L("تعديل: ", "Edit: ") + agTitle(ag); } }), 0);
+    $("#agf-title").textContent = ag ? agTitle(ag) : v[0] + " " + v[1]; $("#agf-sub").textContent = v[2];
     $("#agf-go").textContent = ag ? L("احفظ التعديل", "Save changes") : L("ضيفه للطاقم", "Add to crew");
     const HALF = new Set(["from", "to", "trip", "date", "adults", "kids", "infants", "cabin", "bags", "stops"]), hf = k => HALF.has(k) ? " half" : "";   // خانتين في كل سطر
     $("#agf-fields").innerHTML = AGF[agKind].map(([k, t, ph, , opts, typ]) => typ === "check"
@@ -4466,8 +4474,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-end-w").hidden = kind !== "appt"; $("#ap-rep-w").classList.toggle("wide", kind === "appt"); $("#ap-end").value = pre.end || ""; syncApEnd();
     apQuick(); apCal();
     if (calLinked === null && canUse()) api("/connections").then(r => { calLinked = !!r.calendar; apCal(); }).catch(() => {});
+    if (apEdit) $("#ap-h").textContent = kind === "appt" ? L("الموعد", "Appointment") : L("التذكير", "Reminder");
+    viewLock($("#s-appt .body"), !!apEdit, { onEdit: () => { $("#ap-h").textContent = kind === "appt" ? L("عدّل الموعد", "Edit appointment") : L("عدّل التذكير", "Edit reminder"); } });
     openSheet("s-appt");
-    if (!pre.title) setTimeout(() => $("#ap-title").focus(), 350);
+    if (!pre.title && !apEdit) setTimeout(() => $("#ap-title").focus(), 350);
     else if (!apEdit) setTimeout(() => { const i = $("#ap-title"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350);
   }
   $("#ap-del").onclick = async () => {
@@ -6237,7 +6247,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (other) setTimeout(() => i.focus(), 50);
   }
   $("#pap-kind").addEventListener("change", papKind);
-  const papForm = (on, p) => { $("#pap-form").hidden = !on; $("#pap-add").hidden = on; $("#pap-err").hidden = true; papEdit = on && p ? p.id : 0;
+  const papForm = (on, p) => { viewLock($("#pap-form"), false); $("#pap-form").hidden = !on; $("#pap-add").hidden = on; $("#pap-err").hidden = true; papEdit = on && p ? p.id : 0;
     $("#pap-save").textContent = papEdit ? L("احفظ التعديل", "Save changes") : L("احفظ", "Save"); $("#pap-photo").hidden = !!papEdit; $("#pap-del").hidden = !papEdit;
     if (on) { $("#pap-exp").min = p ? "" : new Date().toISOString().slice(0, 10);
       if (p && p.kind && [...$("#pap-kind").options].some(o => o.value === p.kind)) $("#pap-kind").value = p.kind;
@@ -6245,8 +6255,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (p) setTimeout(() => $("#pap-form").scrollIntoView({ behavior: "smooth", block: "center" }), 60); } };
   // ✏️ يفتح نموذج نفس المستند معبّى، مو صفحة ثانية
   dateBtn($("#pap-exp"), $("#pap-exp-b"));
-  const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (p) papForm(true, p); };
-  $("#pap-add").onclick = () => papForm(true);
+  const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (p) { papForm(true, p); viewLock($("#pap-form"), true, { onBack: () => { papForm(false); go("tasks"); } }); } };
+  $("#pap-add").onclick = () => { papForm(true); viewLock($("#pap-form"), false); };
   $("#pap-cancel").onclick = () => { papForm(false); go("tasks"); };
   $("#pap-del").onclick = async () => {   // يحذف المستند وتذكيراته، ويرجع لتذكيراتي
     const id = papEdit; if (!id || !(await ask(L("متأكد؟", "Are you sure?"), L("تُحذف تذكيراته معه.", "Its reminders are deleted with it."), L("احذف", "Delete")))) return;
@@ -6985,7 +6995,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v140".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v141".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

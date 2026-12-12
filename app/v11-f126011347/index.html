@@ -4589,7 +4589,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let optsMode = "";
   function openOpts(mode, load) {
     const o = OPTS[mode], [h, sub, groups] = typeof o === "function" ? o() : o; roFns = []; optsMode = mode;
-    $("#ro-h").textContent = h; $("#ro-sub").textContent = sub; $("#s-remopts").setAttribute("aria-label", h);
+    $("#ro-h").textContent = h; $("#ro-sub").textContent = sub; $("#ro-sub").hidden = !!CAL_SUB[mode];      // حامد: بدون سطر الوصف في صفحات الأقسام $("#s-remopts").setAttribute("aria-label", h);
     const keep = calScope; calScope = mode; let saved = ""; try { saved = secList(true); } catch {} calScope = keep;
     const top = CAL_SUB[mode] ? `${saved}<p class="sec-t" style="margin-top:22px">${L("أضف", "Add")}</p>` : "";
     const calRow = CAL_SUB[mode] ? `<button type="button" class="past-btn" id="ro-cal" style="margin:22px 0 6px"><span>🗓</span><b>${L("التقويم", "Calendar")}<small>${CAL_SUB[mode]}</small></b><svg class="chev"><use href="#i-chev"/></svg></button>` : "";
@@ -7100,7 +7100,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v146".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v147".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

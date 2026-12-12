@@ -4538,8 +4538,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try {
       const r = await api("/eta", { method: "POST", body: JSON.stringify({ event_id: apEdit, ...h }) });
       if (r.error === "no_place") o.textContent = L("رابط الموقع غير واضح. الصق رابط قوقل ماب للمكان نفسه.", "The location link isn't clear. Paste the Google Maps link of the place itself.");
-      else o.innerHTML = L(`🚗 من مكانك الآن تحتاج <b>${minsT(r.minutes)}</b> (${r.km} كم)، وتصل تقريباً ${fmtT(new Date(Date.now() + r.minutes * 60e3).toISOString())}.`,
-        `🚗 From where you are now it takes <b>${minsT(r.minutes)}</b> (${r.km} km). You'd arrive around ${fmtT(new Date(Date.now() + r.minutes * 60e3).toISOString())}.`);
+      else o.innerHTML = L(`🚗 من مكانك الآن تحتاج <b>${minsT(r.minutes)}</b> (${r.km} كم${r.approx ? "، تقدير تقريبي" : ""})، وتصل تقريباً ${fmtT(new Date(Date.now() + r.minutes * 60e3).toISOString())}.`,
+        `🚗 From where you are now it takes <b>${minsT(r.minutes)}</b> (${r.km} km${r.approx ? ", rough estimate" : ""}). You'd arrive around ${fmtT(new Date(Date.now() + r.minutes * 60e3).toISOString())}.`);
     } catch (e) { o.textContent = e.message === "rate" ? L("حاول بعد قليل", "Try again a bit later") : L("لم أستطع حساب الطريق الآن، حاول بعد قليل", "Couldn't check the route right now, try again shortly"); }
     b.disabled = false;
   };
@@ -7030,7 +7030,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v139".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v140".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

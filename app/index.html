@@ -3777,7 +3777,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const chips = [p.kind === "course" ? `<span class="mchip c">⏳ ${L(`اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Day ${p.day_n} of ${p.days}`)}</span>` : `<span class="mchip">🔁 ${p.weekdays && p.weekdays.length ? wdNames(p.weekdays) : L("كل يوم", "Every day")}</span>`,
         p.dose ? `<span class="mchip">${esc(p.dose)}</span>` : "", p.meal && MEAL[p.meal] ? `<span class="mchip">🍽️ ${MEAL[p.meal]}</span>` : "",
         `<span class="mchip">${p.times.length ? times(p.times.length) : L("بدون وقت ثابت", "No fixed time")}</span>`,
-        p.stock && p.stock.days_left != null ? `<span class="mchip${p.stock.refill_days && p.stock.days_left <= p.stock.refill_days ? " c" : ""}">📦 ${L(`يكفيك ${AR(p.stock.days_left)} يوم`, `Lasts ${p.stock.days_left} days`)}</span>` : ""].join("");
+        p.stock && p.stock.days_left != null ? `<span class="mchip${p.stock.refill_days && p.stock.days_left <= p.stock.refill_days ? " c" : ""}">📦 ${L(`يكفيك ${arDays(p.stock.days_left)}`, `Lasts ${p.stock.days_left} days`)}</span>` : ""].join("");
       const bar = p.kind === "course" ? `<div class="mbar"><i style="width:${Math.round(p.day_n / p.days * 100)}%"></i></div><small class="mleft">${p.left ? L(`باقي ${AR(p.left)} ${p.left === 1 ? "يوم" : p.left === 2 ? "يومين" : p.left <= 10 ? "أيام" : "يوم"} · يخلص ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.left} day${p.left === 1 ? "" : "s"} left · ends ${fmtDate(new Date(p.ends + "T12:00"))}`) : L("اليوم آخر يوم 💪", "Last day today 💪")}</small>` : "";
       const ds = p.times.length ? `<div class="mdoses">${p.doses.map(d => { const on = d.status === "taken";
           return `<button type="button" class="mdose ${on ? "on" : d.status === "due" || d.status === "pending" ? "due" : d.status === "missed" ? "miss" : ""}" data-dose="${p.id}" data-t="${d.time}" aria-pressed="${on}"><i>${check}</i><span><b>${fmtTime(hm(d.time))}</b><small>${on ? L("أخذتها ", "Taken ") + (d.taken_at ? fmtTime(new Date(d.taken_at)) : "") : d.status === "due" || d.status === "pending" ? L("حان وقتها", "Due now") : d.status === "missed" ? L("فاتتك", "Missed") : L("لاحقاً", "Later")}</small></span></button>`; }).join("")}</div>`
@@ -3838,14 +3838,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ["⏰", L("الأوقات", "Times"), p.times.length ? p.times.map(t => fmtTime(hm(t))).join(EN ? ", " : "، ") : L("بدون وقت ثابت", "No fixed time")],
       [course ? "⏳" : "🔁", L("المدة", "Duration"), course ? L(`${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · من ${fmtDate(new Date(p.start + "T12:00"))} إلى ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days} days · ${fmtDate(new Date(p.start + "T12:00"))} to ${fmtDate(new Date(p.ends + "T12:00"))}`) : (p.weekdays && p.weekdays.length ? wdNames(p.weekdays) : L("كل يوم، بدون نهاية", "Every day, no end date"))],
       p.meal && MEAL[p.meal] && ["🍽️", L("مع الأكل", "Food"), MEAL[p.meal]],
-      p.stock && ["📦", L("العبوات", "Packs"), L(`${AR(p.stock.packs)} × ${AR(p.stock.pack_size)} حبة`, `${p.stock.packs} × ${p.stock.pack_size} pills`) + (p.stock.days_left != null ? L(` · باقي تقريباً ${AR(p.stock.pills_left)} حبة، يكفيك ${AR(p.stock.days_left)} يوم`, ` · about ${p.stock.pills_left} left, lasts ${p.stock.days_left} days`) : "") + (p.stock.refill_days ? L(` · أذكّرك قبلها بـ ${AR(p.stock.refill_days)} أيام`, ` · reminder ${p.stock.refill_days} days before`) : "")]].filter(Boolean);
+      p.stock && ["📦", L("العبوات", "Packs"), L(`${AR(p.stock.packs)} × ${AR(p.stock.pack_size)} حبة`, `${p.stock.packs} × ${p.stock.pack_size} pills`) + (p.stock.days_left != null ? L(` · باقي تقريباً ${AR(p.stock.pills_left)} حبة، يكفيك ${arDays(p.stock.days_left)}`, ` · about ${p.stock.pills_left} left, lasts ${p.stock.days_left} days`) : "") + (p.stock.refill_days ? L(` · أذكّرك قبلها بـ ${AR(p.stock.refill_days)} أيام`, ` · reminder ${p.stock.refill_days} days before`) : "")]].filter(Boolean);
     const past = s.full + s.part + s.miss, pct = past ? Math.round(s.full / past * 100) : 0;
     const head = course
       ? `<div class="mbig"><div class="mring big" style="--p:${p.done ? 1 : Math.max(0, p.day_n) / p.days}"><b>${p.done ? "✓" : p.day_n ? AR(p.day_n) : "—"}</b><small>${p.done ? L("خلص", "Done") : L(`من ${AR(p.days)}`, `of ${p.days}`)}</small></div>
          <div><b>${p.done ? L("أنهيت الكورس 👏", "Course finished 👏") : p.day_n ? L(`اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Day ${p.day_n} of ${p.days}`) : L("يبدأ غداً", "Starts tomorrow")}</b>
          <small>${p.done ? "" : p.left ? L(`باقي ${AR(p.left)} ${p.left === 1 ? "يوم" : p.left === 2 ? "يومين" : p.left <= 10 ? "أيام" : "يوم"} بعد اليوم`, `${p.left} day${p.left === 1 ? "" : "s"} left after today`) : L("اليوم آخر يوم", "Today is the last day")}</small></div></div>`
       : `<div class="mbig"><div class="mring big" style="--p:${pct / 100}"><b>${AR(pct)}%</b><small>${L("التزام", "on track")}</small></div>
-         <div><b>${L(`أخذته كامل ${AR(s.full)} من ${AR(past)} يوم`, `Fully taken ${s.full} of ${past} days`)}</b><small>${L("آخر 30 يوم", "Last 30 days")}</small></div></div>`;
+         <div><b>${L(`أخذته كامل ${AR(s.full)} من ${arDays(past)}`, `Fully taken ${s.full} of ${past} days`)}</b><small>${L("آخر 30 يوم", "Last 30 days")}</small></div></div>`;
     const stats = `<div class="mstats"><div><b class="ok">${AR(s.full)}</b><small>${L("أيام كاملة", "Full days")}</small></div><div><b class="pt">${AR(s.part)}</b><small>${L("ناقصة", "Partial")}</small></div><div><b class="no">${AR(s.miss)}</b><small>${L("فاتتك", "Missed")}</small></div>${course ? `<div><b>${AR(s.left)}</b><small>${L("باقية", "Left")}</small></div>` : ""}</div>`;
     const lbl = { full: L("أخذته كامل", "All taken"), part: L("أخذت بعضه", "Some taken"), miss: L("فاتك", "Missed"), today: L("اليوم", "Today"), future: L("قادم", "Coming"), off: L("ليس يومه", "Off day") };
     const cells = d.days.map(x => { const dt = new Date(x.day + "T12:00");
@@ -6306,7 +6306,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sub = [p.dose, ({ before: L("قبل الأكل", "Before food"), with: L("مع الأكل", "With food"), after: L("بعد الأكل", "After food") })[p.meal] || "", ts.map(t => fmtTime(hm(t))).join(L(" و ", " & "))].filter(Boolean).join(" · ");
     return `<div class="bl"><button type="button" class="bl-h" data-cmed="${p.id}"><span class="ic">💊</span><span style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span><span class="bl-bd">${L(`اليوم ${AR(tdy)} من ${AR(ts.length)}`, `Today ${tdy} of ${ts.length}`)}</span></button>
       ${tip}<div class="bl-f"><div class="bl-g">${h}</div></div><div class="bl-bar"><i style="width:${due ? Math.round(done / due * 100) : 0}%"></i></div>
-      <div class="bl-ft"><span>${L(`آخر 7 أيام: ${AR(done)} من ${AR(due)}`, `Last 7 days: ${done} of ${due}`)}</span><span>${p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${AR(p.stock.days_left)} يوم`, `📦 lasts ${p.stock.days_left} days`) : p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : ""}</span></div></div>`;
+      <div class="bl-ft"><span>${L(`آخر 7 أيام: ${AR(done)} من ${AR(due)}`, `Last 7 days: ${done} of ${due}`)}</span><span>${p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${arDays(p.stock.days_left)}`, `📦 lasts ${p.stock.days_left} days`) : p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : ""}</span></div></div>`;
   }
   function bindBlister(root, redraw) {
     root.querySelectorAll("[data-bl]").forEach(b => b.onclick = async () => { if (b.disabled) return; const on = b.dataset.on !== "1";
@@ -6389,7 +6389,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (calScope === "docs") {
       const ps = (papers || []).slice().sort((a, b) => (a.expires || "").localeCompare(b.expires || ""));
       return `<p class="sec-t" style="margin-top:18px">${L("مستنداتك", "Your documents")}</p>` + (ps.length ? ps.map(p => row(`data-cpap="${p.id}"`, CAL_C.doc, p.label,
-        L("الانتهاء: ", "Expires ") + esc(fmtDate(new Date(p.expires + "T12:00"))) + (p.days != null ? " · " + (p.days < 0 ? L("منتهي", "Expired") : p.days === 0 ? L("اليوم", "Today") : L(`بعد ${AR(p.days)} يوم`, `in ${p.days} days`)) : ""))).join("")
+        L("الانتهاء: ", "Expires ") + esc(fmtDate(new Date(p.expires + "T12:00"))) + (p.days != null ? " · " + (p.days < 0 ? L("منتهي", "Expired") : p.days === 0 ? L("اليوم", "Today") : L(`بعد ${arDays(p.days)}`, `in ${p.days} days`)) : ""))).join("")
         : `<p class="sub" style="text-align:center;padding:18px 0">${L("ما أضفت مستندات للحين.", "No documents yet.")}</p>`);
     }
     if (calScope === "health") {
@@ -6398,7 +6398,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const nx = dz.filter(d => d.status !== "taken").sort((x, y) => x.time.localeCompare(y.time))[0];
       const sumH = dz.length ? `<div class="msum" style="margin-top:8px"><div class="mring" style="--p:${tk / dz.length}"><b>${AR(tk)}/${AR(dz.length)}</b></div><div><b>${tk === dz.length ? L("أنهيت جرعات اليوم 👏", "All of today's doses done 👏") : L("جرعات اليوم", "Today's doses")}</b><small>${nx ? L("الجاية: ", "Next: ") + esc(nx.name) + " · " + fmtTime(hm(nx.time)) : L("لم يتبقَّ شيء اليوم", "Nothing left today")}</small></div></div>` : "";
       const medRows = sumH + ms.map(p => blister(p) || row(`data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
-        p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${AR(p.stock.days_left)} يوم`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
+        p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${arDays(p.stock.days_left)}`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
       return `<p class="sec-t" style="margin-top:18px">${L("أدويتك", "Your medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية للحين.", "No medicines yet.")}</p>`}${onPage ? medHist() + vaxHTML() + `<p class="mdn">⚕️ ${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. في الطوارئ اتصل 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. In an emergency call 997.")}</p>` : ""}`;
     }
     return `<p class="sec-t" style="margin-top:18px">${L("القادمة", "Upcoming")}</p>${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
@@ -6543,7 +6543,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     let d = $("#pap-det"); if (!d) { d = document.createElement("div"); d.id = "pap-det"; $("#pap-form").before(d); }
     const opt = [...$("#pap-kind").options].find(o => o.value === p.kind), kn = opt ? opt.textContent : L("مستند", "Document");
     const ex = new Date(p.expires + "T12:00"), days = Math.round((ex - new Date(new Date().toDateString() + " 12:00")) / 864e5);
-    const left = days < 0 ? L(`منتهي من ${AR(-days)} يوم`, `Expired ${-days} days ago`) : days === 0 ? L("ينتهي اليوم", "Expires today") : L(`باقي ${AR(days)} يوم`, `${days} days left`);
+    const left = days < 0 ? L(`منتهي من ${arDays(-days)}`, `Expired ${-days} days ago`) : days === 0 ? L("ينتهي اليوم", "Expires today") : L(`باقي ${arDays(days)}`, `${days} days left`);
     const rows = [["📄", L("النوع", "Type"), esc(kn)], p.label && ["🏷️", L("الاسم", "Name"), esc(p.label)], ["📅", L("ينتهي", "Expires"), esc(fmtDate(ex))],
       ["⏳", L("الباقي", "Left"), `<span style="color:${days < 0 ? "#ff5a6e" : days <= 30 ? "#f5a524" : "#3ecf8e"}">${left}</span>`],
       ["🔔", L("التذكير", "Reminders"), L("قبله بشهر، وبأسبوع، ويوم انتهائه", "A month and a week before, and on the day")]].filter(Boolean);
@@ -7299,7 +7299,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v169".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v170".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

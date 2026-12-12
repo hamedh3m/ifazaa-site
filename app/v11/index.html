@@ -6279,6 +6279,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     ["m18", L("سنة ونص", "18 months"), L("شلل الأطفال، الثلاثي البكتيري، المستدمية، الثلاثي الفيروسي، الجديري المائي، الكبدي أ", "Polio, DTaP, Hib, MMR, chickenpox, Hep A")],
     ["m24", L("سنتين", "24 months"), L("الالتهاب الكبدي أ", "Hepatitis A")],
     ["y4", L("4 إلى 6 سنوات", "4 to 6 years"), L("شلل الأطفال، الثلاثي البكتيري، الثلاثي الفيروسي، الجديري المائي", "Polio, DTaP, MMR, chickenpox")]];
+  // سجل الأدوية في «صحتي» (حامد 12 ديسمبر): وش أخذ ومتى بالضبط، والكورسات اللي خلصت
+  function medHist() {
+    const st = { taken: [L("أخذته", "Taken"), "ok"], pending: [L("ما أخذته للحين", "Not taken yet"), "no"], skipped: [L("ما أخذته", "Skipped"), "no"], missed: [L("فاتك", "Missed"), "no"] };
+    const day = d => DAYS[d.getDay()] + L("، ", ", ") + fmtDate(d);
+    const rows = ((MEDS && MEDS.log) || []).slice(0, 40).map(x => { const due = new Date(x.due_at), tk = x.taken_at ? new Date(x.taken_at) : null, s_ = st[x.status] || [x.status, ""];
+      return `<div class="medl"><div class="mt"><b>${esc(String(x.title).replace(/^(دواء|Medicine): /, ""))}</b><small>${day(due)} · ${L("موعده", "Due")} ${fmtTime(due)}${tk ? ` · ${L("أخذته", "Taken")} ${fmtTime(tk)}` : ""}</small></div><span class="st ${s_[1]}">${s_[0]}</span></div>`; }).join("");
+    const ended = ((MEDS && MEDS.plans) || []).filter(p => p.done).map(p => `<div class="medl" data-cmed="${p.id}" role="button" tabindex="0"><div class="mt"><b>${esc(p.name)}</b><small>${L(`كورس ${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · خلص ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days}-day course · ended ${fmtDate(new Date(p.ends + "T12:00"))}`)}</small></div></div>`).join("");
+    return (rows ? `<details class="mhist" style="margin-top:14px"><summary>${L("السجل: ماذا أخذت ومتى بالضبط", "History: what you took and exactly when")}</summary><div class="care-box">${rows}</div></details>` : "")
+      + (ended ? `<details class="mhist"><summary>${L("كورسات خلصت", "Finished courses")}</summary><div class="care-box">${ended}</div></details>` : "");
+  }
   function vaxHTML() {
     if (!VAX_ON) return "";
     const ks = (VAX && VAX.kids) || [], esc2 = esc;
@@ -6342,7 +6352,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const sumH = dz.length ? `<div class="msum" style="margin-top:8px"><div class="mring" style="--p:${tk / dz.length}"><b>${AR(tk)}/${AR(dz.length)}</b></div><div><b>${tk === dz.length ? L("أنهيت جرعات اليوم 👏", "All of today's doses done 👏") : L("جرعات اليوم", "Today's doses")}</b><small>${nx ? L("الجاية: ", "Next: ") + esc(nx.name) + " · " + fmtTime(hm(nx.time)) : L("لم يتبقَّ شيء اليوم", "Nothing left today")}</small></div></div>` : "";
       const medRows = sumH + ms.map(p => blister(p) || row(`data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
         p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${AR(p.stock.days_left)} يوم`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
-      return `<p class="sec-t" style="margin-top:18px">${L("أدويتك", "Your medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية للحين.", "No medicines yet.")}</p>`}${onPage ? vaxHTML() + `<p class="mdn">⚕️ ${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. في الطوارئ اتصل 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. In an emergency call 997.")}</p>` : ""}`;
+      return `<p class="sec-t" style="margin-top:18px">${L("أدويتك", "Your medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية للحين.", "No medicines yet.")}</p>`}${onPage ? medHist() + vaxHTML() + `<p class="mdn">⚕️ ${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. في الطوارئ اتصل 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. In an emergency call 997.")}</p>` : ""}`;
     }
     return `<p class="sec-t" style="margin-top:18px">${L("القادمة", "Upcoming")}</p>${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
       ${onPage ? "" : `<button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`}`;
@@ -7242,7 +7252,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v165".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v166".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

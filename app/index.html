@@ -1611,8 +1611,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <h2 class="h2" id="rm-h">تذكيراتي</h2>
       <p class="sub" id="rm-sub">مواعيدك وتذكيراتك في مكان واحد.</p>
       <div class="rm-pick">
-        <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">طبيب، رحلة، فواتير، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
-        <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">صحتي</b><span id="rm-health-s">أدويتك وخطواتك ونومك</span></button>
+        <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">رحلة، سيارتك، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
+        <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">صحتي</b><span id="rm-health-s">أدويتك ومواعيدك الصحية</span></button>
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
       <button type="button" class="past-btn" id="fcal-open" style="margin:14px 0 4px"><span>🗓</span><b id="fcal-t">التقويم<small>مواعيدك السابقة والقادمة، ومتى تنتهي مستنداتك</small></b><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -2161,10 +2161,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     return true;
   }
   const closeSheetsSafe = () => $$(".sheet.on").forEach(x => x.classList.remove("on"));
-  var SHS = [], papFrom = false;
+  var SHS = [], papFrom = false, papRet = "";
   const go = (v, force) => {
     if (SHS && SHS.length) closeSheets();
-    if (v !== "papers") papFrom = false;
+    if (v !== "papers") { papFrom = false; papRet = ""; }
     if (!force && GATED_VIEWS.has(v) && needSignin()) return;
     $$(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
     $$(".tab").forEach(t => { if (t.dataset.v === v || (v === "papers" && t.dataset.v === "tasks")) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
@@ -4612,34 +4612,23 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ]],
       ["💡", L("أمثلة", "Examples"), [
         ["", L("موعد رحلتك", "Your flight"), L("أذكّرك قبلها بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("رحلة إلى ", "Flight to "), before: 1440 })],
-        ["", L("اجتماع أو موعد عمل", "Meeting or work appointment"), L("أذكّرك قبله بساعة", "A reminder an hour before"), () => openAppt("appt", { title: L("اجتماع ", "Meeting: "), before: 60 })],
-      ]],
-      ["🚗", L("سيارتي", "My car"), [
         ["", L("الفحص الدوري", "Car inspection"), L("أذكّرك قبل موعده بأسبوع", "A reminder a week before"), () => openAppt("appt", { title: L("الفحص الدوري للسيارة", "Car inspection"), before: 10080 })],
         ["", L("تغيير الزيت", "Oil change"), L("تذكير كل 3 شهور", "A reminder every 3 months"), V(() => { go("chat"); cardSay(L("ذكّرني أغيّر زيت السيارة كل 3 شهور، وأول مرة ", "Remind me to change the car oil every 3 months, starting ")); })],
-      ]],
-      ["👨‍👩‍👧", L("العائلة", "Family"), [
         ["", L("المناسبات وأعياد الميلاد", "Birthdays & special days"), L("كل سنة، وأذكّرك قبلها بيوم", "Every year, a day before"), () => openAppt("rem", { title: L("عيد ميلاد ", "Birthday: "), repeat: "yearly", before: 1440, time: "09:00" })],
       ]],
     ]],
-    health: () => [L("صحتي", "My health"), L("أدويتك وخطواتك ونومك في مكان واحد", "Your medicines, steps and sleep in one place"), [
-      ["", "", [
+    health: () => [L("صحتي", "My health"), L("أدويتك ومواعيدك الصحية في مكان واحد", "Your medicines and health appointments in one place"), [
+      ["💡", L("أمثلة", "Examples"), [
         ["💊", L("دواء جديد", "New medicine"), L("مزمن أو مؤقت، وأذكّرك بمواعيده وأسجّل ماذا أخذت", "Long-term or a course: reminders and a log of what you took"), () => { medNew = { type: "", name: "", dose: "", times: [], days: 7, mstart: 0, mwd: 0, weekdays: [], meal: "", pack_size: 0, packs: 0, per_dose: 1, mrefill: 0 }; openSheet("s-meds"); drawMeds(); loadMeds(); }],
-        ...(FH ? [["👟", L("الخطوات والنوم", "Steps & sleep"), S.healthOn ? L("مربوط ✅ اسأل فزعة: كم مشيت اليوم؟", "Linked ✅ ask Fazaa: how much did I walk today?") : L("اربط تطبيق الصحة، ويوصلك عدد خطواتك ونومك", "Link the health app to get your steps and sleep"),
-          S.healthOn ? V(() => { go("chat"); cardSay(L("كم مشيت اليوم وكم نمت؟", "How much did I walk today and how did I sleep?")); }) : () => healthConnect().then((ok) => { if (ok) openOpts("health"); })]] : []),
         ["🩺", L("موعد طبيب", "Doctor appointment"), L("أذكّرك قبله بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("موعد طبيب ", "Doctor: "), before: 1440 })],
         ["💉", L("تطعيمات الأطفال", "Kids' vaccines"), L("موعد التطعيم القادم، وأذكّرك قبله بيوم", "The next vaccine date, a day before"), () => openAppt("appt", { title: L("تطعيم ", "Vaccine: "), before: 1440 })],
-      ]],
-      ["💡", L("أمثلة", "Examples"), [
-        ["", L("شرب الماء", "Drink water"), L("تذكير كل يوم", "A daily reminder"), () => openAppt("rem", { title: L("اشرب ماء", "Drink water"), repeat: "daily", time: "11:00" })],
-        ["", L("المشي", "A walk"), L("تذكير كل يوم بعد العصر", "A daily reminder in the afternoon"), () => openAppt("rem", { title: L("وقت المشي", "Time for a walk"), repeat: "daily", time: "17:00" })],
         ["", L("تحليل دوري", "Routine blood test"), L("كل 6 شهور، وأذكّرك قبله بيوم", "Every 6 months, a day before"), V(() => { go("chat"); cardSay(L("ذكّرني أسوي تحليل دوري كل 6 شهور، وأول مرة ", "Remind me to do a routine blood test every 6 months, starting ")); })],
       ]],
     ]],
   };
   OPTS.docs = () => [L("مستنداتي", "My documents"), L("اختر المستند، وأذكّرك قبل انتهائه بشهر وبأسبوع ويوم انتهائه", "Pick the document, and I'll remind you a month, a week and on the day it expires"), [
-    ["", "", [["📄", L("مستند جديد", "New document"), L("أي مستند أو بطاقة لها تاريخ انتهاء", "Any document or card with an expiry date"), V(() => papNew(""))]]],
     ["💡", L("أمثلة", "Examples"), [
+      ["📄", L("مستند جديد", "New document"), L("أي مستند أو بطاقة لها تاريخ انتهاء", "Any document or card with an expiry date"), V(() => papNew(""))],
       ["🪪", L("الهوية الوطنية", "National ID"), L("أو الإقامة", "Or Iqama"), V(() => papNew("national_id"))],
       ["🛂", L("جواز السفر", "Passport"), L("قبل السفر تأكد أنه ساري", "Make sure it's valid before you travel"), V(() => papNew("passport"))],
       ["🚘", L("رخصة القيادة", "Driving licence"), L("أذكّرك قبل انتهائها", "A reminder before it expires"), V(() => papNew("driving_license"))],
@@ -4654,12 +4643,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function openOpts(mode, load) {
     const o = OPTS[mode], [h, sub, groups] = typeof o === "function" ? o() : o; roFns = []; optsMode = mode;
     $("#ro-h").textContent = h; $("#ro-sub").textContent = sub; $("#s-remopts").setAttribute("aria-label", h);
-    const keep = calScope; calScope = mode; let saved = ""; try { saved = secList(); } catch {} calScope = keep;
-    const top = CAL_SUB[mode] ? `<button type="button" class="past-btn" id="ro-cal" style="margin:4px 0 6px"><span>🗓</span><b>${L("التقويم", "Calendar")}<small>${CAL_SUB[mode]}</small></b><svg class="chev"><use href="#i-chev"/></svg></button>${saved}<p class="sec-t" style="margin-top:22px">${L("أضف", "Add")}</p>` : "";
+    const keep = calScope; calScope = mode; let saved = ""; try { saved = secList(true); } catch {} calScope = keep;
+    const top = CAL_SUB[mode] ? `${saved}<p class="sec-t" style="margin-top:22px">${L("أضف", "Add")}</p>` : "";
+    const calRow = CAL_SUB[mode] ? `<button type="button" class="past-btn" id="ro-cal" style="margin:22px 0 6px"><span>🗓</span><b>${L("التقويم", "Calendar")}<small>${CAL_SUB[mode]}</small></b><svg class="chev"><use href="#i-chev"/></svg></button>` : "";
     $("#remopts").innerHTML = top + groups.map(([ic, name, rows]) => (name ? `<div class="idc t-sand">${ic} ${esc(name)}</div>` : "") + rows.map(([e, hh, p, fn]) => {
       const i = roFns.push(fn) - 1;
       return `<button type="button" class="idea" data-ro="${i}"><b>${e ? e + " " : ""}${esc(hh)}</b><span>${esc(p)}</span><i aria-hidden="true">+</i></button>`;
-    }).join("")).join("");
+    }).join("")).join("") + calRow;
     const rc = $("#ro-cal"); if (rc) rc.onclick = () => openFullCal(mode);
     const sp = $("#remopts #sec-past"); if (sp) sp.onclick = () => $("#past-btn").click();
     const sm = $("#remopts #sec-meds"); if (sm) sm.onclick = () => { openSheet("s-meds"); drawMeds(); loadMeds(); };
@@ -4670,7 +4660,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       mode === "health" ? api("/meds").then(r => { MEDS = r; }).catch(() => {}) : null]).then(() => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
     $$("#remopts [data-ro]").forEach(b => b.onclick = () => { const fn = roFns[+b.dataset.ro];
       if (!fn.view) return fn();
-      const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(fn, 90); });      // يروح لصفحة ثانية (المحادثة أو المستندات): نقفل كل اللي فوق أول      // الصفحة تتبدل تحت النافذة قبل ما تنزل: ما تبان صفحة التذكيرات لحظة
+      const n = SHS.length; fn(); closeSheets(); if (n) history.go(-n); });      // يروح لصفحة ثانية (المحادثة أو المستندات): نقفل كل اللي فوق أول      // الصفحة تتبدل تحت النافذة قبل ما تنزل: ما تبان صفحة التذكيرات لحظة
     openSheet("s-remopts");
   }
   papFrom = false;      // دخل «مستنداتي» من صفحة «تذكيراتي»؟ الرجوع يرجّعه لها
@@ -4681,7 +4671,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
-    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "Doctor, flight, bills, special days, or anything to be reminded of"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines, steps and sleep"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
+    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
      ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
@@ -5401,7 +5391,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       { s: ".mz-fab", t: L("أضف بنفسك من هنا", "Add things yourself here"), b: L("اضغط هنا تضيف مصروف. وفي تبويب الالتزامات يصير «+ التزام».", "Tap to add an expense. On the Commitments tab it becomes “+ Commitment”.") }],
     "v:tasks": [
       { s: "#rm-appt", t: L("سجّل موعد أو تذكير", "Add an appointment or reminder"), b: L("اضغط هنا واختر موعد جديد أو تذكير، أو مثال جاهز. التذكير يوصلك بشاشة كاملة فيها «تم» و«ذكّرني بعد».", "Tap here for a new appointment or reminder, or a ready example. Reminders open full screen with «Done» and «Remind me later».") },
-      { s: "#rm-health", t: L("صحتي", "My health"), b: L("أدويتك وخطواتك ونومك هنا، ومستنداتك في «مستنداتي» جنبها.", "Your medicines, steps and sleep are here, and your documents in «My documents» next to it.") },
+      { s: "#rm-health", t: L("صحتي", "My health"), b: L("أدويتك ومواعيدك الصحية هنا، ومستنداتك في «مستنداتي» جنبها.", "Your medicines and health appointments are here, and your documents in «My documents» next to it.") },
       { s: "#fcal-open", t: L("التقويم", "Calendar"), b: L("اضغط هنا تشوف كل مواعيدك على شكل تقويم.", "Tap to see all your appointments on a calendar.") }],
     "s-appt": [
       { s: "#ap-title", t: L("وش الموعد؟", "What's it for?"), b: L("اكتب اسم الموعد، مثلاً «موعد الأسنان».", "Name it, like «Dentist».") },
@@ -5708,6 +5698,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${shownC.map(([k, val]) => cr(k, val, false)).join("")}${ucPct ? cr(UNC, sp.by_category[UNC], true) : ""}
       ${known.length > 3 ? `<button type="button" class="mz-more" id="mz-catall">${moneyCatAll ? L("أقل", "Less") : L(`كل الفئات (${AR(known.length)}) ›`, `All categories (${known.length}) ›`)}</button>` : ""}</div>`
       : `<div class="mz-st"><h3>${L("أين تذهب أموالك", "Where your money went")}</h3></div><p class="mz-empty">${L("ما فيه مصاريف هالشهر للحين. سجّلها من «+ مصروف» أو قل لفزعة «صرفت 40 ريال قهوة».", "No spending yet this month. Add it with “+ Expense” or tell Fazaa “I spent 40 SAR on coffee”.")}</p>`;
+    const payRemsU = (reminders || []).filter(x => isBill(x.title) && Date.parse(x.at) > Date.now()).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
     const unpaid = v.items.filter(x => x.status !== "paid"), soon2 = unpaid.slice().sort((a, b) => (a.in_days ?? 99) - (b.in_days ?? 99)).slice(0, 2);
     const bRow = x => { const [, txt] = billStatus(x), tone = x.status === "overdue" ? "late" : (x.status === "today" || x.status === "soon") ? "soon" : "";
       return `<div class="mz-li" data-bill="${x.id}" role="button" tabindex="0"><div class="t"><b>${esc(x.title)}</b><small>${x.of ? L(`قسط ${AR(x.n)} من ${AR(x.of)}`, `${x.n} of ${x.of}`) : fmtDate(new Date(x.due + "T12:00"))}</small></div><span class="mz-chip ${tone}">${txt.split(" · ")[0]}</span><span class="a">${SARd(x.amount)}</span></div>`; };
@@ -5715,6 +5706,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ? `<div class="mz-card" style="padding:12px 20px"><p class="mz-sent" style="font-size:15px;margin:4px 0 6px">${L(`باقي عليك <b>${AR(unpaid.length)} ${unpaid.length === 1 ? "التزام" : unpaid.length === 2 ? "التزامين" : unpaid.length <= 10 ? "التزامات" : "التزام"}</b> هالشهر بـ <b>${SARd(Math.round(v.left))}</b>`, `<b>${unpaid.length}</b> commitment${unpaid.length === 1 ? "" : "s"} left this month: <b>${SARd(Math.round(v.left))}</b>`)}</p>${soon2.map(bRow).join("")}</div>`
       : v.items.length ? `<p class="mz-empty">${L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p>`
       : `<div class="mz-card mz-emptyc"><p>${L("سجّل الإيجار والأقساط والفواتير مرة وحدة، ونذكّرك قبل موعدها ونحسبها قبل لا تصرف.", "Add rent, installments and bills once. We remind you before they're due and set the money aside.")}</p><button type="button" class="mz-pill" data-mzadd="bill">${L("+ أضف التزام", "+ Add commitment")}</button></div>`);
+    const upcomingB = (unpaid.length || payRemsU.length || !v.items.length) ? `<div class="mz-st"><h3>${L("الجاي قريب", "Coming up")}</h3></div>` + (unpaid.length ? `<div class="mz-card" style="padding:12px 20px">${soon2.map(bRow).join("")}</div>` : "")
+      + (!v.items.length ? `<div class="mz-card mz-emptyc"><p>${L("سجّل الإيجار والأقساط والفواتير مرة وحدة، ونذكّرك قبل موعدها ونحسبها قبل لا تصرف.", "Add rent, installments and bills once. We remind you before they're due and set the money aside.")}</p><button type="button" class="mz-pill" data-mzadd="bill">${L("+ أضف التزام", "+ Add commitment")}</button></div>` : "") : "";
     const lk = (id, icon, t, s) => `<button type="button" class="mz-lk" id="${id}"><span class="i">${icon}</span><span class="t">${t}</span><small>${s}</small><svg class="mgo"><use href="#i-chev"/></svg></button>`;
     const links = `<div class="mz-links">${lk("mo-sv-open", "💰", L("الادخار", "Savings"), sv.pct || sv.goal || sv.balance ? (sv.goal ? L(`${SARd(Math.round(sv.balance))} من ${SARd(Math.round(sv.goal))}`, `${SARd(Math.round(sv.balance))} of ${SARd(Math.round(sv.goal))}`) : SAR(sv.balance)) : L("ابدأ بنسبة من راتبك", "Start with a share of salary"))}
       ${lk("mo-rep-t", "📊", L("تقرير الشهر", "Month report"), L("ملخص فزعة لشهرك", "Fazaa's summary"))}
@@ -5731,30 +5724,31 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (lastD) txH += "</div>";
     const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok w">● ${L("مربوطة، وننتظر أول رسالة شراء من البنك", "Connected. Waiting for the first purchase text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك مو مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
     const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`بدون فئة ${AR(uc.count)}`, `No category ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
-    const TX = `${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هالشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
+    const TX = `${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هالشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
     // تبويب الالتزامات
-    const payRems = (reminders || []).filter(x => isBill(x.title) && Date.parse(x.at) > Date.now()).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    const payRems = payRemsU;
     const payH = payRems.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0 0 6px">${L("سداد قادم من رسائل البنك", "Payments due (from bank messages)")}</p>${payRems.map(x => { const t = new Date(x.at);
       return `<button type="button" class="cal-it cal-ed" data-mzpay="${x.id}"><em style="background:${CAL_C.up}"></em><div><b>${esc(String(x.title).replace(/^آخر موعد لسداد /, ""))}</b><small>${L("آخر موعد: ", "Due: ")}${esc(fmtDate(t))}</small></div></button>`; }).join("")}
       <p class="note" style="margin:6px 0 0">${L("سداد البطاقة ما ينحسب في التزاماتك، لأن مشترياتها محسوبة في مصاريفك.", "Card payments aren't added to commitments: their purchases are already in your spending.")}</p></div>` : "";
-    const BILLS = payH + `${v.items.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0">${v.left ? L(`دفعت ${AR(paidN)} من ${AR(v.items.length)} · باقي عليك ${SARd(Math.round(v.left))}`, `Paid ${paidN} of ${v.items.length} · ${SARd(Math.round(v.left))} left`) : L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p><div class="mz-bar" style="margin-bottom:0"><i style="width:${v.total ? Math.round(v.paid / v.total * 100) : 0}%;background:#3ecf8e"></i></div></div>` : ""}
-      <div class="mz-st"><h3>${L("هالشهر", "This month")}</h3></div>
-      ${rows ? `<div class="mlist">${rows}</div>` : `<p class="mz-empty">${L("الإيجار، الأقساط، الاشتراكات، الفواتير… سجّلها مرة وحدة ونذكّرك قبل موعدها.", "Rent, installments, subscriptions, bills… add them once and we'll remind you before they're due.")}</p>`}
+    const BILLS = upcomingB + payH + `${v.items.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0">${v.left ? L(`دفعت ${AR(paidN)} من ${AR(v.items.length)} · باقي عليك ${SARd(Math.round(v.left))}`, `Paid ${paidN} of ${v.items.length} · ${SARd(Math.round(v.left))} left`) : L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p><div class="mz-bar" style="margin-bottom:0"><i style="width:${v.total ? Math.round(v.paid / v.total * 100) : 0}%;background:#3ecf8e"></i></div></div>` : ""}
+      ${rows ? `<div class="mz-st"><h3>${L("هالشهر", "This month")}</h3></div><div class="mlist">${rows}</div>` : ""}
       ${upc ? `<div class="mz-st"><h3>${L("بعدين", "Later")}</h3><small>${L("مو هالشهر", "Not this month")}</small></div>${upc}` : ""}
       ${sugg}
       ${resv}
-      <div class="mz-st"><h3>${L("الدخل الإضافي", "Extra income")}</h3><button type="button" id="mo-inc-add">${L("+ إضافة", "+ Add")}</button></div>
+`;
+    const INCH = `<div class="mz-st"><h3>${L("الدخل الإضافي", "Extra income")}</h3><button type="button" id="mo-inc-add">${L("+ إضافة", "+ Add")}</button></div>
       ${(MONEY.incomes || []).length ? `<div class="mlist">${MONEY.incomes.map(x => `<div class="mli"><button type="button" class="t" data-inc="${x.id}"><b>${esc(x.named ? x.title : L("دخل إضافي", "Extra income"))}</b><small>${(INC_EV.find(e => e[0] === x.every) || INC_EV[4])[1]}${x.due ? " · " + L("القادم ", "Next ") + fmtDate(new Date(x.due + "T12:00")) : ""}</small></button><span class="a in">+ ${SARd(x.amount)}</span></div>`).join("")}</div>`
         : `<p class="mz-empty">${L("إيجار تستلمه، عمل حر، مكافأة… أضفه ويتحسب ضمن اللي تقدر تصرفه.", "Rent you collect, freelance work, a bonus… add it and it counts toward what you can spend.")}</p>`}`;
     const seg = `<div class="mz-top"><div class="mz-seg" role="tablist">${[["sum", L("الملخص", "Summary")], ["tx", L("العمليات", "Purchases")], ["bills", L("الالتزامات", "Bills")]].map(([k, t]) => `<button type="button" role="tab" data-mztab="${k}" aria-pressed="${mTab === k}">${t}</button>`).join("")}</div><button type="button" class="mz-gear" id="mo-set" aria-label="${L("إعدادات مصاريفي", "Spending settings")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>`;
     const fab = `<div class="mz-fabw"><button type="button" class="mz-fab" id="${mTab === "bills" ? "mo-add" : "mo-exp"}">${mTab === "bills" ? L("+ التزام", "+ Commitment") : L("+ مصروف", "+ Expense")}</button></div>`;
-    const MAIN = `${seg}${mTab === "tx" ? TX : mTab === "bills" ? BILLS : `${hero}${rvCard}${eq}${cats2}${upcoming}${links}`}${fab}`;
+    const MAIN = `${seg}${mTab === "tx" ? TX : mTab === "bills" ? BILLS : `${hero}${eq}${cats2}${links}`}${fab}`;
     tourMaybe("v:money", 700);
     const SETT = `<div class="mz-pg mz-set"><h2 class="mz-h">${L("إعدادات مصاريفي", "Spending settings")}</h2>
       ${MONEY.budget && !salEdit ? `<div class="medl" id="mo-sal-row" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💰 ${L("راتبك ", "Salary ")}${SAR(MONEY.budget)}</b><small>${MONEY.payday ? L(`ينزل يوم ${AR(MONEY.payday)} من كل شهر`, `Lands on day ${MONEY.payday} of each month`) : L("نحسب على بداية كل شهر", "Counted from the start of each month")}</small></div><span class="st">${L("عدّل", "Edit")}</span></div>` : `<p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
       <div class="mbud"><label class="field" style="flex:1;margin:0"><span>${L(`المبلغ بالريال`, `Amount (${SYM})`)}</span><input id="mo-bud" inputmode="decimal" placeholder="${L("مثلاً 15000", "e.g. 15000")}" value="${MONEY.budget ? Math.round(MONEY.budget) : ""}"></label><label class="field" style="flex:none;width:132px;margin:0"><span>${L("يوم نزول الراتب", "Payday")}</span><select id="mo-pday" aria-label="${L("يوم الراتب", "Payday")}"><option value="0">${L("بداية كل شهر", "Start of month")}</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${MONEY.payday === i + 1 ? " selected" : ""}>${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("")}</select></label><button type="button" class="btn btn-primary" id="mo-bud-s">${L("احفظ", "Save")}</button></div>
       <p class="note" style="max-width:none;font-size:13px">${L("نقسم الباقي على الأيام الباقية لراتبك، ويطلع لك «حد اليوم»، ونتوقع لك توصل للراتب ولا لا. وتقدر تقولها لفزعة بالمحادثة: «راتبي 15000 وينزل يوم 27».", "We split what's left over the days to payday, show “today's limit” and forecast whether you'll make it. You can also just tell Fazaa: “My salary is 15000 and lands on the 27th”.")}</p>`}
+      <div style="margin-top:18px">${INCH}</div>
       <label class="chk" style="margin-top:16px"><input type="checkbox" id="mo-perbuy"${MONEY.per_buy !== false ? " checked" : ""}><span>${L("نبهني بعد كل شراء", "Notify me after every purchase")}<br><small class="note">${L("مثل: «قهوة 22 ريال · باقي لك اليوم 86» (من رسائل البنك)", "e.g. “Coffee 22 SAR · 86 left today” (from bank texts)")}</small></span></label>
       ${smsLinked ? `<button type="button" class="linkish" id="mo-smsoff" style="display:block;margin:22px auto 0;color:var(--muted)">${L("إيقاف ربط رسائل البنك", "Disconnect bank texts")}</button>` : `<div class="gbox" style="margin-top:22px"><b>📩 ${L("دع رسائل البنك تسجل مصاريفك تلقائياً", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة واحدة من تطبيق الاختصارات خلال دقيقتين، وبعدها تُسجَّل هنا كل عملية شراء تصلك رسالتها.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms2">${L("أرِني الطريقة", "Show me how")}</button></div>`}
       <button type="button" class="linkish" id="mo-reset" style="display:block;margin:30px auto 8px;color:#ff5a6e">${L("امسح معلومات مصاريفي وابدأ من جديد", "Clear my spending info and start over")}</button></div>`;
@@ -5879,7 +5873,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#rv-skip").onclick = () => { rvI++; drawReview(); $("#v-money").scrollTop = 0; };
   }
   let moneyCard = "", moneyAll = false, moneyRep = null; let savFocus = false; let salEdit = false;
-  $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { billEdit = null; incEdit = null; moneyMode = ""; drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
+  $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { if (incEdit) incEdit = null; else { billEdit = null; moneyMode = ""; } drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
   if (EN) $("#money-back-t").textContent = "Back";
   // «سباق الطاقم»: code = رمز غرفة من دعوة صديق (fazaa://race?r=CODE أو رابط الدعوة) يدخله الغرفة مباشرة
   async function openRace(code) {
@@ -6260,7 +6254,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     calEditBind();
   }
   // كل اللي محفوظ في القسم، بنفس شكل صفوف التقويم
-  function secList() {
+  function secList(onPage) {
     const now = Date.now(), row = (attr, color, title, sub) => `<button type="button" class="cal-it cal-ed" ${attr}><em style="background:${color}"></em><div><b>${esc(title)}</b><small>${sub}</small></div><svg class="chev"><use href="#i-chev"/></svg></button>`;
     const up = (reminders || []).filter(x => !x.paper && !isBill(x.title) && new Date(x.at).getTime() > now && isHealth(x.title) === (calScope === "health")).sort((a, b) => new Date(a.at) - new Date(b.at))
       .map(x => { const t = new Date(x.at); return row(`data-cedit="${x.id}"`, CAL_C.up, x.title, esc(fmtDate(t)) + " · " + esc(fmtTime(t))); }).join("");
@@ -6279,7 +6273,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <p class="sec-t" style="margin-top:18px">${L("مواعيدك الصحية القادمة", "Upcoming health appointments")}</p>${up || `<p class="sub" style="text-align:center;padding:12px 0">${L("لا توجد مواعيد صحية قادمة.", "No upcoming health appointments.")}</p>`}`;
     }
     return `<p class="sec-t" style="margin-top:18px">${L("القادمة", "Upcoming")}</p>${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
-      <button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`;
+      ${onPage ? "" : `<button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`}`;
   }
   // الموعد القادم في التقويم: الضغط عليه يفتح صفحة التعديل (وبعد الحفظ يرجع للتقويم)
   function calEditBind() {
@@ -6413,19 +6407,20 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (p) setTimeout(() => $("#pap-form").scrollIntoView({ behavior: "smooth", block: "center" }), 60); } };
   // ✏️ يفتح نموذج نفس المستند معبّى، مو صفحة ثانية
   dateBtn($("#pap-exp"), $("#pap-exp-b"));
-  const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (p) { papForm(true, p); viewLock($("#pap-form"), true, { onBack: () => { papForm(false); go("tasks"); } }); } };
+  const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (p) { papForm(true, p); viewLock($("#pap-form"), true, { onBack: () => { papForm(false); papBack(); } }); } };
   // من صفحة «مستنداتي»: مستند جديد بنوع جاهز، أو فتح مستند محفوظ للعرض (وتحته «تعديل»)
-  function papNew(kind) { go("papers"); papFrom = false; const run = () => { papForm(true); if (kind && [...$("#pap-kind").options].some(o => o.value === kind)) { $("#pap-kind").value = kind; papKind(); } viewLock($("#pap-form"), false); };
+  function papNew(kind) { const back = SHS.length ? "docs" : ""; go("papers"); papFrom = false; papRet = back; const run = () => { papForm(true); if (kind && [...$("#pap-kind").options].some(o => o.value === kind)) { $("#pap-kind").value = kind; papKind(); } viewLock($("#pap-form"), false); };
     if (papList.length || $("#pap-kind").options.length) run(); else loadPapers().then(run, run); }
-  function papView(id) { const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(() => { go("papers"); papFrom = false; const run = () => papOpenEdit(id); if (papList.some(x => x.id === id)) run(); else loadPapers().then(run, run); }, 80); }
+  function papView(id) { const n = SHS.length; go("papers"); papFrom = false; papRet = n ? "docs" : ""; if (n) history.go(-n); setTimeout(() => { const run = () => papOpenEdit(id); if (papList.some(x => x.id === id)) run(); else loadPapers().then(run, run); }, 80); }
   $("#pap-add").onclick = () => { papForm(true); viewLock($("#pap-form"), false); };
-  $("#pap-cancel").onclick = () => { papForm(false); go("tasks"); };
+  const papBack = () => { const r = papRet; go("tasks"); if (r) setTimeout(() => openOpts(r, true), 60); };
+  $("#pap-cancel").onclick = () => { papForm(false); papBack(); };
   $("#pap-del").onclick = async () => {   // يحذف المستند وتذكيراته، ويرجع لتذكيراتي
     const id = papEdit; if (!id || !(await ask(L("متأكد؟", "Are you sure?"), L("تُحذف تذكيراته معه.", "Its reminders are deleted with it."), L("احذف", "Delete")))) return;
     try { const r = await api("/papers/delete", { method: "POST", body: JSON.stringify({ id }) });
       if (r && r.ok === false) { toast(L("لم أتمكن من حذفه، جرّب مرة أخرى", "Couldn't delete it, try again")); return; }
       papForm(false); try { reminders = (await api("/reminders")).reminders || []; } catch {}
-      go("tasks"); drawTasks(); syncRadar(); toast(L("حُذف", "Deleted"));
+      papBack(); drawTasks(); syncRadar(); toast(L("حُذف", "Deleted"));
     } catch (e) { toast(errText(e)); }
   };
   // حامد 10 ديسمبر: يصوّر أو يرفق من نفس الصفحة، فزعة يقرا النوع والتاريخ ويعبّي النموذج، وهو يراجع ويحفظ. الصورة ما تنحفظ.
@@ -6463,7 +6458,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       papForm(false);
       toast(ed ? L("انعدّل ✅ وتذكيراته على التاريخ الجديد", "Updated ✅ Its reminders follow the new date") : r.reminders ? L(`حُفظ ✅ وبذكرك قبله (${r.reminders} تذكيرات)`, `Saved ✅ I'll remind you before it expires (${r.reminders} reminders)`) : L("هذا المستند محفوظ مسبقاً بنفس التاريخ ✅", "This document is already saved with that date ✅"));
       try { const [rr, pp] = await Promise.all([api("/reminders"), api("/papers")]); reminders = rr.reminders || []; papers = pp.papers || []; } catch {}
-      go("tasks"); drawTasks(); syncRadar();      // يرجع لتذكيراتي ويلقى المستند في «مستنداتك المحفوظة»
+      papBack(); drawTasks(); syncRadar();      // يرجع لتذكيراتي ويلقى المستند في «مستنداتك المحفوظة»
     } catch (x) { err.textContent = x.message === "limit" ? L("وصلت حد المستندات.", "You've reached the documents limit.") : x.message === "label" ? L("اكتب اسم المستند أو البطاقة.", "Type the document or card name.") : x.message === "dup_label" ? L("حفظت مستنداً بنفس الاسم من قبل. اكتب اسماً آخر يميّزه.", "You already saved a document with this name. Give it a different name.") : errText(x); err.hidden = false; }
     finally { $("#pap-save").disabled = false; }
   };
@@ -7157,7 +7152,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v145".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v146".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

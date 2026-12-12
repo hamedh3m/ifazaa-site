@@ -3652,7 +3652,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <label class="field" style="margin-top:6px"><input id="mn-dose" maxlength="40" value="${esc(n.dose)}" placeholder="${L("مثلاً: حبة وحدة، 5 مل، إبرة 10 وحدات", "e.g. 1 tablet, 5 ml, 10 units")}" autocomplete="off"></label>` : ""}
         ${step(L("كم مرة باليوم؟", "How many times a day?"))}
         <div class="mcnt">${[0, 1, 2, 3, 4].map(c => `<button type="button" data-mcnt="${c}" aria-pressed="${n.times.length === c}">${c ? AR(c) : L("بدون", "None")}</button>`).join("")}</div>
-        ${n.times.length ? `<p class="mstep" style="margin-top:14px">${n.times.length > 1 ? L("الساعة كم كل جرعة؟", "What time is each dose?") : L("الساعة كم؟", "What time?")}</p><div class="mtimes" style="margin-top:6px">${n.times.map((t, i) => `<button type="button" class="tbtn" data-mt="${i}">${fmtTime(hm(t))}</button>`).join("")}</div><p class="note" style="margin-top:6px">${L("اضغط على الوقت تغيّره. بذكرك بكل وقت وأسألك «أخذته؟».", "Tap a time to change it. I'll remind you and ask if you took it.")}</p>` : `<p class="note" style="margin-top:6px">${L("بدون: لا يوجد تذكير، وتعلّم «أخذته» بنفسك.", "None: no reminder, you tick «taken» yourself.")}</p>`}
+        ${n.times.length ? `<p class="mstep" style="margin-top:14px">${n.times.length > 1 ? L("الساعة كم كل جرعة؟", "What time is each dose?") : L("الساعة كم؟", "What time?")}</p><div class="mtimes" style="margin-top:6px">${n.times.map((t, i) => `<button type="button" class="tbtn" data-mt="${i}">${fmtTime(hm(t))}</button>`).join("")}</div>` : `<p class="note" style="margin-top:6px">${L("بدون: لا يوجد تذكير، وتعلّم «أخذته» بنفسك.", "None: no reminder, you tick «taken» yourself.")}</p>`}
         ${course ? `${step(L("كم يوم؟", "How many days?"))}
           <div class="mcnt">${[3, 5, 7, 10, 14].map(d => `<button type="button" data-mdays="${d}" aria-pressed="${n.days === d}">${AR(d)}</button>`).join("")}<input id="mn-days" class="mdays" type="number" inputmode="numeric" min="1" max="90" placeholder="${L("عدد آخر", "Other")}" value="${[3, 5, 7, 10, 14].includes(n.days) ? "" : n.days || ""}"></div>
           ${n.id ? "" : step(L("متى تبدأ؟", "When do you start?")) + seg("mstart", [[0, L("اليوم", "Today")], [1, L("غداً", "Tomorrow")]])}
@@ -7211,7 +7211,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v156".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v157".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://appleid.cdn-apple.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://appleid.cdn-apple.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://api.ifazaa.com https://accounts.google.com/gsi/ https://appleid.apple.com https://ifazaa.goatcounter.com; frame-src https://accounts.google.com/gsi/ https://appleid.apple.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://appleid.apple.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://appleid.cdn-apple.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://appleid.cdn-apple.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://api.ifazaa.com; media-src 'self' data: blob:; connect-src 'self' https://api.ifazaa.com https://accounts.google.com/gsi/ https://appleid.apple.com https://ifazaa.goatcounter.com; frame-src https://accounts.google.com/gsi/ https://appleid.apple.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://appleid.apple.com; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
@@ -14,6 +14,12 @@
 <meta name="apple-mobile-web-app-title" content="فزعة">
 <title>فزعة</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// الصفحة فيها مفتاح الحساب في تخزين المتصفح. لو أحد حطّ التطبيق داخل إطار (iframe) في موقعه،
+// يقدر يغبّشه ويخلي المستخدم يضغط أزرار ما يشوفها. وسم frame-ancestors ما يشتغل داخل <meta>،
+// وGitHub Pages ما يرسل ترويسة X-Frame-Options — فنمنع التأطير بأنفسنا من أول سطر يشتغل.
+if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) {} document.documentElement.style.display = "none"; }
+</script>
 <script>
 (function(){var q=null,l=null,K="fazaa-app-v1",d=document.documentElement;
 try{q=new URLSearchParams(location.search).get("lang")}catch(e){}
@@ -2366,7 +2372,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         document.head.appendChild(st);
       }
       const w = document.createElement("div"); w.className = "fzd"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
-      w.innerHTML = `<div class="fzd-c"><h2>${title}</h2>${html}<div class="fzd-b">${btns.map((b, i) => `<button type="button" data-i="${i}"${b.pri ? ' class="pri"' : ""}>${b.t}</button>`).join("")}</div></div>`;
+      w.innerHTML = `<div class="fzd-c"><h2>${esc(title)}</h2>${html}<div class="fzd-b">${btns.map((b, i) => `<button type="button" data-i="${i}"${b.pri ? ' class="pri"' : ""}>${esc(b.t)}</button>`).join("")}</div></div>`;
       const end = v => { w.remove(); done(v); };
       w.querySelectorAll("[data-i]").forEach(b => b.onclick = () => end(btns[+b.dataset.i].v));
       w.onclick = e => { if (e.target === w) end(null); };
@@ -2958,13 +2964,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       rb.classList.remove("ctr");
       rb.innerHTML = `<span class="rk">${L("شغّالين لك الحين", "Working for you now")}</span><h3>${L("آخر التحديثات", "Latest updates")}</h3><ul class="rcrew">${crewNow.map(a => {
         const line = String(a.last_text || "").replace(/https?:\/\/\S+/g, "").replace(/\*\*/g, "").split("\n").map(x => x.trim()).filter(Boolean)[0] || L("يدوّر لك… أول نتيجة تطلع هنا", "Searching… the first result shows here");
-        return `<li data-rcrew="${a.id}"><span><b>${a.emoji || "🔁"} ${esc(agTitle(a))}</b><em>${esc(line.slice(0, 90))}</em></span><small>${a.upd_at ? esc(agUpd(a).replace(/^(آخر تحديث|Updated) /, "")) : ""}</small></li>`; }).join("")}</ul>`;
+        return `<li data-rcrew="${a.id}"><span><b>${esc(a.emoji || "🔁")} ${esc(agTitle(a))}</b><em>${esc(line.slice(0, 90))}</em></span><small>${a.upd_at ? esc(agUpd(a).replace(/^(آخر تحديث|Updated) /, "")) : ""}</small></li>`; }).join("")}</ul>`;
       rb.querySelectorAll("[data-rcrew]").forEach(li => li.onclick = e => { e.stopPropagation(); const id = +li.dataset.rcrew; closeRadar(); agWant = id; go("crew"); });
     }
     else if (d.end) rb.innerHTML = `<div class="rdone"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>${esc(d.h)}</h3><p>${esc(d.p)}</p>`;
     else if (d.lock) { rb.innerHTML = `<div class="rblur" aria-hidden="true"><span class="rk">${esc(d.k)}</span><h3>${esc(d.h)}</h3><p>${esc(d.p)}</p></div><div class="rlock"><span class="rli"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5" fill="#e0213b"/><rect x="3" y="4.5" width="18" height="5.5" rx="2.5" fill="#a8182f"/><rect x="7" y="2.5" width="2" height="4" rx="1" fill="#a8182f"/><rect x="15" y="2.5" width="2" height="4" rx="1" fill="#a8182f"/><text x="12" y="18.6" font-size="7.5" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial">${new Date().getDate()}</text></svg></span><b>${esc(d.lt)}</b><p>${esc(d.lp)}</p></div>`;
       try { localStorage.setItem(LKEY, String(Date.now())); } catch {} }
-    else rb.innerHTML = `<span class="rk">${esc(d.k)}</span><h3>${esc(d.h)}</h3>` + (d.p ? `<p>${esc(d.p)}</p>` : "") + (d.list ? `<ul>${d.list.map(([a, b, u]) => `<li><span>${esc(a)}${u ? `<a class="rloc" href="${esc(u)}" target="_blank" rel="noopener">${PIN} ${L("الموقع", "Map")}</a>` : ""}</span><small>${b}</small></li>`).join("")}</ul>` : "");
+    else rb.innerHTML = `<span class="rk">${esc(d.k)}</span><h3>${esc(d.h)}</h3>` + (d.p ? `<p>${esc(d.p)}</p>` : "") + (d.list ? `<ul>${d.list.map(([a, b, u]) => `<li><span>${esc(a)}${u ? `<a class="rloc" href="${esc(u)}" target="_blank" rel="noopener">${PIN} ${L("الموقع", "Map")}</a>` : ""}</span><small>${esc(b)}</small></li>`).join("")}</ul>` : "");
     $("#r-act").textContent = d.act;
     markSeen([d.key]);
     clearTimeout(rtimer); rPaused = false; if (!d.end) armR(6000);
@@ -3665,7 +3671,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (next && next > Date.now()) parts.push(L("الجاي ", "next ") + fmtWhen(new Date(next)));
     return esc(parts.join(" · "));
   }
-  const agCard = (a, full) => `<div class="ag${a.active ? "" : " off"}${!full && agFresh(a) ? " fresh" : ""}${full ? " pop" : " mini"}" data-agid="${a.id}"${full ? ` role="dialog" aria-modal="true" aria-label="${esc(agTitle(a))}"` : ` role="button" tabindex="0" aria-expanded="false" aria-label="${esc(agTitle(a))}"`}><div class="ah"><span class="ae${agBadge(a) ? " badge" : ""}">${agBadge(a) ? `<img src="${esc(agBadge(a))}" alt="" onerror="this.parentNode.classList.remove('badge');this.replaceWith('⚽')">` : a.emoji}</span><div class="at"><b>${esc(agTitle(a))}${agFresh(a) ? `<em class="agnew">${L("جديد", "New")}</em>` : ""}</b><span class="sub-full">${a.active ? `<span class="live"><i></i>${esc(agDoing(a))}</span> · <span class="nw">${esc(agUpd(a))}</span>` : L("موقف", "Paused") + ` · <span class="nw">${esc(agUpd(a))}</span>`}</span><span class="sub-mini">${a.active ? (a.upd_at ? "🕒 " + esc(agUpd(a).replace(/^(آخر تحديث|Updated) /, "")) : "⏱ " + esc(agWhen(a))) : L("⏸ موقف", "⏸ Paused")}</span></div>${AG.length > 1 ? `<button type="button" class="pinb${a.pinned ? " on" : ""}" data-agpin="${a.id}" aria-pressed="${!!a.pinned}" aria-label="${a.pinned ? L("شيل التثبيت", "Unpin") : L("ثبّته فوق", "Pin to top")}"><svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-5V20l-.5 1-.5-1v-6.5H6.5V12L10 8.5z" fill="${a.pinned ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>` : ""}</div>`
+  const agCard = (a, full) => `<div class="ag${a.active ? "" : " off"}${!full && agFresh(a) ? " fresh" : ""}${full ? " pop" : " mini"}" data-agid="${a.id}"${full ? ` role="dialog" aria-modal="true" aria-label="${esc(agTitle(a))}"` : ` role="button" tabindex="0" aria-expanded="false" aria-label="${esc(agTitle(a))}"`}><div class="ah"><span class="ae${agBadge(a) ? " badge" : ""}">${agBadge(a) ? `<img src="${esc(agBadge(a))}" alt="" onerror="this.parentNode.classList.remove('badge');this.replaceWith('⚽')">` : esc(a.emoji)}</span><div class="at"><b>${esc(agTitle(a))}${agFresh(a) ? `<em class="agnew">${L("جديد", "New")}</em>` : ""}</b><span class="sub-full">${a.active ? `<span class="live"><i></i>${esc(agDoing(a))}</span> · <span class="nw">${esc(agUpd(a))}</span>` : L("موقف", "Paused") + ` · <span class="nw">${esc(agUpd(a))}</span>`}</span><span class="sub-mini">${a.active ? (a.upd_at ? "🕒 " + esc(agUpd(a).replace(/^(آخر تحديث|Updated) /, "")) : "⏱ " + esc(agWhen(a))) : L("⏸ موقف", "⏸ Paused")}</span></div>${AG.length > 1 ? `<button type="button" class="pinb${a.pinned ? " on" : ""}" data-agpin="${a.id}" aria-pressed="${!!a.pinned}" aria-label="${a.pinned ? L("شيل التثبيت", "Unpin") : L("ثبّته فوق", "Pin to top")}"><svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-5V20l-.5 1-.5-1v-6.5H6.5V12L10 8.5z" fill="${a.pinned ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>` : ""}</div>`
       + (a.last_text ? (() => { const sp = srcRich(a.last_text); return `<div class="al">${sp.html}</div>` + (sp.links.length ? `<details class="srcs"><summary>🔗 ${L("المصادر", "Sources")} (${AR(sp.links.length)})</summary>${sp.links.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(hostOf(u))}</a>`).join("")}</details>` : ""); })() : "")
       + agVerify(a)
       + (a.active ? `<p class="alive">${aliveTxt(a)}</p>` : "")

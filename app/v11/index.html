@@ -3016,6 +3016,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   };
   const DAY = 864e5;
   const startOf = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const cfWhen = x => { const d = new Date(x.t || x.at); return DAYS[d.getDay()] + " " + fmtDate(d) + " " + fmtTime(d); };      // الوقت مكتوب في رسالة الرادار عشان المساعد ما يخمّن
   function conflicts() {   // موعدين بينهم أقل من ساعة، في الأسبوع الجاي
     // حامد 12 ديسمبر: تعارض حقيقي بس: مواعيد (مو أدوية ولا سداد ولا مستندات)، والثاني يبدأ قبل ما يخلص الأول (أو خلال 30 دقيقة لو ما له مدة)
     const now = Date.now(), up = reminders.filter(x => !x.paper && !isMedRem(x.title) && !isBill(x.title)).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && x.t < now + 7 * DAY).sort((a, b) => a.t - b.t), out = [];
@@ -3037,7 +3038,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   function cardData() {
     const now = Date.now(), C = [];
     conflicts().slice(0, 1).forEach(([a, b]) => C.push({ t: "t-red", ic: "i-radar", k: L("انتبه", "Heads up"), h: L("لديك موعدان في نفس الوقت", "Two things at the same time"), s: `${a.title} · ${b.title}`, say: L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `I have “${sayTxt(a.title)}” and “${sayTxt(b.title)}” at the same time, help me sort them out`),
-      p: [[L("رتّبهم لي", "Sort them out"), L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `Help me sort out “${sayTxt(a.title)}” and “${sayTxt(b.title)}”`)], [L(`أجّل «${b.title}» ساعة`, `Push “${b.title}” an hour`), L(`أجّل «${sayTxt(b.title)}» ساعة`, `Push “${sayTxt(b.title)}” back an hour`)]] }));
+      p: [[L("رتّبهم لي", "Sort them out"), L(`عندي «${sayTxt(a.title)}» (${cfWhen(a)}) و«${sayTxt(b.title)}» (${cfWhen(b)})، وأوقاتهم متقاربة. ساعدني أرتبهم`, `Help me sort out “${sayTxt(a.title)}” (${cfWhen(a)}) and “${sayTxt(b.title)}” (${cfWhen(b)}), they're close together`)], [L(`أجّل «${b.title}» ساعة`, `Push “${b.title}” an hour`), L(`أجّل «${sayTxt(b.title)}» ساعة`, `Push “${sayTxt(b.title)}” back an hour`)]] }));
     const tones = ["t-blue", "t-green", "t-sand"];
     // آخر موجز وأخبار من طاقم عملك (موجز الصباح، الأخبار، فريقك)، مو كل الطاقم
     (typeof AG !== "undefined" ? AG : []).filter(a => a.active && a.last_text && ["morning", "news", "team"].includes(a.kind)).slice(0, 3).forEach(a => {
@@ -3210,7 +3211,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         h: cf ? L("لديك موعدان في نفس الوقت", "You have two things at the same time") : td.length ? L("ما تبقّى عليك اليوم", "What's left today") : L("أقرب مواعيدك", "Your next appointments"),
         list: (cf ? [a, b] : items.slice(0, 3)).map(x => [x.title, td.length && !cf ? fmtTime(new Date(x.t)) : fmtWhen(new Date(x.t)), splitPlace(x.note).url]),
         act: cf ? L("رتّبهم مع فزعة", "Sort it out with Fazaa") : L("افتح تذكيراتي", "Open reminders"),
-        ...(cf ? { say: L(`عندي «${sayTxt(a.title)}» و«${sayTxt(b.title)}» بنفس الوقت، ساعدني أرتبهم`, `Help me sort out “${sayTxt(a.title)}” and “${sayTxt(b.title)}”`) } : { go: "tasks" }) });
+        ...(cf ? { say: L(`عندي «${sayTxt(a.title)}» (${cfWhen(a)}) و«${sayTxt(b.title)}» (${cfWhen(b)})، وأوقاتهم متقاربة. ساعدني أرتبهم`, `Help me sort out “${sayTxt(a.title)}” (${cfWhen(a)}) and “${sayTxt(b.title)}” (${cfWhen(b)}), they're close together`) } : { go: "tasks" }) });
     }
     const p = papers.filter(p => p.days <= 30).sort((a, b) => a.days - b.days)[0];
     if (p) R.push({ key: "p" + p.id + ":" + p.days, t: "t-sand", cat: L("مستنداتك", "Your documents"), k: L("مستنداتك", "Your documents"),
@@ -7253,7 +7254,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v167".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v168".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

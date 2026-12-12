@@ -4629,7 +4629,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#remopts").innerHTML = top + groups.map(([ic, name, rows]) => (name ? `<div class="idc t-sand">${ic} ${esc(name)}</div>` : "") + rows.map(([e, hh, p, fn]) => {
       const i = roFns.push(fn) - 1;
       return `<button type="button" class="idea" data-ro="${i}"><b>${e ? e + " " : ""}${esc(hh)}</b><span>${esc(p)}</span><i aria-hidden="true">+</i></button>`;
-    }).join("")).join("") + calRow;
+    }).join("")).join("");      // حامد: التقويم في صفحة تذكيراتي الرئيسية بس
     const rc = $("#ro-cal"); if (rc) rc.onclick = () => openFullCal(mode);
     const sp = $("#remopts #sec-past"); if (sp) sp.onclick = () => $("#past-btn").click();
     const sm = $("#remopts #sec-meds"); if (sm) sm.onclick = () => { openSheet("s-meds"); drawMeds(); loadMeds(); };
@@ -7217,7 +7217,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v159".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v160".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

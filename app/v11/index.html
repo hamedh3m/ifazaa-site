@@ -2181,7 +2181,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   async function remRefresh() {
     try { reminders = (await api("/reminders")).reminders || []; } catch { return; }
     try { if (typeof drawTasks === "function") drawTasks(); drawHome(); syncRadar(); } catch {}
-    try { if ($("#s-fcal").classList.contains("on")) drawCal(); } catch {}      // صفحة القسم مفتوحة: اللي انحفظ يطلع فيها على طول
+    try { if ($("#s-fcal").classList.contains("on")) drawCal(); } catch {}      // التقويم مفتوح: اللي انحفظ يطلع فيه على طول
+    try { if (optsMode && $("#s-remopts").classList.contains("on")) openOpts(optsMode); } catch {}      // وصفحة القسم كذلك
     try { alarmSync(); } catch {}
   }
   // تطبيق الآيفون (Capacitor): نفس الصفحة، مع تنبيهات ودخول أبل من الجوال نفسه
@@ -4108,6 +4109,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function openTarget(hash) {
     const rm = /^#rem-(\d+)$/.exec(String(hash || ""));
     if (rm) { try { history.replaceState(null, "", location.pathname + location.search); } catch {} showRemAlert(rm[1]); return; }
+    const md = /^#med-(\d+)$/.exec(String(hash || ""));      // تنبيه الدواء («أخذته؟» أو «بس أتأكد»): يفتح صفحة الدواء نفسه
+    if (md) { try { history.replaceState(null, "", location.pathname + location.search); } catch {} if (needSignin()) return; go("tasks"); setTimeout(() => { openMed(+md[1]); loadMeds(); }, 120); return; }
     const m = /^#crew-(\d+)$/.exec(String(hash || ""));
     try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
     if (hash === "#money") { go("money"); return; }                // تنبيه الشراء والمصاريف يفتح مصاريفي
@@ -4116,7 +4119,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     agWant = +m[1]; go("crew");
   }
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "fz-open") openTarget(e.data.hash); }); } catch {}
-  if (/^#(crew(-\d+)?|money|rem-\d+)$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
+  if (/^#(crew(-\d+)?|money|rem-\d+|med-\d+)$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
   const redrawHomeCards = () => drawHome();
   const fmtT = iso => { try { const d = new Date(iso), h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"), h12 = h % 12 || 12;
     return EN ? `${h12}:${m} ${h < 12 ? "AM" : "PM"}` : `${h12}:${m} ${h < 12 ? "صباحاً" : "مساءً"}`; } catch { return ""; } };
@@ -4575,7 +4578,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     ]],
     health: () => [L("صحتي", "My health"), L("أدويتك وخطواتك ونومك في مكان واحد", "Your medicines, steps and sleep in one place"), [
       ["", "", [
-        ["💊", L("سجل أدويتي", "My medicines"), L("مواعيد أدويتك، وتسجّل ماذا أخذت ومتى", "Your medicine times, and a log of what you took and when"), () => { openSheet("s-meds"); drawMeds(); loadMeds(); }],
+        ["💊", L("دواء جديد", "New medicine"), L("مزمن أو مؤقت، وأذكّرك بمواعيده وأسجّل ماذا أخذت", "Long-term or a course: reminders and a log of what you took"), () => { medNew = { type: "", name: "", dose: "", times: [], days: 7, mstart: 0, mwd: 0, weekdays: [], meal: "", pack_size: 0, packs: 0, per_dose: 1, mrefill: 0 }; openSheet("s-meds"); drawMeds(); loadMeds(); }],
         ...(FH ? [["👟", L("الخطوات والنوم", "Steps & sleep"), S.healthOn ? L("مربوط ✅ اسأل فزعة: كم مشيت اليوم؟", "Linked ✅ ask Fazaa: how much did I walk today?") : L("اربط تطبيق الصحة، ويوصلك عدد خطواتك ونومك", "Link the health app to get your steps and sleep"),
           S.healthOn ? V(() => { go("chat"); cardSay(L("كم مشيت اليوم وكم نمت؟", "How much did I walk today and how did I sleep?")); }) : () => healthConnect().then((ok) => { if (ok) openOpts("health"); })]] : []),
         ["🩺", L("موعد طبيب", "Doctor appointment"), L("أذكّرك قبله بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("موعد طبيب ", "Doctor: "), before: 1440 })],
@@ -4599,22 +4602,35 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     ]],
   ]];
   let roFns = [];
-  function openOpts(mode) {
-    const o = OPTS[mode], [h, sub, groups] = typeof o === "function" ? o() : o; roFns = [];
+  // صفحة القسم (حامد 12 ديسمبر): نفس الشكل للثلاثة: زر «التقويم» (يعرض كل شي في القسم)، وبعده المحفوظ، وبعده الإضافة والأمثلة
+  const CAL_SUB = { appt: L("مواعيدك وتذكيراتك السابقة والقادمة", "Your past and upcoming appointments and reminders"), health: L("مواعيدك الصحية ومتى يخلص دواك", "Health appointments and when your medicine runs out"), docs: L("متى تنتهي مستنداتك", "When your documents expire") };
+  let optsMode = "";
+  function openOpts(mode, load) {
+    const o = OPTS[mode], [h, sub, groups] = typeof o === "function" ? o() : o; roFns = []; optsMode = mode;
     $("#ro-h").textContent = h; $("#ro-sub").textContent = sub; $("#s-remopts").setAttribute("aria-label", h);
-    $("#remopts").innerHTML = groups.map(([ic, name, rows]) => (name ? `<div class="idc t-sand">${ic} ${esc(name)}</div>` : "") + rows.map(([e, hh, p, fn]) => {
+    const keep = calScope; calScope = mode; let saved = ""; try { saved = secList(); } catch {} calScope = keep;
+    const top = CAL_SUB[mode] ? `<button type="button" class="past-btn" id="ro-cal" style="margin:4px 0 6px"><span>🗓</span><b>${L("التقويم", "Calendar")}<small>${CAL_SUB[mode]}</small></b><svg class="chev"><use href="#i-chev"/></svg></button>${saved}<p class="sec-t" style="margin-top:22px">${L("أضف", "Add")}</p>` : "";
+    $("#remopts").innerHTML = top + groups.map(([ic, name, rows]) => (name ? `<div class="idc t-sand">${ic} ${esc(name)}</div>` : "") + rows.map(([e, hh, p, fn]) => {
       const i = roFns.push(fn) - 1;
       return `<button type="button" class="idea" data-ro="${i}"><b>${e ? e + " " : ""}${esc(hh)}</b><span>${esc(p)}</span><i aria-hidden="true">+</i></button>`;
     }).join("")).join("");
+    const rc = $("#ro-cal"); if (rc) rc.onclick = () => openFullCal(mode);
+    const sp = $("#remopts #sec-past"); if (sp) sp.onclick = () => $("#past-btn").click();
+    const sm = $("#remopts #sec-meds"); if (sm) sm.onclick = () => { openSheet("s-meds"); drawMeds(); loadMeds(); };
+    $$("#remopts [data-cmed]").forEach(b => b.onclick = () => openMed(+b.dataset.cmed));
+    $$("#remopts [data-cpap]").forEach(b => b.onclick = () => papView(+b.dataset.cpap));
+    $$("#remopts [data-cedit]").forEach(b => b.onclick = () => { const x = (reminders || []).find(r => String(r.id) === b.dataset.cedit); if (x) editRem(x); });
+    if (load) Promise.all([api("/reminders").then(r => { reminders = r.reminders || []; }).catch(() => {}), api("/papers").then(r => { papers = r.papers || papers; }).catch(() => {}),
+      mode === "health" ? api("/meds").then(r => { MEDS = r; }).catch(() => {}) : null]).then(() => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
     $$("#remopts [data-ro]").forEach(b => b.onclick = () => { const fn = roFns[+b.dataset.ro];
       if (!fn.view) return fn();
       const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(fn, 90); });      // يروح لصفحة ثانية (المحادثة أو المستندات): نقفل كل اللي فوق أول      // الصفحة تتبدل تحت النافذة قبل ما تنزل: ما تبان صفحة التذكيرات لحظة
     openSheet("s-remopts");
   }
   papFrom = false;      // دخل «مستنداتي» من صفحة «تذكيراتي»؟ الرجوع يرجّعه لها
-  $("#rm-appt").onclick = () => openFullCal("appt");
-  $("#rm-health").onclick = () => openFullCal("health");
-  $("#rm-docs").onclick = () => openFullCal("docs");
+  $("#rm-appt").onclick = () => { if (!needSignin()) openOpts("appt", true); };
+  $("#rm-health").onclick = () => { if (!needSignin()) openOpts("health", true); };
+  $("#rm-docs").onclick = () => { if (!needSignin()) openOpts("docs", true); };
   $("#ag-runall").onclick = async () => { const b = $("#ag-runall"); b.disabled = true; try { await crewRunAll(); } finally { b.disabled = false; } };
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
@@ -4739,6 +4755,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const medRow = {};      // تذكيرات «أدويتي»: صف واحد لكل دواء، يفتح صفحته (التعديل والحذف من جوا)
     up.forEach(x => {
       if (x.paper) { if (!nextOf[x.paper]) nextOf[x.paper] = x.at; return; }
+      if (isBill(x.title)) return;      // سداد فاتورة أو بطاقة: يطلع في مصاريفي ← الالتزامات
       if (x.note === "med-plan") { const nm = String(x.title).replace(/^(دواء|Medicine): /, ""); if (!medRow[nm]) rows.push(medRow[nm] = { med: nm, at: x.at, n: 0 }); medRow[nm].n++; return; }
       rows.push(x);
     });
@@ -5672,7 +5689,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const TX = `${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هالشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
     // تبويب الالتزامات
-    const BILLS = `${v.items.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0">${v.left ? L(`دفعت ${AR(paidN)} من ${AR(v.items.length)} · باقي عليك ${SARd(Math.round(v.left))}`, `Paid ${paidN} of ${v.items.length} · ${SARd(Math.round(v.left))} left`) : L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p><div class="mz-bar" style="margin-bottom:0"><i style="width:${v.total ? Math.round(v.paid / v.total * 100) : 0}%;background:#3ecf8e"></i></div></div>` : ""}
+    const payRems = (reminders || []).filter(x => isBill(x.title) && Date.parse(x.at) > Date.now()).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    const payH = payRems.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0 0 6px">${L("سداد قادم من رسائل البنك", "Payments due (from bank messages)")}</p>${payRems.map(x => { const t = new Date(x.at);
+      return `<button type="button" class="cal-it cal-ed" data-mzpay="${x.id}"><em style="background:${CAL_C.up}"></em><div><b>${esc(String(x.title).replace(/^آخر موعد لسداد /, ""))}</b><small>${L("آخر موعد: ", "Due: ")}${esc(fmtDate(t))}</small></div></button>`; }).join("")}
+      <p class="note" style="margin:6px 0 0">${L("سداد البطاقة ما ينحسب في التزاماتك، لأن مشترياتها محسوبة في مصاريفك.", "Card payments aren't added to commitments: their purchases are already in your spending.")}</p></div>` : "";
+    const BILLS = payH + `${v.items.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0">${v.left ? L(`دفعت ${AR(paidN)} من ${AR(v.items.length)} · باقي عليك ${SARd(Math.round(v.left))}`, `Paid ${paidN} of ${v.items.length} · ${SARd(Math.round(v.left))} left`) : L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p><div class="mz-bar" style="margin-bottom:0"><i style="width:${v.total ? Math.round(v.paid / v.total * 100) : 0}%;background:#3ecf8e"></i></div></div>` : ""}
       <div class="mz-st"><h3>${L("هالشهر", "This month")}</h3></div>
       ${rows ? `<div class="mlist">${rows}</div>` : `<p class="mz-empty">${L("الإيجار، الأقساط، الاشتراكات، الفواتير… سجّلها مرة وحدة ونذكّرك قبل موعدها.", "Rent, installments, subscriptions, bills… add them once and we'll remind you before they're due.")}</p>`}
       ${upc ? `<div class="mz-st"><h3>${L("بعدين", "Later")}</h3><small>${L("مو هالشهر", "Not this month")}</small></div>${upc}` : ""}
@@ -6112,10 +6133,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (calScope === "all") return all;
     if (calScope === "docs") return all.filter(x => x.k === "doc" && !x.med);
     if (calScope === "health") return all.filter(x => x.med || (x.k !== "doc" && isHealth(x.title)));
-    return all.filter(x => x.k !== "doc" && !isHealth(x.title));
+    return all.filter(x => x.k !== "doc" && !isHealth(x.title) && !isBill(x.title));
   }
   // موعد صحي (طبيب، تطعيم، تحليل، دواء…): يطلع في «صحتي»، والباقي في «موعد أو تذكير»
-  const isHealth = t => /طبيب|دكتور|مستشفى|مستوصف|عياد|تطعيم|تحليل|أسنان|اسنان|دواء|علاج|أشعة|اشعة|موعد صحي|اشرب ماء|المشي|doctor|clinic|hospital|dentist|vaccin|blood test|x-ray|medicine|drink water|walk/i.test(String(t || ""));
+  function isBill(t) { return /^(آخر موعد لسداد|Payment due)/.test(String(t || "")); }      // سداد فاتورة أو بطاقة: مكانه مصاريفي، مو المواعيد
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mzpay]"); if (!b) return; const x = (reminders || []).find(r => String(r.id) === b.dataset.mzpay); if (x) editRem(x); });
+  function isHealth(t) { return /طبيب|دكتور|مستشفى|مستوصف|عياد|تطعيم|تحليل|أسنان|اسنان|دواء|علاج|أشعة|اشعة|موعد صحي|اشرب ماء|المشي|doctor|clinic|hospital|dentist|vaccin|blood test|x-ray|medicine|drink water|walk/i.test(String(t || "")); }
   async function loadCalPast() {
     const y = calM.getFullYear(), m = calM.getMonth(), mk = `${y}-${String(m + 1).padStart(2, "0")}`;
     if (calPast[mk] || calBusy || new Date(y, m, 1) > new Date()) return;
@@ -6163,7 +6186,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sel = (by[calSel] || []).sort((a, b) => (a.k === "doc") - (b.k === "doc") || ((a.t || 0) - (b.t || 0)));
     const tag = { past: L("سابق", "Past"), up: L("قادم", "Upcoming"), doc: L("ينتهي المستند", "Document expires") };
     const selD = calSel ? new Date(calSel + "T12:00") : null;
-    const secTop = calScope === "all" ? "" : `<button type="button" class="btn btn-primary" id="sec-add" style="margin:0 0 14px"><svg><use href="#i-plus"/></svg>${calScope === "docs" ? L("أضف مستند", "Add a document") : calScope === "health" ? L("أضف دواء أو موعد صحي", "Add a medicine or health appointment") : L("أضف موعد أو تذكير", "Add an appointment or reminder")}</button>`;
+    const secTop = "";      // التقويم للعرض بس: الإضافة من صفحة القسم
     box.innerHTML = secTop + `<div class="cal-h"><button type="button" id="fcal-prev" aria-label="${L("الشهر السابق", "Previous month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m9 6 6 6-6 6"/></svg></button><b>${EN ? first.toLocaleString("en", { month: "long", year: "numeric" }) : `${MONS[m]} ${AR(y)}`}</b><button type="button" id="fcal-next" aria-label="${L("الشهر القادم", "Next month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m15 6-6 6 6 6"/></svg></button></div>
       <div class="cal-g">${WD.map(w => `<span class="wd">${w}</span>`).join("")}${cells.join("")}</div>
       <div class="cal-leg"><span><b style="background:${CAL_C.up}"></b>${L("قادمة", "Upcoming")}</span><span><b style="background:${CAL_C.past}"></b>${L("سابقة", "Past")}</span><span><b style="background:${CAL_C.doc}"></b>${calScope === "health" ? L("يخلص دواء", "Medicine runs out") : L("انتهاء مستند", "Document expiry")}</span></div>
@@ -6194,7 +6217,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // كل اللي محفوظ في القسم، بنفس شكل صفوف التقويم
   function secList() {
     const now = Date.now(), row = (attr, color, title, sub) => `<button type="button" class="cal-it cal-ed" ${attr}><em style="background:${color}"></em><div><b>${esc(title)}</b><small>${sub}</small></div><svg class="chev"><use href="#i-chev"/></svg></button>`;
-    const up = (reminders || []).filter(x => !x.paper && new Date(x.at).getTime() > now && isHealth(x.title) === (calScope === "health")).sort((a, b) => new Date(a.at) - new Date(b.at))
+    const up = (reminders || []).filter(x => !x.paper && !isBill(x.title) && new Date(x.at).getTime() > now && isHealth(x.title) === (calScope === "health")).sort((a, b) => new Date(a.at) - new Date(b.at))
       .map(x => { const t = new Date(x.at); return row(`data-cedit="${x.id}"`, CAL_C.up, x.title, esc(fmtDate(t)) + " · " + esc(fmtTime(t))); }).join("");
     if (calScope === "docs") {
       const ps = (papers || []).slice().sort((a, b) => (a.expires || "").localeCompare(b.expires || ""));
@@ -7089,7 +7112,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v144".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v145".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

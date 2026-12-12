@@ -3641,7 +3641,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function loadMeds() { try { MEDS = await api("/meds"); } catch {} drawMeds(); drawHome(); }
   // ---------- أدويتي: يكتب اسم الدواء، وبعدها (اختياري) كم مرة باليوم وأوقاتها، وصح لكل جرعة اليوم ----------
   const MED_DEF = { 1: ["09:00"], 2: ["09:00", "21:00"], 3: ["08:00", "14:00", "20:00"], 4: ["08:00", "12:00", "16:00", "20:00"] };
-  let medNew = null, medHistOpen = false;      // {name, times[]} وهو يضيف دواء · medHistOpen: صفحة «سجل أدويتي السابقة»
+  let medNew = null, medHistOpen = false, medHistN = 10;      // {name, times[]} وهو يضيف دواء · medHistOpen: صفحة «سجل أدويتي السابقة»
   const hm = t => { const [h, m] = t.split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d; };
   const WD = { sun: L("أحد", "Sun"), mon: L("اثنين", "Mon"), tue: L("ثلاثاء", "Tue"), wed: L("أربعاء", "Wed"), thu: L("خميس", "Thu"), fri: L("جمعة", "Fri"), sat: L("سبت", "Sat") };
   const wdNames = w => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].filter(d => w.includes(d)).map(d => WD[d]).join(EN ? ", " : "، ");
@@ -3751,7 +3751,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       return `<div class="medl"><div class="mt"><b>${esc(String(x.title).replace(/^(دواء|Medicine): /, ""))}</b><small>${day(due)} · ${L("موعده", "Due")} ${fmtTime(due)}${tk ? ` · ${L("أخذته", "Taken")} ${fmtTime(tk)}` : ""}</small></div><span class="st ${s_[1]}">${s_[0]}</span></div>`; }).join("");
     const endedH = ended.map(p => `<div class="medl"><div class="mt"><b>${esc(p.name)}</b><small>${L(`كورس ${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · خلص ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days}-day course · ended ${fmtDate(new Date(p.ends + "T12:00"))}`)}</small></div><button type="button" class="mdel" data-mdel="${p.id}" aria-label="${L("احذف", "Delete")}"><svg><use href="#i-trash"/></svg></button></div>`).join("");
     if (medHistOpen && !medNew) { b.innerHTML = `<h2 class="h2">${L("سجل أدويتي السابقة", "My past medicines")}</h2>${medHist(true) || `<p class="sub" style="text-align:center;padding:24px 0">${L("ما فيه سجل للحين. أول ما يجي وقت دواك وتعلّم عليه، يطلع هنا.", "Nothing yet. Once a dose is due and you tick it, it shows here.")}</p>`}`;
-      b.querySelectorAll("[data-cmed]").forEach(x => x.onclick = () => openMed(+x.dataset.cmed)); return; }
+      b.querySelectorAll("[data-cmed]").forEach(x => x.onclick = () => openMed(+x.dataset.cmed));
+      const mm = b.querySelector("#mh-more"); if (mm) mm.onclick = () => { medHistN += 10; drawMeds(); }; return; }
     if (medNew) { b.innerHTML = `<h2 class="h2">${L("دواء جديد", "New medicine")}</h2>${form}`; }      // حامد: «دواء جديد» يفتح النموذج بس، والأدوية وجرعات اليوم في «صحتي»
     else b.innerHTML = `<h2 class="h2">${L("أدويتك", "Your medicines")}</h2>
       <p class="sub">${L("أضف دواك ومتى تاخذه، وفزعة يذكّرك. وكل ما أخذت جرعة علّم عليها صح.", "Add your medicine and when you take it, and Fazaa reminds you. Tick each dose when you take it.")}</p>
@@ -4610,7 +4611,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     health: () => [L("صحتي", "My health"), L("أدويتك ومواعيدك الصحية في مكان واحد", "Your medicines and health appointments in one place"), [
       ["💡", L("أمثلة", "Examples"), [
         ["💊", L("دواء جديد", "New medicine"), L("مزمن أو مؤقت، وأذكّرك بمواعيده وأسجّل ماذا أخذت", "Long-term or a course: reminders and a log of what you took"), () => { medNew = { type: "", name: "", dose: "", times: [], days: 7, mstart: 0, mwd: 0, weekdays: [], meal: "", pack_size: 0, packs: 0, per_dose: 1, mrefill: 0 }; medHistOpen = false; openSheet("s-meds"); drawMeds(); loadMeds(); }],
-        ["📋", L("سجل أدويتي السابقة", "My past medicines"), L("وش أخذت ومتى بالضبط، وش فاتك، والكورسات اللي خلصت", "What you took and exactly when, what you missed, and finished courses"), () => { medNew = null; medHistOpen = true; openSheet("s-meds"); drawMeds(); loadMeds(); }],
+        ["📋", L("سجل أدويتي السابقة", "My past medicines"), L("وش أخذت ومتى بالضبط، وش فاتك، والكورسات اللي خلصت", "What you took and exactly when, what you missed, and finished courses"), () => { medNew = null; medHistOpen = true; medHistN = 10; openSheet("s-meds"); drawMeds(); loadMeds(); }],
       ]],
     ]],
   };
@@ -6288,10 +6289,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function medHist(open) {
     const st = { taken: [L("أخذته", "Taken"), "ok"], pending: [L("ما أخذته للحين", "Not taken yet"), "no"], skipped: [L("ما أخذته", "Skipped"), "no"], missed: [L("فاتك", "Missed"), "no"] };
     const day = d => DAYS[d.getDay()] + L("، ", ", ") + fmtDate(d);
-    const rows = ((MEDS && MEDS.log) || []).slice().sort((x, y) => Date.parse(y.due_at) - Date.parse(x.due_at)).slice(0, 60).map(x => { const due = new Date(x.due_at), tk = x.taken_at ? new Date(x.taken_at) : null, s_ = st[x.status] || [x.status, ""];
+    const allLog = ((MEDS && MEDS.log) || []).slice().sort((x, y) => Date.parse(y.due_at) - Date.parse(x.due_at));
+    const rows = allLog.slice(0, medHistN).map(x => { const due = new Date(x.due_at), tk = x.taken_at ? new Date(x.taken_at) : null, s_ = st[x.status] || [x.status, ""];
       return `<div class="medl"><div class="mt"><b>${esc(String(x.title).replace(/^(دواء|Medicine): /, ""))}</b><small>${day(due)} · ${L("موعده", "Due")} ${fmtTime(due)}${tk ? ` · ${L("أخذته", "Taken")} ${fmtTime(tk)}` : ""}</small></div><span class="st ${s_[1]}">${s_[0]}</span></div>`; }).join("");
     const ended = ((MEDS && MEDS.plans) || []).filter(p => p.done).map(p => `<div class="medl" data-cmed="${p.id}" role="button" tabindex="0"><div class="mt"><b>${esc(p.name)}</b><small>${L(`كورس ${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · خلص ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days}-day course · ended ${fmtDate(new Date(p.ends + "T12:00"))}`)}</small></div></div>`).join("");
-    return (rows ? `<p class="sec-t" style="margin-top:14px">${L("وش أخذت ومتى بالضبط", "What you took and exactly when")}</p><div class="care-box">${rows}</div>` : "")
+    return (rows ? `<p class="sec-t" style="margin-top:14px">${L("وش أخذت ومتى بالضبط", "What you took and exactly when")}</p><div class="care-box">${rows}</div>${allLog.length > medHistN ? `<button type="button" class="btn btn-ghost" id="mh-more" style="width:100%;margin-top:10px">${L(`عرض المزيد (${AR(allLog.length - medHistN)})`, `Show more (${allLog.length - medHistN})`)}</button>` : ""}` : "")
       + (ended ? `<p class="sec-t" style="margin-top:18px">${L("كورسات خلصت", "Finished courses")}</p><div class="care-box">${ended}</div>` : "");
   }
   function vaxHTML() {
@@ -7257,7 +7259,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v172".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v173".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1452,6 +1452,7 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .bl-p:active{transform:scale(.9)}.bl-p i{width:14px;height:26px;border-radius:7px;background:#3ecf8e;display:block}
 .bl-p.on{background:transparent;border-style:dashed}.bl-p.on i{display:none}.bl-p.on::after{content:"✓";color:#3ecf8e;font-size:18px;font-weight:700}
 .bl-p.miss{border-color:rgba(224,33,59,.6)}.bl-p.off{opacity:.25;cursor:default}.bl-p.later i{background:rgba(var(--wrgb),.25)}
+.bl-tip{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:12px;background:rgba(var(--wrgb),.05);color:var(--muted);font-size:13px;line-height:1.5}.bl-tip.due{background:rgba(245,165,36,.13);color:#f5a524}
 .bl-ft{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--muted)}
 .bl-bar{height:6px;border-radius:3px;background:rgba(var(--wrgb),.08);margin-top:8px;overflow:hidden}.bl-bar i{display:block;height:100%;background:#3ecf8e}
 .vx-kids{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vx-kid{padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:14px}
@@ -6243,9 +6244,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       w.forEach((d, i) => { const on = !!(d.slots || [])[r], off = d.state !== "on", later = i === last && t > nowHM && !on, miss = !off && !on && !later;
         if (!off) { if (!later) due++; if (on) done++; if (i === last && on) tdy++; }
         h += `<button type="button" class="bl-p${on ? " on" : ""}${off ? " off" : ""}${later ? " later" : ""}${miss ? " miss" : ""}"${off ? " disabled" : ""} data-bl="${p.id}" data-t="${t}" data-day="${d.day}" data-on="${on ? 1 : 0}" aria-label="${esc(p.name)} ${i === last ? L("اليوم", "Today") : esc(fmtDate(new Date(d.day + "T12:00")))} ${esc(fmtTime(hm(t)))}${on ? " ✓" : ""}"><i></i></button>`; }); });
+    const dueT = ts.find((t, r) => t <= nowHM && w[last] && w[last].state === "on" && !(w[last].slots || [])[r]);
+    const tip = dueT ? `<div class="bl-tip due">👆 ${L(`حان وقت جرعة ${esc(fmtTime(hm(dueT)))}. اضغط على حبتها لما تاخذها عشان تتأكد إنك أخذت دواك`, `It's time for the ${esc(fmtTime(hm(dueT)))} dose. Tap its pill once you take it to confirm`)}</div>`
+      : `<div class="bl-tip">👆 ${L("اضغط على الحبة لما تاخذها عشان تتأكد إنك أخذت دواك، واضغطها مرة ثانية لو غلطت", "Tap a pill when you take it to confirm, and tap again if you made a mistake")}</div>`;
     const sub = [p.dose, ({ before: L("قبل الأكل", "Before food"), with: L("مع الأكل", "With food"), after: L("بعد الأكل", "After food") })[p.meal] || "", ts.map(t => fmtTime(hm(t))).join(L(" و ", " & "))].filter(Boolean).join(" · ");
     return `<div class="bl"><button type="button" class="bl-h" data-cmed="${p.id}"><span class="ic">💊</span><span style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span><span class="bl-bd">${L(`اليوم ${AR(tdy)} من ${AR(ts.length)}`, `Today ${tdy} of ${ts.length}`)}</span></button>
-      <div class="bl-f"><div class="bl-g">${h}</div></div><div class="bl-bar"><i style="width:${due ? Math.round(done / due * 100) : 0}%"></i></div>
+      ${tip}<div class="bl-f"><div class="bl-g">${h}</div></div><div class="bl-bar"><i style="width:${due ? Math.round(done / due * 100) : 0}%"></i></div>
       <div class="bl-ft"><span>${L(`آخر 7 أيام: ${AR(done)} من ${AR(due)}`, `Last 7 days: ${done} of ${due}`)}</span><span>${p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${AR(p.stock.days_left)} يوم`, `📦 lasts ${p.stock.days_left} days`) : p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : ""}</span></div></div>`;
   }
   function bindBlister(root, redraw) {
@@ -7226,7 +7230,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v161".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v162".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

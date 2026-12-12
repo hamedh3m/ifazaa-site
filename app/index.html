@@ -3748,7 +3748,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const rows = (MEDS.log || []).slice(0, 40).map(x => { const due = new Date(x.due_at), tk = x.taken_at ? new Date(x.taken_at) : null, s_ = st[x.status] || [x.status, ""];
       return `<div class="medl"><div class="mt"><b>${esc(String(x.title).replace(/^(دواء|Medicine): /, ""))}</b><small>${day(due)} · ${L("موعده", "Due")} ${fmtTime(due)}${tk ? ` · ${L("أخذته", "Taken")} ${fmtTime(tk)}` : ""}</small></div><span class="st ${s_[1]}">${s_[0]}</span></div>`; }).join("");
     const endedH = ended.map(p => `<div class="medl"><div class="mt"><b>${esc(p.name)}</b><small>${L(`كورس ${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · خلص ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days}-day course · ended ${fmtDate(new Date(p.ends + "T12:00"))}`)}</small></div><button type="button" class="mdel" data-mdel="${p.id}" aria-label="${L("احذف", "Delete")}"><svg><use href="#i-trash"/></svg></button></div>`).join("");
-    b.innerHTML = `<h2 class="h2">${L("أدويتك", "Your medicines")}</h2>
+    if (medNew) { b.innerHTML = `<h2 class="h2">${L("دواء جديد", "New medicine")}</h2>${form}`; }      // حامد: «دواء جديد» يفتح النموذج بس، والأدوية وجرعات اليوم في «صحتي»
+    else b.innerHTML = `<h2 class="h2">${L("أدويتك", "Your medicines")}</h2>
       <p class="sub">${L("أضف دواك ومتى تاخذه، وفزعة يذكّرك. وكل ما أخذت جرعة علّم عليها صح.", "Add your medicine and when you take it, and Fazaa reminds you. Tick each dose when you take it.")}</p>
       ${sumH}
       ${chronic.length ? `<p class="sec-t">🔁 ${L("أدوية مستمرة", "Ongoing medicines")}</p>${chronic.map(card).join("")}` : ""}
@@ -3771,8 +3772,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     b.querySelectorAll("[data-med]").forEach(x => x.onclick = async () => { try { await medTake("", +x.dataset.med); toast(L("تم التسجيل ✅", "Logged ✅")); } catch { toast(L("لم أتمكن من تسجيله", "Couldn't log it")); } });
     b.querySelectorAll("[data-mopen]").forEach(x => { x.onclick = () => openMed(+x.dataset.mopen); x.onkeydown = e => { if (e.key === "Enter") openMed(+x.dataset.mopen); }; });
     const add = $("#mn-add"); if (add) add.onclick = () => { medNew = { type: "", name: "", dose: "", times: [], days: 7, mstart: 0, mwd: 0, weekdays: [], meal: "", pack_size: 0, packs: 0, per_dose: 1, mrefill: 0 }; drawMeds(); };
-    if (medNew) wireMedForm(b, medNew, drawMeds, () => { medNew = null; drawMeds(); }, async body => {
-      try { const r = await api("/meds/plan", { method: "POST", body: JSON.stringify(body) }); medNew = null; after(r); toast(L("أُضيف الدواء ✅", "Medicine added ✅")); }
+    const medsBack = () => { if (SHS[SHS.length - 1] === "s-meds") history.back(); else drawMeds(); };
+    if (medNew) wireMedForm(b, medNew, drawMeds, () => { medNew = null; medsBack(); }, async body => {
+      try { const r = await api("/meds/plan", { method: "POST", body: JSON.stringify(body) }); medNew = null; after(r); medsBack(); toast(L("أُضيف الدواء ✅", "Medicine added ✅")); }
       catch (e) { toast(e.message === "limit" ? L("وصلت حد الأدوية", "You've reached the medicines limit") : errText(e)); }
     });
   }
@@ -6335,7 +6337,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }
     if (calScope === "health") {
       const ms = ((MEDS && MEDS.plans) || []).filter(p => !p.done);
-      const medRows = ms.map(p => blister(p) || row(`data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
+      const dz = ms.flatMap(p => (p.doses || []).map(d => ({ ...d, name: p.name }))), tk = dz.filter(d => d.status === "taken").length;
+      const nx = dz.filter(d => d.status !== "taken").sort((x, y) => x.time.localeCompare(y.time))[0];
+      const sumH = dz.length ? `<div class="msum" style="margin-top:8px"><div class="mring" style="--p:${tk / dz.length}"><b>${AR(tk)}/${AR(dz.length)}</b></div><div><b>${tk === dz.length ? L("أنهيت جرعات اليوم 👏", "All of today's doses done 👏") : L("جرعات اليوم", "Today's doses")}</b><small>${nx ? L("الجاية: ", "Next: ") + esc(nx.name) + " · " + fmtTime(hm(nx.time)) : L("لم يتبقَّ شيء اليوم", "Nothing left today")}</small></div></div>` : "";
+      const medRows = sumH + ms.map(p => blister(p) || row(`data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
         p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${AR(p.stock.days_left)} يوم`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
       return `<p class="sec-t" style="margin-top:18px">${L("أدويتك", "Your medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية للحين.", "No medicines yet.")}</p>`}${onPage ? vaxHTML() + `<p class="mdn">⚕️ ${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. في الطوارئ اتصل 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. In an emergency call 997.")}</p>` : ""}`;
     }
@@ -7237,7 +7242,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v164".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v165".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

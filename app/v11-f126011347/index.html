@@ -4593,8 +4593,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ]],
       ["💡", L("أمثلة", "Examples"), [
         ["", L("موعد رحلتك", "Your flight"), L("أذكّرك قبلها بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("رحلة إلى ", "Flight to "), before: 1440 })],
-        ["🩺", L("موعد طبيب", "Doctor appointment"), L("أذكّرك قبله بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("موعد طبيب ", "Doctor: "), before: 1440 })],
-        ["💉", L("موعد تطعيم", "Vaccine appointment"), L("موعد التطعيم القادم، وأذكّرك قبله بيوم", "The next vaccine date, a day before"), () => openAppt("appt", { title: L("تطعيم ", "Vaccine: "), before: 1440 })],
+        ["", L("موعد طبيب", "Doctor appointment"), L("أذكّرك قبله بيوم", "A reminder the day before"), () => openAppt("appt", { title: L("موعد طبيب ", "Doctor: "), before: 1440 })],
+        ["", L("موعد تطعيم", "Vaccine appointment"), L("موعد التطعيم القادم، وأذكّرك قبله بيوم", "The next vaccine date, a day before"), () => openAppt("appt", { title: L("تطعيم ", "Vaccine: "), before: 1440 })],
         ["", L("تحليل دوري", "Routine blood test"), L("كل 6 شهور، وأذكّرك قبله بيوم", "Every 6 months, a day before"), V(() => { go("chat"); cardSay(L("ذكّرني أسوي تحليل دوري كل 6 شهور، وأول مرة ", "Remind me to do a routine blood test every 6 months, starting ")); })],
         ["", L("الفحص الدوري", "Car inspection"), L("أذكّرك قبل موعده بأسبوع", "A reminder a week before"), () => openAppt("appt", { title: L("الفحص الدوري للسيارة", "Car inspection"), before: 10080 })],
         ["", L("تغيير الزيت", "Oil change"), L("تذكير كل 3 شهور", "A reminder every 3 months"), V(() => { go("chat"); cardSay(L("ذكّرني أغيّر زيت السيارة كل 3 شهور، وأول مرة ", "Remind me to change the car oil every 3 months, starting ")); })],
@@ -6267,7 +6267,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         if (r && r.plans) MEDS = { ...(MEDS || {}), plans: r.plans }; redraw(); } catch (e) { toast(errText(e)); redraw(); } });
   }
   // سجل تطعيمات الأطفال (حامد 12 ديسمبر): يشتغل بعد ما يوافق حامد على تعديل سياسة الخصوصية
-  const VAX_ON = false;
+  const VAX_ON = true;
   let VAX = null, vaxSel = 0, vaxForm = null, vaxImg = {};
   const VAX_ST = [["birth", L("عند الولادة", "At birth"), L("الالتهاب الكبدي ب", "Hepatitis B")],
     ["m2", L("شهرين", "2 months"), L("شلل الأطفال، الثلاثي البكتيري، الكبدي ب، المستدمية، المكورات الرئوية، الروتا", "Polio, DTaP, Hep B, Hib, pneumococcal, rotavirus")],
@@ -7252,7 +7252,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v173".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v174".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

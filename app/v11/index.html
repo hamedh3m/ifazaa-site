@@ -6288,7 +6288,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function medHist(open) {
     const st = { taken: [L("أخذته", "Taken"), "ok"], pending: [L("ما أخذته للحين", "Not taken yet"), "no"], skipped: [L("ما أخذته", "Skipped"), "no"], missed: [L("فاتك", "Missed"), "no"] };
     const day = d => DAYS[d.getDay()] + L("، ", ", ") + fmtDate(d);
-    const rows = ((MEDS && MEDS.log) || []).slice(0, 40).map(x => { const due = new Date(x.due_at), tk = x.taken_at ? new Date(x.taken_at) : null, s_ = st[x.status] || [x.status, ""];
+    const rows = ((MEDS && MEDS.log) || []).slice().sort((x, y) => Date.parse(y.due_at) - Date.parse(x.due_at)).slice(0, 60).map(x => { const due = new Date(x.due_at), tk = x.taken_at ? new Date(x.taken_at) : null, s_ = st[x.status] || [x.status, ""];
       return `<div class="medl"><div class="mt"><b>${esc(String(x.title).replace(/^(دواء|Medicine): /, ""))}</b><small>${day(due)} · ${L("موعده", "Due")} ${fmtTime(due)}${tk ? ` · ${L("أخذته", "Taken")} ${fmtTime(tk)}` : ""}</small></div><span class="st ${s_[1]}">${s_[0]}</span></div>`; }).join("");
     const ended = ((MEDS && MEDS.plans) || []).filter(p => p.done).map(p => `<div class="medl" data-cmed="${p.id}" role="button" tabindex="0"><div class="mt"><b>${esc(p.name)}</b><small>${L(`كورس ${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · خلص ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days}-day course · ended ${fmtDate(new Date(p.ends + "T12:00"))}`)}</small></div></div>`).join("");
     return (rows ? `<p class="sec-t" style="margin-top:14px">${L("وش أخذت ومتى بالضبط", "What you took and exactly when")}</p><div class="care-box">${rows}</div>` : "")
@@ -7257,7 +7257,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v171".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v172".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

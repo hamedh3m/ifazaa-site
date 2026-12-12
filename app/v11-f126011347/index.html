@@ -3659,14 +3659,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           <p class="note" style="margin-top:6px">${n.days ? L(`${AR(n.days)} ${n.days <= 10 ? "أيام" : "يوم"}، ويتوقف التذكير تلقائياً بعد آخر يوم.`, `${n.days} days, and reminders stop by themselves after the last day.`) : L("اختر كم يوم", "Pick how many days")}</p>`
         : `${step(L("أي أيام؟", "Which days?"))}${seg("mwd", [[0, L("كل يوم", "Every day")], [1, L("أيام محددة", "Specific days")]])}
           ${n.mwd ? `<div class="mwk">${["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map(d => `<button type="button" data-mday="${d}" aria-pressed="${n.weekdays.includes(d)}">${WD[d]}</button>`).join("")}</div>` : ""}
-          <p class="note" style="margin-top:6px">${L("يذكّرك على طول بدون نهاية، وتقدر تحذفه متى ما وقّفه الطبيب.", "Reminds you with no end date, and you can delete it whenever your doctor stops it.")}
           ${step(L("تذكير بشراء عبوة جديدة", "Remind me to buy a new pack"), 1)}
           <div class="mpack"><label class="field"><span>${L("كم حبة في العبوة؟", "Pills in a pack")}</span><input id="mn-pack" type="number" inputmode="numeric" min="0" max="1000" value="${n.pack_size || ""}" placeholder="${L("مثلاً: 30", "e.g. 30")}"></label>
           <label class="field"><span>${L("كم عبوة عندك الحين؟", "Packs you have now")}</span><input id="mn-packs" type="number" inputmode="numeric" min="0" max="50" value="${n.packs || ""}" placeholder="${L("مثلاً: 2", "e.g. 2")}"></label>
           <label class="field"><span>${L("كم حبة كل مرة؟", "Pills each time")}</span><select id="mn-per">${PER_DOSE.map(([v, t]) => `<option value="${v}"${(n.per_dose || 1) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
           <p class="mstep" style="margin-top:10px">${L("ذكّرني قبل ما يخلص بـ", "Remind me before it runs out by")}</p>
           ${seg("mrefill", [[0, L("لا تذكّرني", "Don't remind me")], [3, L("3 أيام", "3 days")], [5, L("5 أيام", "5 days")], [7, L("أسبوع", "A week")], [10, L("10 أيام", "10 days")]])}
-          <p class="note" style="margin-top:6px">${L("نحسب كم يكفيك من عدد الحبات ومواعيدك، ولما تشتري عبوة جديدة حدّث عدد العبوات هنا.", "We work out how long it lasts from the pills and your times. When you buy a new pack, update the packs here.")}</p></p>`}
+          <p class="note" style="margin-top:6px">${L("نحسب كم يكفيك من عدد الحبات ومواعيدك، ولما تشتري عبوة جديدة حدّث عدد العبوات هنا.", "We work out how long it lasts from the pills and your times. When you buy a new pack, update the packs here.")}</p>`}
         ${step(L("مع الأكل؟", "With food?"), 1)}
         ${seg("meal", [["before", MEAL.before], ["with", MEAL.with], ["after", MEAL.after], ["", L("ما يفرق", "Doesn't matter")]])}
         <div class="acts" style="margin-top:16px"><button type="button" class="btn btn-ghost" id="mn-x">${L("إلغاء", "Cancel")}</button><button type="button" class="btn btn-primary" id="mn-save">${L("احفظ الدواء", "Save medicine")}</button></div></div>`;
@@ -7211,7 +7210,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v157".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v158".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

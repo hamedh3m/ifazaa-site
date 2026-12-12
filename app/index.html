@@ -3673,8 +3673,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       form = `<div class="care-box mform"><div class="mhead"><span>${course ? "⏳ " + L("دواء مؤقت", "Short course") : "🔁 " + L("دواء مزمن", "Long-term medicine")}</span><button type="button" id="mn-type">${L("غيّر", "Change")}</button></div>
         ${step(L("ما اسم الدواء؟", "What's the medicine called?"))}
         <label class="field" style="margin-top:6px"><input id="mn-name" maxlength="60" value="${esc(n.name)}" placeholder="${course ? L("مثلاً: أموكسيسيلين، بنادول", "e.g. amoxicillin, paracetamol") : L("مثلاً: حبة الضغط، جلوكوفاج", "e.g. blood pressure pill, metformin")}" autocomplete="off"></label>
-        ${step(L("كم تاخذ كل مرة؟", "How much each time?"), 1)}
-        <label class="field" style="margin-top:6px"><input id="mn-dose" maxlength="40" value="${esc(n.dose)}" placeholder="${L("مثلاً: حبة وحدة، 5 مل، إبرة 10 وحدات", "e.g. 1 tablet, 5 ml, 10 units")}" autocomplete="off"></label>
+        ${course ? `${step(L("كم تاخذ كل مرة؟", "How much each time?"), 1)}
+        <label class="field" style="margin-top:6px"><input id="mn-dose" maxlength="40" value="${esc(n.dose)}" placeholder="${L("مثلاً: حبة وحدة، 5 مل، إبرة 10 وحدات", "e.g. 1 tablet, 5 ml, 10 units")}" autocomplete="off"></label>` : ""}
         ${step(L("كم مرة باليوم؟", "How many times a day?"))}
         <div class="mcnt">${[0, 1, 2, 3, 4].map(c => `<button type="button" data-mcnt="${c}" aria-pressed="${n.times.length === c}">${c ? AR(c) : L("بدون", "None")}</button>`).join("")}</div>
         ${n.times.length ? `<div class="mtimes" style="margin-top:10px">${n.times.map((t, i) => `<button type="button" class="tbtn" data-mt="${i}">${fmtTime(hm(t))}</button>`).join("")}</div><p class="note" style="margin-top:6px">${L("اضغط على الوقت تغيّره. بذكرك بكل وقت وأسألك «أخذته؟».", "Tap a time to change it. I'll remind you and ask if you took it.")}</p>` : `<p class="note" style="margin-top:6px">${L("بدون: لا يوجد تذكير، وتعلّم «أخذته» بنفسك.", "None: no reminder, you tick «taken» yourself.")}</p>`}
@@ -3688,7 +3688,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           ${step(L("تذكير بشراء عبوة جديدة", "Remind me to buy a new pack"), 1)}
           <div class="mpack"><label class="field"><span>${L("كم حبة في العبوة؟", "Pills in a pack")}</span><input id="mn-pack" type="number" inputmode="numeric" min="0" max="1000" value="${n.pack_size || ""}" placeholder="${L("مثلاً: 30", "e.g. 30")}"></label>
           <label class="field"><span>${L("كم عبوة عندك الحين؟", "Packs you have now")}</span><input id="mn-packs" type="number" inputmode="numeric" min="0" max="50" value="${n.packs || ""}" placeholder="${L("مثلاً: 2", "e.g. 2")}"></label>
-          <label class="field"><span>${L("كم حبة كل مرة؟", "Pills each time")}</span><input id="mn-per" type="number" inputmode="decimal" min="0.25" max="20" step="0.25" value="${n.per_dose || 1}"></label></div>
+          <label class="field"><span>${L("كم حبة كل مرة؟", "Pills each time")}</span><select id="mn-per">${PER_DOSE.map(([v, t]) => `<option value="${v}"${(n.per_dose || 1) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
           <p class="mstep" style="margin-top:10px">${L("ذكّرني قبل ما يخلص بـ", "Remind me before it runs out by")}</p>
           ${seg("mrefill", [[0, L("لا تذكّرني", "Don't remind me")], [3, L("3 أيام", "3 days")], [5, L("5 أيام", "5 days")], [7, L("أسبوع", "A week")], [10, L("10 أيام", "10 days")]])}
           <p class="note" style="margin-top:6px">${L("نحسب كم يكفيك من عدد الحبات ومواعيدك، ولما تشتري عبوة جديدة حدّث عدد العبوات هنا.", "We work out how long it lasts from the pills and your times. When you buy a new pack, update the packs here.")}</p></p>`}
@@ -3698,6 +3698,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }
     return form;
   }
+  const PER_DOSE = [[0.25, L("ربع حبة", "Quarter tablet")], [0.5, L("نص حبة", "Half tablet")], [1, L("حبة", "1 tablet")], [1.5, L("حبة ونص", "1½ tablets")], [2, L("حبتين", "2 tablets")], [3, L("3 حبات", "3 tablets")], [4, L("4 حبات", "4 tablets")]];
   function wireMedForm(b, n, redraw, cancel, save) {
     b.querySelectorAll("[data-mtype]").forEach(x => x.onclick = () => { n.type = x.dataset.mtype; if (!n.times.length) n.times = MED_DEF[1].slice(); redraw(); setTimeout(() => b.querySelector("#mn-name") && b.querySelector("#mn-name").focus(), 60); });
     const xb = b.querySelector("#mn-x"); if (xb) xb.onclick = () => { cancel(); };
@@ -3705,7 +3706,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const nm = b.querySelector("#mn-name");
     if (nm) {
       nm.oninput = () => { n.name = nm.value; };
-      const ds = b.querySelector("#mn-dose"); ds.oninput = () => { n.dose = ds.value; };
+      const ds = b.querySelector("#mn-dose"); if (ds) ds.oninput = () => { n.dose = ds.value; };
       b.querySelectorAll("[data-mcnt]").forEach(x => x.onclick = () => { n.times = (MED_DEF[+x.dataset.mcnt] || []).slice(); redraw(); });
       b.querySelectorAll("[data-mt]").forEach(x => x.onclick = async () => { const k = +x.dataset.mt; const d = await wheelPick("time", hm(n.times[k]), 1); if (!d) return;
         n.times[k] = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); redraw(); });
@@ -3716,7 +3717,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       b.querySelectorAll("[data-meal]").forEach(x => x.onclick = () => { n.meal = x.dataset.meal; redraw(); });
       b.querySelectorAll("[data-mrefill]").forEach(x => x.onclick = () => { n.mrefill = +x.dataset.mrefill; redraw(); });
       const num = v => parseFloat(String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c))) || 0;
-      [["#mn-pack", "pack_size"], ["#mn-packs", "packs"], ["#mn-per", "per_dose"]].forEach(([q, k]) => { const el = b.querySelector(q); if (el) el.oninput = () => { n[k] = num(el.value); }; });
+      [["#mn-pack", "pack_size"], ["#mn-packs", "packs"], ["#mn-per", "per_dose"]].forEach(([q, k]) => { const el = b.querySelector(q); if (el) el.oninput = el.onchange = () => { n[k] = num(el.value); }; });
       const dd = b.querySelector("#mn-days"); if (dd) dd.onchange = () => { n.days = Math.max(0, Math.min(90, parseInt(String(dd.value).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)), 10) || 0)); redraw(); };
       b.querySelector("#mn-save").onclick = async () => {
         if (!n.name.trim()) { nm.closest(".field").classList.add("bad"); toast(L("اكتب اسم الدواء", "Type the medicine name")); nm.focus(); return; }
@@ -3726,6 +3727,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const body = { name: n.name.trim(), times: n.times, dose: n.dose.trim(), meal: n.meal, days: course ? n.days : 0,
                        start_in: course ? n.mstart : 0, weekdays: !course && n.mwd ? n.weekdays : [] };
         if (!course) { if (n.mrefill && !(n.pack_size && n.packs)) { toast(L("اكتب كم حبة في العبوة وكم عبوة عندك، أو اختر «لا تذكّرني»", "Add pills per pack and packs, or choose «Don't remind me»")); return; }
+          body.dose = (PER_DOSE.find(([v]) => v === (n.per_dose || 1)) || PER_DOSE[2])[1];      // المزمن: الجرعة من «كم حبة كل مرة»
           Object.assign(body, { pack_size: Math.round(n.pack_size || 0), packs: Math.round(n.packs || 0), per_dose: n.per_dose || 1, refill_days: n.mrefill || 0 }); }
         await save(body);
       };
@@ -7150,7 +7152,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v150".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v151".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

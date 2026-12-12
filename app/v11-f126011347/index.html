@@ -1454,6 +1454,15 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .bl-p.miss{border-color:rgba(224,33,59,.6)}.bl-p.off{opacity:.25;cursor:default}.bl-p.later i{background:rgba(var(--wrgb),.25)}
 .bl-ft{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--muted)}
 .bl-bar{height:6px;border-radius:3px;background:rgba(var(--wrgb),.08);margin-top:8px;overflow:hidden}.bl-bar i{display:block;height:100%;background:#3ecf8e}
+.vx-kids{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vx-kid{padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:14px}
+.vx-kid[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}.vx-kid.add{border-style:dashed;color:var(--muted)}
+.vx-card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:10px}
+.vx-nx{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(245,165,36,.12);color:#f5a524;font-size:14px}.vx-nx.ok{background:rgba(62,207,142,.12);color:#3ecf8e}
+.vx-st{display:flex;align-items:center;gap:12px;padding:11px 2px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:start;font:inherit;color:var(--ink)}
+.vx-st:last-of-type{border-bottom:0}.vx-ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:transparent;font-weight:700}
+.vx-st.on .vx-ck{background:#3ecf8e;border-color:#3ecf8e;color:#0b0b0b}.vx-st b{display:block;font-size:15px}.vx-st small{display:block;font-size:12px;color:var(--muted);line-height:1.5}.vx-st .due{font-size:12px;color:#f5a524;white-space:nowrap}
+.vx-att{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--muted);font:inherit;font-size:14px;text-align:start}
+.vx-img{width:100%;border-radius:14px;margin-top:10px;display:block}
 </style>
 </head>
 <body>
@@ -1568,7 +1577,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <p class="note" id="pap-err" hidden></p>
         <button class="btn btn-primary" type="submit" id="pap-save" data-vhide style="margin-top:16px">احفظ</button>
         <button class="btn btn-ghost" type="button" id="pap-del" data-vhide hidden style="margin-top:8px;color:#ff6b7e">احذف المستند</button>
-        <button class="btn btn-ghost" type="button" id="pap-photo" data-vhide style="margin-top:8px">📷 صوّر المستند أو أرفقه</button><input type="file" id="pap-file" accept="image/*" hidden>
+        <button class="btn btn-ghost" type="button" id="pap-photo" data-vhide style="margin-top:8px">📷 صوّر المستند أو أرفقه</button><input type="file" id="pap-file" accept="image/*,application/pdf,.pdf" hidden>
         <button class="btn btn-ghost" type="button" id="pap-cancel" data-vhide style="margin-top:8px">إلغاء</button>
       </form>
     </div>
@@ -4620,10 +4629,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sm = $("#remopts #sec-meds"); if (sm) sm.onclick = () => { openSheet("s-meds"); drawMeds(); loadMeds(); };
     $$("#remopts [data-cmed]").forEach(b => b.onclick = () => openMed(+b.dataset.cmed));
     bindBlister($("#remopts"), () => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
+    if (mode === "health") vaxBind($("#remopts"), () => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
     $$("#remopts [data-cpap]").forEach(b => b.onclick = () => papView(+b.dataset.cpap));
     $$("#remopts [data-cedit]").forEach(b => b.onclick = () => { const x = (reminders || []).find(r => String(r.id) === b.dataset.cedit); if (x) editRem(x); });
     if (load) Promise.all([api("/reminders").then(r => { reminders = r.reminders || []; }).catch(() => {}), api("/papers").then(r => { papers = r.papers || papers; }).catch(() => {}),
-      mode === "health" ? api("/meds").then(r => { MEDS = r; }).catch(() => {}) : null]).then(() => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
+      mode === "health" ? api("/meds").then(r => { MEDS = r; }).catch(() => {}) : null,
+      mode === "health" && VAX_ON ? api("/vax").then(r => { VAX = r; }).catch(() => {}) : null]).then(() => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
     $$("#remopts [data-ro]").forEach(b => b.onclick = () => { const fn = roFns[+b.dataset.ro];
       if (!fn.view) return fn();
       const n = SHS.length; fn(); closeSheets(); if (n) history.go(-n); });      // يروح لصفحة ثانية (المحادثة أو المستندات): نقفل كل اللي فوق أول      // الصفحة تتبدل تحت النافذة قبل ما تنزل: ما تبان صفحة التذكيرات لحظة
@@ -6244,6 +6255,64 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       try { const r = await api(`/meds/plan/${b.dataset.bl}/dose`, { method: "POST", body: JSON.stringify({ time: b.dataset.t, on, day: b.dataset.day }) });
         if (r && r.plans) MEDS = { ...(MEDS || {}), plans: r.plans }; redraw(); } catch (e) { toast(errText(e)); redraw(); } });
   }
+  // سجل تطعيمات الأطفال (حامد 12 ديسمبر): يشتغل بعد ما يوافق حامد على تعديل سياسة الخصوصية
+  const VAX_ON = false;
+  let VAX = null, vaxSel = 0, vaxForm = null, vaxImg = {};
+  const VAX_ST = [["birth", L("عند الولادة", "At birth"), L("الالتهاب الكبدي ب", "Hepatitis B")],
+    ["m2", L("شهرين", "2 months"), L("شلل الأطفال، الثلاثي البكتيري، الكبدي ب، المستدمية، المكورات الرئوية، الروتا", "Polio, DTaP, Hep B, Hib, pneumococcal, rotavirus")],
+    ["m4", L("4 شهور", "4 months"), L("نفس تطعيمات الشهرين", "Same as 2 months")],
+    ["m6", L("6 شهور", "6 months"), L("شلل الأطفال، الثلاثي البكتيري، الكبدي ب، المستدمية، المكورات الرئوية، الروتا، الدرن", "Polio, DTaP, Hep B, Hib, pneumococcal, rotavirus, BCG")],
+    ["m9", L("9 شهور", "9 months"), L("الحصبة، الحمى الشوكية", "Measles, meningococcal")],
+    ["m12", L("سنة", "12 months"), L("شلل الأطفال، الثلاثي الفيروسي، المكورات الرئوية، الحمى الشوكية", "Polio, MMR, pneumococcal, meningococcal")],
+    ["m18", L("سنة ونص", "18 months"), L("شلل الأطفال، الثلاثي البكتيري، المستدمية، الثلاثي الفيروسي، الجديري المائي، الكبدي أ", "Polio, DTaP, Hib, MMR, chickenpox, Hep A")],
+    ["m24", L("سنتين", "24 months"), L("الالتهاب الكبدي أ", "Hepatitis A")],
+    ["y4", L("4 إلى 6 سنوات", "4 to 6 years"), L("شلل الأطفال، الثلاثي البكتيري، الثلاثي الفيروسي، الجديري المائي", "Polio, DTaP, MMR, chickenpox")]];
+  function vaxHTML() {
+    if (!VAX_ON) return "";
+    const ks = (VAX && VAX.kids) || [], esc2 = esc;
+    let h = `<p class="sec-t" style="margin-top:22px">${L("تطعيمات الأطفال", "Kids' vaccines")}</p>`;
+    if (vaxForm) {
+      return h + `<div class="vx-card"><label class="field"><span>${L("اسم الطفل", "Child's name")}</span><input id="vx-name" maxlength="40" value="${esc2(vaxForm.name || "")}"></label>
+        <label class="field" style="margin-top:10px"><span>${L("تاريخ الميلاد (عشان نذكّرك بمواعيد التطعيم)", "Date of birth (for vaccine reminders)")}</span><input id="vx-birth" type="date" value="${esc2(vaxForm.birth || "")}"></label>
+        <div class="acts" style="margin-top:14px"><button type="button" class="btn btn-ghost" id="vx-x">${L("إلغاء", "Cancel")}</button><button type="button" class="btn btn-primary" id="vx-save">${L("احفظ", "Save")}</button></div>
+        ${vaxForm.id ? `<button type="button" class="linkish" id="vx-del" style="display:block;margin:14px auto 0;color:#ff5a6e">${L("احذف الطفل من السجل", "Remove this child")}</button>` : ""}</div>`;
+    }
+    if (!ks.length) return h + `<button type="button" class="idea" id="vx-add1"><b>💉 ${L("سجل تطعيمات طفلك", "Your child's vaccine record")}</b><span>${L("مراحل جدول وزارة الصحة تعلّم عليها، وصورة الشهادة لو حبيت", "Tick the national schedule stages, and add the certificate if you like")}</span><i aria-hidden="true">+</i></button>`;
+    vaxSel = Math.min(vaxSel, ks.length - 1); const k = ks[vaxSel], done = new Set(k.done || []);
+    const nx = VAX_ST.find(x => x[0] === k.next);
+    h += `<div class="vx-kids">${ks.map((x, i) => `<button type="button" class="vx-kid" data-vxk="${i}" aria-pressed="${i === vaxSel}">${esc2(x.name)}</button>`).join("")}<button type="button" class="vx-kid add" id="vx-add">${L("+ طفل", "+ Child")}</button></div>`;
+    h += `<div class="vx-card"><div class="vx-nx${nx ? "" : " ok"}">${nx ? `🔔 ${L(`التطعيم الجاي لـ${esc2(k.name)}: <b>${nx[1]}</b>`, `${esc2(k.name)}'s next: <b>${nx[1]}</b>`)}${k.next_due ? " · " + esc2(fmtDate(new Date(k.next_due + "T12:00"))) : ""}` : `✓ ${L(`${esc2(k.name)} خلّص كل التطعيمات`, `${esc2(k.name)} has had all of them`)}`}</div>
+      ${VAX_ST.map(([key, nm, sub]) => `<button type="button" class="vx-st${done.has(key) ? " on" : ""}" data-vxs="${key}" aria-pressed="${done.has(key)}"><span class="vx-ck">✓</span><span style="flex:1;min-width:0"><b>${nm}</b><small>${sub}</small></span>${key === k.next ? `<span class="due">${L("الجاي", "Next")}</span>` : ""}</button>`).join("")}
+      ${k.has_cert ? `<button type="button" class="vx-att" id="vx-cert-v">📎 <span style="flex:1;color:var(--ink)">${vaxImg[k.id] ? L("اخفي صورة الشهادة", "Hide the certificate") : L("اعرض صورة الشهادة", "Show the certificate")}</span></button>${vaxImg[k.id] ? `<img class="vx-img" src="data:image/jpeg;base64,${vaxImg[k.id]}" alt="${L("شهادة التطعيم", "Vaccine certificate")}"><div class="acts" style="margin-top:8px"><button type="button" class="btn btn-ghost" id="vx-cert-c">${L("غيّرها", "Replace")}</button><button type="button" class="btn btn-ghost" id="vx-cert-d">${L("احذفها", "Delete")}</button></div>` : ""}`
+        : `<button type="button" class="vx-att" id="vx-cert-a">📎 <span style="flex:1"><span style="display:block;color:var(--ink)">${L("صورة شهادة التطعيم", "Vaccine certificate photo")}</span><small>${L("اختياري · تشوفها هنا وقت ما تحتاجها", "Optional · find it here when you need it")}</small></span>📷</button>`}
+      <input type="file" id="vx-file" accept="image/*" hidden>
+      <button type="button" class="linkish" id="vx-edit" style="display:block;margin:12px auto 0">${L("عدّل الاسم أو تاريخ الميلاد", "Edit name or date of birth")}</button></div>
+      <p class="note" style="margin-top:6px">${L("حسب جدول التطعيمات الوطني. تأكد دايم من دفتر التطعيم ومن المركز الصحي.", "Based on the national schedule. Always check the vaccine booklet and your health centre.")}</p>`;
+    return h;
+  }
+  function vaxBind(root, redraw) {
+    if (!VAX_ON) return;
+    const q = s => root.querySelector(s), k = VAX && VAX.kids && VAX.kids[vaxSel];
+    const put = r => { if (r && r.kids) VAX = { kids: r.kids }; redraw(); };
+    const go2 = async (u, body) => { try { put(await api(u, { method: "POST", body: JSON.stringify(body || {}) })); } catch (e) { toast(errText(e)); } };
+    root.querySelectorAll("[data-vxk]").forEach(b => b.onclick = () => { vaxSel = +b.dataset.vxk; redraw(); });
+    [q("#vx-add"), q("#vx-add1")].forEach(b => { if (b) b.onclick = () => { vaxForm = { id: 0, name: "", birth: "" }; redraw(); }; });
+    if (q("#vx-edit") && k) q("#vx-edit").onclick = () => { vaxForm = { id: k.id, name: k.name, birth: k.birth }; redraw(); };
+    if (q("#vx-x")) q("#vx-x").onclick = () => { vaxForm = null; redraw(); };
+    if (q("#vx-save")) q("#vx-save").onclick = async () => { const name = q("#vx-name").value.trim(); if (!name) { toast(L("اكتب اسم الطفل", "Type the child's name")); return; }
+      try { const r = await api("/vax/kid", { method: "POST", body: JSON.stringify({ id: vaxForm.id || undefined, name, birth: q("#vx-birth").value }) }); vaxForm = null;
+        if (r && r.kids) { VAX = { kids: r.kids }; const i = r.kids.findIndex(x => x.id === r.id); if (i >= 0) vaxSel = i; } redraw(); } catch (e) { toast(errText(e)); } };
+    if (q("#vx-del")) q("#vx-del").onclick = async () => { if (!(await ask(L("تحذفه من السجل؟", "Remove from the record?"), L("تنحذف مراحله وصورة الشهادة نهائياً.", "Its stages and certificate are deleted for good."), L("احذف", "Delete")))) return;
+      const id = vaxForm.id; vaxForm = null; vaxSel = 0; go2(`/vax/kid/${id}/delete`); };
+    root.querySelectorAll("[data-vxs]").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); go2(`/vax/kid/${k.id}/stage`, { key: b.dataset.vxs, on }); });
+    const pick = () => { const f = q("#vx-file"); f.value = ""; f.click(); };
+    if (q("#vx-cert-a")) q("#vx-cert-a").onclick = pick; if (q("#vx-cert-c")) q("#vx-cert-c").onclick = pick;
+    if (q("#vx-file")) q("#vx-file").onchange = async () => { const f = q("#vx-file").files[0]; if (!f) return;
+      try { const data = await docImg(f, 1400, 0.72); vaxImg[k.id] = data; toast(L("ترفع الصورة…", "Uploading…")); await go2(`/vax/kid/${k.id}/cert`, { data, type: "image/jpeg" }); } catch (e) { toast(L("ما قدرت أقرا الصورة", "Couldn't read that image")); } };
+    if (q("#vx-cert-v")) q("#vx-cert-v").onclick = async () => { if (vaxImg[k.id]) { delete vaxImg[k.id]; redraw(); return; }
+      try { const r = await api(`/vax/kid/${k.id}/cert`); vaxImg[k.id] = r.data; redraw(); } catch (e) { toast(errText(e)); } };
+    if (q("#vx-cert-d")) q("#vx-cert-d").onclick = async () => { if (!(await ask(L("تحذف صورة الشهادة؟", "Delete the certificate photo?"), "", L("احذف", "Delete")))) return; delete vaxImg[k.id]; go2(`/vax/kid/${k.id}/cert`, { data: "" }); };
+  }
   function secList(onPage) {
     const now = Date.now(), row = (attr, color, title, sub) => `<button type="button" class="cal-it cal-ed" ${attr}><em style="background:${color}"></em><div><b>${esc(title)}</b><small>${sub}</small></div><svg class="chev"><use href="#i-chev"/></svg></button>`;
     const up = (reminders || []).filter(x => !x.paper && !isBill(x.title) && !isMedRem(x.title) && new Date(x.at).getTime() > now && calScope !== "health").sort((a, b) => new Date(a.at) - new Date(b.at))
@@ -6258,8 +6327,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const ms = ((MEDS && MEDS.plans) || []).filter(p => !p.done);
       const medRows = ms.map(p => blister(p) || row(`data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
         p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${AR(p.stock.days_left)} يوم`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
-      return `<p class="sec-t" style="margin-top:18px">${L("أدويتك", "Your medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية للحين.", "No medicines yet.")}</p>`}
-`;
+      return `<p class="sec-t" style="margin-top:18px">${L("أدويتك", "Your medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية للحين.", "No medicines yet.")}</p>`}${onPage ? vaxHTML() : ""}`;
     }
     return `<p class="sec-t" style="margin-top:18px">${L("القادمة", "Upcoming")}</p>${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
       ${onPage ? "" : `<button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`}`;
@@ -6413,16 +6481,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } catch (e) { toast(errText(e)); }
   };
   // حامد 10 ديسمبر: يصوّر أو يرفق من نفس الصفحة، فزعة يقرا النوع والتاريخ ويعبّي النموذج، وهو يراجع ويحفظ. الصورة ما تنحفظ.
-  const docImg = f => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image();
-    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+  const docImg = (f, mx = 1600, q = 0.85) => new Promise((ok, no) => { const u = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { const k = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
       cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(u); ok(cv.toDataURL("image/jpeg", 0.85).split(",")[1]); };
+      URL.revokeObjectURL(u); ok(cv.toDataURL("image/jpeg", q).split(",")[1]); };
     im.onerror = () => { URL.revokeObjectURL(u); no(new Error("img")); }; im.src = u; });
   $("#pap-photo").onclick = () => { const f = $("#pap-file"); f.value = ""; f.click(); };
   $("#pap-file").onchange = async () => {
     const f = $("#pap-file").files[0], b = $("#pap-photo"), err = $("#pap-err"); if (!f) return;
     const was = b.textContent; b.disabled = true; b.textContent = L("فزعة يقرا المستند…", "Reading the document…"); err.hidden = true;
-    try { const r = await api("/papers/scan", { method: "POST", body: JSON.stringify({ image: await docImg(f), mime: "image/jpeg" }) });
+    const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");      // حامد 12 ديسمبر: PDF كمان
+    if (pdf && f.size > 5000000) { b.disabled = false; b.textContent = was; toast(L("الملف كبير، أكبر حجم 5 ميقا", "The file is too big (5 MB max)")); return; }
+    try { const r = await api("/papers/scan", { method: "POST", body: JSON.stringify(pdf ? { image: await new Promise((ok, no) => { const rd = new FileReader(); rd.onload = () => ok(String(rd.result).split(",")[1]); rd.onerror = no; rd.readAsDataURL(f); }), mime: "application/pdf" } : { image: await docImg(f), mime: "image/jpeg" }) });
       if (r.kind && [...$("#pap-kind").options].some(o => o.value === r.kind)) { $("#pap-kind").value = r.kind; papKind(); }
       if (r.label) $("#pap-label").value = r.label;
       if (r.expires) { $("#pap-exp").value = r.expires; $("#pap-exp").dispatchEvent(new Event("change")); }
@@ -7141,7 +7211,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v154".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v155".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -3792,10 +3792,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const legend = ["full", "part", "miss", course ? "future" : "off"].map(k => `<span class="lg ${k}"><i></i>${lbl[k]}</span>`).join("");
     const today = !p.done && p.times.length && p.doses.length ? `<p class="sec-t">${L("جرعات اليوم", "Today's doses")}</p><div class="mdoses">${p.doses.map(x => { const on = x.status === "taken";
         return `<button type="button" class="mdose ${on ? "on" : x.status === "due" || x.status === "pending" ? "due" : x.status === "missed" ? "miss" : ""}" data-d1="${x.time}" aria-pressed="${on}"><i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>${fmtTime(hm(x.time))}</b><small>${on ? L("أخذتها ", "Taken ") + (x.taken_at ? fmtTime(new Date(x.taken_at)) : "") : x.status === "due" || x.status === "pending" ? L("حان وقتها", "Due now") : L("لاحقاً", "Later")}</small></span></button>`; }).join("")}</div>` : "";
-    b.innerHTML = `${head}${stats}${today}
+    const strip = p.done ? "" : blister(p);      // شريط الحبوب فوق، بداله «جرعات اليوم»
+    b.innerHTML = `${strip}${strip ? `<div style="height:14px"></div>` : ""}${head}${stats}${strip ? "" : today}
       <p class="sec-t">${course ? L("أيام الكورس", "Course days") : L("آخر 30 يوم", "Last 30 days")}</p><div class="mcal">${cells}</div><div class="mlegend">${legend}</div>
       <p class="sec-t">${L("التفاصيل", "Details")}</p><div class="care-box minfo">${info.map(([i, k, v]) => `<div><span>${i}</span><small>${k}</small><b>${v}</b></div>`).join("")}</div>
       <div class="acts" style="margin-top:18px"><button type="button" class="btn btn-ghost" id="med1-edit"><svg><use href="#i-pen"/></svg>${L("عدّل الدواء", "Edit medicine")}</button><button type="button" class="btn btn-ghost mdelbig" id="med1-del" style="margin-top:0"><svg><use href="#i-trash"/></svg>${L("احذف", "Delete")}</button></div>`;
+    bindBlister(b, () => { openMed(p.id); loadMeds(); });
     b.querySelectorAll("[data-d1]").forEach(x => x.onclick = async () => {
       const on = x.getAttribute("aria-pressed") !== "true";
       try { await api(`/meds/plan/${p.id}/dose`, { method: "POST", body: JSON.stringify({ time: x.dataset.d1, on }) }); if (on) toast(L("تم ✅ سُجّلت الجرعة", "Done ✅ dose logged")); openMed(p.id); loadMeds(); } catch (e) { toast(errText(e)); }
@@ -7139,7 +7141,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v153".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v154".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

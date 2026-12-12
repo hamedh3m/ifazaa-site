@@ -1,9 +1,19 @@
 // فزعة: يخزن ملفات التطبيق عشان يفتح بسرعة وبدون نت
-const CACHE = "fazaa-app-v139";
+// مساحة التخزين المؤقت مشتركة على مستوى الموقع كله، والموقع فيه أكثر من نسخة من التطبيق
+// (/app/ و /app/app/ و /app/test/). كان كل عامل خدمة يحذف أي مفتاح غير مفتاحه، فالنسخ
+// تمسح تخزين بعضها وتضيّع العمل دون اتصال عند كل تحديث. صرنا ننسب المفتاح لنطاق النسخة
+// ونحذف مفاتيح نطاقنا وحدها — ولو انتسخ المجلد مرة ثانية ينعزل من نفسه.
+const SCOPE = new URL("./", self.location).pathname;            // "/app/" أو "/app/test/" ...
+const PREFIX = "fz" + SCOPE;                                    // "fz/app/" أو "fz/app/test/"
+const CACHE = PREFIX + "v139";
+const MINE = new RegExp("^" + PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "v\\d+$");
+const OLD = /^fazaa-app-v\d+$/;                                 // الأسماء القديمة المشتركة: تُنظّف مرة
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(
+    ks.filter(k => k !== CACHE && (MINE.test(k) || OLD.test(k))).map(k => caches.delete(k))
+  )));
   self.clients.claim();
 });
 self.addEventListener("fetch", e => {

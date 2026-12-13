@@ -5713,9 +5713,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const TX = `${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هالشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
     // تبويب الالتزامات
-    const payRems = payRemsU;
+    // حامد 13 ديسمبر: البنك يرسل نفس الكشف أكثر من مرة: نفس اليوم ونفس المبلغ يطلع مرة وحدة، وزر حذف يحذفها كلها
+    const payRems = (() => { const g = new Map(); payRemsU.forEach(x => { const t = String(x.title).replace(/^آخر موعد لسداد /, ""), m = t.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:SAR|ريال|SR)/i), k = ymd(new Date(x.at)) + "|" + (m ? m[1] : t);
+      if (g.has(k)) g.get(k).ids.push(x.id); else g.set(k, { ...x, ids: [x.id] }); }); return [...g.values()]; })();
     const payH = payRems.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0 0 6px">${L("سداد قادم من رسائل البنك", "Payments due (from bank messages)")}</p>${payRems.map(x => { const t = new Date(x.at);
-      return `<button type="button" class="cal-it cal-ed" data-mzpay="${x.id}"><em style="background:${CAL_C.up}"></em><div><b>${esc(String(x.title).replace(/^آخر موعد لسداد /, ""))}</b><small>${L("آخر موعد: ", "Due: ")}${esc(fmtDate(t))}</small></div></button>`; }).join("")}
+      return `<div style="display:flex;align-items:center;gap:8px"><button type="button" class="cal-it cal-ed" style="flex:1;min-width:0" data-mzpay="${x.id}"><em style="background:${CAL_C.up}"></em><div><b>${esc(String(x.title).replace(/^آخر موعد لسداد /, ""))}</b><small>${L("آخر موعد: ", "Due: ")}${esc(fmtDate(t))}</small></div></button><button type="button" class="icon-btn" style="flex:none;color:#ff6b7e" data-mzpdel="${x.ids.join(",")}" aria-label="${L("احذفه", "Delete it")}"><svg><use href="#i-trash"/></svg></button></div>`; }).join("")}
       <p class="note" style="margin:6px 0 0">${L("سداد البطاقة ما ينحسب في التزاماتك، لأن مشترياتها محسوبة في مصاريفك.", "Card payments aren't added to commitments: their purchases are already in your spending.")}</p></div>` : "";
     const BILLS = upcomingB + payH + `${v.items.length ? `<div class="mz-card"><p class="mz-sent" style="margin:0">${v.left ? L(`دفعت ${AR(paidN)} من ${AR(v.items.length)} · باقي عليك ${SARd(Math.round(v.left))}`, `Paid ${paidN} of ${v.items.length} · ${SARd(Math.round(v.left))} left`) : L("دفعت كل التزاماتك هالشهر 👏", "All commitments paid this month 👏")}</p><div class="mz-bar" style="margin-bottom:0"><i style="width:${v.total ? Math.round(v.paid / v.total * 100) : 0}%;background:#3ecf8e"></i></div></div>` : ""}
       ${rows ? `<div class="mz-st"><h3>${L("هالشهر", "This month")}</h3></div><div class="mlist">${rows}</div>` : ""}
@@ -6176,6 +6178,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // موعد صحي (طبيب، تطعيم، تحليل، دواء…): يطلع في «صحتي»، والباقي في «موعد أو تذكير»
   function isBill(t) { return /^(آخر موعد لسداد|Payment due)/.test(String(t || "")); }      // سداد فاتورة أو بطاقة: مكانه مصاريفي، مو المواعيد
+  document.addEventListener("click", async e => { const b = e.target.closest && e.target.closest("[data-mzpdel]"); if (!b) return; e.stopPropagation();
+    const ids = b.dataset.mzpdel.split(","); b.disabled = true;
+    try { for (const id of ids) await api("/reminders/" + id, { method: "DELETE" }); reminders = (reminders || []).filter(x => !ids.includes(String(x.id))); drawMoney(); try { drawTasks(); syncRadar(); } catch {} toast(L("حُذف", "Deleted")); }
+    catch (er) { b.disabled = false; toast(errText(er)); } });
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mzpay]"); if (!b) return; const x = (reminders || []).find(r => String(r.id) === b.dataset.mzpay); if (x) editRem(x); });
   function isMedRem(t) { return /^(دواء|Medicine): /.test(String(t || "")); }      // تذكير دواء: يطلع في «أدويتك» مو في المواعيد
   function isHealth(t) { return /طبيب|دكتور|مستشفى|مستوصف|عياد|تطعيم|تحليل|أسنان|اسنان|دواء|علاج|أشعة|اشعة|موعد صحي|اشرب ماء|المشي|doctor|clinic|hospital|dentist|vaccin|blood test|x-ray|medicine|drink water|walk/i.test(String(t || "")); }
@@ -7271,7 +7277,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v179".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v180".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

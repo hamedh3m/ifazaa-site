@@ -5,7 +5,7 @@
 // ونحذف مفاتيح نطاقنا وحدها — ولو انتسخ المجلد مرة ثانية ينعزل من نفسه.
 const SCOPE = new URL("./", self.location).pathname;            // "/app/" أو "/app/test/" ...
 const PREFIX = "fz" + SCOPE;                                    // "fz/app/" أو "fz/app/test/"
-const CACHE = PREFIX + "v179";
+const CACHE = PREFIX + "v180";
 const MINE = new RegExp("^" + PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "v\\d+$");
 const OLD = /^fazaa-app-v\d+$/;                                 // الأسماء القديمة المشتركة: تُنظّف مرة
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];

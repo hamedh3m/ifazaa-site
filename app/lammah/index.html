@@ -130,6 +130,18 @@ body.kb .c{min-height:0;font-size:clamp(10px,2.9vw,13px);padding:1px;border-radi
 body.kb .bot{margin-top:6px;gap:5px}
 body.kb .nums button{padding:6px 0;font-size:13px}
 body.kb .fld{padding:9px 12px;font-size:16px}
+/* سجل الجولة */
+.lg{display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow:auto;padding:2px}
+.lg-h{display:flex;align-items:center;gap:8px;border-radius:14px;padding:6px 8px}
+.lg-h.g{background:rgba(59,130,246,.25)}.lg-h.p{background:rgba(239,68,68,.25)}.lg-h.a{background:rgba(34,197,94,.22)}
+.lg-h small{font-size:11px;color:#cfd4ec;min-width:54px;text-align:center}
+.lg-h b{flex:1;background:#fff;color:#111;border-radius:10px;padding:5px 10px;text-align:center;font-size:16px}
+.lg-h i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:800}
+.lg-g{display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px 0}
+.lg-c{display:inline-flex;flex-direction:column;align-items:center;border-radius:10px;padding:4px 10px;font-weight:800;font-size:13px;line-height:1.3}
+.lg-c small{font-size:10px;font-weight:700;opacity:.85}
+.lg-c.g{background:var(--g);color:#fff}.lg-c.p{background:var(--p);color:#fff}.lg-c.n{background:#fff;color:#18181b}.lg-c.t{background:#000;color:#fff;border:1px solid #52525b}.lg-c.a{background:var(--a2);color:#fff}
+.lg-none{color:var(--muted);font-size:12px;padding:4px}
 /* القواعد */
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:800;font-size:14px}
@@ -182,6 +194,7 @@ body.kb .fld{padding:9px 12px;font-size:16px}
   <div class="top">
     <button class="ib" id="g-back" aria-label="رجوع"><svg class="bk" width="20" height="20"><use href="#bk"/></svg></button>
     <div class="score" id="score"></div>
+    <button class="ib" id="g-log" aria-label="سجل الجولة">📜</button>
     <button class="ib" id="g-rules" aria-label="طريقة اللعب">؟</button>
   </div>
   <div class="role" id="role"></div>
@@ -226,8 +239,8 @@ function tone(f, d = .12, type = "sine", vol = .08) { try { AC = AC || new (wind
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
 function show(id) { for (const s of ["home", "lobby", "game"]) $("#" + s).hidden = s !== id; }
-function closeOv() { $("#ovs").innerHTML = ""; }
-function ov(html, lock) { $("#ovs").innerHTML = `<div class="ov"><div class="box">${html}</div></div>`; const o = $("#ovs .ov"); o.onclick = e => { if (e.target === o && !lock) closeOv(); }; return o; }
+function closeOv() { $("#ovs").innerHTML = ""; logOpen = false; }
+function ov(html, lock) { logOpen = false; $("#ovs").innerHTML = `<div class="ov"><div class="box">${html}</div></div>`; const o = $("#ovs .ov"); o.onclick = e => { if (e.target === o && !lock) closeOv(); }; return o; }
 
 // السيرفر
 async function post(path, body) {
@@ -257,6 +270,7 @@ function apply(s) {
   V = s.v;
   if (!s.started) { renderLobby(); show("lobby"); return; }
   renderGame(); show("game");
+  if (logOpen && $("#lg")) { const box = $("#lg"), end = box.scrollTop + box.clientHeight >= box.scrollHeight - 30; box.innerHTML = logHtml(s); if (end) box.scrollTop = box.scrollHeight; }
   if (s.phase === "over" && (!prev || prev.phase !== "over")) setTimeout(overSheet, 700);
   if (s.phase !== "over" && $("#ovs .win")) closeOv();
 }
@@ -509,6 +523,24 @@ function rules(tab) {
   document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => rules(b.dataset.t));
   $("#ok").onclick = closeOv;
 }
+// سجل الجولة: كل تلميح وتحته الكلمات اللي انفتحت ومين فتحها
+let logOpen = false;
+function logHtml(s) {
+  if (!s.log || !s.log.length) return `<p class="lg-none">${L("ما فيه تلميحات للحين.", "No clues yet.")}</p>`;
+  const duo = s.mode === "duo", name = x => x.nm || L("لاعب ", "Player ") + x.num;
+  return s.log.map(e => {
+    const team = duo ? "a" : e.team;
+    const chips = e.g.length ? e.g.map(g => { const c = duo && g.c === "g" ? "a" : g.c, ok = duo ? g.c === "g" : g.c === e.team; return `<span class="lg-c ${c}">${esc(g.w)}${ok ? " ✓" : ""}<small>${esc(name(g))}</small></span>`; }).join("") : `<span class="lg-none">${L("ما خمّنوا شي", "No guesses")}</span>`;
+    return `<div><div class="lg-h ${team}"><small>${esc(name(e))}</small><b>${esc(e.w)}</b><i>${e.n === 99 ? "∞" : e.n}</i></div><div class="lg-g">${chips}</div></div>`;
+  }).join("");
+}
+function logSheet() {
+  const o = ov(`<h2>📜 ${L("سجل الجولة", "Game log")}</h2><div class="lg" id="lg">${logHtml(S)}</div><div class="row"><button class="bb end" id="lgx">${L("تمام", "Close")}</button></div>`);
+  logOpen = true;
+  const box = $("#lg"); box.scrollTop = box.scrollHeight;
+  const close = () => { logOpen = false; closeOv(); };
+  $("#lgx").onclick = close; o.onclick = e => { if (e.target === o) close(); };
+}
 function goHome() { $("#b-back").hidden = !ROOM; $("#myname").value = NAME; show("home"); }
 function saveName() { const v = ($("#myname").value || "").replace(/\s+/g, " ").trim().slice(0, 14); NAME = v; store("lammah-name", v || null); }
 function nameSheet() {
@@ -523,6 +555,7 @@ $("#b-new").onclick = () => newRoom("teams");
 $("#b-duo").onclick = () => newRoom("duo");
 $("#b-join").onclick = joinSheet;
 $("#b-back").onclick = () => enter(ROOM);
+$("#g-log").onclick = logSheet;
 $("#b-rules").onclick = () => rules(); $("#l-rules").onclick = () => rules(); $("#g-rules").onclick = () => rules();
 $("#l-back").onclick = leaveSheet; $("#g-back").onclick = leaveSheet;
 $("#l-share").onclick = share;

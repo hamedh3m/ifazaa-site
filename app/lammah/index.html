@@ -2,33 +2,50 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.ifazaa.com http://localhost:8000; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#0a0f24">
 <title>لمّح · Lammah</title>
 <style>
-:root{--bg:#0a0f24;--bg2:#121a3a;--ink:#f3f4fb;--muted:#9aa3c7;--line:rgba(255,255,255,.1);--g:#2ee6a0;--g2:#0e8f60;--p:#a66bff;--p2:#6a2fd6;--n:#d9cfb8;--t:#15151c;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#0a0f24;--ink:#f3f4fb;--muted:#9aa3c7;--line:rgba(255,255,255,.1);--g:#2ee6a0;--g2:#0e8f60;--p:#a66bff;--p2:#6a2fd6;--t:#ff4d6d;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1b2552 0%,var(--bg) 60%);color:var(--ink);font-family:Almarai,-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation}
 body{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top),var(--sat,0px)) 10px max(8px,env(safe-area-inset-bottom),var(--sab,0px))}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{opacity:.45}
 input{font:inherit}
 [hidden]{display:none!important}
 .scr{flex:1;display:flex;flex-direction:column;min-height:0}
 .ib{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
 .top{display:flex;align-items:center;gap:8px}
-/* الرئيسية */
+.bk{display:block}
+html[dir=ltr] .bk{transform:scaleX(-1)}
 #home{align-items:center;justify-content:center;gap:12px;text-align:center}
 #home .top{position:absolute;top:max(8px,env(safe-area-inset-top),var(--sat,0px));inset-inline-start:10px}
-.logo{font-size:64px;font-weight:800;letter-spacing:1px;background:linear-gradient(90deg,var(--g),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(166,107,255,.35));line-height:1.2}
-.sub{color:var(--muted);font-size:14px;max-width:290px;line-height:1.7;margin-bottom:10px}
+.logo{font-size:64px;font-weight:800;background:linear-gradient(90deg,var(--g),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(166,107,255,.35));line-height:1.2}
+.sub{color:var(--muted);font-size:14px;max-width:300px;line-height:1.7;margin-bottom:10px}
 .big{width:min(320px,86vw);padding:15px 16px;border-radius:18px;font-weight:800;font-size:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;gap:12px;text-align:start}
 .big small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px}
 .big .em{font-size:24px;width:30px;text-align:center}
 .big.pri{background:linear-gradient(135deg,rgba(46,230,160,.22),rgba(166,107,255,.25));border-color:rgba(166,107,255,.5);box-shadow:0 0 24px rgba(166,107,255,.18)}
 .link{color:var(--muted);font-size:13px;text-decoration:underline;padding:8px}
-/* اللعبة */
+#lobby .ttl{flex:1;text-align:center;font-weight:800;font-size:17px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.team{border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.team.g{background:rgba(46,230,160,.07);border:1px solid rgba(46,230,160,.35)}
+.team.p{background:rgba(166,107,255,.08);border:1px solid rgba(166,107,255,.4)}
+.team h3{font-size:14px;text-align:center}
+.team.g h3{color:var(--g)}.team.p h3{color:var(--p)}
+.seat{border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);text-align:center;font-size:13px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.seat.on{border-style:solid;background:rgba(255,255,255,.09)}
+.seat.mine{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.2)}
+.seat small{color:var(--muted);font-size:11px}
+.seat b{font-size:14px}
+.codebox{margin-top:auto;text-align:center;padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.codebox small{color:var(--muted);font-size:12px}
+.code{font-size:38px;font-weight:800;letter-spacing:8px;direction:ltr;margin:4px 0 10px;color:#fff;text-shadow:0 0 18px rgba(166,107,255,.6)}
+.wait{color:var(--muted);font-size:13px;text-align:center;margin:10px 0 0}
 .score{flex:1;display:flex;align-items:center;justify-content:center;gap:10px}
 .tm{flex:1;max-width:130px;border-radius:14px;padding:5px 8px;text-align:center;border:1.5px solid transparent;transition:.25s var(--ease)}
 .tm small{display:block;font-size:11px;color:var(--muted);font-weight:700}
@@ -37,96 +54,102 @@ input{font:inherit}
 .tm.p{background:rgba(166,107,255,.1)}.tm.p b{color:var(--p)}
 .tm.on.g{border-color:var(--g);box-shadow:0 0 16px rgba(46,230,160,.35)}
 .tm.on.p{border-color:var(--p);box-shadow:0 0 16px rgba(166,107,255,.4)}
-.strip{margin:10px 0 8px;min-height:46px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;font-size:14px;text-align:center}
+.role{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
+.role b{color:var(--ink)}
+.strip{margin:6px 0 8px;min-height:48px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;font-size:14px;text-align:center;flex-wrap:wrap;position:relative;overflow:hidden}
 .strip b{font-size:17px}
 .strip .tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
-.strip .tag.g{background:var(--g);color:#032b1c}.strip .tag.p{background:var(--p);color:#1c0646}
-.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px;align-content:stretch}
+.tag.g{background:var(--g);color:#032b1c}.tag.p{background:var(--p);color:#1c0646}
+.strip .tmr{position:absolute;bottom:0;inset-inline-start:0;height:3px;background:linear-gradient(90deg,var(--g),var(--p));transition:width 1s linear}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px}
 .c{position:relative;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:3px;font-weight:800;font-size:clamp(11px,3.4vw,16px);line-height:1.2;text-align:center;word-break:break-word;transition:transform .18s var(--ease),background .3s,border-color .3s,box-shadow .3s;min-height:44px}
-.c:active{transform:scale(.96)}
+.c.can:active{transform:scale(.96)}
 .c.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 18px rgba(255,255,255,.25);transform:scale(1.03)}
 .c.sel::after{content:attr(data-sure);position:absolute;bottom:-1px;inset-inline:0;font-size:9px;font-weight:700;background:#fff;color:#111;border-radius:0 0 11px 11px;padding:1px 0}
 .c.r{animation:flip .45s var(--ease)}
 .c.r.g{background:linear-gradient(180deg,#3df0ad,var(--g2));border-color:var(--g);color:#022015;box-shadow:0 0 14px rgba(46,230,160,.35)}
 .c.r.p{background:linear-gradient(180deg,#b886ff,var(--p2));border-color:var(--p);color:#fff;box-shadow:0 0 14px rgba(166,107,255,.4)}
 .c.r.n{background:linear-gradient(180deg,#e9e1cc,#b9ad90);border-color:#e9e1cc;color:#3a3326}
-.c.r.t{background:linear-gradient(180deg,#2a2a34,#050507);border-color:#ff4d6d;color:#ff8da1;box-shadow:0 0 16px rgba(255,77,109,.45)}
+.c.r.t{background:linear-gradient(180deg,#2a2a34,#050507);border-color:var(--t);color:#ff8da1;box-shadow:0 0 16px rgba(255,77,109,.45)}
 .c.r.t::before{content:"⚠";position:absolute;top:2px;inset-inline-end:5px;font-size:11px}
+.c.k-g:not(.r){box-shadow:inset 0 0 0 2.5px var(--g);background:rgba(46,230,160,.13)}
+.c.k-p:not(.r){box-shadow:inset 0 0 0 2.5px var(--p);background:rgba(166,107,255,.15)}
+.c.k-n:not(.r){box-shadow:inset 0 0 0 2px #8f866f}
+.c.k-t:not(.r){box-shadow:inset 0 0 0 2.5px var(--t);background:#2a0b12;color:#ffb3c0}
+body.cap .c.r{opacity:.55}
 @keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
-body.peek .c:not(.r).k-g{box-shadow:inset 0 0 0 3px var(--g)}
-body.peek .c:not(.r).k-p{box-shadow:inset 0 0 0 3px var(--p)}
-body.peek .c:not(.r).k-n{box-shadow:inset 0 0 0 3px #a99e84}
-body.peek .c:not(.r).k-t{box-shadow:inset 0 0 0 3px #ff4d6d;background:#2a0b12}
-.bot{display:flex;gap:8px;margin-top:10px}
+.bot{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .bb{flex:1;padding:13px 6px;border-radius:15px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
 .bb.end{background:linear-gradient(135deg,var(--g2),var(--p2));border-color:transparent}
-#peek.hold{background:rgba(255,77,109,.2);border-color:#ff4d6d}
-/* مفتاح القائد */
-#key .kg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px;margin-top:10px}
-#key .kc{border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:clamp(10px,3.1vw,14px);text-align:center;padding:2px;line-height:1.2;border:1px solid rgba(255,255,255,.12)}
-.kc.g{background:var(--g2);color:#eafff6}.kc.p{background:var(--p2);color:#fff}.kc.n{background:#5c5646;color:#eee6d3}.kc.t{background:#000;color:#ff8da1;border-color:#ff4d6d!important}
-.kc.x{opacity:.28;text-decoration:line-through}
-.kinfo{margin-top:10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
-.kinfo b{color:var(--ink)}
-/* نوافذ */
-.ov{position:fixed;inset:0;background:rgba(3,5,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom),var(--sab,0px))}
-.ov.mid{align-items:center}
+.row{display:flex;gap:8px}
+.cluebar{display:flex;gap:8px}
+.fld{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font-size:17px;font-weight:700;text-align:center;outline:none;-webkit-user-select:text;user-select:text}
+.fld:focus{border-color:var(--p)}
+.nums{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.nums button{padding:9px 0;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:800;font-size:15px}
+.nums button.on{background:var(--p2);border-color:var(--p)}
+.reacts{display:flex;justify-content:space-between;gap:4px}
+.reacts button{flex:1;font-size:22px;padding:6px 0;border-radius:12px;background:rgba(255,255,255,.04)}
+.reacts button:active{transform:scale(1.2)}
+.fly{position:fixed;font-size:30px;z-index:30;pointer-events:none;animation:fly 1.8s var(--ease) forwards;text-align:center}
+.fly small{display:block;font-size:11px;color:#fff;font-weight:800;background:rgba(0,0,0,.5);border-radius:8px;padding:1px 6px}
+@keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.1)}100%{transform:translateY(-160px) scale(1);opacity:0}}
+.ov{position:fixed;inset:0;background:rgba(3,5,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
 .box{width:min(420px,100%);background:linear-gradient(180deg,#1a2350,#10173a);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px;max-height:85vh;overflow:auto;animation:up .3s var(--ease)}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .box h2{font-size:19px;margin-bottom:10px}
 .box p,.box li{color:#cfd4ec;font-size:14px;line-height:1.8}
 .box ul{padding-inline-start:18px;margin:6px 0}
-.fld{width:100%;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font-size:18px;font-weight:700;text-align:center;outline:none;-webkit-user-select:text;user-select:text}
-.fld:focus{border-color:var(--p)}
-.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
-.nums button{padding:11px 0;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:800;font-size:16px}
-.nums button.on{background:var(--p2);border-color:var(--p)}
-.row{display:flex;gap:8px;margin-top:12px}
-.row .bb{padding:12px}
-.code{font-size:40px;font-weight:800;letter-spacing:8px;text-align:center;direction:ltr;margin:10px 0;color:#fff;text-shadow:0 0 18px rgba(166,107,255,.6)}
+.box .row{margin-top:12px}
+.box .row .bb{padding:12px}
 .win{text-align:center}
 .win .em{font-size:54px}
 .win h2{font-size:24px;margin:6px 0}
-.toast{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--sab,0px)) + 66px);left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .25s var(--ease);white-space:nowrap}
+.toast{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--sab,0px)) + 120px);left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .25s var(--ease);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><symbol id="bk" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+
 <section class="scr" id="home">
   <div class="top"><button class="ib" id="close" aria-label="إغلاق">✕</button></div>
   <div class="logo" id="h-logo">لمّح</div>
-  <p class="sub" id="h-sub">فريقين، كل فريق له قائد يلمّح بكلمة وحدة ورقم، والباقي يخمّنون كلماتهم من بين 25 كلمة. وانتبهوا من الفخ!</p>
-  <button class="big pri" id="b-one"><span class="em">📱</span><span id="t-one">جوال واحد<small>القادة يشوفون المفتاح بضغطة مطوّلة</small></span></button>
-  <button class="big" id="b-two"><span class="em">📲</span><span id="t-two">جوالين<small>القادة يشوفون المفتاح على جوال ثاني بكود</small></span></button>
-  <button class="big" id="b-code"><span class="em">🔑</span><span id="t-code">أنا القائد وعندي كود<small>اكتب الكود اللي طلع في جوال اللعب</small></span></button>
-  <button class="big" id="b-resume" hidden><span class="em">↩️</span><span id="t-resume">كمّل اللعبة<small>الدور اللي ما خلص</small></span></button>
+  <p class="sub" id="h-sub">4 لاعبين، كل اثنين فريق. القائد يلمّح بكلمة وحدة ورقم، وزميله يخمّن كلماتهم من بين 25 كلمة. وانتبهوا من الفخ!</p>
+  <button class="big pri" id="b-new"><span class="em">➕</span><span id="t-new">افتح غرفة<small>وأرسل الكود لأصحابك الثلاثة</small></span></button>
+  <button class="big" id="b-join"><span class="em">🔑</span><span id="t-join">ادخل بكود<small>صاحبك أرسل لك كود الغرفة</small></span></button>
+  <button class="big" id="b-back" hidden><span class="em">↩️</span><span id="t-back">ارجع للغرفة<small>الغرفة اللي كنت فيها</small></span></button>
   <button class="link" id="b-rules">طريقة اللعب</button>
+</section>
+
+<section class="scr" id="lobby" hidden>
+  <div class="top">
+    <button class="ib" id="l-back" aria-label="رجوع"><svg class="bk" width="20" height="20"><use href="#bk"/></svg></button>
+    <div class="ttl" id="l-title">الغرفة</div>
+    <button class="ib" id="l-rules" aria-label="طريقة اللعب">؟</button>
+  </div>
+  <div class="teams" id="teams"></div>
+  <p class="wait" id="l-hint">اضغط على أي مكان فاضي عشان تنتقل له.</p>
+  <div class="codebox">
+    <small id="l-codet">كود الغرفة</small>
+    <div class="code" id="l-code">-----</div>
+    <div class="row"><button class="bb" id="l-share">📤 <span id="t-share">أرسل الكود</span></button><button class="bb end" id="l-start" hidden>▶️ <span id="t-start">ابدأ</span></button></div>
+    <p class="wait" id="l-wait"></p>
+  </div>
 </section>
 
 <section class="scr" id="game" hidden>
   <div class="top">
-    <button class="ib" id="g-back" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="bk"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="ib" id="g-back" aria-label="رجوع"><svg class="bk" width="20" height="20"><use href="#bk"/></svg></button>
     <div class="score">
       <div class="tm g" id="s-g"><small id="n-g">الأخضر</small><b id="c-g">9</b></div>
       <div class="tm p" id="s-p"><small id="n-p">البنفسجي</small><b id="c-p">8</b></div>
     </div>
-    <button class="ib" id="g-menu" aria-label="القائمة">⋯</button>
+    <button class="ib" id="g-rules" aria-label="طريقة اللعب">؟</button>
   </div>
-  <button class="strip" id="strip"></button>
+  <div class="role" id="role"></div>
+  <div class="strip" id="strip"></div>
   <div class="board" id="board"></div>
-  <div class="bot">
-    <button class="bb" id="peek">👁 <span id="t-peek">المفتاح (اضغط مطوّل)</span></button>
-    <button class="bb end" id="endt">✋ <span id="t-end">خلّصنا</span></button>
-  </div>
-</section>
-
-<section class="scr" id="key" hidden>
-  <div class="top">
-    <button class="ib" id="k-back" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="bk"><path d="M9 5l7 7-7 7"/></svg></button>
-    <div style="flex:1;text-align:center;font-weight:800" id="k-title">مفتاح القائد</div>
-    <button class="ib" id="k-new" aria-label="كود جديد">🔑</button>
-  </div>
-  <div class="kg" id="kgrid"></div>
-  <div class="kinfo" id="kinfo"></div>
+  <div class="bot" id="bot"></div>
 </section>
 
 <div id="ovs"></div>
@@ -138,183 +161,225 @@ for (const k of ["sat", "sab"]) { const v = parseFloat(QS.get(k)); if (v > 0 && 
 const EN = QS.get("lang") === "en";
 const L = (a, e) => EN ? e : a;
 const $ = s => document.querySelector(s);
-
-// كلماتنا (مكتوبة من الصفر)
-const AR = `كبسة دلة جمل نخلة مطار بحر صقر سوق قهوة خيمة رمل تمر سيارة جوال مدرسة عرس مطر ورد جبل بئر ذهب قمر نار باب كتاب شاهي مندي جريش مطبق سمبوسة هريس عود بخور مسك عباية ثوب عقال فنجان مبخرة سجادة مجلس ديوانية استراحة شاليه مزرعة كشتة ملعب كورة حكم صافرة مدرج جمهور كأس ميدالية هجن خيل فارس سيف درع رمح قلعة سور برج حصن جسر نفق طريق دوار إشارة زحمة دباب سيكل قطار سفينة قارب مرساة شراع منارة شاطئ موج لؤلؤ صدف غواص سمك حوت قرش سلحفاة نجمة شمس سحاب برق رعد غبار عاصفة واحة صحراء ذيب ضب ثعلب غزال أسد نمر فيل زرافة قرد بطريق نسر حمامة ببغاء بومة غراب نحلة عسل نملة فراشة عقرب ثعبان تفاح موز برتقال رمان عنب بطيخ ليمون مانجو فراولة خوخ زيتون جزر بصل ثوم طماطم خيار فلفل رز خبز تميس معصوب فول بيض جبن حليب لبن زبدة ملح سكر هيل زعفران قرفة شوكولاتة كيك آيسكريم بسبوسة كنافة لقيمات حلاوة مستشفى دكتور صيدلية دواء إبرة نظارة ساعة خاتم سوار قلادة شنطة محفظة مفتاح قفل خزنة بنك فلوس ريال بطاقة فاتورة راتب مدير موظف مكتب اجتماع إيميل طابعة شاشة كيبورد ماوس شاحن سماعة كاميرا صورة فيديو بث قناة إعلان مسلسل فيلم ممثل مخرج مسرح سينما تذكرة طابور حفلة أغنية طبل ناي رقصة عرضة شاعر قصيدة قصة جدة جد عم خال ولد بنت طفل عروس عريس جار ضيف ملك أمير وزير شرطي جندي طيار فضاء صاروخ كوكب مريخ مجرة تلسكوب روبوت برنامج تطبيق لعبة بلوت كيرم ورقة قلم مسطرة دفتر سبورة طالب معلم امتحان شهادة جامعة تخرج مكتبة متحف حديقة ممشى نافورة مسبح جيم كرسي طاولة كنب سرير مخدة بطانية دولاب مراية مكيف مروحة ثلاجة فرن غسالة مكنسة صحن ملعقة شوكة سكين كوب ترمس براد إبريق قدر مقلاة شواية فحم حطب دخان رماد ثلج برد حر صيف شتاء ربيع خريف عيد عيدية فانوس هلال الرياض أبها العلا تبوك نجران الطائف حائل الدمام جواز حدود جمارك فندق مطعم كافيه توصيل مندوب خريطة بوصلة كنز قرصان جاسوس سر لغز شبح ساحر تنين عملاق بطل قناع ظل كهف منجم بركان زلزال فيضان سد نهر بحيرة جزيرة غابة شجرة غصن جذر زهرة شوك صبار عشب ريشة جناح ذيل قرن مخلب عين أنف أذن قلب يد رجل ضرس شعر لحية شنب صوت صدى صمت ضحكة دمعة حلم نوم صباح ليل فجر غروب مسافة سرعة وزن طول ورق حبل سلم مسمار مطرقة منشار برغي شريط غراء مقص إبرة بالون هدية شمعة ألعاب_نارية سلة كيس صندوق علبة زجاجة تاج عرش قصر كوخ عمارة شقة مصعد درج سطح حوش بوابة جرس منبه تلفزيون ريموت راديو بطارية لمبة كهرباء موية زيت بنزين محطة ورشة إطار كفر مقود فرامل مرآة نمرة رخصة مخالفة ساهر شنطة_سفر`.split(/\s+/).map(w => w.replace(/_/g, " "));
-const ENW = `apple anchor bank bridge camel candle castle chair cloud coffee comet compass crown desert diamond dragon drum eagle engine falcon feather fire flag forest fountain ghost glass gold guitar hammer harbor helmet honey horse island jacket jungle key kite knight ladder lamp laser lemon library lion lock magnet map market mask medal mirror moon mountain needle net ocean olive orbit owl palace palm paper parrot pearl pen penguin phone piano pilot pirate planet plate pocket pool queen radio rain robot rocket rope ruler saddle sail salt sand satellite school scorpion shadow shark ship shoe silver snake snow soap spider spring spy square star storm sugar sun sword table tail taxi tea telescope tent thunder ticket tiger tooth torch tower train treasure tree trophy tunnel umbrella valley violin volcano wall watch water wave whale wheel window wing wolf yacht zebra airport alarm angel arrow ball band bat battery bear bed bell belt bird board bolt bomb bottle bow box bread brick brush bubble bucket butter button cake camera card carpet cat cave chain cheese chess circle clock coach coat code cook copper cotton court cross cup dance date day dog door dream dress drill duck dust egg elephant eye face fan farm fence film fish fork fox frog game garden gate giant glove goat grape grass hand hat heart hole hook horn hotel ice ink iron jam jet joke judge juice kangaroo kitchen knife lab lake leaf leg letter light line link mail mango match meat milk mine mint model monkey mouse mouth movie mud nail night nose note nurse oil orange oven paint pan park party pass pie pig pin pipe pizza plane plant point police post pot press prince pump puzzle rabbit race ring river road rock roof root rose round school_bus scale screen seal seed shell shop show sink skate sky slide smoke sock song soup space spoon stamp station steam stick stone straw string suit swing tank tap thief tie tire toast tomato tool top track trap truck tube turtle van wallet web wind wire witch worm`.split(/\s+/).map(w => w.replace(/_/g, " "));
-const WORDS = [...new Set(EN ? ENW : AR)];
-
-// كود اللعبة: 4 خانات = 20 بت، وأول بت يحدد اللغة
-const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const enc = v => { let s = ""; for (let i = 0; i < 4; i++) { s = ABC[v & 31] + s; v >>= 5; } return s; };
-const dec = s => { s = (s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (s.length !== 4) return -1; let v = 0; for (const ch of s) { const i = ABC.indexOf(ch); if (i < 0) return -1; v = v * 32 + i; } return v; };
-function rng(seed) { let a = (seed * 2654435761 + 0x9e3779b9) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function shuf(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function build(v) {
-  const en = (v & 1) === 1, list = [...new Set(en ? ENW : AR)], r = rng(v);
-  const words = shuf(list.map((_, i) => i), r).slice(0, 25).map(i => list[i]);
-  const start = r() < .5 ? "g" : "p", other = start === "g" ? "p" : "g";
-  const key = shuf([...Array(9).fill(start), ...Array(8).fill(other), ...Array(7).fill("n"), "t"], r);
-  return { v, en, words, key, start };
-}
-function newVal() { let v; do { v = Math.floor(Math.random() * 1048576); } while (((v & 1) === 1) !== EN); return v; }
-
+const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = ((DEV && QS.get("api")) || "https://api.ifazaa.com") + "/fz-lammah";
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} return null; };
+const PID = store("lammah-pid") || (() => { const b = new Uint8Array(16); crypto.getRandomValues(b); const s = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); store("lammah-pid", s); return s; })();
 const TN = { g: L("الأخضر", "Green"), p: L("البنفسجي", "Purple") };
-let G = null, sel = -1, selT = 0;
-const save = () => { try { localStorage.setItem("lammah-g", JSON.stringify(G)); } catch {} };
-const load = () => { try { const g = JSON.parse(localStorage.getItem("lammah-g") || "null"); if (g && g.v >= 0 && !g.over && ((g.v & 1) === 1) === EN) return g; } catch {} return null; };
+const ROLE = [L("قائد", "Spymaster"), L("مخمّن", "Guesser"), L("قائد", "Spymaster"), L("مخمّن", "Guesser")];
+const TEAM = ["g", "g", "p", "p"];
+const REACTS = ["😂", "🔥", "😤", "👏", "😅", "🤔", "😎", "💪"];
+const TURN_SECS = 150;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-// صوت واهتزاز خفيف
+let ROOM = store("lammah-room") || "", S = null, V = 0, polling = 0, sel = -1, selT = 0, pickN = 1, tmr = 0, tEnd = 0, busy = false;
+
 let AC = null;
 function tone(f, d = .12, type = "sine", vol = .08) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.value = vol; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch {} }
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
-function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1900); }
-
-function show(id) { for (const s of ["home", "game", "key"]) $("#" + s).hidden = s !== id; }
+function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function show(id) { for (const s of ["home", "lobby", "game"]) $("#" + s).hidden = s !== id; }
 function closeOv() { $("#ovs").innerHTML = ""; }
-function ov(html, mid) { $("#ovs").innerHTML = `<div class="ov${mid ? " mid" : ""}"><div class="box">${html}</div></div>`; const o = $("#ovs .ov"); o.onclick = e => { if (e.target === o && !o.dataset.lock) closeOv(); }; return o; }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function ov(html, lock) { $("#ovs").innerHTML = `<div class="ov"><div class="box">${html}</div></div>`; const o = $("#ovs .ov"); o.onclick = e => { if (e.target === o && !lock) closeOv(); }; return o; }
 
-// بدء لعبة
-function start(mode) {
-  const b = build(newVal());
-  G = { v: b.v, mode, words: b.words, key: b.key, rev: Array(25).fill(0), turn: b.start, start: b.start, clue: null, left: 0, over: null };
-  save(); render(); show("game");
-  if (mode === "two") showCode(); else ov(`<h2>${L("بداية الدور", "Round start")}</h2><p>${L(`يبدأ فريق <b>${TN[G.turn]}</b> (عنده 9 كلمات، والثاني 8).`, `<b>${TN[G.turn]}</b> starts (9 words, the other team has 8).`)}</p><p>${L("القائد يضغط مطوّل على «المفتاح» يشوف ألوان الكلمات، والباقي ما يطالعون الشاشة.", "Spymasters hold “Key” to see the colours. Everyone else looks away.")}</p><div class="row"><button class="bb end" id="ok">${L("يلا", "Let’s go")}</button></div>`, 1), $("#ok").onclick = closeOv;
+// السيرفر
+async function post(path, body) {
+  const r = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pid: PID, ...body }) });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw Object.assign(new Error(j.error || "net"), { code: j.error || "net", status: r.status });
+  return j;
 }
-function showCode() {
-  ov(`<h2>${L("كود القادة", "Spymaster code")}</h2><p>${L("القائدين يفتحون «لمّح» في جوالهم، ويختارون «أنا القائد وعندي كود» ويكتبون:", "Spymasters open Lammah on their phone, choose “I’m a spymaster” and enter:")}</p><div class="code">${enc(G.v)}</div><p>${L(`يبدأ فريق <b>${TN[G.turn]}</b>.`, `<b>${TN[G.turn]}</b> starts.`)}</p><div class="row"><button class="bb end" id="ok">${L("تمام", "Done")}</button></div>`, 1);
-  $("#ok").onclick = closeOv;
-}
-const left = t => G.key.reduce((n, k, i) => n + (k === t && !G.rev[i] ? 1 : 0), 0);
-
-function render() {
-  const b = $("#board"); b.innerHTML = "";
-  G.words.forEach((w, i) => {
-    const c = document.createElement("button");
-    c.className = "c k-" + G.key[i] + (G.rev[i] ? " r " + G.key[i] : "") + (sel === i ? " sel" : "");
-    c.textContent = w; c.dataset.sure = L("متأكدين؟ اضغطوا مرة ثانية", "Sure? Tap again");
-    c.onclick = () => tap(i); b.appendChild(c);
-  });
-  $("#c-g").textContent = left("g"); $("#c-p").textContent = left("p");
-  $("#s-g").classList.toggle("on", G.turn === "g" && !G.over); $("#s-p").classList.toggle("on", G.turn === "p" && !G.over);
-  const s = $("#strip"), tag = `<span class="tag ${G.turn}">${L("دور", "Turn:")} ${TN[G.turn]}</span>`;
-  if (G.over) s.innerHTML = `<b>${L("انتهى الدور", "Round over")}</b>`;
-  else if (G.clue) s.innerHTML = `${tag}<span>${L("التلميح", "Clue")}: <b>${esc(G.clue.w || "—")}</b> · ${G.clue.n === 99 ? "∞" : G.clue.n}</span><span style="color:var(--muted);font-size:12px">${L("باقي", "left")} ${G.left === 99 ? "∞" : G.left}</span>`;
-  else s.innerHTML = `${tag}<span style="color:var(--muted)">${L("القائد: اضغط هنا واكتب التلميح", "Spymaster: tap to enter the clue")}</span>`;
-  $("#peek").hidden = G.mode === "two";
-}
-
-function tap(i) {
-  if (G.over || G.rev[i]) return;
-  const now = Date.now();
-  if (sel !== i || now - selT > 4000) { sel = i; selT = now; tone(520, .06); render(); return; }
-  sel = -1; reveal(i);
-}
-function reveal(i) {
-  G.rev[i] = 1; const k = G.key[i], me = G.turn, them = me === "g" ? "p" : "g";
-  if (k === "t") { tone(110, .5, "sawtooth", .1); buzz([80, 60, 160]); return finish(them, "trap"); }
-  if (k === me) {
-    tone(660, .1); tone(880, .14); buzz(20);
-    if (!left(me)) return finish(me, "all");
-    if (G.left !== 99 && G.clue) { G.left--; if (G.left <= 0) { save(); render(); toast(L("خلصت تخميناتكم", "Out of guesses")); return setTimeout(endTurn, 650); } }
-    save(); render(); return;
+const act = body => post("/act", { room: ROOM, ...body });
+async function poll() {
+  const my = ++polling;
+  while (my === polling && ROOM) {
+    try {
+      const r = await fetch(`${API}/state?room=${encodeURIComponent(ROOM)}&pid=${encodeURIComponent(PID)}&v=${V}`);
+      if (my !== polling) return;
+      if (r.status === 404 || r.status === 403) { gone(L("الغرفة انقفلت", "The room was closed")); return; }
+      if (!r.ok) throw 0;
+      apply(await r.json());
+    } catch { await new Promise(x => setTimeout(x, 1500)); }
   }
-  if (k === them) { tone(240, .2, "triangle"); buzz(50); if (!left(them)) return finish(them, "all"); toast(L(`كلمة ${TN[them]}!`, `That was ${TN[them]}’s!`)); }
-  else { tone(330, .15, "triangle"); toast(L("كلمة محايدة", "Neutral word")); }
-  save(); render(); setTimeout(endTurn, 650);
 }
-function endTurn() {
-  if (G.over) return;
-  G.turn = G.turn === "g" ? "p" : "g"; G.clue = null; G.left = 0; sel = -1;
-  save(); render(); tone(440, .1);
-  toast(L(`دور ${TN[G.turn]}`, `${TN[G.turn]}’s turn`));
+function gone(msg) { polling++; ROOM = ""; store("lammah-room", null); S = null; V = 0; clearInterval(tmr); closeOv(); goHome(); if (msg) toast(msg); }
+
+function apply(s) {
+  const prev = S; S = s;
+  for (const e of s.events || []) onEvent(e);
+  V = s.v;
+  if (!s.started) { renderLobby(); show("lobby"); return; }
+  renderGame(); show("game");
+  if (s.phase === "over" && (!prev || prev.phase !== "over")) setTimeout(overSheet, 700);
+  if (s.phase !== "over" && $("#ovs .win")) closeOv();
 }
-function finish(w, why) {
-  G.over = w; G.rev = G.rev.map(() => 1); save(); render();
-  setTimeout(() => {
-    const o = ov(`<div class="win"><div class="em">${why === "trap" ? "💥" : "🏆"}</div><h2 style="color:var(--${w})">${L(`فاز ${TN[w]}!`, `${TN[w]} wins!`)}</h2><p>${why === "trap" ? L("الفريق الثاني فتح الفخ.", "The other team hit the trap.") : L("لقوا كل كلماتهم.", "They found all their words.")}</p></div><div class="row"><button class="bb" id="w-home">${L("الرئيسية", "Home")}</button><button class="bb end" id="w-again">${L("دور جديد", "New round")}</button></div>`, 1);
-    o.dataset.lock = 1; $("#w-home").onclick = () => { closeOv(); goHome(); }; $("#w-again").onclick = () => { closeOv(); start(G.mode); };
-    tone(523, .12); setTimeout(() => tone(659, .12), 120); setTimeout(() => tone(784, .2), 240);
-  }, 900);
+function onEvent(e) {
+  if (e.v <= V) return;
+  if (e.t === "reveal") {
+    if (e.c === "t") { tone(110, .5, "sawtooth", .1); buzz([80, 60, 160]); }
+    else if (e.c === e.team) { tone(660, .1); setTimeout(() => tone(880, .14), 90); buzz(20); }
+    else { tone(e.c === "n" ? 330 : 240, .18, "triangle"); toast(e.c === "n" ? L("كلمة محايدة", "Neutral word") : L(`كلمة ${TN[e.c]}!`, `That was ${TN[e.c]}’s!`)); }
+  } else if (e.t === "clue") { tone(520, .1); toast(L(`تلميح ${TN[e.team]}: ${e.w} · ${e.n === 99 ? "∞" : e.n}`, `${TN[e.team]} clue: ${e.w} · ${e.n === 99 ? "∞" : e.n}`)); }
+  else if (e.t === "turn") tone(440, .1);
+  else if (e.t === "end" && e.why === "time") toast(L("خلص الوقت", "Time’s up"));
+  else if (e.t === "react") fly(e.r, e.seat);
+  else if (e.t === "join" && S && !S.started) tone(600, .08);
+}
+function fly(r, seat) {
+  const d = document.createElement("div"); d.className = "fly";
+  const s = S && S.seats[seat];
+  d.innerHTML = `${esc(r)}<small>${s ? (s.me ? L("أنت", "You") : esc(L(ROLE[seat] + " " + TN[TEAM[seat]], TN[TEAM[seat]] + " " + ROLE[seat]))) : ""}</small>`;
+  d.style.left = (15 + Math.random() * 60) + "vw"; d.style.bottom = "140px"; document.body.appendChild(d); setTimeout(() => d.remove(), 1900);
 }
 
-function clueSheet() {
-  if (G.over) return;
-  let n = G.clue ? G.clue.n : 1;
-  ov(`<h2>${L("تلميح القائد", "Spymaster clue")}</h2><p>${L("كلمة وحدة لها علاقة بكلمات فريقك، ورقم يقول كم كلمة تقصد.", "One word linked to your team’s words, and how many words it points to.")}</p><input class="fld" id="cw" maxlength="24" placeholder="${L("التلميح (اختياري)", "Clue (optional)")}" value="${G.clue ? esc(G.clue.w) : ""}"><div class="nums" id="nums">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(x => `<button data-n="${x}">${x}</button>`).join("")}<button data-n="99">∞</button></div><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("اعتمد", "Set")}</button></div>`);
-  const mark = () => document.querySelectorAll("#nums button").forEach(b => b.classList.toggle("on", +b.dataset.n === n));
-  mark(); document.querySelectorAll("#nums button").forEach(b => b.onclick = () => { n = +b.dataset.n; mark(); });
+// الانتظار
+function renderLobby() {
+  const s = S;
+  $("#l-code").textContent = s.code;
+  const seat = i => {
+    const x = s.seats[i];
+    if (!x) return `<button class="seat" data-sit="${i}"><small>${ROLE[i]}</small><b style="color:var(--muted)">${L("مكان فاضي", "Empty")}</b></button>`;
+    return `<div class="seat on${x.me ? " mine" : ""}"><small>${ROLE[i]}</small><b>${x.me ? L("أنت", "You") : L("لاعب ", "Player ") + esc(x.num)}${x.host ? " 👑" : ""}</b></div>`;
+  };
+  $("#teams").innerHTML = `<div class="team g"><h3>${TN.g}</h3>${seat(0)}${seat(1)}</div><div class="team p"><h3>${TN.p}</h3>${seat(2)}${seat(3)}</div>`;
+  document.querySelectorAll("[data-sit]").forEach(b => b.onclick = async () => { try { await act({ a: "sit", to: +b.dataset.sit }); } catch { toast(L("المكان انحجز", "Seat taken")); } });
+  const n = s.seats.filter(Boolean).length, host = s.seats[s.me] && s.seats[s.me].host;
+  $("#l-start").hidden = !host; $("#l-start").disabled = n < 4;
+  let w = n < 4 ? L(`ننتظر ${4 - n} ${4 - n === 1 ? "لاعب" : "لاعبين"}…`, `Waiting for ${4 - n} more…`) : host ? L("كلكم هنا، اضغط «ابدأ»", "Everyone’s here, tap Start") : L("ننتظر صاحب الغرفة يبدأ", "Waiting for the host to start");
+  if (s.lang !== (EN ? "en" : "ar")) w += " · " + (s.lang === "en" ? "English words" : "كلمات عربية");
+  $("#l-wait").textContent = w;
+}
+
+// اللعبة
+function fmt(t) { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+function renderGame() {
+  const s = S, me = s.me, myT = TEAM[me], cap = me === 0 || me === 2;
+  document.body.classList.toggle("cap", cap && s.phase !== "over");
+  $("#c-g").textContent = s.remain.g; $("#c-p").textContent = s.remain.p;
+  $("#s-g").classList.toggle("on", s.turn === "g" && s.phase !== "over"); $("#s-p").classList.toggle("on", s.turn === "p" && s.phase !== "over");
+  $("#role").innerHTML = L(`أنت: <b style="color:var(--${myT})">${ROLE[me]} ${TN[myT]}</b>`, `You: <b style="color:var(--${myT})">${TN[myT]} ${ROLE[me]}</b>`);
+  const myClue = s.phase === "clue" && cap && s.turn === myT, myGuess = s.phase === "guess" && !cap && s.turn === myT;
+  const b = $("#board"); b.innerHTML = "";
+  s.words.forEach((w, i) => {
+    const c = document.createElement("button"), k = s.key[i];
+    c.className = "c" + (k ? " k-" + k : "") + (s.rev[i] ? " r " + k : "") + (myGuess && !s.rev[i] ? " can" : "") + (sel === i && myGuess ? " sel" : "");
+    c.textContent = w; c.dataset.sure = L("متأكد؟ اضغط مرة ثانية", "Sure? Tap again");
+    if (myGuess && !s.rev[i]) c.onclick = () => tap(i);
+    b.appendChild(c);
+  });
+  const st = $("#strip"), tag = `<span class="tag ${s.turn}">${L("دور", "Turn:")} ${TN[s.turn]}</span>`;
+  if (s.phase === "over") st.innerHTML = `<b>${L(`فاز ${TN[s.winner]}`, `${TN[s.winner]} won`)}</b>`;
+  else if (s.phase === "clue") st.innerHTML = tag + `<span>${myClue ? L("<b>دورك:</b> اكتب تلميح لزميلك", "<b>Your turn:</b> give your teammate a clue") : L(`قائد ${TN[s.turn]} يفكّر…`, `${TN[s.turn]} spymaster is thinking…`)}</span><span id="tt" style="color:var(--muted);font-size:12px"></span><i class="tmr" id="tb"></i>`;
+  else st.innerHTML = tag + `<span>${L("التلميح", "Clue")}: <b>${esc(s.clue.w)}</b> · ${s.clue.n === 99 ? "∞" : s.clue.n}</span><span style="color:var(--muted);font-size:12px">${L("باقي", "left")} ${s.left === 99 ? "∞" : s.left} · <span id="tt"></span></span><i class="tmr" id="tb"></i>`;
+  clearInterval(tmr); tEnd = Date.now() + s.time * 1000;
+  const tickT = () => { const left = (tEnd - Date.now()) / 1000, tt = $("#tt"), tb = $("#tb"); if (tt) tt.textContent = "⏱ " + fmt(left); if (tb) tb.style.width = Math.max(0, Math.min(100, left / TURN_SECS * 100)) + "%"; };
+  if (s.phase !== "over") { tickT(); tmr = setInterval(tickT, 1000); }
+  const bot = $("#bot"), reacts = `<div class="reacts">${REACTS.map(r => `<button data-r="${r}">${r}</button>`).join("")}</div>`;
+  if (myClue) {
+    const keep = $("#cw") ? $("#cw").value : "";
+    bot.innerHTML = `<div class="cluebar"><input class="fld" id="cw" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${L("كلمة وحدة", "One word")}"><button class="bb end" id="csend" style="flex:none;padding:0 18px">${L("أرسل", "Send")}</button></div><div class="nums" id="nums">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => `<button data-n="${x}">${x}</button>`).join("")}<button data-n="99">∞</button></div>`;
+    $("#cw").value = keep;
+    const mark = () => document.querySelectorAll("#nums button").forEach(x => x.classList.toggle("on", +x.dataset.n === pickN));
+    mark(); document.querySelectorAll("#nums button").forEach(x => x.onclick = () => { pickN = +x.dataset.n; mark(); });
+    $("#csend").onclick = sendClue; $("#cw").onkeydown = e => { if (e.key === "Enter") sendClue(); };
+  } else if (myGuess) {
+    bot.innerHTML = `<div class="row"><button class="bb end" id="pass">✋ ${L("خلّصنا", "End turn")}</button></div>${reacts}`;
+    $("#pass").onclick = async () => { try { await act({ a: "pass" }); } catch {} };
+  } else bot.innerHTML = reacts;
+  document.querySelectorAll("[data-r]").forEach(x => x.onclick = async () => { try { await act({ a: "react", r: x.dataset.r }); } catch {} });
+}
+async function sendClue() {
+  if (busy) return;
+  const w = $("#cw").value.trim();
+  if (!w) return toast(L("اكتب التلميح أول", "Type a clue first"));
+  if (/\s/.test(w)) return toast(L("التلميح كلمة وحدة بس", "One word only"));
+  busy = true;
+  try { await act({ a: "clue", w, n: pickN }); pickN = 1; }
+  catch (e) { toast(e.code === "word" ? L("لازم كلمة وحدة بالحروف، ومو من كلمات اللوحة", "Letters only, and not a word on the board") : L("ما انرسل، جرب مرة ثانية", "Not sent, try again")); }
+  busy = false;
+}
+async function tap(i) {
+  const now = Date.now();
+  if (sel !== i || now - selT > 4000) { sel = i; selT = now; tone(520, .06); renderGame(); return; }
+  sel = -1; if (busy) return; busy = true;
+  try { await act({ a: "guess", k: i }); } catch { toast(L("ما انحسب، جرب مرة ثانية", "Didn’t register, try again")); }
+  busy = false;
+}
+function overSheet() {
+  const s = S; if (!s || s.phase !== "over") return;
+  const host = s.seats[s.me] && s.seats[s.me].host, full = s.seats.every(Boolean), mine = s.winner === TEAM[s.me];
+  const why = s.why === "trap" ? L("الفريق الثاني فتح الفخ 💥", "The other team hit the trap 💥") : s.why === "left" ? L("لاعب من الفريق الثاني طلع", "A player on the other team left") : L("لقوا كل كلماتهم", "They found all their words");
+  ov(`<div class="win"><div class="em">${mine ? "🏆" : "😅"}</div><h2 style="color:var(--${s.winner})">${L(`فاز ${TN[s.winner]}!`, `${TN[s.winner]} wins!`)}</h2><p>${why}</p><p style="color:var(--muted);font-size:12px">${L("الجولة الجاية القائد يصير مخمّن والمخمّن يصير قائد.", "Next round, spymasters and guessers swap.")}</p></div><div class="row"><button class="bb" id="w-x">${L("شوف اللوحة", "See board")}</button>${host ? `<button class="bb end" id="w-again" ${full ? "" : "disabled"}>${L("جولة ثانية", "Play again")}</button>` : ""}</div>${host ? "" : `<p class="wait">${L("ننتظر صاحب الغرفة يبدأ جولة ثانية", "Waiting for the host to start another round")}</p>`}${full ? "" : `<p class="wait">${L(`فيه مكان فاضي. أرسل الكود ${s.code} لأحد يدخل مكانه.`, `A seat is empty. Share code ${s.code} to fill it.`)}</p>`}`);
+  $("#w-x").onclick = closeOv;
+  if ($("#w-again")) $("#w-again").onclick = async () => { try { await act({ a: "again" }); closeOv(); } catch { toast(L("لازم يكونون 4", "Need 4 players")); } };
+  tone(523, .12); setTimeout(() => tone(659, .12), 120); setTimeout(() => tone(784, .2), 240);
+}
+
+// الدخول والخروج
+function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; poll(); }
+async function newRoom() {
+  if (busy) return; busy = true;
+  try { const j = await post("/new", { lang: EN ? "en" : "ar" }); enter(j.room); }
+  catch { toast(L("ما قدرت أفتح الغرفة، تأكد من النت", "Couldn’t create a room. Check your connection")); }
+  busy = false;
+}
+async function joinCode(code) {
+  if (busy) return; busy = true;
+  try { const j = await post("/join", { code }); closeOv(); enter(j.room); }
+  catch (e) { toast(e.code === "code" ? L("الكود غلط أو الغرفة انقفلت", "Wrong code or the room closed") : e.code === "full" ? L("الغرفة مليانة أو بدأت", "Room is full or already playing") : L("تأكد من النت", "Check your connection")); }
+  busy = false;
+}
+function joinSheet() {
+  ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (5 خانات).", "Enter the 5-character room code.")}</p><input class="fld" id="ci" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="ABCDE"><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
+  const i = $("#ci"); setTimeout(() => i.focus(), 120);
   $("#cx").onclick = closeOv;
-  $("#cok").onclick = () => { const w = $("#cw").value.trim().split(/\s+/)[0] || ""; G.clue = { w, n }; G.left = n === 99 ? 99 : n === 0 ? 99 : n + 1; closeOv(); save(); render(); };
+  const go = () => { const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 5) return toast(L("الكود 5 خانات", "The code has 5 characters")); joinCode(c); };
+  $("#cok").onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); };
 }
-
-function menu() {
-  ov(`<h2>${L("القائمة", "Menu")}</h2><div style="display:flex;flex-direction:column;gap:8px">${G.mode === "two" ? `<button class="bb" id="m-code">🔑 ${L("اعرض كود القادة", "Show spymaster code")}</button>` : ""}<button class="bb" id="m-new">🔄 ${L("دور جديد", "New round")}</button><button class="bb" id="m-rules">📖 ${L("طريقة اللعب", "How to play")}</button><button class="bb" id="m-home">🏠 ${L("الرئيسية", "Home")}</button></div>`);
-  if ($("#m-code")) $("#m-code").onclick = showCode;
-  $("#m-new").onclick = () => { closeOv(); start(G.mode); };
-  $("#m-rules").onclick = rules; $("#m-home").onclick = () => { closeOv(); goHome(); };
+function leaveSheet() {
+  const playing = S && S.started && S.phase !== "over", hostWait = S && !S.started && S.seats[S.me] && S.seats[S.me].host;
+  ov(`<h2>${L("تطلع من الغرفة؟", "Leave the room?")}</h2><p>${playing ? L("لو طلعت الحين، الفريق الثاني يفوز بالجولة.", "If you leave now, the other team wins this round.") : hostWait ? L("أنت صاحب الغرفة، لو طلعت تنقفل على الكل.", "You’re the host, so leaving closes the room for everyone.") : L("تقدر ترجع بنفس الكود لو فيه مكان.", "You can rejoin with the same code if there’s space.")}</p><div class="row"><button class="bb" id="lx">${L("لا، خلني", "Stay")}</button><button class="bb end" id="lok">${L("اطلع", "Leave")}</button></div>`);
+  $("#lx").onclick = closeOv;
+  $("#lok").onclick = async () => { try { await post("/leave", { room: ROOM }); } catch {} gone(); };
+}
+async function share() {
+  const c = S ? S.code : "";
+  const text = L(`تعال العب معي «لمّح» في فزعة 🎯\nكود الغرفة: ${c}\nhttps://ifazaa.com/app/lammah/?j=${c}`, `Come play Lammah with me on Fazaa 🎯\nRoom code: ${c}\nhttps://ifazaa.com/app/lammah/?lang=en&j=${c}`);
+  if (navigator.share) { try { await navigator.share({ text }); } catch {} return; }
+  try { await navigator.clipboard.writeText(text); toast(L("انسخ، الصقه لأصحابك", "Copied, paste it to your friends")); } catch { open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
 }
 function rules() {
   ov(`<h2>${L("طريقة اللعب", "How to play")}</h2><ul>${L(
-    "<li>تنقسمون فريقين: الأخضر والبنفسجي، وكل فريق يختار قائد.</li><li>على الشاشة 25 كلمة. القادة بس يعرفون مين كلمات كل فريق، ووين الكلمات المحايدة، ووين <b>الفخ</b>.</li><li>القائد يعطي تلميح: كلمة وحدة ورقم. مثلاً «ضيافة 2» يعني فيه كلمتين لها علاقة بالضيافة.</li><li>فريقه يضغط على الكلمة اللي يتوقعها مرتين. لو طلعت لهم يكملون، ولهم تخمينات بعدد الرقم + 1.</li><li>لو طلعت محايدة أو للفريق الثاني، ينتهي دورهم.</li><li>اللي يفتح الفخ يخسر على طول. واللي يلقى كل كلماته أول يفوز.</li><li>القائد ما يأشّر ولا يلمّح بحركات، وما يستخدم جزء من كلمة موجودة على اللوحة.</li>",
-    "<li>Split into two teams, Green and Purple. Each picks a spymaster.</li><li>There are 25 words. Only spymasters know which belong to each team, which are neutral, and where the <b>trap</b> is.</li><li>The spymaster gives one word and a number, e.g. “hospitality 2”.</li><li>The team taps a word twice to reveal it. If it’s theirs they keep going, up to the number + 1.</li><li>A neutral or opposing word ends the turn.</li><li>Revealing the trap loses instantly. First team to find all its words wins.</li><li>No pointing, gestures, or using part of a word on the board.</li>"
+    "<li>4 لاعبين: فريق أخضر وفريق بنفسجي، وكل فريق فيه <b>قائد</b> و<b>مخمّن</b>.</li><li>على الشاشة 25 كلمة. القائدين بس يشوفون مين كلمات كل فريق، والكلمات المحايدة، ووين <b>الفخ</b>.</li><li>القائد يكتب تلميح: كلمة وحدة ورقم. مثلاً «ضيافة 2» يعني فيه كلمتين لها علاقة بالضيافة.</li><li>المخمّن يضغط الكلمة مرتين. لو طلعت لفريقه يكمل، وله تخمينات بعدد الرقم + 1.</li><li>لو طلعت محايدة أو للفريق الثاني، يخلص دورهم.</li><li>اللي يفتح الفخ يخسر على طول، واللي يلقى كل كلماته أول يفوز.</li><li>كل دور له دقيقتين ونص. والجولة الجاية تتبدل الأدوار.</li>",
+    "<li>4 players: Green and Purple. Each team has a <b>spymaster</b> and a <b>guesser</b>.</li><li>25 words. Only spymasters see which words belong to each team, which are neutral, and where the <b>trap</b> is.</li><li>The spymaster sends one word and a number, e.g. “ocean 2”.</li><li>The guesser taps a word twice. If it’s theirs they continue, up to the number + 1.</li><li>A neutral or opposing word ends the turn.</li><li>Hitting the trap loses instantly. First team to find all its words wins.</li><li>Each turn has 2.5 minutes. Roles swap every round.</li>"
   )}</ul><div class="row"><button class="bb end" id="ok">${L("فهمت", "Got it")}</button></div>`);
   $("#ok").onclick = closeOv;
 }
+function goHome() { $("#b-back").hidden = !ROOM; show("home"); }
 
-// شاشة مفتاح القائد (جوال ثاني)
-function codeSheet() {
-  ov(`<h2>${L("كود القادة", "Spymaster code")}</h2><p>${L("اكتب الكود اللي طلع في جوال اللعب (4 خانات).", "Enter the 4-character code from the game phone.")}</p><input class="fld" id="ci" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" style="letter-spacing:8px;direction:ltr;font-size:26px" placeholder="ABCD"><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("افتح المفتاح", "Open key")}</button></div>`, 1);
-  const i = $("#ci"); setTimeout(() => i.focus(), 120);
-  $("#cx").onclick = closeOv;
-  const go = () => { const v = dec(i.value); if (v < 0) return toast(L("الكود لازم 4 خانات", "Code must be 4 characters")); closeOv(); openKey(v); };
-  $("#cok").onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); };
-}
-let KX = new Set();
-function openKey(v) {
-  const b = build(v); KX = new Set();
-  const draw = () => {
-    const g = $("#kgrid"); g.innerHTML = "";
-    b.words.forEach((w, i) => { const d = document.createElement("button"); d.className = "kc " + b.key[i] + (KX.has(i) ? " x" : ""); d.textContent = w; d.onclick = () => { KX.has(i) ? KX.delete(i) : KX.add(i); draw(); }; g.appendChild(d); });
-  };
-  draw();
-  const lang = b.en ? "English" : "عربي";
-  $("#kinfo").innerHTML = L(`الكود <b dir="ltr">${enc(v)}</b> · ${lang} · يبدأ <b style="color:var(--${b.start})">${TN[b.start]}</b><br>لا تخلي أحد من فريقك يشوف الشاشة. اضغط على الكلمة اللي انكشفت تنشطب عندك.`, `Code <b>${enc(v)}</b> · ${lang} · <b style="color:var(--${b.start})">${TN[b.start]}</b> starts<br>Keep this screen hidden. Tap a revealed word to cross it out.`);
-  show("key");
-}
-
-function goHome() { $("#b-resume").hidden = !load(); show("home"); }
-
-// الأزرار
-$("#b-one").onclick = () => start("one");
-$("#b-two").onclick = () => start("two");
-$("#b-code").onclick = codeSheet;
-$("#b-resume").onclick = () => { G = load(); if (G) { render(); show("game"); } };
-$("#b-rules").onclick = rules;
-$("#g-back").onclick = goHome; $("#k-back").onclick = goHome; $("#k-new").onclick = codeSheet;
-$("#g-menu").onclick = menu; $("#strip").onclick = clueSheet; $("#endt").onclick = () => { if (!G.over) endTurn(); };
-const pk = $("#peek");
-const pOn = e => { e.preventDefault(); document.body.classList.add("peek"); pk.classList.add("hold"); buzz(15); };
-const pOff = () => { document.body.classList.remove("peek"); pk.classList.remove("hold"); };
-pk.addEventListener("pointerdown", pOn); for (const ev of ["pointerup", "pointercancel", "pointerleave"]) pk.addEventListener(ev, pOff);
-pk.addEventListener("contextmenu", e => e.preventDefault());
+$("#b-new").onclick = newRoom;
+$("#b-join").onclick = joinSheet;
+$("#b-back").onclick = () => enter(ROOM);
+$("#b-rules").onclick = rules; $("#l-rules").onclick = rules; $("#g-rules").onclick = rules;
+$("#l-back").onclick = leaveSheet; $("#g-back").onclick = leaveSheet;
+$("#l-share").onclick = share;
+$("#l-start").onclick = async () => { try { await act({ a: "start" }); } catch { toast(L("لازم يكونون 4", "Need 4 players")); } };
 $("#close").onclick = () => { try { if (parent !== window) { parent.postMessage({ fazaa: "lammah-close" }, location.origin); return; } } catch {} history.back(); };
 
-// اللغة
 if (EN) {
   document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; document.title = "Lammah · Fazaa";
   $("#h-logo").textContent = "Lammah";
-  $("#h-sub").textContent = "Two teams. Each spymaster gives a one-word clue and a number, and the team guesses their words among 25. Watch out for the trap!";
-  $("#t-one").innerHTML = "One phone<small>Spymasters hold a button to see the key</small>";
-  $("#t-two").innerHTML = "Two phones<small>Spymasters see the key on another phone with a code</small>";
-  $("#t-code").innerHTML = "I’m a spymaster with a code<small>Enter the code shown on the game phone</small>";
-  $("#t-resume").innerHTML = "Resume<small>Continue the unfinished round</small>";
+  $("#h-sub").textContent = "4 players, two teams. The spymaster gives a one-word clue and a number; the teammate finds their words among 25. Watch out for the trap!";
+  $("#t-new").innerHTML = "Create a room<small>Send the code to three friends</small>";
+  $("#t-join").innerHTML = "Join with a code<small>A friend sent you a room code</small>";
+  $("#t-back").innerHTML = "Back to the room<small>The room you were in</small>";
   $("#b-rules").textContent = "How to play"; $("#n-g").textContent = "Green"; $("#n-p").textContent = "Purple";
-  $("#t-peek").textContent = "Key (hold)"; $("#t-end").textContent = "End turn"; $("#k-title").textContent = "Spymaster key";
-  document.querySelectorAll(".bk").forEach(e => e.style.transform = "scaleX(-1)");
+  $("#l-title").textContent = "Room"; $("#l-hint").textContent = "Tap an empty seat to move there."; $("#l-codet").textContent = "Room code";
+  $("#t-share").textContent = "Share code"; $("#t-start").textContent = "Start";
 }
-goHome();
+const J = (QS.get("j") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+if (ROOM) enter(ROOM); else goHome();
+if (J.length === 5 && !ROOM) joinCode(J);
 </script>
 </body>
 </html>

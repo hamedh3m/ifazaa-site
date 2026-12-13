@@ -132,7 +132,8 @@ const $ = s => document.querySelector(s);
 const SYM = { S: "♠", H: "♥", D: "♦", C: "♣" }, RED = { H: 1, D: 1 };
 const SUIT_NAME = { S: T("سبيت", "Spades"), H: T("هاص", "Hearts"), D: T("ديمن", "Diamonds"), C: T("شيريا", "Clubs") };
 const NAMES = [T("أنت", "You"), T("أبو سعد", "Abu Saad"), T("فزعة", "Fazaa"), T("أبو خالد", "Abu Khalid")];
-const BID = { hokm: T("حكم", "Hokm"), hokm2: T("حكم ثاني", "2nd Hokm"), sun: T("صن", "Sun"), ashkal: T("أشكل", "Ashkal"), pass: T("بس", "Pass"), double: T("دبل", "Double") };
+const BID = { hokm: T("حكم", "Hokm"), hokm2: T("حكم ثاني", "2nd Hokm"), sun: T("صن", "Sun"), ashkal: T("أشكل", "Ashkal"), pass: T("بس", "Pass"), double: T("دبل", "Double"), three: T("ثري", "Three"), four: T("فور", "Four"), gahwa: T("قهوة", "Gahwa") };
+const DBLN = ["double", "three", "four", "gahwa"];
 const PNAME = { sira: T("سرا", "Sira"), fifty: T("خمسين", "Fifty"), hundred: T("مية", "Hundred"), four: T("أربعمية", "400") };
 document.title = T("بلوت فزعة", "Fazaa Baloot");
 $("#l-us").textContent = T("لنا", "Us"); $("#l-them").textContent = T("لهم", "Them"); $("#l-to").textContent = T("من 152", "of 152");
@@ -237,7 +238,7 @@ function draw() {
     const c = document.createElement("span"); c.className = "chip red";
     c.textContent = R.mode === "sun" ? BID.sun : `${BID.hokm} ${SYM[R.trump]}`; m.appendChild(c);
     const b = document.createElement("span"); b.className = "chip"; b.textContent = T("المشتري: ", "Buyer: ") + NAMES[R.buyer]; m.appendChild(b);
-    if (R.doubled) { const d = document.createElement("span"); d.className = "chip gold"; d.textContent = BID.double; m.appendChild(d); }
+    if (R.dbl > 0) { const d = document.createElement("span"); d.className = "chip gold"; d.textContent = BID[DBLN[R.dbl - 1]]; m.appendChild(d); }
   } else if (R.phase === "bid") { const c = document.createElement("span"); c.className = "chip"; c.textContent = R.bidRound === 1 ? T("الشراء: اللفة الأولى", "Bidding: round 1") : T("الشراء: اللفة الثانية", "Bidding: round 2"); m.appendChild(c); }
   // المقاعد
   for (let s = 0; s < 4; s++) {
@@ -298,8 +299,8 @@ function drawActs() {
     for (const o of B.bidOptions(g, 0)) btn(o === "hokm" ? `${BID.hokm} ${SYM[R.face.s]}` : BID[o], () => humanBid(o), o === "pass" ? "" : "pri");
     hint = T("دورك في الشراء", "Your turn to bid");
   } else if (R.phase === "double" && R.turn === 0 && !busy) {
-    btn(BID.double, () => humanDouble(true), "gold"); btn(BID.pass, () => humanDouble(false));
-    hint = T("تدبّل على المشتري؟ (النقاط ×2)", "Double the buyer? (points ×2)");
+    const lv = R.dbl || 0; btn(BID[DBLN[lv]], () => humanDouble(true), "gold"); btn(BID.pass, () => humanDouble(false));
+    hint = [T("تدبّل على المشتري؟ (النقاط ×2)", "Double the buyer? (points ×2)"), T("ثري؟ (النقاط ×3)", "Three? (points ×3)"), T("فور؟ (النقاط ×4)", "Four? (points ×4)"), T("قهوة؟ اللي يربح الجولة ياخذ اللعبة كلها", "Gahwa? Whoever wins this round wins the game")][lv];
   } else if (R.phase === "play") {
     if (R.tricks.length === 0 && R.proj[0].length && !R.declared[0] && R.hands[0].length === 8) {
       btn(T("المشاريع: ", "Projects: ") + R.proj[0].map(p => PNAME[p.t]).join(T("، ", ", ")), () => { B.declare(g, 0); bubble(0, R.proj[0].map(p => PNAME[p.t]).join(T(" + ", " + ")), true); draw(); }, "gold glow");
@@ -317,9 +318,9 @@ function step() {
   if (R.phase === "redeal") { toast(T("كلهم قالوا بس، نعيد التوزيع", "Everyone passed, redealing")); return schedule(() => { B.newRound(g); bubbles = {}; prevHand = new Set(); sfx.deal(); draw(); step(); }, 1500); }
   if (R.phase === "done") return showRound();
   if (R.phase === "bid" && R.turn !== 0) return schedule(() => { const s = R.turn, x = B.aiBid2(g, s); const r = B.bid(g, s, x.b, x.suit); bubble(s, x.b === "hokm2" ? `${BID.hokm} ${SYM[x.suit]}` : x.b === "hokm" ? `${BID.hokm} ${SYM[R.face.s]}` : BID[x.b], x.b !== "pass"); afterBid(r); }, 750);
-  if (R.phase === "double" && R.turn !== 0) return schedule(() => { const s = R.turn, y = B.aiDouble2(g, s); B.double(g, s, y); bubble(s, y ? BID.double : BID.pass, y); draw(); step(); }, 750);
+  if (R.phase === "double" && R.turn !== 0) return schedule(() => { const s = R.turn, lv = R.dbl || 0, y = B.aiDouble2(g, s); B.double(g, s, y); bubble(s, y ? BID[DBLN[lv]] : BID.pass, y); draw(); step(); }, 750);
   if (R.phase === "play" && R.turn !== 0 && !showTrick) return schedule(() => {
-    const s = R.turn, c = B.aiPlay2(g, s), first = R.tricks.length === 0 && R.proj[s].length && !R.declared[s];
+    const s = R.turn, c = B.aiPlay3(g, s, { ms: 300 }), first = R.tricks.length === 0 && R.proj[s].length && !R.declared[s];
     fly = { id: c.id, rect: seatRect(s), s };
     const res = B.play(g, s, c.id);
     if (first) bubble(s, R.proj[s].map(p => PNAME[p.t]).join(" + "), true);
@@ -371,7 +372,7 @@ function humanBid(o) {
   if (o === "hokm2") return pickSuit(su => { const r = B.bid(g, 0, "hokm2", su); bubble(0, `${BID.hokm} ${SYM[su]}`, true); afterBid(r); });
   const r = B.bid(g, 0, o); bubble(0, o === "hokm" ? `${BID.hokm} ${SYM[R.face.s]}` : BID[o], o !== "pass"); afterBid(r);
 }
-function humanDouble(y) { B.double(g, 0, y); bubble(0, y ? BID.double : BID.pass, y); draw(); step(); }
+function humanDouble(y) { const lv = g.R.dbl || 0; B.double(g, 0, y); bubble(0, y ? BID[DBLN[lv]] : BID.pass, y); draw(); step(); }
 function humanPlay(id) {
   const R = g.R; if (busy || showTrick) return;
   if (R.tricks.length === 0 && R.proj[0].length && !R.declared[0] && R.hands[0].length === 8) toast(T("ما أعلنت مشروعك، راح عليك", "You didn't declare your project"), 1500);
@@ -394,7 +395,7 @@ function showRound() {
   const title = r.kaboot != null ? (r.kaboot === 0 ? T("كبوت! أخذتوا كل الأكلات 🔥", "Kaboot! You took every trick 🔥") : T("كبوت عليكم", "They took every trick")) : (mine ? (ok ? T("ربحتوا الشراء ✅", "You made your bid ✅") : T("خسرتوا الشراء", "You lost your bid")) : (ok ? T("ربحوا الشراء", "They made their bid") : T("خسّرتوهم الشراء ✅", "You beat their bid ✅")));
   const row = (n, a, b) => `<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`;
   const ov = overlay(`<h2>${title}</h2>
-    <p>${r.mode === "sun" ? BID.sun : `${BID.hokm} ${SYM[r.trump]}`} · ${T("المشتري", "Buyer")}: ${NAMES[r.buyer]}${r.doubled ? " · " + BID.double : ""}</p>
+    <p>${r.mode === "sun" ? BID.sun : `${BID.hokm} ${SYM[r.trump]}`} · ${T("المشتري", "Buyer")}: ${NAMES[r.buyer]}${r.dbl ? " · " + BID[DBLN[r.dbl - 1]] : ""}</p>${r.gahwa != null ? `<p style="color:#f5b14c;font-weight:800">${r.gahwa === 0 ? T("قهوة لكم: ربحتوا اللعبة كلها ☕", "Gahwa: you win the game ☕") : T("قهوة عليكم: راحت اللعبة", "Gahwa: they win the game")}</p>` : ""}
     <table><tr><th></th><th>${T("لنا", "Us")}</th><th>${T("لهم", "Them")}</th></tr>
     ${row(T("الأكلات", "Tricks"), r.eat[us], r.eat[them])}
     ${row(T("الأرض", "Last trick"), r.ground[us], r.ground[them])}
@@ -419,21 +420,21 @@ function showHelp() { const o = overlay(`<h2>${T("طريقة اللعب", "How t
 <li>أربعة لاعبين: أنت وشريكك <b>فزعة</b> ضد <b>أبو سعد</b> و<b>أبو خالد</b>. اللعب يمشي لليمين.</li>
 <li><b>الشراء:</b> كل واحد ياخذ 5 أوراق وتنكشف ورقة. تقول <b>حكم</b> (نوع الورقة يصير حكم)، أو <b>صن</b> (بدون حكم)، أو <b>أشكل</b> (صن والورقة لشريكك، للاعب الثالث والرابع بس)، أو <b>بس</b>. الصن يقلب على الحكم.</li>
 <li>لو كلهم قالوا بس: لفة ثانية، وتقدر تختار <b>حكم ثاني</b> بنوع ثاني. ولو قالوا بس مرة ثانية، نعيد التوزيع.</li>
-<li>في الحكم الخصوم يقدرون يقولون <b>دبل</b>، والنقاط تتضاعف.</li>
+<li><b>الدبل:</b> في الحكم من البداية، وفي الصن بس لو المشتري وصل 100 والخصم تحت 100. يكون قبل توزيع الورق الباقي: <b>دبل</b> ×2، بعدها المشتري يقدر يقول <b>ثري</b> ×3، والمدبّل <b>فور</b> ×4، والمشتري <b>قهوة</b>: اللي يربح الجولة ياخذ اللعبة كلها. والتعادل خسارة للمدبّل.</li>
 <li><b>اللعب:</b> لازم تلعب من نفس النوع لو عندك. في الحكم لو ما عندك النوع لازم تدق بالحكم، إلا لو شريكك ماكل.</li>
 <li><b>الترتيب:</b> في الصن A، 10، K، Q، J، 9، 8، 7. وفي الحكم J، 9، A، 10، K، Q، 8، 7.</li>
 <li><b>المشاريع</b> (تعلنها قبل أول ورقة لك): سرا (3 متتالية)، خمسين (4)، مية (5 أو أربع من 10/K/Q/J)، أربعمية (أربع A في الصن). و<b>بلوت</b>: K وQ الحكم عندك.</li>
 <li><b>سوا:</b> لو كل أوراقك أعلى شي باقي، تقول سوا وتاخذ الباقي كله.</li>
-<li>الصن 26 نقطة والحكم 16. المشتري لازم ياخذ أكثر من خصمه، وإلا يروح كل شي للخصم. أول فريق يوصل <b>152</b> يفوز.</li>` : `
+<li>الصن 26 نقطة والحكم 16. المشتري لازم يجيب النص أو أكثر (13 في الصن، 8 في الحكم)، وإلا يروح كل شي للخصم. أول فريق يوصل <b>152</b> يفوز.</li>` : `
 <li>Four players: you and your partner <b>Fazaa</b> vs <b>Abu Saad</b> and <b>Abu Khalid</b>. Play goes to the right.</li>
 <li><b>Bidding:</b> 5 cards each and one card face up. Say <b>Hokm</b> (its suit becomes trump), <b>Sun</b> (no trump), <b>Ashkal</b> (Sun, card goes to your partner; 3rd and 4th bidders only) or <b>Pass</b>. Sun beats Hokm.</li>
 <li>If everyone passes: a second round where you can pick <b>2nd Hokm</b> in another suit. If everyone passes again, redeal.</li>
-<li>In Hokm the defenders may <b>Double</b>: points ×2.</li>
+<li><b>Double:</b> any time in Hokm; in Sun only when the buyer has 100+ and the defenders are under 100. Before the rest is dealt: <b>Double</b> ×2, then the buyer may say <b>Three</b> ×3, the doubler <b>Four</b> ×4, and the buyer <b>Gahwa</b>: whoever wins the round wins the game. A tie goes against the doubler.</li>
 <li><b>Play:</b> follow suit if you can. In Hokm, if you can't follow you must trump, unless your partner is winning the trick.</li>
 <li><b>Order:</b> Sun A,10,K,Q,J,9,8,7. Trump J,9,A,10,K,Q,8,7.</li>
 <li><b>Projects</b> (declare before your first card): Sira (3 in a row), Fifty (4), Hundred (5, or four 10/K/Q/J), 400 (four aces in Sun). <b>Baloot</b>: K and Q of trump.</li>
 <li><b>Claim:</b> if all your cards are the highest left, claim the rest.</li>
-<li>Sun is worth 26, Hokm 16. The buyer must beat the other team or lose everything. First team to <b>152</b> wins.</li>`}</ul><button class="btn" data-x>${T("تمام", "Got it")}</button>`); o.querySelector("[data-x]").onclick = () => o.remove(); }
+<li>Sun is worth 26, Hokm 16. The buyer needs at least half (13 in Sun, 8 in Hokm) or loses everything. First team to <b>152</b> wins.</li>`}</ul><button class="btn" data-x>${T("تمام", "Got it")}</button>`); o.querySelector("[data-x]").onclick = () => o.remove(); }
 $("#menu").onclick = () => { const o = overlay(`<h2>${T("بلوت فزعة", "Fazaa Baloot")}</h2><p>${T("تلعب أنت وفزعة ضد لاعبين كمبيوتر. اللعب مع الربع أونلاين قريب.", "You and Fazaa vs two computer players. Online play with friends is coming soon.")}</p><button class="btn ghost" data-h>${T("طريقة اللعب", "How to play")}</button><button class="btn" data-n>${T("لعبة جديدة", "New game")}</button><button class="btn ghost" data-x>${T("كمّل اللعبة", "Continue")}</button>`); o.querySelector("[data-h]").onclick = () => { o.remove(); showHelp(); }; o.querySelector("[data-n]").onclick = () => { o.remove(); newGame(); }; o.querySelector("[data-x]").onclick = () => o.remove(); };
 
 if (g) { if (g.R.phase === "play" && g.R.trick.length === 0) showTrick = null; draw(); step(); } else newGame();

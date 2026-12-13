@@ -4859,7 +4859,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       
       if (m.has_avatar) api("/profile").then(p => { if (p.avatar && p.avatar !== S.av) { S.av = p.avatar; save(); drawAvatars(); } }).catch(() => {});   // الصورة من الحساب: لو غيّرها من جهاز ثاني تتحدث هنا
       else if (m.has_avatar === false && S.av) { S.av = ""; save(); drawAvatars(); }
-      $("#me-fill").hidden = m.profile_done !== false;
+      // حامد 13 ديسمبر: بدون إلزام، ندعوه يضيف ميلاده بفايدة واضحة (تهنئة من فريق فزعة الساعة 12 ليلة ميلاده)
+      $("#me-fill").hidden = !(m.profile_done === false || m.no_birth);
+      if (m.no_birth && m.profile_done !== false) $("#me-fill").textContent = L("🎂 أضف تاريخ ميلادك، وفريق فزعة يهنيك بيومك", "🎂 Add your birthday and the Fazaa team will wish you on the day");
       if (m.birthday) celebrate(m.gender); // الاسم من الحساب نفسه: لو عدّله من جهاز ثاني (داخل بأبل أو قوقل) يطلع هنا بعد
       syncEm(); if (m.name && m.name !== S.name && (signedIn() || !S.name)) { S.name = m.name; save(); $("#me-name").textContent = S.name; drawAvatars(); updateHello(); }
     }).catch(() => {});
@@ -5415,6 +5417,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
     { v: 178, key: "s-appt", s: "#ap-repeat-b", t: L("جديد: أيام محددة", "New: specific days"), b: L("اضغط «يتكرر» واختر «أيام محددة…»، مثلاً كل إثنين وخميس.", "Tap Repeats and choose «Specific days…», like every Monday and Thursday.") },
+    { v: 183, key: "v:me", s: "#me-fill", t: L("فريق فزعة يبي يهنيك", "The Fazaa team wants to celebrate you"), b: L("أضف تاريخ ميلادك من هنا، وتوصلك تهنئة باسمك الساعة 12 ليلة ميلادك.", "Add your birthday here and get a wish with your name at midnight on the day.") },
     { v: 178, key: "v:tasks", s: "#rm-health", t: L("جديد في صحتي", "New in My health"), b: L("سجل تطعيمات أطفالك مع الشهادة، وسجل أدويتك السابقة، كلها هنا.", "Your kids' vaccine record with certificates, and your past medicines, all here.") }];
   const newId = n => "fz-new-" + n.v + "-" + n.key;
   let tourOn = false;
@@ -7300,7 +7303,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v182".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v183".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

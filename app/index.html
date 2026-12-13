@@ -4261,7 +4261,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const IDEAS = [
     ["🚗", L("سيارتي", "My car"), "t-sand", [
       [L("الاستمارة والتأمين", "Registration & insurance"), L("صوّرها أو سجّل تاريخها، وأذكّرك قبل انتهائها.", "Snap it or add the date, and I'll remind you before it expires."), { go: "papers" }],
-      [L("تغيير الزيت", "Oil change"), L("تذكير يتكرر كل 3 شهور، أو على كيفك.", "A reminder every 3 months, or whatever suits you."), { say: L("ذكّرني أغيّر زيت السيارة كل 3 شهور، وأول مرة ", "Remind me to change the car oil every 3 months, starting ") }],
+      [L("موعد صيانة", "Car service"), L("موعد صيانة سيارتك، وأذكّرك قبله بيوم.", "Your car service appointment, with a reminder the day before."), { say: L("عندي موعد صيانة للسيارة يوم ", "I have a car service appointment on ") }],
       [L("الفحص الدوري", "Car inspection"), L("أذكّرك قبل موعد الفحص بأسبوع.", "I'll remind you a week before the inspection."), { say: L("ذكّرني بالفحص الدوري للسيارة قبله بأسبوع، وموعده ", "Remind me about the car inspection a week before, it's on ") }],
     ]],
     ["💰", L("مصاريفي", "My spending"), "t-green", [
@@ -4652,7 +4652,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["", L("موعد تطعيم", "Vaccine appointment"), L("موعد التطعيم القادم، وأذكّرك قبله بيوم", "The next vaccine date, a day before"), () => openAppt("appt", { title: L("تطعيم ", "Vaccine: "), before: 1440 })],
         ["", L("تحليل دوري", "Routine blood test"), L("كل 6 شهور، وأذكّرك قبله بيوم", "Every 6 months, a day before"), V(() => { go("chat"); cardSay(L("ذكّرني أسوي تحليل دوري كل 6 شهور، وأول مرة ", "Remind me to do a routine blood test every 6 months, starting ")); })],
         ["", L("الفحص الدوري", "Car inspection"), L("أذكّرك قبل موعده بأسبوع", "A reminder a week before"), () => openAppt("appt", { title: L("الفحص الدوري للسيارة", "Car inspection"), before: 10080 })],
-        ["", L("تغيير الزيت", "Oil change"), L("تذكير كل 3 شهور", "A reminder every 3 months"), V(() => { go("chat"); cardSay(L("ذكّرني أغيّر زيت السيارة كل 3 شهور، وأول مرة ", "Remind me to change the car oil every 3 months, starting ")); })],
+        ["", L("موعد صيانة", "Car service"), L("موعد صيانة سيارتك، وأذكّرك قبله بيوم", "Your car service appointment, a day before"), V(() => { go("chat"); cardSay(L("عندي موعد صيانة للسيارة يوم ", "I have a car service appointment on ")); })],
         ["", L("المناسبات وأعياد الميلاد", "Birthdays & special days"), L("كل سنة، وأذكّرك قبلها بيوم", "Every year, a day before"), () => openAppt("rem", { title: L("عيد ميلاد ", "Birthday: "), repeat: "yearly", before: 1440, time: "09:00" })],
       ]],
     ]],
@@ -7312,7 +7312,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v175".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v176".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

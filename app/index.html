@@ -1278,8 +1278,8 @@ html.i18n-wait body{visibility:hidden}
 #splash{visibility:visible;position:fixed;inset:0;z-index:9999;background:var(--bg,#09090a);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 #splash svg{will-change:transform,opacity}
 #splash svg{width:84px;height:84px;animation:spl-in .8s cubic-bezier(.2,.8,.2,1) both}
-#splash .by{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#9d9da4;font-size:13px;letter-spacing:.2px;animation:spl-fade .6s .25s both}
-#splash .by b{display:block;color:#f5f5f2;font-size:15px;font-weight:800;margin-top:2px;letter-spacing:.6px}
+#splash .by{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#9d9da4;font-size:16px;letter-spacing:.2px;animation:spl-fade .6s .25s both}
+#splash .by b{display:block;color:#f5f5f2;font-size:24px;font-weight:800;margin-top:4px;letter-spacing:.6px}
 #splash.out{pointer-events:none;animation:spl-bg .5s ease forwards}
 #splash.out svg{animation:spl-zoom .5s cubic-bezier(.55,0,.85,.35) forwards}
 #splash.out .by{animation:spl-hide .15s ease forwards}
@@ -1508,16 +1508,16 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 </style>
 </head>
 <body>
-<!-- شاشة الفتح: شعار فزعة و«من نابيكس». تطلع كل ما ينفتح التطبيق من جديد، أو لما يرجع له من الخلفية بعد غيبة أكثر من ساعتين. 1.2 ثانية، وبعدها الشعار يكبر كأنك تدخل فيه (0.5 ثانية) = 1.7 ثانية -->
+<!-- شاشة الفتح: شعار فزعة و«من تطوير نابيكس». تطلع كل ما ينفتح التطبيق من جديد، أو لما يرجع له من الخلفية بعد غيبة أكثر من ساعتين. 2.2 ثانية، وبعدها الشعار يكبر كأنك تدخل فيه (0.5 ثانية) = 2.7 ثانية (حامد 13 ديسمبر) -->
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#c8102e"/><path fill="#fff" transform="translate(9.34 51.39) scale(0.06366 -0.06366)" d="M682 198Q682 154 670.0 110.5Q658 67 634 29Q591 12 518.5 2.5Q446 -7 352 -7Q203 -7 30 20Q43 119 72 202Q151 194 232.0 187.5Q313 181 374 179Q375 225 396.5 274.0Q418 323 456.0 355.0Q494 387 542 387Q606 387 644.0 332.0Q682 277 682 198ZM515 189Q560 189 603 201Q586 216 559.5 226.0Q533 236 509 236Q470 236 463 213Q456 189 515 189ZM427 519Q430 532 442.5 554.5Q455 577 471.0 595.5Q487 614 499 616Q510 618 532.5 606.0Q555 594 574.5 576.5Q594 559 596 549Q600 534 573.5 496.5Q547 459 529 447Q508 455 474.0 478.5Q440 502 427 519Z"/></svg><div class="by"><span></span><b>NABIX</b></div></div>
-<script>(function(){var e=document.getElementById("splash");if(!e)return;var en=window.FZ_LANG==="en";e.querySelector(".by span").textContent=en?"from":"من";if(!en)e.querySelector(".by b").textContent="نابيكس";
+<script>(function(){var e=document.getElementById("splash");if(!e)return;var en=window.FZ_LANG==="en";e.querySelector(".by span").textContent=en?"by":"من تطوير";if(!en)e.querySelector(".by b").textContent="نابيكس";
 var K="fz-last-seen",GAP=72e5,done=true,t0=0,tm=0;
 function last(){try{return +localStorage.getItem(K)||0}catch(_){return 0}}
 function mark(){try{localStorage.setItem(K,String(Date.now()))}catch(_){}}
 function hide(){if(done)return;done=true;clearTimeout(tm);e.classList.add("out");setTimeout(function(){if(done)e.style.display="none"},520)}
-function start(wait){done=false;t0=Date.now();e.classList.remove("out");e.style.display="";tm=setTimeout(hide,2500);if(!wait)setTimeout(hide,1200)}
+function start(wait){done=false;t0=Date.now();e.classList.remove("out");e.style.display="";tm=setTimeout(hide,3500);if(!wait)setTimeout(hide,2200)}
 // فتح التطبيق من جديد (بعد ما يقفله المستخدم كامل): تطلع دايماً. الرجوع من الخلفية: بس بعد غيبة أكثر من ساعتين
-{start(true);var ready=function(){setTimeout(hide,Math.max(0,1200-(Date.now()-t0)))};if(document.readyState==="complete")ready();else window.addEventListener("load",ready,{once:true})}
+{start(true);var ready=function(){setTimeout(hide,Math.max(0,2200-(Date.now()-t0)))};if(document.readyState==="complete")ready();else window.addEventListener("load",ready,{once:true})}
 mark();
 document.addEventListener("visibilitychange",function(){if(document.hidden){mark();return}if(Date.now()-last()>GAP)start(false);mark()});
 window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hidden)mark()},60000)})();</script>
@@ -7362,7 +7362,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v195".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v196".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

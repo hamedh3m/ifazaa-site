@@ -130,6 +130,27 @@ body.kb .c{min-height:0;font-size:clamp(10px,2.9vw,13px);padding:1px;border-radi
 body.kb .bot{margin-top:6px;gap:5px}
 body.kb .nums button{padding:6px 0;font-size:13px}
 body.kb .fld{padding:9px 12px;font-size:16px}
+/* أعلى اللعبة: الفريقين على الجنبين والسجل بالنص */
+.hdr{direction:ltr;display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:6px;margin-top:8px;height:clamp(150px,22vh,200px)}
+.tp{direction:rtl;display:flex;flex-direction:column;gap:4px;border-radius:14px;padding:4px;border:2px solid transparent;min-height:0}
+.tp.g{background:rgba(59,130,246,.18)}.tp.p{background:rgba(239,68,68,.18)}.tp.a{background:rgba(34,197,94,.15)}
+.tp.on.g{border-color:var(--g);box-shadow:0 0 14px rgba(59,130,246,.45)}.tp.on.p{border-color:var(--p);box-shadow:0 0 14px rgba(239,68,68,.45)}.tp.on.a{border-color:var(--a)}
+.tp-box{flex:1;min-height:0;border-radius:10px;padding:3px 4px;text-align:center;overflow:hidden}
+.tp.g .tp-box{background:rgba(59,130,246,.35)}.tp.p .tp-box{background:rgba(239,68,68,.35)}.tp.a .tp-box{background:rgba(34,197,94,.28)}
+.tp-box small{display:block;font-size:9.5px;font-weight:800;opacity:.85}
+.tp-box span{display:block;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-box span.me{color:#facc15}
+.tp-n{font-size:30px;font-weight:800;text-align:center;line-height:1}
+.tp.g .tp-n{color:#93c5fd}.tp.p .tp-n{color:#fca5a5}.tp.a .tp-n{color:#86efac;font-size:20px}
+.cl{direction:rtl;display:flex;flex-direction:column;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);padding:4px;min-height:0;text-align:start}
+.cl-t{position:relative;border-radius:999px;background:#fdba74;color:#7c2d12;font-weight:800;font-size:13px;text-align:center;padding:2px 0;overflow:hidden;flex:none}
+.cl-t .tmr{position:absolute;bottom:0;inset-inline-start:0;height:3px;background:#c2410c;transition:width 1s linear}
+.cl-l{flex:1;min-height:0;overflow:auto;margin-top:4px;display:flex;flex-direction:column;gap:5px}
+.cl-l .lg-h{padding:2px 4px;gap:4px;border-radius:9px}.cl-l .lg-h small{min-width:0;font-size:9px;max-width:42px;overflow:hidden;white-space:nowrap}
+.cl-l .lg-h b{font-size:12px;padding:2px 4px;border-radius:7px}.cl-l .lg-h i{width:20px;height:20px;font-size:11px}
+.cl-l .lg-g{gap:3px;padding:3px 2px 0}.cl-l .lg-c{font-size:10px;padding:2px 5px;border-radius:7px}.cl-l .lg-c small{font-size:8px}
+.cl-l .lg-none{font-size:10px;text-align:center}
+body.kb .hdr{display:none}
 /* سجل الجولة */
 .lg{display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow:auto;padding:2px}
 .lg-h{display:flex;align-items:center;gap:8px;border-radius:14px;padding:6px 8px}
@@ -167,6 +188,7 @@ body.kb .fld{padding:9px 12px;font-size:16px}
   <label class="namebox" id="namebox"><span id="t-name">اسمك في اللعبة</span><input class="fld" id="myname" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="مثلاً: أبو محمد"></label>
   <button class="big pri" id="b-new"><span class="em">⚔️</span><span id="t-new">فريقين<small>من 4 إلى 8 لاعبين: أزرق ضد أحمر</small></span></button>
   <button class="big duo" id="b-duo"><span class="em">🤝</span><span id="t-duo">تعاون<small>لاعبين اثنين ضد اللعبة</small></span></button>
+  <button class="big" id="b-pub"><span class="em">🌍</span><span id="t-pub">العب مع ناس<small>فريقين مع لاعبين عشوائيين (4)</small></span></button>
   <button class="big" id="b-join"><span class="em">🔑</span><span id="t-join">ادخل بكود<small>صاحبك أرسل لك كود الغرفة</small></span></button>
   <button class="big" id="b-back" hidden><span class="em">↩️</span><span id="t-back">ارجع للغرفة<small>الغرفة اللي كنت فيها</small></span></button>
   <a class="big pri" id="b-get" hidden href="#" target="_blank" rel="noopener"><span class="em">📲</span><span id="t-get">حمّل فزعة<small>اللعبة داخل التطبيق</small></span></a>
@@ -193,11 +215,10 @@ body.kb .fld{padding:9px 12px;font-size:16px}
 <section class="scr" id="game" hidden>
   <div class="top">
     <button class="ib" id="g-back" aria-label="رجوع"><svg class="bk" width="20" height="20"><use href="#bk"/></svg></button>
-    <div class="score" id="score"></div>
-    <button class="ib" id="g-log" aria-label="سجل الجولة">📜</button>
+    <div class="ttl" id="g-title" style="flex:1;text-align:center;font-weight:800;font-size:15px"></div>
     <button class="ib" id="g-rules" aria-label="طريقة اللعب">؟</button>
   </div>
-  <div class="role" id="role"></div>
+  <div class="hdr" id="hdr"><div class="tp" id="tp-l"></div><button class="cl" id="cl" aria-label="سجل الجولة"><div class="cl-t"><span id="tt">⏱ 2:30</span><i class="tmr" id="tb"></i></div><div class="cl-l" id="cll"></div></button><div class="tp" id="tp-r"></div></div>
   <div class="strip" id="strip"></div>
   <div class="board" id="board"></div>
   <div class="bot" id="bot"></div>
@@ -286,7 +307,6 @@ function onEvent(e) {
   else if (e.t === "turn") tone(440, .1);
   else if (e.t === "pick") tone(700, .04, "sine", .04);
   else if (e.t === "end" && e.why === "time") toast(L("خلص الوقت", "Time’s up"));
-  else if (e.t === "react") fly(e.r, e.seat);
   else if (e.t === "join" && S && !S.started) tone(600, .08);
 }
 function fly(r, seat) {
@@ -331,14 +351,19 @@ function canGuess(s, k) { return s.mode === "duo" ? !s.found[k] && !s.by[s.giver
 function renderGame() {
   const s = S, me = s.me, R = roles(s);
   document.body.classList.toggle("cap", R.cap && s.phase !== "over");
-  // فوق
+  // فوق: الفريقين على الجنبين (الأزرق يسار والأحمر يمين) والسجل بالنص
+  const box = (title, list) => `<div class="tp-box"><small>${title}</small>${list.length ? list.map(i => `<span class="${i === me ? "me" : ""}">${esc(i === me ? L("أنت", "You") : nm(s.seats[i]))}</span>`).join("") : "<span>—</span>"}</div>`;
   if (R.duo) {
-    $("#score").innerHTML = `<div class="tm a"><small>${L("لقيتوا", "Found")}</small><b>${s.total}/${s.need}</b></div><div class="tm w"><small>${L("باقي أدوار", "Turns left")}</small><b>${s.turns}</b></div>`;
-    $("#role").innerHTML = L(`أنت <b style="color:var(--a)">${SIDE[me]}</b> · الألوان اللي تشوفها هي مفتاحك`, `You are <b style="color:var(--a)">${SIDE[me]}</b> · the colours you see are your key`);
+    const side = i => { const on = s.phase !== "over" && s.giver === i; return `<div class="tp-box"><small>${SIDE[i]}</small>${s.seats[i] ? `<span class="${i === me ? "me" : ""}">${esc(i === me ? L("أنت", "You") : nm(s.seats[i]))}</span>` : "<span>—</span>"}<small>${on ? L("يلمّح", "hints") : L("يخمّن", "guesses")}</small></div>`; };
+    $("#tp-l").className = "tp a" + (s.giver === 0 && s.phase !== "over" ? " on" : ""); $("#tp-l").innerHTML = side(0) + `<div class="tp-n">${s.total}/${s.need}</div><div class="tp-box"><small>${L("لقيتوا", "Found")}</small></div>`;
+    $("#tp-r").className = "tp a" + (s.giver === 1 && s.phase !== "over" ? " on" : ""); $("#tp-r").innerHTML = side(1) + `<div class="tp-n">${s.turns}</div><div class="tp-box"><small>${L("باقي أدوار", "Turns left")}</small></div>`;
+    $("#g-title").innerHTML = L(`أنت <span style="color:var(--a)">${SIDE[me]}</span> · الألوان مفتاحك`, `You are <span style="color:var(--a)">${SIDE[me]}</span> · colours = your key`);
   } else {
-    $("#score").innerHTML = ["g", "p"].map(t => `<div class="tm ${t}${s.turn === t && s.phase !== "over" ? " on" : ""}"><small>${TN[t]}</small><b>${s.remain[t]}</b></div>`).join("");
-    $("#role").innerHTML = L(`${esc(nm(s.seats[me]))}: <b style="color:var(--${R.myT})">${roleName(me)} ${TN[R.myT]}</b>`, `${esc(nm(s.seats[me]))}: <b style="color:var(--${R.myT})">${TN[R.myT]} ${roleName(me)}</b>`);
+    const panel = t => { const b0 = t === "g" ? 0 : 4, gs = [1, 2, 3].map(j => b0 + j).filter(i => s.seats[i]); return box(L("المخمّنين", "Guessers"), gs) + `<div class="tp-n">${s.remain[t]}</div>` + box(L("القائد", "Spymaster"), s.seats[b0] ? [b0] : []); };
+    for (const [id, t] of [["#tp-l", "g"], ["#tp-r", "p"]]) { $(id).className = `tp ${t}` + (s.turn === t && s.phase !== "over" ? " on" : ""); $(id).innerHTML = panel(t); }
+    $("#g-title").innerHTML = L(`أنت <span style="color:var(--${R.myT})">${roleName(me)} ${TN[R.myT]}</span>`, `You: <span style="color:var(--${R.myT})">${TN[R.myT]} ${roleName(me)}</span>`);
   }
+  { const l = $("#cll"), end = l.scrollTop + l.clientHeight >= l.scrollHeight - 20; l.innerHTML = logHtml(s); if (end || !l.dataset.v) l.scrollTop = l.scrollHeight; l.dataset.v = 1; }
   // الاقتراحات
   const picks = {}; for (const [seat, k] of Object.entries(s.picks || {})) (picks[k] = picks[k] || []).push(+seat);
   const myPick = s.picks && s.picks[me] !== undefined ? s.picks[me] : -1;
@@ -372,17 +397,17 @@ function renderGame() {
   if (s.phase === "over") st.innerHTML = `<b>${R.duo ? (s.winner === "win" ? L("فزتوا! 🎉", "You won! 🎉") : L("خسرتوا", "You lost")) : L(`فاز ${TN[s.winner]}`, `${TN[s.winner]} won`)}</b>`;
   else if (s.phase === "clue") {
     const think = R.duo ? L("زميلك يفكّر في تلميح…", "Your partner is thinking…") : L(`قائد ${TN[s.turn]} يفكّر…`, `${TN[s.turn]} spymaster is thinking…`);
-    st.innerHTML = tag + `<span>${R.myClue ? L("<b>دورك:</b> لمّح لكلماتك الملوّنة", "<b>Your turn:</b> hint at your coloured words") : think}</span><span id="tt" style="color:var(--muted);font-size:12px"></span><i class="tmr" id="tb"></i>`;
+    st.innerHTML = tag + `<span>${R.myClue ? L("<b>دورك:</b> لمّح لكلماتك الملوّنة", "<b>Your turn:</b> hint at your coloured words") : think}</span>`;
   } else {
     const n = s.clue.n === 99 ? "∞" : s.clue.n;
-    st.innerHTML = tag + `<span>${L("التلميح", "Clue")}: <b>${esc(s.clue.w)}</b> · ${n}</span><span style="color:var(--muted);font-size:12px">${R.duo ? "" : L("باقي", "left") + " " + (s.left === 99 ? "∞" : s.left) + " · "}<span id="tt"></span></span><i class="tmr" id="tb"></i>`;
+    st.innerHTML = tag + `<span>${L("التلميح", "Clue")}: <b>${esc(s.clue.w)}</b> · ${n}</span>${R.duo ? "" : `<span style="color:var(--muted);font-size:12px">${L("باقي", "left")} ${s.left === 99 ? "∞" : s.left}</span>`}`;
   }
   clearInterval(tmr); tEnd = Date.now() + s.time * 1000;
   const tickT = () => { const left = (tEnd - Date.now()) / 1000, tt = $("#tt"), tb = $("#tb"); if (tt) tt.textContent = "⏱ " + fmt(left); if (tb) tb.style.width = Math.max(0, Math.min(100, left / TURN_SECS * 100)) + "%"; };
-  if (s.phase !== "over") { tickT(); tmr = setInterval(tickT, 1000); }
+  if (s.phase !== "over") { tickT(); tmr = setInterval(tickT, 1000); } else { $("#tt").textContent = L("انتهت الجولة", "Round over"); $("#tb").style.width = "0"; }
   // الأسفل: ما نعيد بناء خانة التلميح إلا لو تغيّر الوضع، عشان الكيبورد ما يتسكّر كل ما وصل تحديث
-  const bot = $("#bot"), reacts = `<div class="reacts">${REACTS.map(r => `<button data-r="${r}">${r}</button>`).join("")}</div>`;
-  const mode = R.myClue ? "clue" : R.myGuess ? "guess:" + myPick : "watch";
+  const bot = $("#bot");
+  const mode = R.myClue ? "clue" : R.myGuess ? "guess:" + myPick : s.phase === "over" ? "over" : "watch";
   if (bot.dataset.mode === mode && bot.innerHTML) return;
   bot.dataset.mode = mode;
   if (R.myClue) {
@@ -393,12 +418,13 @@ function renderGame() {
     $("#csend").onclick = sendClue; $("#cw").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#cw").blur(); } };
   } else if (R.myGuess) {
     const word = myPick >= 0 ? s.words[myPick] : "";
-    bot.innerHTML = `<div class="row"><button class="bb go" id="gok" ${myPick >= 0 ? "" : "disabled"}>✓ <span>${myPick >= 0 ? L("خمّن", "Guess") + " «" + esc(word) + "»" : L("اختر كرت أول", "Pick a card first")}</span></button><button class="bb" id="pass" style="flex:none;padding:13px 14px">✋ ${L("خلّصنا", "End turn")}</button></div>${reacts}`;
+    bot.innerHTML = `<div class="row"><button class="bb go" id="gok" ${myPick >= 0 ? "" : "disabled"}>✓ <span>${myPick >= 0 ? L("خمّن", "Guess") + " «" + esc(word) + "»" : L("اختر كرت أول", "Pick a card first")}</span></button><button class="bb" id="pass" style="flex:none;padding:13px 14px">✋ ${L("خلّصنا", "End turn")}</button></div>`;
     $("#gok").onclick = () => confirmGuess(myPick);
     $("#pass").onclick = async () => { try { await act({ a: "pass" }); } catch {} };
-  } else bot.innerHTML = reacts;
-  document.querySelectorAll("[data-r]").forEach(x => x.onclick = async () => { try { await act({ a: "react", r: x.dataset.r }); } catch {} });
+  } else bot.innerHTML = s.phase === "over" ? `<div class="row"><button class="bb end" id="again2">🔄 ${L("جولة ثانية", "Play again")}</button></div>` : "";
+  if ($("#again2")) $("#again2").onclick = playAgain;
 }
+async function playAgain() { try { await act({ a: "again" }); closeOv(); } catch { toast(L("ناقص لاعبين، أرسل الكود لأحد يدخل", "Missing players, share the code")); } }
 async function sendClue() {
   if (busy) return;
   const w = $("#cw").value.trim();
@@ -429,9 +455,9 @@ function overSheet() {
     why = s.why === "trap" ? L("الفريق الثاني فتح الفخ 💥", "The other team hit the trap 💥") : s.why === "left" ? L("لاعب من الفريق الثاني طلع", "A player on the other team left") : L("لقوا كل كلماتهم", "They found all their words");
   }
   const note = duo ? L("اللوحة تبين مفتاحك ومفتاح زميلك.", "The board now shows both keys.") : L("الجولة الجاية القيادة تنتقل للي بعده في كل فريق.", "Next round, the spymaster role passes to the next player in each team.");
-  ov(`<div class="win"><div class="em">${em}</div><h2 style="color:var(--${color})">${title}</h2><p>${why}</p><p style="color:var(--muted);font-size:12px">${note}</p></div><div class="row"><button class="bb" id="w-x">${L("شوف اللوحة", "See board")}</button>${host ? `<button class="bb end" id="w-again" ${ok ? "" : "disabled"}>${L("جولة ثانية", "Play again")}</button>` : ""}</div>${host ? "" : `<p class="wait">${L("ننتظر صاحب الغرفة يبدأ جولة ثانية", "Waiting for the host to start another round")}</p>`}${ok ? "" : `<p class="wait">${L(`ناقص لاعبين. أرسل الكود ${s.code} لأحد يدخل.`, `Missing players. Share code ${s.code}.`)}</p>`}`);
+  ov(`<div class="win"><div class="em">${em}</div><h2 style="color:var(--${color})">${title}</h2><p>${why}</p><p style="color:var(--muted);font-size:12px">${note}</p></div><div class="row"><button class="bb" id="w-x">${L("شوف اللوحة", "See board")}</button><button class="bb end" id="w-again" ${ok ? "" : "disabled"}>🔄 ${L("جولة ثانية", "Play again")}</button></div><p class="wait">${L("أي واحد يضغط «جولة ثانية» وتبدأ لكم كلكم بنفس الغرفة.", "Anyone can tap “Play again” and it starts for everyone in this room.")}</p>${ok ? "" : `<p class="wait">${L(`ناقص لاعبين. أرسل الكود ${s.code} لأحد يدخل.`, `Missing players. Share code ${s.code}.`)}</p>`}`);
   $("#w-x").onclick = closeOv;
-  if ($("#w-again")) $("#w-again").onclick = async () => { try { await act({ a: "again" }); closeOv(); } catch { toast(L("ناقص لاعبين", "Missing players")); } };
+  $("#w-again").onclick = playAgain;
   tone(523, .12); setTimeout(() => tone(659, .12), 120); setTimeout(() => tone(784, .2), 240);
 }
 
@@ -471,6 +497,25 @@ async function joinCode(code) {
   try { saveName(); const j = await post("/join", { code, t: TICKET, name: NAME }); closeOv(); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
   catch (e) { toast(e.code === "code" ? L("الكود غلط أو الغرفة انقفلت", "Wrong code or the room closed") : e.code === "full" ? L("الغرفة مليانة أو بدأت", "Room is full or already playing") : e.code === "app" ? L("سكّر اللعبة وافتحها من جديد", "Close the game and open it again") : L("تأكد من النت", "Check your connection")); }
   busy = false;
+}
+// «العب مع ناس»: ندوّر على 3 لاعبين ثانيين بنفس اللغة، وأول ما يكتملون تبدأ الجولة على طول
+let finding = 0;
+async function findPublic() {
+  if (finding) return;
+  const my = finding = Date.now();
+  const o = ov(`<div class="win"><div class="em">🌍</div><h2>${L("ندوّر لك على لاعبين…", "Finding players…")}</h2><p id="fw">${L("لحظات", "One moment")}</p><p style="color:var(--muted);font-size:12px">${L("مع الناس ما تطلع الأسماء، أرقام بس.", "With strangers, names are hidden (numbers only).")}</p></div><div class="row"><button class="bb" id="fx">${L("إلغاء", "Cancel")}</button></div>`, 1);
+  const stop = () => { finding = 0; post("/cancel", {}).catch(() => {}); closeOv(); };
+  $("#fx").onclick = stop;
+  while (finding === my) {
+    try {
+      const r = await post("/find", { t: TICKET, lang: EN ? "en" : "ar" });
+      if (finding !== my) return;
+      if (r.status === "matched") { finding = 0; closeOv(); tone(660, .12); buzz(30); if (ROOM && ROOM !== r.room) post("/leave", { room: ROOM }).catch(() => {}); enter(r.room); return; }
+      const w = $("#fw"); if (w) w.textContent = L(`معك ${r.waiting} من 4…`, `${r.waiting} of 4 here…`);
+    } catch (e) { if (e.code === "app") { finding = 0; closeOv(); return toast(L("سكّر اللعبة وافتحها من جديد", "Close the game and open it again")); } }
+    await new Promise(x => setTimeout(x, 2000));
+  }
+  void o;
 }
 function joinSheet() {
   ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (6 خانات تبدأ بـ L).", "Enter the 6-character room code (starts with L).")}</p><input class="fld" id="ci" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="LABCDE"><button class="link" id="cpaste" style="display:block;margin:6px auto 0">📋 ${L("الصق الكود", "Paste code")}</button><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
@@ -554,15 +599,16 @@ function nameSheet() {
 $("#b-new").onclick = () => newRoom("teams");
 $("#b-duo").onclick = () => newRoom("duo");
 $("#b-join").onclick = joinSheet;
+$("#b-pub").onclick = findPublic;
 $("#b-back").onclick = () => enter(ROOM);
-$("#g-log").onclick = logSheet;
+$("#cl").onclick = logSheet;
 $("#b-rules").onclick = () => rules(); $("#l-rules").onclick = () => rules(); $("#g-rules").onclick = () => rules();
 $("#l-back").onclick = leaveSheet; $("#g-back").onclick = leaveSheet;
 $("#l-share").onclick = share;
 $("#l-copy").onclick = $("#l-code").onclick = () => S && copyText(S.code);
 $("#l-link").onclick = () => S && copyText(`https://ifazaa.com/play/lammah/?${EN ? "lang=en&" : ""}r=${S.code}`, L("انسخ الرابط ✓", "Link copied ✓"));
 $("#l-start").onclick = async () => { try { await act({ a: "start" }); } catch { toast(L("ناقص لاعبين", "Missing players")); } };
-for (const id of ["#board", "#strip", "#role"]) $(id).addEventListener("pointerdown", () => { const a = document.activeElement; if (a && a.id === "cw") a.blur(); });
+for (const id of ["#board", "#strip", "#hdr"]) $(id).addEventListener("pointerdown", () => { const a = document.activeElement; if (a && a.id === "cw") a.blur(); });
 $("#close").onclick = () => { try { if (parent !== window) { parent.postMessage({ fazaa: "lammah-close" }, location.origin); return; } } catch {} history.back(); };
 
 if (EN) {
@@ -572,6 +618,7 @@ if (EN) {
   $("#t-new").innerHTML = "Teams<small>4 to 8 players: Blue vs Red</small>";
   $("#t-duo").innerHTML = "Co-op<small>Two players against the game</small>";
   $("#t-join").innerHTML = "Join with a code<small>A friend sent you a room code</small>";
+  $("#t-pub").innerHTML = "Play with people<small>Teams with random players (4)</small>";
   $("#t-back").innerHTML = "Back to the room<small>The room you were in</small>";
   $("#t-get").innerHTML = "Get Fazaa<small>The game is inside the app</small>";
   $("#t-name").textContent = "Your name in the game"; $("#myname").placeholder = "e.g. Sam";
@@ -581,7 +628,7 @@ if (EN) {
 }
 const J = (HS.get("j") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 if (ROOM) enter(ROOM); else goHome();
-if (!TICKET) { $("#b-new").hidden = $("#b-duo").hidden = $("#b-join").hidden = $("#namebox").hidden = true; $("#b-get").hidden = false; $("#b-get").href = STORE; $("#h-sub").textContent = L("«لمّح» تنلعب من تطبيق فزعة بس. حمّل التطبيق وادخل اللعبة من «حسابي».", "Lammah is played in the Fazaa app. Get the app and open the game from your account."); }
+if (!TICKET) { $("#b-new").hidden = $("#b-duo").hidden = $("#b-pub").hidden = $("#b-join").hidden = $("#namebox").hidden = true; $("#b-get").hidden = false; $("#b-get").href = STORE; $("#h-sub").textContent = L("«لمّح» تنلعب من تطبيق فزعة بس. حمّل التطبيق وادخل اللعبة من «حسابي».", "Lammah is played in the Fazaa app. Get the app and open the game from your account."); }
 else if (J.length === 6) joinCode(J);
 </script>
 </body>

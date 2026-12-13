@@ -69,20 +69,20 @@ html[dir=ltr] .bk{transform:scaleX(-1)}
 .tag.g{background:var(--g)}.tag.p{background:var(--p)}.tag.a{background:var(--a2)}
 .strip .tmr{position:absolute;bottom:0;inset-inline-start:0;height:3px;background:linear-gradient(90deg,var(--g),var(--p));transition:width 1s linear}
 .board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px}
-.c{position:relative;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:3px;font-weight:800;font-size:clamp(11px,3.4vw,16px);line-height:1.2;text-align:center;word-break:break-word;transition:transform .18s var(--ease),background .3s,border-color .3s,box-shadow .3s;min-height:44px}
+.c{position:relative;border-radius:12px;background:linear-gradient(180deg,#fde8d0,#f4cfa4);border:1px solid #e3b384;color:#5b3a1e;display:grid;place-items:center;padding:3px;font-weight:800;font-size:clamp(11px,3.4vw,16px);line-height:1.2;text-align:center;word-break:break-word;transition:transform .18s var(--ease),background .3s,border-color .3s,box-shadow .3s;min-height:44px}
 .c.can:active{transform:scale(.96)}
 .c.r{animation:flip .45s var(--ease)}
-.c.r.g{background:linear-gradient(180deg,#60a5fa,var(--g2));border-color:var(--g);color:#fff;box-shadow:0 0 14px rgba(59,130,246,.4)}
-.c.r.p{background:linear-gradient(180deg,#f87171,var(--p2));border-color:var(--p);color:#fff;box-shadow:0 0 14px rgba(239,68,68,.4)}
-.c.r.n{background:linear-gradient(180deg,#fff,#e4e4e7);border-color:#fff;color:#18181b}
-.c.r.t{background:#000;border-color:#3f3f46;color:#fff;box-shadow:0 0 16px rgba(0,0,0,.6)}
+.c.r.g{background:linear-gradient(180deg,#1cb5ea,#0a87bf);border-color:#5fd0f5;color:#fff;box-shadow:0 0 12px rgba(28,181,234,.45)}
+.c.r.p{background:linear-gradient(180deg,#f8674a,#d9432a);border-color:#ff9a7d;color:#fff;box-shadow:0 0 12px rgba(248,103,74,.45)}
+.c.r.n{background:linear-gradient(180deg,#f2cfa6,#d9ac7e);border-color:#c9955f;color:#5b3a1e}
+.c.r.t{background:linear-gradient(180deg,#4a4a4a,#2a2a2a);border-color:#8a8a8a;color:#fff;box-shadow:0 0 14px rgba(0,0,0,.6)}
 .c.r.t::before{content:"⚠";position:absolute;top:2px;inset-inline-end:5px;font-size:11px}
 .c.r.a{background:linear-gradient(180deg,#4ade80,var(--a2));border-color:var(--a);color:#fff;box-shadow:0 0 14px rgba(34,197,94,.4)}
-.c.k-g:not(.r){box-shadow:inset 0 0 0 2.5px var(--g);background:rgba(59,130,246,.15)}
-.c.k-p:not(.r){box-shadow:inset 0 0 0 2.5px var(--p);background:rgba(239,68,68,.15)}
-.c.k-n:not(.r){box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);background:rgba(255,255,255,.13)}
-.c.k-t:not(.r){box-shadow:inset 0 0 0 2.5px #71717a;background:#000;color:#fff}
-.c.k-a:not(.r){box-shadow:inset 0 0 0 2.5px var(--a);background:rgba(34,197,94,.15)}
+.c.k-g:not(.r){background:linear-gradient(180deg,#a8e2f7,#6cc8ec);border:2px solid #0a87bf;color:#063b54}
+.c.k-p:not(.r){background:linear-gradient(180deg,#fcbcae,#f58e78);border:2px solid #d9432a;color:#5e1709}
+.c.k-n:not(.r){border:2px solid #d9ac7e}
+.c.k-t:not(.r){background:linear-gradient(180deg,#4a4a4a,#2a2a2a);border:2px solid #8a8a8a;color:#fff}
+.c.k-a:not(.r){background:linear-gradient(180deg,#c3f1d2,#86e0a4);border:2px solid #16a34a;color:#14532d}
 body.cap .c.r{opacity:.55}
 .c .by{position:absolute;top:2px;font-size:10px;line-height:1;background:#fff;color:#111;border-radius:6px;padding:1px 3px}
 .c .by.m{inset-inline-start:3px}.c .by.o{inset-inline-end:3px}
@@ -240,7 +240,7 @@ const PID = store("lammah-pid") || (() => { const b = new Uint8Array(16); crypto
 const TN = { g: L("الأزرق", "Blue"), p: L("الأحمر", "Red") };
 const SIDE = [L("اللاعب أ", "Player A"), L("اللاعب ب", "Player B")];
 const REACTS = ["😂", "🔥", "😤", "👏", "😅", "🤔", "😎", "💪"];
-const TURN_SECS = 150;
+const TURN_SECS = 120;
 // اللعب من تطبيق فزعة بس: التطبيق يحط تذكرة موقّعة في الرابط (#t=...)، وممكن كود غرفة من دعوة (#j=...)
 const HS = new URLSearchParams(location.hash.slice(1));
 const TICKET = HS.get("t") || "";
@@ -283,7 +283,7 @@ async function poll() {
     } catch { await new Promise(x => setTimeout(x, 1500)); }
   }
 }
-function gone(msg) { $("#bot").dataset.mode = ""; polling++; ROOM = ""; store("lammah-room", null); S = null; V = 0; clearInterval(tmr); closeOv(); goHome(); if (msg) toast(msg); }
+function gone(msg) { AWAKE.off(); $("#bot").dataset.mode = ""; polling++; ROOM = ""; store("lammah-room", null); S = null; V = 0; clearInterval(tmr); closeOv(); goHome(); if (msg) toast(msg); }
 
 function apply(s) {
   const prev = S; S = s;
@@ -454,8 +454,8 @@ function overSheet() {
     title = L(`فاز ${TN[s.winner]}!`, `${TN[s.winner]} wins!`);
     why = s.why === "trap" ? L("الفريق الثاني فتح الفخ 💥", "The other team hit the trap 💥") : s.why === "left" ? L("لاعب من الفريق الثاني طلع", "A player on the other team left") : L("لقوا كل كلماتهم", "They found all their words");
   }
-  const note = duo ? L("اللوحة تبين مفتاحك ومفتاح زميلك.", "The board now shows both keys.") : L("الجولة الجاية القيادة تنتقل للي بعده في كل فريق.", "Next round, the spymaster role passes to the next player in each team.");
-  ov(`<div class="win"><div class="em">${em}</div><h2 style="color:var(--${color})">${title}</h2><p>${why}</p><p style="color:var(--muted);font-size:12px">${note}</p></div><div class="row"><button class="bb" id="w-x">${L("شوف اللوحة", "See board")}</button><button class="bb end" id="w-again" ${ok ? "" : "disabled"}>🔄 ${L("جولة ثانية", "Play again")}</button></div><p class="wait">${L("أي واحد يضغط «جولة ثانية» وتبدأ لكم كلكم بنفس الغرفة.", "Anyone can tap “Play again” and it starts for everyone in this room.")}</p>${ok ? "" : `<p class="wait">${L(`ناقص لاعبين. أرسل الكود ${s.code} لأحد يدخل.`, `Missing players. Share code ${s.code}.`)}</p>`}`);
+  const note = L("«جولة ثانية» ترجّعكم للغرفة تختارون مين القائد ومين المخمّن، وصاحب الغرفة يبدأ.", "“Play again” takes everyone back to the room to pick roles, then the host starts.");
+  ov(`<div class="win"><div class="em">${em}</div><h2 style="color:var(--${color})">${title}</h2><p>${why}</p><p style="color:var(--muted);font-size:12px">${note}</p></div><div class="row"><button class="bb" id="w-x">${L("شوف اللوحة", "See board")}</button><button class="bb end" id="w-again" ${ok ? "" : "disabled"}>🔄 ${L("جولة ثانية", "Play again")}</button></div>${ok ? "" : `<p class="wait">${L(`ناقص لاعبين. أرسل الكود ${s.code} لأحد يدخل.`, `Missing players. Share code ${s.code}.`)}</p>`}`);
   $("#w-x").onclick = closeOv;
   $("#w-again").onclick = playAgain;
   tone(523, .12); setTimeout(() => tone(659, .12), 120); setTimeout(() => tone(784, .2), 240);
@@ -484,8 +484,24 @@ const KB = (() => {
   if (vv) { vv.addEventListener("resize", () => focus && fit()); vv.addEventListener("scroll", () => focus && fit()); }
   return { fit };
 })();
+// الشاشة ما تطفي وانتم في الغرفة (حامد 13 ديسمبر): Wake Lock، ولو ما اشتغل فيديو صامت صغير يتكرر
+const AWAKE = (() => {
+  let lock = null, vid = null, want = false;
+  async function on() {
+    want = true;
+    try { if ("wakeLock" in navigator && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } } catch {}
+    if (!lock) {
+      if (!vid) { vid = document.createElement("video"); vid.setAttribute("playsinline", ""); vid.setAttribute("muted", ""); vid.muted = true; vid.loop = true; vid.src = "awake.mp4"; vid.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"; document.body.appendChild(vid); }
+      vid.play().catch(() => {});
+    }
+  }
+  function off() { want = false; try { lock && lock.release(); } catch {} lock = null; if (vid) vid.pause(); }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && want) on(); });
+  document.addEventListener("pointerdown", () => { if (want && !lock && vid && vid.paused) vid.play().catch(() => {}); });
+  return { on, off };
+})();
 // الدخول والخروج
-function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; $("#bot").dataset.mode = ""; poll(); }
+function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; $("#bot").dataset.mode = ""; AWAKE.on(); poll(); }
 async function newRoom(mode) {
   if (busy) return; busy = true;
   try { saveName(); const j = await post("/new", { lang: EN ? "en" : "ar", t: TICKET, mode, name: NAME }); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
@@ -503,7 +519,7 @@ let finding = 0;
 async function findPublic() {
   if (finding) return;
   const my = finding = Date.now();
-  const o = ov(`<div class="win"><div class="em">🌍</div><h2>${L("ندوّر لك على لاعبين…", "Finding players…")}</h2><p id="fw">${L("لحظات", "One moment")}</p><p style="color:var(--muted);font-size:12px">${L("مع الناس ما تطلع الأسماء، أرقام بس.", "With strangers, names are hidden (numbers only).")}</p></div><div class="row"><button class="bb" id="fx">${L("إلغاء", "Cancel")}</button></div>`, 1);
+  const o = ov(`<div class="win"><div class="em">🌍</div><h2>${L("ندوّر لك على لاعبين…", "Finding players…")}</h2><p id="fw">${L("لحظات", "One moment")}</p><p style="color:var(--muted);font-size:12px">${L("هذا للعب مع ناس ما تعرفهم، والأسماء ما تطلع. لو أصحابك فاتحين غرفة وينتظرونك، اضغط «إلغاء» وادخل بالكود.", "This matches you with strangers (names hidden). If friends are waiting in a room, cancel and join with the code.")}</p></div><div class="row"><button class="bb" id="fx">${L("إلغاء", "Cancel")}</button></div>`, 1);
   const stop = () => { finding = 0; post("/cancel", {}).catch(() => {}); closeOv(); };
   $("#fx").onclick = stop;
   while (finding === my) {
@@ -518,12 +534,15 @@ async function findPublic() {
   void o;
 }
 function joinSheet() {
-  ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (6 خانات تبدأ بـ L).", "Enter the 6-character room code (starts with L).")}</p><input class="fld" id="ci" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="LABCDE"><button class="link" id="cpaste" style="display:block;margin:6px auto 0">📋 ${L("الصق الكود", "Paste code")}</button><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
+  ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (6 خانات تبدأ بـ L).", "Enter the 6-character room code (starts with L).")}</p><input class="fld" id="ci" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="LABCDE"><button class="link" id="cpaste" style="display:block;margin:6px auto 0">📋 ${L("الصق الكود", "Paste code")}</button><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
   const i = $("#ci"); setTimeout(() => i.focus(), 120);
   $("#cx").onclick = closeOv;
-  const go = () => { const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 6) return toast(L("الكود 6 خانات", "The code has 6 characters")); joinCode(c); };
+  // لو لصق رسالة كاملة أو الرابط: نطلع الكود منها
+  const grab = v => { const u = String(v || "").toUpperCase(), m = u.match(/(?:R=|^|[^A-Z0-9])(L[A-Z0-9]{5})(?![A-Z0-9])/); return m ? m[1] : u.replace(/[^A-Z0-9]/g, "").slice(0, 6); };
+  i.addEventListener("input", () => { const c = grab(i.value); if (c !== i.value) i.value = c; });
+  const go = () => { const c = grab(i.value); if (c.length !== 6) return toast(L("الكود 6 خانات", "The code has 6 characters")); joinCode(c); };
   $("#cok").onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); };
-  $("#cpaste").onclick = async () => { try { const t = (await navigator.clipboard.readText()) || ""; const m = t.toUpperCase().match(/\bL[A-Z0-9]{5}\b/); i.value = m ? m[0] : t.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (i.value.length === 6) go(); } catch { i.focus(); toast(L("اضغط مطوّل على الخانة واختر «لصق»", "Long-press the box and choose Paste")); } };
+  $("#cpaste").onclick = async () => { try { const t = (await navigator.clipboard.readText()) || ""; i.value = grab(t); if (i.value.length === 6) go(); } catch { i.focus(); toast(L("اضغط مطوّل على الخانة واختر «لصق»", "Long-press the box and choose Paste")); } };
 }
 function leaveSheet() {
   const playing = S && S.started && S.phase !== "over", hostWait = S && !S.started && S.seats[S.me] && S.seats[S.me].host;
@@ -554,7 +573,7 @@ function rulesTeams() {
   <div class="sec"><h4>${L("أنواع الكروت", "Card types")}</h4><div class="demo">${mini("r g", L("سماء", "Sky"))}${mini("r p", L("نار", "Fire"))}${mini("r n", L("كوب", "Cup"))}${mini("r t", L("سيف", "Sword"))}</div><div class="demo-l"><span>${L("للأزرق", "Blue’s")}</span><span>${L("للأحمر", "Red’s")}</span><span>${L("محايد: يخلّص الدور", "Neutral: ends turn")}</span><span>${L("الفخ: تخسرون", "Trap: you lose")}</span></div></div>
   <div class="sec"><h4>${L("التلميح", "Giving a clue")}</h4><p>${L("القائد يكتب كلمة وحدة ورقم يقول كم كلمة تنطبق عليها:", "The spymaster sends one word and how many words it fits:")}</p><div class="cluedemo"><b>${L("حيوان", "Animal")}</b><i>3</i></div><p>${L("ممنوع: كلمة من اللوحة أو جزء منها، أكثر من كلمة، أو التلميح بالحروف ومكان الكرت.", "Not allowed: a board word or part of one, more than one word, or hints about letters or positions.")}<br>${L("<b>0</b>: ولا كلمة لفريقك تنطبق (يفيد عشان تبعدهم عن الفخ)، ويقدرون يخمّنون بدون حد. <b>∞</b>: كلمات كثيرة، ويخمّنون بدون حد.", "<b>0</b>: none of your words fit (handy to steer away from the trap), unlimited guesses. <b>∞</b>: many words, unlimited guesses.")}</p></div>
   <div class="sec"><h4>${L("التخمين", "Guessing")}</h4><p>${L("1. المخمّنين يتناقشون.<br>2. كل واحد يضغط الكرت اللي يتوقعه، ويطلع اقتراحه للكل 👆.<br>3. أي واحد منهم يأكد بزر <b>«✓ خمّن»</b>.", "1. Guessers discuss.<br>2. Each taps the card they think, and the suggestion shows for everyone 👆.<br>3. Any of them confirms with <b>“✓ Guess”</b>.")}</p><div class="demo">${mini("r g", L("قطة", "Cat"))}${mini("pk", L("كلب", "Dog"))}${mini("", L("عجلة", "Wheel"))}${mini("", L("موية", "Water"))}</div><p>${L("لو طلعت لفريقك تكملون (بعدد الرقم + 1 بالكثير). لو طلعت محايدة أو للفريق الثاني يخلص دوركم. أو اضغطوا «خلّصنا».", "If it’s yours, keep going (up to the number + 1). A neutral or opposing word ends your turn. Or tap “End turn”.")}</p></div>
-  <div class="sec"><h4>${L("الفوز", "Winning")}</h4><p>${L("أول فريق يلقى كل كلماته يفوز. واللي يفتح الفخ يخسر على طول. كل دور له دقيقتين ونص، والقيادة تتبدل كل جولة.", "First team to find all its words wins. Hitting the trap loses instantly. Each turn has 2.5 minutes, and the spymaster changes every round.")}</p></div>`;
+  <div class="sec"><h4>${L("الفوز", "Winning")}</h4><p>${L("أول فريق يلقى كل كلماته يفوز. واللي يفتح الفخ يخسر على طول. كل دور (القائد أو المخمّن) له دقيقتين. وبعد كل جولة ترجعون للغرفة وتختارون الأدوار من جديد.", "First team to find all its words wins. Hitting the trap loses instantly. Each turn (spymaster or guesser) has 2 minutes. After each round you return to the room to pick roles again.")}</p></div>`;
 }
 function rulesDuo() {
   return `<div class="sec"><h4>${L("الفكرة", "The idea")}</h4><p>${L("لاعبين اثنين ضد اللعبة. كل واحد يشوف <b>مفتاح مختلف</b>: 9 كلمات خضراء له، و3 فخاخ، والباقي محايد. لازم تلقون <b>15 كلمة</b> مع بعض خلال <b>9 أدوار</b>.", "Two players against the game. Each sees a <b>different key</b>: 9 green words, 3 traps, the rest neutral. Find <b>15 words</b> together within <b>9 turns</b>.")}</p></div>

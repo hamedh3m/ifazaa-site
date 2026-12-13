@@ -65,7 +65,8 @@ html[dir=ltr] .bk{transform:scaleX(-1)}
 .c{position:relative;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:3px;font-weight:800;font-size:clamp(11px,3.4vw,16px);line-height:1.2;text-align:center;word-break:break-word;transition:transform .18s var(--ease),background .3s,border-color .3s,box-shadow .3s;min-height:44px}
 .c.can:active{transform:scale(.96)}
 .c.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 18px rgba(255,255,255,.25);transform:scale(1.03)}
-.c.sel::after{content:attr(data-sure);position:absolute;bottom:-1px;inset-inline:0;font-size:9px;font-weight:700;background:#fff;color:#111;border-radius:0 0 11px 11px;padding:1px 0}
+.c.sel::after{content:attr(data-sure);position:absolute;inset:0;display:grid;place-items:center;white-space:pre-line;font-size:clamp(10px,2.9vw,13px);font-weight:800;line-height:1.3;background:rgba(255,255,255,.92);color:#111;border-radius:11px;padding:2px;animation:pop .2s var(--ease)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
 .c.r{animation:flip .45s var(--ease)}
 .c.r.g{background:linear-gradient(180deg,#60a5fa,var(--g2));border-color:var(--g);color:#fff;box-shadow:0 0 14px rgba(59,130,246,.35)}
 .c.r.p{background:linear-gradient(180deg,#f87171,var(--p2));border-color:var(--p);color:#fff;box-shadow:0 0 14px rgba(239,68,68,.4)}
@@ -268,7 +269,7 @@ function renderGame() {
   s.words.forEach((w, i) => {
     const c = document.createElement("button"), k = s.key[i];
     c.className = "c" + (k ? " k-" + k : "") + (s.rev[i] ? " r " + k : "") + (myGuess && !s.rev[i] ? " can" : "") + (sel === i && myGuess ? " sel" : "");
-    c.textContent = w; c.dataset.sure = L("متأكد؟ اضغط مرة ثانية", "Sure? Tap again");
+    c.textContent = w; c.dataset.sure = L("متأكد؟\nاضغط مرة ثانية ✓", "Sure?\nTap again ✓");
     if (myGuess && !s.rev[i]) c.onclick = () => tap(i);
     b.appendChild(c);
   });

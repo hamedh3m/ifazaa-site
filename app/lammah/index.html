@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0f24">
 <title>لمّح · Lammah</title>
 <style>
-:root{--bg:#0a0f24;--ink:#f3f4fb;--muted:#9aa3c7;--line:rgba(255,255,255,.1);--g:#3b82f6;--g2:#1d4ed8;--p:#ef4444;--p2:#b91c1c;--t:#52525b;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#0a0f24;--ink:#f3f4fb;--muted:#9aa3c7;--line:rgba(255,255,255,.1);--g:#3b82f6;--g2:#1d4ed8;--p:#ef4444;--p2:#b91c1c;--a:#22c55e;--a2:#15803d;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1b2552 0%,var(--bg) 60%);color:var(--ink);font-family:Almarai,-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation}
 body{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top),var(--sat,0px)) 10px max(8px,env(safe-area-inset-bottom),var(--sab,0px))}
@@ -21,73 +21,83 @@ input{font:inherit}
 .top{display:flex;align-items:center;gap:8px}
 .bk{display:block}
 html[dir=ltr] .bk{transform:scaleX(-1)}
-#home{align-items:center;justify-content:center;gap:12px;text-align:center}
+#home{align-items:center;justify-content:center;gap:11px;text-align:center}
 #home .top{position:absolute;top:max(8px,env(safe-area-inset-top),var(--sat,0px));inset-inline-start:10px}
-.logo{font-size:64px;font-weight:800;background:linear-gradient(90deg,var(--g),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(239,68,68,.35));line-height:1.2}
-.sub{color:var(--muted);font-size:14px;max-width:300px;line-height:1.7;margin-bottom:10px}
-.big{color:inherit;text-decoration:none;width:min(320px,86vw);padding:15px 16px;border-radius:18px;font-weight:800;font-size:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;gap:12px;text-align:start}
+.logo{font-size:64px;font-weight:800;background:linear-gradient(90deg,var(--g),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(239,68,68,.3));line-height:1.2}
+.sub{color:var(--muted);font-size:14px;max-width:300px;line-height:1.7;margin-bottom:8px}
+.big{color:inherit;text-decoration:none;width:min(320px,86vw);padding:14px 16px;border-radius:18px;font-weight:800;font-size:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;gap:12px;text-align:start}
 .big small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px}
 .big .em{font-size:24px;width:30px;text-align:center}
-.big.pri{background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(239,68,68,.25));border-color:rgba(239,68,68,.5);box-shadow:0 0 24px rgba(239,68,68,.18)}
+.big.pri{background:linear-gradient(135deg,rgba(59,130,246,.25),rgba(239,68,68,.22));border-color:rgba(239,68,68,.45)}
+.big.duo{background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(34,197,94,.08));border-color:rgba(34,197,94,.45)}
 .link{color:var(--muted);font-size:13px;text-decoration:underline;padding:8px}
 #lobby .ttl{flex:1;text-align:center;font-weight:800;font-size:17px}
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.team{border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.team.g{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.35)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.team{border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.team.g{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.4)}
 .team.p{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.4)}
+.team.a{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.4)}
 .team h3{font-size:14px;text-align:center}
-.team.g h3{color:var(--g)}.team.p h3{color:var(--p)}
-.seat{border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);text-align:center;font-size:13px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.team.g h3{color:var(--g)}.team.p h3{color:var(--p)}.team.a h3{color:var(--a)}
+.seat{border-radius:13px;padding:8px 6px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.2);text-align:center;font-size:13px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .seat.on{border-style:solid;background:rgba(255,255,255,.09)}
 .seat.mine{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.2)}
 .seat small{color:var(--muted);font-size:11px}
-.seat b{font-size:14px}
+.seat b{font-size:13px}
 .codebox{margin-top:auto;text-align:center;padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .codebox small{color:var(--muted);font-size:12px}
-.code{font-size:38px;font-weight:800;letter-spacing:8px;direction:ltr;margin:4px 0 10px;color:#fff;text-shadow:0 0 18px rgba(239,68,68,.6)}
-.wait{color:var(--muted);font-size:13px;text-align:center;margin:10px 0 0}
+.code{font-size:38px;font-weight:800;letter-spacing:8px;direction:ltr;margin:4px 0 10px;color:#fff;text-shadow:0 0 18px rgba(239,68,68,.5)}
+.wait{color:var(--muted);font-size:13px;text-align:center;margin:10px 0 0;line-height:1.6}
 .score{flex:1;display:flex;align-items:center;justify-content:center;gap:10px}
 .tm{flex:1;max-width:130px;border-radius:14px;padding:5px 8px;text-align:center;border:1.5px solid transparent;transition:.25s var(--ease)}
 .tm small{display:block;font-size:11px;color:var(--muted);font-weight:700}
 .tm b{font-size:22px;font-weight:800;line-height:1.15}
-.tm.g{background:rgba(59,130,246,.08)}.tm.g b{color:var(--g)}
+.tm.g{background:rgba(59,130,246,.1)}.tm.g b{color:var(--g)}
 .tm.p{background:rgba(239,68,68,.1)}.tm.p b{color:var(--p)}
-.tm.on.g{border-color:var(--g);box-shadow:0 0 16px rgba(59,130,246,.35)}
+.tm.a{background:rgba(34,197,94,.1)}.tm.a b{color:var(--a)}
+.tm.w{background:rgba(255,255,255,.07)}
+.tm.on.g{border-color:var(--g);box-shadow:0 0 16px rgba(59,130,246,.4)}
 .tm.on.p{border-color:var(--p);box-shadow:0 0 16px rgba(239,68,68,.4)}
 .role{text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
 .role b{color:var(--ink)}
 .strip{margin:6px 0 8px;min-height:48px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;font-size:14px;text-align:center;flex-wrap:wrap;position:relative;overflow:hidden}
 .strip b{font-size:17px}
-.strip .tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
-.tag.g{background:var(--g);color:#fff}.tag.p{background:var(--p);color:#fff}
+.strip .tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff}
+.tag.g{background:var(--g)}.tag.p{background:var(--p)}.tag.a{background:var(--a2)}
 .strip .tmr{position:absolute;bottom:0;inset-inline-start:0;height:3px;background:linear-gradient(90deg,var(--g),var(--p));transition:width 1s linear}
 .board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px}
 .c{position:relative;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;padding:3px;font-weight:800;font-size:clamp(11px,3.4vw,16px);line-height:1.2;text-align:center;word-break:break-word;transition:transform .18s var(--ease),background .3s,border-color .3s,box-shadow .3s;min-height:44px}
 .c.can:active{transform:scale(.96)}
-.c.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 18px rgba(255,255,255,.25);transform:scale(1.03)}
-.c.sel::after{content:attr(data-sure);position:absolute;inset:0;display:grid;place-items:center;white-space:pre-line;font-size:clamp(10px,2.9vw,13px);font-weight:800;line-height:1.3;background:rgba(255,255,255,.92);color:#111;border-radius:11px;padding:2px;animation:pop .2s var(--ease)}
-@keyframes pop{from{transform:scale(.85);opacity:0}}
 .c.r{animation:flip .45s var(--ease)}
-.c.r.g{background:linear-gradient(180deg,#60a5fa,var(--g2));border-color:var(--g);color:#fff;box-shadow:0 0 14px rgba(59,130,246,.35)}
+.c.r.g{background:linear-gradient(180deg,#60a5fa,var(--g2));border-color:var(--g);color:#fff;box-shadow:0 0 14px rgba(59,130,246,.4)}
 .c.r.p{background:linear-gradient(180deg,#f87171,var(--p2));border-color:var(--p);color:#fff;box-shadow:0 0 14px rgba(239,68,68,.4)}
-.c.r.n{background:linear-gradient(180deg,#ffffff,#e4e4e7);border-color:#fff;color:#18181b}
+.c.r.n{background:linear-gradient(180deg,#fff,#e4e4e7);border-color:#fff;color:#18181b}
 .c.r.t{background:#000;border-color:#3f3f46;color:#fff;box-shadow:0 0 16px rgba(0,0,0,.6)}
 .c.r.t::before{content:"⚠";position:absolute;top:2px;inset-inline-end:5px;font-size:11px}
-.c.k-g:not(.r){box-shadow:inset 0 0 0 2.5px var(--g);background:rgba(59,130,246,.13)}
+.c.r.a{background:linear-gradient(180deg,#4ade80,var(--a2));border-color:var(--a);color:#fff;box-shadow:0 0 14px rgba(34,197,94,.4)}
+.c.k-g:not(.r){box-shadow:inset 0 0 0 2.5px var(--g);background:rgba(59,130,246,.15)}
 .c.k-p:not(.r){box-shadow:inset 0 0 0 2.5px var(--p);background:rgba(239,68,68,.15)}
-.c.k-n:not(.r){box-shadow:inset 0 0 0 2px rgba(255,255,255,.7);background:rgba(255,255,255,.14)}
+.c.k-n:not(.r){box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);background:rgba(255,255,255,.13)}
 .c.k-t:not(.r){box-shadow:inset 0 0 0 2.5px #71717a;background:#000;color:#fff}
+.c.k-a:not(.r){box-shadow:inset 0 0 0 2.5px var(--a);background:rgba(34,197,94,.15)}
 body.cap .c.r{opacity:.55}
+.c .by{position:absolute;top:2px;font-size:10px;line-height:1;background:#fff;color:#111;border-radius:6px;padding:1px 3px}
+.c .by.m{inset-inline-start:3px}.c .by.o{inset-inline-end:3px}
+.c.pk{border-color:#facc15;box-shadow:0 0 0 2px #facc15,0 0 14px rgba(250,204,21,.4)!important}
+.c .pks{position:absolute;bottom:2px;inset-inline:2px;display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
+.c .pks i{font-style:normal;font-size:9px;font-weight:800;background:#facc15;color:#111;border-radius:6px;padding:1px 4px}
 @keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 .bot{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-.bb{flex:1;padding:13px 6px;border-radius:15px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.bb{flex:1;padding:13px 6px;border-radius:15px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
 .bb.end{background:linear-gradient(135deg,var(--g2),var(--p2));border-color:transparent}
+.bb.go{background:linear-gradient(135deg,#ca8a04,#facc15);color:#111;border-color:transparent}
+.bb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row{display:flex;gap:8px}
 .cluebar{display:flex;gap:8px}
 .fld{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font-size:17px;font-weight:700;text-align:center;outline:none;-webkit-user-select:text;user-select:text}
 .fld:focus{border-color:var(--p)}
-.nums{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
-.nums button{padding:9px 0;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:800;font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+.nums button{padding:9px 0;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:800;font-size:14px}
 .nums button.on{background:var(--p2);border-color:var(--p)}
 .reacts{display:flex;justify-content:space-between;gap:4px}
 .reacts button{flex:1;font-size:22px;padding:6px 0;border-radius:12px;background:rgba(255,255,255,.04)}
@@ -96,17 +106,29 @@ body.cap .c.r{opacity:.55}
 .fly small{display:block;font-size:11px;color:#fff;font-weight:800;background:rgba(0,0,0,.5);border-radius:8px;padding:1px 6px}
 @keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.1)}100%{transform:translateY(-160px) scale(1);opacity:0}}
 .ov{position:fixed;inset:0;background:rgba(3,5,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
-.box{width:min(420px,100%);background:linear-gradient(180deg,#1a2350,#10173a);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px;max-height:85vh;overflow:auto;animation:up .3s var(--ease)}
+.box{width:min(440px,100%);background:linear-gradient(180deg,#1a2350,#10173a);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px;max-height:88vh;overflow:auto;animation:up .3s var(--ease)}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .box h2{font-size:19px;margin-bottom:10px}
 .box p,.box li{color:#cfd4ec;font-size:14px;line-height:1.8}
-.box ul{padding-inline-start:18px;margin:6px 0}
 .box .row{margin-top:12px}
 .box .row .bb{padding:12px}
 .win{text-align:center}
 .win .em{font-size:54px}
 .win h2{font-size:24px;margin:6px 0}
-.toast{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--sab,0px)) + 120px);left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .25s var(--ease);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--sab,0px)) + 130px);left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .25s var(--ease);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+/* القواعد */
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:800;font-size:14px}
+.tabs button.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+.sec{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.sec h4{display:inline-block;font-size:13px;font-weight:800;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;margin-bottom:8px}
+.sec p{font-size:13.5px;line-height:1.8;margin:0}
+.demo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
+.demo .c{min-height:46px;font-size:12px;animation:none}
+.demo-l{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;color:var(--muted);text-align:center}
+.cluedemo{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px 0}
+.cluedemo b{background:#fff;color:#111;border-radius:12px;padding:8px 18px;font-size:18px}
+.cluedemo i{font-style:normal;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--g2);display:grid;place-items:center;font-weight:800;font-size:18px}
 </style>
 </head>
 <body>
@@ -115,8 +137,9 @@ body.cap .c.r{opacity:.55}
 <section class="scr" id="home">
   <div class="top"><button class="ib" id="close" aria-label="إغلاق">✕</button></div>
   <div class="logo" id="h-logo">لمّح</div>
-  <p class="sub" id="h-sub">4 لاعبين، كل اثنين فريق. القائد يلمّح بكلمة وحدة ورقم، وزميله يخمّن كلماتهم من بين 25 كلمة. وانتبهوا من الفخ!</p>
-  <button class="big pri" id="b-new"><span class="em">➕</span><span id="t-new">افتح غرفة<small>وأرسل الكود لأصحابك الثلاثة</small></span></button>
+  <p class="sub" id="h-sub">القائد يلمّح بكلمة وحدة ورقم، وفريقه يخمّن كلماته من بين 25 كلمة. وانتبهوا من الفخ!</p>
+  <button class="big pri" id="b-new"><span class="em">⚔️</span><span id="t-new">فريقين<small>من 4 إلى 8 لاعبين: أزرق ضد أحمر</small></span></button>
+  <button class="big duo" id="b-duo"><span class="em">🤝</span><span id="t-duo">تعاون<small>لاعبين اثنين ضد اللعبة</small></span></button>
   <button class="big" id="b-join"><span class="em">🔑</span><span id="t-join">ادخل بكود<small>صاحبك أرسل لك كود الغرفة</small></span></button>
   <button class="big" id="b-back" hidden><span class="em">↩️</span><span id="t-back">ارجع للغرفة<small>الغرفة اللي كنت فيها</small></span></button>
   <a class="big pri" id="b-get" hidden href="#" target="_blank" rel="noopener"><span class="em">📲</span><span id="t-get">حمّل فزعة<small>اللعبة داخل التطبيق</small></span></a>
@@ -133,7 +156,7 @@ body.cap .c.r{opacity:.55}
   <p class="wait" id="l-hint">اضغط على أي مكان فاضي عشان تنتقل له.</p>
   <div class="codebox">
     <small id="l-codet">كود الغرفة</small>
-    <div class="code" id="l-code">-----</div>
+    <div class="code" id="l-code">------</div>
     <div class="row"><button class="bb" id="l-share">📤 <span id="t-share">أرسل الكود</span></button><button class="bb end" id="l-start" hidden>▶️ <span id="t-start">ابدأ</span></button></div>
     <p class="wait" id="l-wait"></p>
   </div>
@@ -142,10 +165,7 @@ body.cap .c.r{opacity:.55}
 <section class="scr" id="game" hidden>
   <div class="top">
     <button class="ib" id="g-back" aria-label="رجوع"><svg class="bk" width="20" height="20"><use href="#bk"/></svg></button>
-    <div class="score">
-      <div class="tm g" id="s-g"><small id="n-g">الأزرق</small><b id="c-g">9</b></div>
-      <div class="tm p" id="s-p"><small id="n-p">الأحمر</small><b id="c-p">8</b></div>
-    </div>
+    <div class="score" id="score"></div>
     <button class="ib" id="g-rules" aria-label="طريقة اللعب">؟</button>
   </div>
   <div class="role" id="role"></div>
@@ -168,8 +188,7 @@ const API = ((DEV && QS.get("api")) || "https://api.ifazaa.com") + "/fz-lammah";
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} return null; };
 const PID = store("lammah-pid") || (() => { const b = new Uint8Array(16); crypto.getRandomValues(b); const s = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); store("lammah-pid", s); return s; })();
 const TN = { g: L("الأزرق", "Blue"), p: L("الأحمر", "Red") };
-const ROLE = [L("قائد", "Spymaster"), L("مخمّن", "Guesser"), L("قائد", "Spymaster"), L("مخمّن", "Guesser")];
-const TEAM = ["g", "g", "p", "p"];
+const SIDE = [L("اللاعب أ", "Player A"), L("اللاعب ب", "Player B")];
 const REACTS = ["😂", "🔥", "😤", "👏", "😅", "🤔", "😎", "💪"];
 const TURN_SECS = 150;
 // اللعب من تطبيق فزعة بس: التطبيق يحط تذكرة موقّعة في الرابط (#t=...)، وممكن كود غرفة من دعوة (#j=...)
@@ -177,8 +196,12 @@ const HS = new URLSearchParams(location.hash.slice(1));
 const TICKET = HS.get("t") || "";
 const STORE = /Android/i.test(navigator.userAgent) ? "https://play.google.com/store/apps/details?id=com.ifazaa.app" : "https://apps.apple.com/app/id6835963098";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// فريقين: الكراسي 0-3 للأزرق (0 القائد) و 4-7 للأحمر (4 القائد)
+const teamOf = i => i < 4 ? "g" : "p";
+const isCap = i => i % 4 === 0;
+const roleName = i => isCap(i) ? L("قائد", "Spymaster") : L("مخمّن", "Guesser");
 
-let ROOM = store("lammah-room") || "", S = null, V = 0, polling = 0, sel = -1, selT = 0, pickN = 1, tmr = 0, tEnd = 0, busy = false;
+let ROOM = store("lammah-room") || "", S = null, V = 0, polling = 0, pickN = 1, tmr = 0, tEnd = 0, busy = false;
 
 let AC = null;
 function tone(f, d = .12, type = "sine", vol = .08) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.value = vol; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch {} }
@@ -219,80 +242,126 @@ function apply(s) {
   if (s.phase === "over" && (!prev || prev.phase !== "over")) setTimeout(overSheet, 700);
   if (s.phase !== "over" && $("#ovs .win")) closeOv();
 }
+function who(seat) { const x = S && S.seats[seat]; if (!x) return ""; if (x.me) return L("أنت", "You"); return S.mode === "duo" ? SIDE[seat] : L(roleName(seat) + " " + TN[teamOf(seat)], TN[teamOf(seat)] + " " + roleName(seat)); }
 function onEvent(e) {
   if (e.v <= V) return;
+  const duo = S && S.mode === "duo";
   if (e.t === "reveal") {
     if (e.c === "t") { tone(110, .5, "sawtooth", .1); buzz([80, 60, 160]); }
-    else if (e.c === e.team) { tone(660, .1); setTimeout(() => tone(880, .14), 90); buzz(20); }
+    else if (duo ? e.c === "g" : e.c === e.team) { tone(660, .1); setTimeout(() => tone(880, .14), 90); buzz(20); }
     else { tone(e.c === "n" ? 330 : 240, .18, "triangle"); toast(e.c === "n" ? L("كلمة محايدة", "Neutral word") : L(`كلمة ${TN[e.c]}!`, `That was ${TN[e.c]}’s!`)); }
-  } else if (e.t === "clue") { tone(520, .1); toast(L(`تلميح ${TN[e.team]}: ${e.w} · ${e.n === 99 ? "∞" : e.n}`, `${TN[e.team]} clue: ${e.w} · ${e.n === 99 ? "∞" : e.n}`)); }
+  } else if (e.t === "clue") { tone(520, .1); const n = e.n === 99 ? "∞" : e.n; toast(duo ? L(`تلميح ${SIDE[e.team]}: ${e.w} · ${n}`, `${SIDE[e.team]} clue: ${e.w} · ${n}`) : L(`تلميح ${TN[e.team]}: ${e.w} · ${n}`, `${TN[e.team]} clue: ${e.w} · ${n}`)); }
   else if (e.t === "turn") tone(440, .1);
+  else if (e.t === "pick") tone(700, .04, "sine", .04);
   else if (e.t === "end" && e.why === "time") toast(L("خلص الوقت", "Time’s up"));
   else if (e.t === "react") fly(e.r, e.seat);
   else if (e.t === "join" && S && !S.started) tone(600, .08);
 }
 function fly(r, seat) {
   const d = document.createElement("div"); d.className = "fly";
-  const s = S && S.seats[seat];
-  d.innerHTML = `${esc(r)}<small>${s ? (s.me ? L("أنت", "You") : esc(L(ROLE[seat] + " " + TN[TEAM[seat]], TN[TEAM[seat]] + " " + ROLE[seat]))) : ""}</small>`;
+  d.innerHTML = `${esc(r)}<small>${esc(who(seat))}</small>`;
   d.style.left = (15 + Math.random() * 60) + "vw"; d.style.bottom = "140px"; document.body.appendChild(d); setTimeout(() => d.remove(), 1900);
 }
 
 // الانتظار
+function ready(s) { if (s.mode === "duo") return s.seats.every(Boolean); const sz = s.seats; return !!(sz[0] && sz[4] && (sz[1] || sz[2] || sz[3]) && (sz[5] || sz[6] || sz[7])); }
 function renderLobby() {
-  const s = S;
+  const s = S, duo = s.mode === "duo";
   $("#l-code").textContent = s.code;
-  const seat = i => {
+  $("#l-title").textContent = duo ? L("غرفة تعاون", "Co-op room") : L("غرفة فريقين", "Teams room");
+  const seat = (i, label) => {
     const x = s.seats[i];
-    if (!x) return `<button class="seat" data-sit="${i}"><small>${ROLE[i]}</small><b style="color:var(--muted)">${L("مكان فاضي", "Empty")}</b></button>`;
-    return `<div class="seat on${x.me ? " mine" : ""}"><small>${ROLE[i]}</small><b>${x.me ? L("أنت", "You") : L("لاعب ", "Player ") + esc(x.num)}${x.host ? " 👑" : ""}</b></div>`;
+    if (!x) return `<button class="seat" data-sit="${i}"><small>${label}</small><b style="color:var(--muted)">${L("مكان فاضي", "Empty")}</b></button>`;
+    return `<div class="seat on${x.me ? " mine" : ""}"><small>${label}</small><b>${x.me ? L("أنت", "You") : L("لاعب ", "Player ") + esc(x.num)}${x.host ? " 👑" : ""}</b></div>`;
   };
-  $("#teams").innerHTML = `<div class="team g"><h3>${TN.g}</h3>${seat(0)}${seat(1)}</div><div class="team p"><h3>${TN.p}</h3>${seat(2)}${seat(3)}</div>`;
+  if (duo) $("#teams").innerHTML = `<div class="team a"><h3>${SIDE[0]}</h3>${seat(0, L("يلمّح ويخمّن", "Hints & guesses"))}</div><div class="team a"><h3>${SIDE[1]}</h3>${seat(1, L("يلمّح ويخمّن", "Hints & guesses"))}</div>`;
+  else $("#teams").innerHTML = ["g", "p"].map(t => { const b = t === "g" ? 0 : 4; return `<div class="team ${t}"><h3>${TN[t]}</h3>${seat(b, L("قائد", "Spymaster"))}${[1, 2, 3].map(j => seat(b + j, L("مخمّن", "Guesser"))).join("")}</div>`; }).join("");
   document.querySelectorAll("[data-sit]").forEach(b => b.onclick = async () => { try { await act({ a: "sit", to: +b.dataset.sit }); } catch { toast(L("المكان انحجز", "Seat taken")); } });
-  const n = s.seats.filter(Boolean).length, host = s.seats[s.me] && s.seats[s.me].host;
-  $("#l-start").hidden = !host; $("#l-start").disabled = n < 4;
-  let w = n < 4 ? L(`ننتظر ${4 - n} ${4 - n === 1 ? "لاعب" : "لاعبين"}…`, `Waiting for ${4 - n} more…`) : host ? L("كلكم هنا، اضغط «ابدأ»", "Everyone’s here, tap Start") : L("ننتظر صاحب الغرفة يبدأ", "Waiting for the host to start");
+  const n = s.seats.filter(Boolean).length, host = s.seats[s.me] && s.seats[s.me].host, ok = ready(s);
+  $("#l-start").hidden = !host; $("#l-start").disabled = !ok;
+  let w;
+  if (duo) w = n < 2 ? L("ننتظر لاعب ثاني…", "Waiting for one more player…") : host ? L("كلكم هنا، اضغط «ابدأ»", "Everyone’s here, tap Start") : L("ننتظر صاحب الغرفة يبدأ", "Waiting for the host to start");
+  else w = !ok ? L("لازم قائد ومخمّن واحد على الأقل لكل فريق (من 4 إلى 8 لاعبين)", "Each team needs a spymaster and at least one guesser (4–8 players)") : host ? L(`${n} لاعبين جاهزين، اضغط «ابدأ»`, `${n} players ready, tap Start`) : L("ننتظر صاحب الغرفة يبدأ", "Waiting for the host to start");
   if (s.lang !== (EN ? "en" : "ar")) w += " · " + (s.lang === "en" ? "English words" : "كلمات عربية");
   $("#l-wait").textContent = w;
 }
 
 // اللعبة
 function fmt(t) { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+function roles(s) {
+  const me = s.me;
+  if (s.mode === "duo") return { duo: true, cap: false, myClue: s.phase === "clue" && s.giver === me, myGuess: s.phase === "guess" && s.giver !== me };
+  const cap = isCap(me), myT = teamOf(me);
+  return { duo: false, cap, myT, myClue: s.phase === "clue" && cap && s.turn === myT, myGuess: s.phase === "guess" && !cap && s.turn === myT };
+}
+function canGuess(s, k) { return s.mode === "duo" ? !s.found[k] && !s.by[s.giver][k] : !s.rev[k]; }
 function renderGame() {
-  const s = S, me = s.me, myT = TEAM[me], cap = me === 0 || me === 2;
-  document.body.classList.toggle("cap", cap && s.phase !== "over");
-  $("#c-g").textContent = s.remain.g; $("#c-p").textContent = s.remain.p;
-  $("#s-g").classList.toggle("on", s.turn === "g" && s.phase !== "over"); $("#s-p").classList.toggle("on", s.turn === "p" && s.phase !== "over");
-  $("#role").innerHTML = L(`أنت: <b style="color:var(--${myT})">${ROLE[me]} ${TN[myT]}</b>`, `You: <b style="color:var(--${myT})">${TN[myT]} ${ROLE[me]}</b>`);
-  const myClue = s.phase === "clue" && cap && s.turn === myT, myGuess = s.phase === "guess" && !cap && s.turn === myT;
+  const s = S, me = s.me, R = roles(s);
+  document.body.classList.toggle("cap", R.cap && s.phase !== "over");
+  // فوق
+  if (R.duo) {
+    $("#score").innerHTML = `<div class="tm a"><small>${L("لقيتوا", "Found")}</small><b>${s.total}/${s.need}</b></div><div class="tm w"><small>${L("باقي أدوار", "Turns left")}</small><b>${s.turns}</b></div>`;
+    $("#role").innerHTML = L(`أنت <b style="color:var(--a)">${SIDE[me]}</b> · الألوان اللي تشوفها هي مفتاحك`, `You are <b style="color:var(--a)">${SIDE[me]}</b> · the colours you see are your key`);
+  } else {
+    $("#score").innerHTML = ["g", "p"].map(t => `<div class="tm ${t}${s.turn === t && s.phase !== "over" ? " on" : ""}"><small>${TN[t]}</small><b>${s.remain[t]}</b></div>`).join("");
+    $("#role").innerHTML = L(`أنت: <b style="color:var(--${R.myT})">${roleName(me)} ${TN[R.myT]}</b>`, `You: <b style="color:var(--${R.myT})">${TN[R.myT]} ${roleName(me)}</b>`);
+  }
+  // الاقتراحات
+  const picks = {}; for (const [seat, k] of Object.entries(s.picks || {})) (picks[k] = picks[k] || []).push(+seat);
+  const myPick = s.picks && s.picks[me] !== undefined ? s.picks[me] : -1;
+  // اللوحة
   const b = $("#board"); b.innerHTML = "";
   s.words.forEach((w, i) => {
-    const c = document.createElement("button"), k = s.key[i];
-    c.className = "c" + (k ? " k-" + k : "") + (s.rev[i] ? " r " + k : "") + (myGuess && !s.rev[i] ? " can" : "") + (sel === i && myGuess ? " sel" : "");
-    c.textContent = w; c.dataset.sure = L("متأكد؟\nاضغط مرة ثانية ✓", "Sure?\nTap again ✓");
-    if (myGuess && !s.rev[i]) c.onclick = () => tap(i);
+    const c = document.createElement("button");
+    let cls = "c";
+    if (R.duo) {
+      const k = s.key[i] === "g" ? "a" : s.key[i];
+      if (s.found[i]) cls += " r a"; else if (s.phase === "over" && s.other.length) { const o = s.other[i]; cls += " k-" + (k === "a" || o === "g" ? "a" : k === "t" ? "t" : "n"); } else cls += " k-" + k;
+    } else {
+      const k = s.key[i];
+      cls += (k ? " k-" + k : "") + (s.rev[i] ? " r " + k : "");
+    }
+    const can = R.myGuess && canGuess(s, i);
+    if (can) cls += " can";
+    if (picks[i]) cls += " pk";
+    c.className = cls;
+    let html = esc(w);
+    // 👤 = انفتحت وطلعت محايدة على مفتاح أ أو ب (وممكن تكون خضراء على المفتاح الثاني)
+    if (R.duo) { const ab = [L("أ", "A"), L("ب", "B")]; if (!s.found[i] && s.by[0][i]) html += `<span class="by m">👤${ab[0]}</span>`; if (!s.found[i] && s.by[1][i]) html += `<span class="by o">👤${ab[1]}</span>`; }
+    if (picks[i]) html += `<span class="pks">${picks[i].map(x => `<i>${x === me ? L("أنت", "you") : "👆"}</i>`).join("")}</span>`;
+    c.innerHTML = html;
+    if (can) c.onclick = () => pick(i);
     b.appendChild(c);
   });
-  const st = $("#strip"), tag = `<span class="tag ${s.turn}">${L("دور", "Turn:")} ${TN[s.turn]}</span>`;
-  if (s.phase === "over") st.innerHTML = `<b>${L(`فاز ${TN[s.winner]}`, `${TN[s.winner]} won`)}</b>`;
-  else if (s.phase === "clue") st.innerHTML = tag + `<span>${myClue ? L("<b>دورك:</b> اكتب تلميح لزميلك", "<b>Your turn:</b> give your teammate a clue") : L(`قائد ${TN[s.turn]} يفكّر…`, `${TN[s.turn]} spymaster is thinking…`)}</span><span id="tt" style="color:var(--muted);font-size:12px"></span><i class="tmr" id="tb"></i>`;
-  else st.innerHTML = tag + `<span>${L("التلميح", "Clue")}: <b>${esc(s.clue.w)}</b> · ${s.clue.n === 99 ? "∞" : s.clue.n}</span><span style="color:var(--muted);font-size:12px">${L("باقي", "left")} ${s.left === 99 ? "∞" : s.left} · <span id="tt"></span></span><i class="tmr" id="tb"></i>`;
+  // الشريط
+  const st = $("#strip");
+  const tag = R.duo ? `<span class="tag a">${s.giver === me ? L("أنت تلمّح", "You hint") : L("زميلك يلمّح", "Partner hints")}</span>` : `<span class="tag ${s.turn}">${L("دور", "Turn:")} ${TN[s.turn]}</span>`;
+  if (s.phase === "over") st.innerHTML = `<b>${R.duo ? (s.winner === "win" ? L("فزتوا! 🎉", "You won! 🎉") : L("خسرتوا", "You lost")) : L(`فاز ${TN[s.winner]}`, `${TN[s.winner]} won`)}</b>`;
+  else if (s.phase === "clue") {
+    const think = R.duo ? L("زميلك يفكّر في تلميح…", "Your partner is thinking…") : L(`قائد ${TN[s.turn]} يفكّر…`, `${TN[s.turn]} spymaster is thinking…`);
+    st.innerHTML = tag + `<span>${R.myClue ? L("<b>دورك:</b> لمّح لكلماتك الملوّنة", "<b>Your turn:</b> hint at your coloured words") : think}</span><span id="tt" style="color:var(--muted);font-size:12px"></span><i class="tmr" id="tb"></i>`;
+  } else {
+    const n = s.clue.n === 99 ? "∞" : s.clue.n;
+    st.innerHTML = tag + `<span>${L("التلميح", "Clue")}: <b>${esc(s.clue.w)}</b> · ${n}</span><span style="color:var(--muted);font-size:12px">${R.duo ? "" : L("باقي", "left") + " " + (s.left === 99 ? "∞" : s.left) + " · "}<span id="tt"></span></span><i class="tmr" id="tb"></i>`;
+  }
   clearInterval(tmr); tEnd = Date.now() + s.time * 1000;
   const tickT = () => { const left = (tEnd - Date.now()) / 1000, tt = $("#tt"), tb = $("#tb"); if (tt) tt.textContent = "⏱ " + fmt(left); if (tb) tb.style.width = Math.max(0, Math.min(100, left / TURN_SECS * 100)) + "%"; };
   if (s.phase !== "over") { tickT(); tmr = setInterval(tickT, 1000); }
-  // الأسفل: ما نعيد بناءه إلا لو تغيّر الوضع، عشان الكيبورد ما يتسكّر وانت تكتب كل ما وصل تحديث
+  // الأسفل: ما نعيد بناء خانة التلميح إلا لو تغيّر الوضع، عشان الكيبورد ما يتسكّر كل ما وصل تحديث
   const bot = $("#bot"), reacts = `<div class="reacts">${REACTS.map(r => `<button data-r="${r}">${r}</button>`).join("")}</div>`;
-  const mode = myClue ? "clue" : myGuess ? "guess" : "watch";
+  const mode = R.myClue ? "clue" : R.myGuess ? "guess:" + myPick : "watch";
   if (bot.dataset.mode === mode && bot.innerHTML) return;
   bot.dataset.mode = mode;
-  if (myClue) {
-    bot.innerHTML = `<div class="nums" id="nums">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => `<button data-n="${x}">${x}</button>`).join("")}<button data-n="99">∞</button></div><div class="cluebar"><input class="fld" id="cw" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${L("اكتب التلميح (كلمة وحدة)", "Type the clue (one word)")}"><button class="bb" id="kbd" style="flex:none;width:48px;padding:0;font-size:20px" aria-label="${L("نزّل الكيبورد", "Hide keyboard")}">⌄</button><button class="bb end" id="csend" style="flex:none;padding:0 18px">${L("أرسل", "Send")}</button></div>`;
+  if (R.myClue) {
+    bot.innerHTML = `<div class="nums" id="nums">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => `<button data-n="${x}">${x}</button>`).join("")}<button data-n="99">∞</button></div><div class="cluebar"><input class="fld" id="cw" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${L("اكتب التلميح (كلمة وحدة)", "Type the clue (one word)")}"><button class="bb" id="kbd" style="flex:none;width:48px;padding:0;font-size:20px" aria-label="${L("نزّل الكيبورد", "Hide keyboard")}">⌄</button><button class="bb end" id="csend" style="flex:none;padding:0 18px">${L("أرسل", "Send")}</button></div>`;
     const mark = () => document.querySelectorAll("#nums button").forEach(x => x.classList.toggle("on", +x.dataset.n === pickN));
     mark(); document.querySelectorAll("#nums button").forEach(x => { x.onpointerdown = e => e.preventDefault(); x.onclick = () => { pickN = +x.dataset.n; mark(); }; });
     $("#kbd").onpointerdown = e => e.preventDefault(); $("#kbd").onclick = () => $("#cw").blur();
     $("#csend").onclick = sendClue; $("#cw").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#cw").blur(); } };
-  } else if (myGuess) {
-    bot.innerHTML = `<div class="row"><button class="bb end" id="pass">✋ ${L("خلّصنا", "End turn")}</button></div>${reacts}`;
+  } else if (R.myGuess) {
+    const word = myPick >= 0 ? s.words[myPick] : "";
+    bot.innerHTML = `<div class="row"><button class="bb go" id="gok" ${myPick >= 0 ? "" : "disabled"}>✓ <span>${myPick >= 0 ? L("خمّن", "Guess") + " «" + esc(word) + "»" : L("اختر كرت أول", "Pick a card first")}</span></button><button class="bb" id="pass" style="flex:none;padding:13px 14px">✋ ${L("خلّصنا", "End turn")}</button></div>${reacts}`;
+    $("#gok").onclick = () => confirmGuess(myPick);
     $("#pass").onclick = async () => { try { await act({ a: "pass" }); } catch {} };
   } else bot.innerHTML = reacts;
   document.querySelectorAll("[data-r]").forEach(x => x.onclick = async () => { try { await act({ a: "react", r: x.dataset.r }); } catch {} });
@@ -307,28 +376,37 @@ async function sendClue() {
   catch (e) { toast(e.code === "word" ? L("لازم كلمة وحدة بالحروف، ومو من كلمات اللوحة", "Letters only, and not a word on the board") : L("ما انرسل، جرب مرة ثانية", "Not sent, try again")); }
   busy = false;
 }
-async function tap(i) {
-  const now = Date.now();
-  if (sel !== i || now - selT > 4000) { sel = i; selT = now; tone(520, .06); renderGame(); return; }
-  sel = -1; if (busy) return; busy = true;
-  try { await act({ a: "guess", k: i }); } catch { toast(L("ما انحسب، جرب مرة ثانية", "Didn’t register, try again")); }
+async function pick(i) { tone(520, .05); try { await act({ a: "pick", k: i }); } catch {} }
+async function confirmGuess(k) {
+  if (busy || k < 0) return; busy = true;
+  try { await act({ a: "guess", k }); } catch { toast(L("ما انحسب، جرب مرة ثانية", "Didn’t register, try again")); }
   busy = false;
 }
 function overSheet() {
   const s = S; if (!s || s.phase !== "over") return;
-  const host = s.seats[s.me] && s.seats[s.me].host, full = s.seats.every(Boolean), mine = s.winner === TEAM[s.me];
-  const why = s.why === "trap" ? L("الفريق الثاني فتح الفخ 💥", "The other team hit the trap 💥") : s.why === "left" ? L("لاعب من الفريق الثاني طلع", "A player on the other team left") : L("لقوا كل كلماتهم", "They found all their words");
-  ov(`<div class="win"><div class="em">${mine ? "🏆" : "😅"}</div><h2 style="color:var(--${s.winner})">${L(`فاز ${TN[s.winner]}!`, `${TN[s.winner]} wins!`)}</h2><p>${why}</p><p style="color:var(--muted);font-size:12px">${L("الجولة الجاية القائد يصير مخمّن والمخمّن يصير قائد.", "Next round, spymasters and guessers swap.")}</p></div><div class="row"><button class="bb" id="w-x">${L("شوف اللوحة", "See board")}</button>${host ? `<button class="bb end" id="w-again" ${full ? "" : "disabled"}>${L("جولة ثانية", "Play again")}</button>` : ""}</div>${host ? "" : `<p class="wait">${L("ننتظر صاحب الغرفة يبدأ جولة ثانية", "Waiting for the host to start another round")}</p>`}${full ? "" : `<p class="wait">${L(`فيه مكان فاضي. أرسل الكود ${s.code} لأحد يدخل مكانه.`, `A seat is empty. Share code ${s.code} to fill it.`)}</p>`}`);
+  const host = s.seats[s.me] && s.seats[s.me].host, ok = ready(s), duo = s.mode === "duo";
+  let em, title, color, why;
+  if (duo) {
+    const won = s.winner === "win"; em = won ? "🏆" : "😅"; color = won ? "a" : "p";
+    title = won ? L("فزتوا مع بعض!", "You won together!") : L("خسرتوا هالمرة", "You lost this time");
+    why = won ? L(`لقيتوا الـ15 كلمة وباقي ${s.turns} أدوار`, `All 15 found with ${s.turns} turns left`) : s.why === "trap" ? L("انفتح فخ 💥", "Someone hit a trap 💥") : s.why === "turns" ? L(`خلصت الأدوار ولقيتوا ${s.total} من 15`, `Out of turns with ${s.total} of 15`) : L("زميلك طلع", "Your partner left");
+  } else {
+    const mine = s.winner === teamOf(s.me); em = mine ? "🏆" : "😅"; color = s.winner;
+    title = L(`فاز ${TN[s.winner]}!`, `${TN[s.winner]} wins!`);
+    why = s.why === "trap" ? L("الفريق الثاني فتح الفخ 💥", "The other team hit the trap 💥") : s.why === "left" ? L("لاعب من الفريق الثاني طلع", "A player on the other team left") : L("لقوا كل كلماتهم", "They found all their words");
+  }
+  const note = duo ? L("اللوحة تبين مفتاحك ومفتاح زميلك.", "The board now shows both keys.") : L("الجولة الجاية القيادة تنتقل للي بعده في كل فريق.", "Next round, the spymaster role passes to the next player in each team.");
+  ov(`<div class="win"><div class="em">${em}</div><h2 style="color:var(--${color})">${title}</h2><p>${why}</p><p style="color:var(--muted);font-size:12px">${note}</p></div><div class="row"><button class="bb" id="w-x">${L("شوف اللوحة", "See board")}</button>${host ? `<button class="bb end" id="w-again" ${ok ? "" : "disabled"}>${L("جولة ثانية", "Play again")}</button>` : ""}</div>${host ? "" : `<p class="wait">${L("ننتظر صاحب الغرفة يبدأ جولة ثانية", "Waiting for the host to start another round")}</p>`}${ok ? "" : `<p class="wait">${L(`ناقص لاعبين. أرسل الكود ${s.code} لأحد يدخل.`, `Missing players. Share code ${s.code}.`)}</p>`}`);
   $("#w-x").onclick = closeOv;
-  if ($("#w-again")) $("#w-again").onclick = async () => { try { await act({ a: "again" }); closeOv(); } catch { toast(L("لازم يكونون 4", "Need 4 players")); } };
+  if ($("#w-again")) $("#w-again").onclick = async () => { try { await act({ a: "again" }); closeOv(); } catch { toast(L("ناقص لاعبين", "Missing players")); } };
   tone(523, .12); setTimeout(() => tone(659, .12), 120); setTimeout(() => tone(784, .2), 240);
 }
 
 // الدخول والخروج
-function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; poll(); }
-async function newRoom() {
+function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; $("#bot").dataset.mode = ""; poll(); }
+async function newRoom(mode) {
   if (busy) return; busy = true;
-  try { const j = await post("/new", { lang: EN ? "en" : "ar", t: TICKET }); enter(j.room); }
+  try { const j = await post("/new", { lang: EN ? "en" : "ar", t: TICKET, mode }); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
   catch (e) { toast(e.code === "app" ? L("سكّر اللعبة وافتحها من جديد", "Close the game and open it again") : L("ما قدرت أفتح الغرفة، تأكد من النت", "Couldn’t create a room. Check your connection")); }
   busy = false;
 }
@@ -347,50 +425,69 @@ function joinSheet() {
 }
 function leaveSheet() {
   const playing = S && S.started && S.phase !== "over", hostWait = S && !S.started && S.seats[S.me] && S.seats[S.me].host;
-  ov(`<h2>${L("تطلع من الغرفة؟", "Leave the room?")}</h2><p>${playing ? L("لو طلعت الحين، الفريق الثاني يفوز بالجولة.", "If you leave now, the other team wins this round.") : hostWait ? L("أنت صاحب الغرفة، لو طلعت تنقفل على الكل.", "You’re the host, so leaving closes the room for everyone.") : L("تقدر ترجع بنفس الكود لو فيه مكان.", "You can rejoin with the same code if there’s space.")}</p><div class="row"><button class="bb" id="lx">${L("لا، خلني", "Stay")}</button><button class="bb end" id="lok">${L("اطلع", "Leave")}</button></div>`);
+  const msg = playing ? (S.mode === "duo" ? L("لو طلعت الحين، تخسرون الجولة.", "If you leave now, you both lose this round.") : L("لو أنت القائد أو آخر مخمّن في فريقك، الفريق الثاني يفوز بالجولة.", "If you’re the spymaster or your team’s last guesser, the other team wins this round.")) : hostWait ? L("أنت صاحب الغرفة، لو طلعت تنقفل على الكل.", "You’re the host, so leaving closes the room for everyone.") : L("تقدر ترجع بنفس الكود لو فيه مكان.", "You can rejoin with the same code if there’s space.");
+  ov(`<h2>${L("تطلع من الغرفة؟", "Leave the room?")}</h2><p>${msg}</p><div class="row"><button class="bb" id="lx">${L("لا، خلني", "Stay")}</button><button class="bb end" id="lok">${L("اطلع", "Leave")}</button></div>`);
   $("#lx").onclick = closeOv;
   $("#lok").onclick = async () => { try { await post("/leave", { room: ROOM }); } catch {} gone(); };
 }
 async function share() {
-  const c = S ? S.code : "";
-  const text = L(`تعال العب معي «لمّح» في تطبيق فزعة 🎯\nكود الغرفة: ${c}\nادخل من هنا: https://ifazaa.com/play/lammah/?r=${c}`, `Come play Lammah with me in the Fazaa app 🎯\nRoom code: ${c}\nJoin here: https://ifazaa.com/play/lammah/?lang=en&r=${c}`);
+  const c = S ? S.code : "", duo = S && S.mode === "duo";
+  const text = L(`تعال العب معي «لمّح» ${duo ? "(تعاون)" : "(فريقين)"} في تطبيق فزعة 🎯\nكود الغرفة: ${c}\nادخل من هنا: https://ifazaa.com/play/lammah/?r=${c}`, `Come play Lammah ${duo ? "(co-op)" : "(teams)"} with me in the Fazaa app 🎯\nRoom code: ${c}\nJoin here: https://ifazaa.com/play/lammah/?lang=en&r=${c}`);
   if (navigator.share) { try { await navigator.share({ text }); } catch {} return; }
   try { await navigator.clipboard.writeText(text); toast(L("انسخ، الصقه لأصحابك", "Copied, paste it to your friends")); } catch { open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
 }
-function rules() {
-  ov(`<h2>${L("طريقة اللعب", "How to play")}</h2><ul>${L(
-    "<li>4 لاعبين: فريق أزرق وفريق أحمر، وكل فريق فيه <b>قائد</b> و<b>مخمّن</b>.</li><li>على الشاشة 25 كلمة. القائدين بس يشوفون مين كلمات كل فريق، والكلمات المحايدة، ووين <b>الفخ</b>.</li><li>القائد يكتب تلميح: كلمة وحدة ورقم. مثلاً «ضيافة 2» يعني فيه كلمتين لها علاقة بالضيافة.</li><li>المخمّن يضغط الكلمة مرتين. لو طلعت لفريقه يكمل، وله تخمينات بعدد الرقم + 1.</li><li>لو طلعت محايدة أو للفريق الثاني، يخلص دورهم.</li><li>اللي يفتح الفخ يخسر على طول، واللي يلقى كل كلماته أول يفوز.</li><li>كل دور له دقيقتين ونص. والجولة الجاية تتبدل الأدوار.</li>",
-    "<li>4 players: Blue and Red. Each team has a <b>spymaster</b> and a <b>guesser</b>.</li><li>25 words. Only spymasters see which words belong to each team, which are neutral, and where the <b>trap</b> is.</li><li>The spymaster sends one word and a number, e.g. “ocean 2”.</li><li>The guesser taps a word twice. If it’s theirs they continue, up to the number + 1.</li><li>A neutral or opposing word ends the turn.</li><li>Hitting the trap loses instantly. First team to find all its words wins.</li><li>Each turn has 2.5 minutes. Roles swap every round.</li>"
-  )}</ul><div class="row"><button class="bb end" id="ok">${L("فهمت", "Got it")}</button></div>`);
+
+// القواعد بالرسوم (كروت من تصميمنا)
+const mini = (cls, w) => `<div class="c ${cls}">${w}</div>`;
+function rulesTeams() {
+  return `<div class="sec"><h4>${L("الفكرة", "The idea")}</h4><p>${L("فريقين: <b style=\"color:var(--g)\">الأزرق</b> و<b style=\"color:var(--p)\">الأحمر</b>. كل فريق يحاول يلقى كلماته المخفية قبل الثاني، بس تخمين غلط واحد ممكن يخرب كل شي.", "Two teams, <b style=\"color:var(--g)\">Blue</b> and <b style=\"color:var(--p)\">Red</b>, race to find their hidden words. One wrong guess can ruin everything.")}</p></div>
+  <div class="sec"><h4>${L("الأدوار", "Roles")}</h4><p>${L("كل فريق فيه <b>قائد</b> واحد ومن 1 إلى 3 <b>مخمّنين</b>. القائد يشوف ألوان كل الكلمات، والمخمّنين ما يشوفونها. الغرفة من 4 إلى 8 لاعبين.", "Each team has one <b>spymaster</b> and 1–3 <b>guessers</b>. Only spymasters see the colours. A room holds 4 to 8 players.")}</p></div>
+  <div class="sec"><h4>${L("أنواع الكروت", "Card types")}</h4><div class="demo">${mini("r g", L("سماء", "Sky"))}${mini("r p", L("نار", "Fire"))}${mini("r n", L("كوب", "Cup"))}${mini("r t", L("سيف", "Sword"))}</div><div class="demo-l"><span>${L("للأزرق", "Blue’s")}</span><span>${L("للأحمر", "Red’s")}</span><span>${L("محايد: يخلّص الدور", "Neutral: ends turn")}</span><span>${L("الفخ: تخسرون", "Trap: you lose")}</span></div></div>
+  <div class="sec"><h4>${L("التلميح", "Giving a clue")}</h4><p>${L("القائد يكتب كلمة وحدة ورقم يقول كم كلمة تنطبق عليها:", "The spymaster sends one word and how many words it fits:")}</p><div class="cluedemo"><b>${L("حيوان", "Animal")}</b><i>3</i></div><p>${L("ممنوع: كلمة من اللوحة أو جزء منها، أكثر من كلمة، أو التلميح بالحروف ومكان الكرت.", "Not allowed: a board word or part of one, more than one word, or hints about letters or positions.")}<br>${L("<b>0</b>: ولا كلمة لفريقك تنطبق (يفيد عشان تبعدهم عن الفخ)، ويقدرون يخمّنون بدون حد. <b>∞</b>: كلمات كثيرة، ويخمّنون بدون حد.", "<b>0</b>: none of your words fit (handy to steer away from the trap), unlimited guesses. <b>∞</b>: many words, unlimited guesses.")}</p></div>
+  <div class="sec"><h4>${L("التخمين", "Guessing")}</h4><p>${L("1. المخمّنين يتناقشون.<br>2. كل واحد يضغط الكرت اللي يتوقعه، ويطلع اقتراحه للكل 👆.<br>3. أي واحد منهم يأكد بزر <b>«✓ خمّن»</b>.", "1. Guessers discuss.<br>2. Each taps the card they think, and the suggestion shows for everyone 👆.<br>3. Any of them confirms with <b>“✓ Guess”</b>.")}</p><div class="demo">${mini("r g", L("قطة", "Cat"))}${mini("pk", L("كلب", "Dog"))}${mini("", L("عجلة", "Wheel"))}${mini("", L("موية", "Water"))}</div><p>${L("لو طلعت لفريقك تكملون (بعدد الرقم + 1 بالكثير). لو طلعت محايدة أو للفريق الثاني يخلص دوركم. أو اضغطوا «خلّصنا».", "If it’s yours, keep going (up to the number + 1). A neutral or opposing word ends your turn. Or tap “End turn”.")}</p></div>
+  <div class="sec"><h4>${L("الفوز", "Winning")}</h4><p>${L("أول فريق يلقى كل كلماته يفوز. واللي يفتح الفخ يخسر على طول. كل دور له دقيقتين ونص، والقيادة تتبدل كل جولة.", "First team to find all its words wins. Hitting the trap loses instantly. Each turn has 2.5 minutes, and the spymaster changes every round.")}</p></div>`;
+}
+function rulesDuo() {
+  return `<div class="sec"><h4>${L("الفكرة", "The idea")}</h4><p>${L("لاعبين اثنين ضد اللعبة. كل واحد يشوف <b>مفتاح مختلف</b>: 9 كلمات خضراء له، و3 فخاخ، والباقي محايد. لازم تلقون <b>15 كلمة</b> مع بعض خلال <b>9 أدوار</b>.", "Two players against the game. Each sees a <b>different key</b>: 9 green words, 3 traps, the rest neutral. Find <b>15 words</b> together within <b>9 turns</b>.")}</p></div>
+  <div class="sec"><h4>${L("المفتاح اللي تشوفه", "Your key")}</h4><div class="demo">${mini("k-a", L("نخلة", "Palm"))}${mini("k-n", L("قلم", "Pen"))}${mini("k-t", L("بركان", "Volcano"))}${mini("r a", L("قهوة", "Coffee"))}</div><div class="demo-l"><span>${L("كلمتك", "Yours")}</span><span>${L("محايد عندك", "Neutral for you")}</span><span>${L("فخ عندك", "Your trap")}</span><span>${L("انلقت", "Found")}</span></div><p>${L("انتبه: كلمة محايدة عندك ممكن تكون خضراء عند زميلك!", "Careful: a word neutral for you may be green for your partner!")}</p></div>
+  <div class="sec"><h4>${L("الدور", "A turn")}</h4><p>${L("واحد يلمّح لكلماته الخضراء (كلمة ورقم)، والثاني يخمّن على مفتاح اللي لمّح. الكلمة الخضراء تنلقى وتكمل. المحايدة تحط علامة 👤 ويخلص الدور. الفخ = تخسرون. وتتبادلون التلميح كل دور.", "One hints at their green words (word + number), the other guesses on the hinter’s key. Green is found and you continue. Neutral marks 👤 and ends the turn. A trap loses. You swap who hints each turn.")}</p></div>
+  <div class="sec"><h4>${L("الفوز", "Winning")}</h4><p>${L("تلقون الـ15 كلمة قبل ما تخلص الأدوار التسعة. لو خلصت كلمات واحد منكم، الثاني يكمل التلميح.", "Find all 15 before the 9 turns run out. If one of you has no words left, the other keeps hinting.")}</p></div>`;
+}
+function rules(tab) {
+  tab = tab || (S && S.mode === "duo" ? "duo" : "teams");
+  ov(`<div class="tabs"><button data-t="teams" class="${tab === "teams" ? "on" : ""}">⚔️ ${L("فريقين", "Teams")}</button><button data-t="duo" class="${tab === "duo" ? "on" : ""}">🤝 ${L("تعاون", "Co-op")}</button></div>${tab === "duo" ? rulesDuo() : rulesTeams()}<div class="row"><button class="bb end" id="ok">${L("فهمت", "Got it")}</button></div>`);
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => rules(b.dataset.t));
   $("#ok").onclick = closeOv;
 }
 function goHome() { $("#b-back").hidden = !ROOM; show("home"); }
 
-$("#b-new").onclick = newRoom;
+$("#b-new").onclick = () => newRoom("teams");
+$("#b-duo").onclick = () => newRoom("duo");
 $("#b-join").onclick = joinSheet;
 $("#b-back").onclick = () => enter(ROOM);
-$("#b-rules").onclick = rules; $("#l-rules").onclick = rules; $("#g-rules").onclick = rules;
+$("#b-rules").onclick = () => rules(); $("#l-rules").onclick = () => rules(); $("#g-rules").onclick = () => rules();
 $("#l-back").onclick = leaveSheet; $("#g-back").onclick = leaveSheet;
 $("#l-share").onclick = share;
-$("#l-start").onclick = async () => { try { await act({ a: "start" }); } catch { toast(L("لازم يكونون 4", "Need 4 players")); } };
+$("#l-start").onclick = async () => { try { await act({ a: "start" }); } catch { toast(L("ناقص لاعبين", "Missing players")); } };
 for (const id of ["#board", "#strip", "#role"]) $(id).addEventListener("pointerdown", () => { const a = document.activeElement; if (a && a.id === "cw") a.blur(); });
 $("#close").onclick = () => { try { if (parent !== window) { parent.postMessage({ fazaa: "lammah-close" }, location.origin); return; } } catch {} history.back(); };
 
 if (EN) {
   document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; document.title = "Lammah · Fazaa";
   $("#h-logo").textContent = "Lammah";
-  $("#h-sub").textContent = "4 players, two teams. The spymaster gives a one-word clue and a number; the teammate finds their words among 25. Watch out for the trap!";
-  $("#t-new").innerHTML = "Create a room<small>Send the code to three friends</small>";
+  $("#h-sub").textContent = "The spymaster gives a one-word clue and a number, and the team finds their words among 25. Watch out for the trap!";
+  $("#t-new").innerHTML = "Teams<small>4 to 8 players: Blue vs Red</small>";
+  $("#t-duo").innerHTML = "Co-op<small>Two players against the game</small>";
   $("#t-join").innerHTML = "Join with a code<small>A friend sent you a room code</small>";
   $("#t-back").innerHTML = "Back to the room<small>The room you were in</small>";
   $("#t-get").innerHTML = "Get Fazaa<small>The game is inside the app</small>";
-  $("#b-rules").textContent = "How to play"; $("#n-g").textContent = "Blue"; $("#n-p").textContent = "Red";
-  $("#l-title").textContent = "Room"; $("#l-hint").textContent = "Tap an empty seat to move there."; $("#l-codet").textContent = "Room code";
+  $("#b-rules").textContent = "How to play";
+  $("#l-hint").textContent = "Tap an empty seat to move there."; $("#l-codet").textContent = "Room code";
   $("#t-share").textContent = "Share code"; $("#t-start").textContent = "Start";
 }
 const J = (HS.get("j") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 if (ROOM) enter(ROOM); else goHome();
-if (!TICKET) { $("#b-new").hidden = $("#b-join").hidden = true; $("#b-get").hidden = false; $("#b-get").href = STORE; $("#h-sub").textContent = L("«لمّح» تنلعب من تطبيق فزعة بس. حمّل التطبيق وادخل اللعبة من «حسابي».", "Lammah is played in the Fazaa app. Get the app and open the game from your account."); }
+if (!TICKET) { $("#b-new").hidden = $("#b-duo").hidden = $("#b-join").hidden = true; $("#b-get").hidden = false; $("#b-get").href = STORE; $("#h-sub").textContent = L("«لمّح» تنلعب من تطبيق فزعة بس. حمّل التطبيق وادخل اللعبة من «حسابي».", "Lammah is played in the Fazaa app. Get the app and open the game from your account."); }
 else if (J.length === 6) joinCode(J);
 </script>
 </body>

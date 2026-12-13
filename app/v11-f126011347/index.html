@@ -98,10 +98,10 @@ body.kb .tabs,body.kb .demo-note{display:none}
 .chip{text-align:start;padding:13px 16px;border-radius:16px;background:var(--s1);border:1px solid var(--line);font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:background .2s}
 .chip:active{background:var(--s2)}
 .chip svg{width:16px;height:16px;color:var(--muted);flex:none;transform:scaleX(-1)}
-.m{max-width:84%;padding:11px 14px;border-radius:20px;font-size:16px;white-space:pre-wrap;word-wrap:break-word;animation:pop 220ms var(--ease)}
+.m{max-width:88%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;text-align:start;animation:pop 220ms var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}}
 .m.me{align-self:flex-start;background:var(--ink);color:var(--on);border-end-start-radius:6px}
-.m.bot{align-self:flex-end;background:var(--s2);border:1px solid var(--line);border-end-end-radius:6px}
+.m.bot{align-self:flex-start;background:var(--s2);border:1px solid var(--line);border-end-start-radius:6px}
 .m.bot b{color:#fff}
 .m time{display:block;font-size:11px;opacity:.55;margin-top:4px}
 .pickb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:15px;font-weight:700}
@@ -7300,7 +7300,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v189".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v190".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

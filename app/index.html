@@ -609,8 +609,8 @@ a.il{display:inline-block;margin:2px 4px;padding:2px 9px;border-radius:999px;bac
 .ap-cal b{color:var(--ink)}
 .ap-cal button{margin-inline-start:auto;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--on);font-weight:700;font-size:13px;white-space:nowrap}
 #ap-date,#ap-time{color-scheme:dark}
-.st-h{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:10px}
-.st-h::before,.st-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.ws-h{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.ws-h::before,.ws-h::after{content:"";flex:1;height:1px;background:var(--line)}
 #inp::placeholder{transition:opacity .3s}
 .attbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px;border-radius:16px;background:var(--s1);border:1px solid var(--line)}
 .attbar[hidden]{display:none}
@@ -733,13 +733,13 @@ html{touch-action:manipulation}
 .past-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:16px;padding:14px 16px;border-radius:18px;background:var(--s1);border:1px solid var(--line);color:var(--ink);font-size:15px;text-align:start}.cal-h{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.cal-h b{font-size:18px}.cal-h button{width:40px;height:40px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center}.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal-g .wd{font-size:11px;color:var(--muted);padding:4px 0}.cal-d{height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:15px;color:var(--ink);background:transparent;border:0;font-family:inherit}.cal-d.out{visibility:hidden}.cal-d.tdy{box-shadow:inset 0 0 0 1.5px var(--ink)}.cal-d[aria-pressed="true"]{background:var(--ink);color:var(--on)}.cal-d i{display:flex;gap:3px;height:5px}.cal-d i b{width:5px;height:5px;border-radius:50%}.cal-leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:12px 0 14px}.cal-leg span{display:flex;align-items:center;gap:5px}.cal-leg b{width:8px;height:8px;border-radius:50%}.cal-it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}button.cal-it{width:100%;text-align:start;color:inherit;font:inherit;cursor:pointer}.cal-it>div{flex:1;min-width:0}.cal-pen{flex:none;font-size:13px;font-weight:700;color:#4c8dff;padding:6px 10px;border-radius:999px;background:rgba(76,141,255,.12)}.cal-it>em{width:4px;align-self:stretch;border-radius:4px;flex:none}.cal-it>div{flex:1;min-width:0}.cal-it b{display:block;font-size:15px}.cal-it small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.past-btn b small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.past-btn b{flex:1}.past-btn b{flex:1;font-weight:600}.past-btn .chev{width:16px;height:16px;color:var(--muted)}
 .past-m{margin:18px 2px 8px;color:var(--muted);font-size:13px;font-weight:700}
 .past-i{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}.past-i>div{flex:1;min-width:0}.past-x{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:rgba(var(--wrgb),.06);font-size:16px}.past-i b{display:block;font-size:15px}.past-i span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
-.st-sum{padding:16px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin:4px 0 14px}.st-sum b{font-size:17px}.st-sum p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
-.st-card{padding:16px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin-bottom:12px}.st-card b{display:block;font-size:15px}
-.st-card .u{display:block;margin-top:4px;color:var(--muted);font-size:13px;word-break:break-all;text-align:start}.st-card .d{display:block;margin-top:2px;color:var(--muted);font-size:12px}
-.st-card .dupn{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--s2,rgba(var(--wrgb),.06));font-size:13px;line-height:1.6}
-.st-act{display:flex;gap:8px;margin-top:12px}.st-act a,.st-act button{flex:1;min-width:0;padding:0 6px;white-space:nowrap;height:40px;border-radius:12px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.st-act .del{flex:0 0 44px;color:#ff6b7e}.st-act .del svg{width:18px;height:18px}
-.st-empty{text-align:center;padding:30px 10px;color:var(--muted);line-height:1.8}
+.ws-sum{padding:16px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin:4px 0 14px}.ws-sum b{font-size:17px}.ws-sum p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
+.ws-card{padding:16px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin-bottom:12px}.ws-card b{display:block;font-size:15px}
+.ws-card .u{display:block;margin-top:4px;color:var(--muted);font-size:13px;word-break:break-all;text-align:start}.ws-card .d{display:block;margin-top:2px;color:var(--muted);font-size:12px}
+.ws-card .dupn{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--s2,rgba(var(--wrgb),.06));font-size:13px;line-height:1.6}
+.ws-act{display:flex;gap:8px;margin-top:12px}.ws-act a,.ws-act button{flex:1;min-width:0;padding:0 6px;white-space:nowrap;height:40px;border-radius:12px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ws-act .del{flex:0 0 44px;color:#ff6b7e}.ws-act .del svg{width:18px;height:18px}
+.ws-empty{text-align:center;padding:30px 10px;color:var(--muted);line-height:1.8}
 .lim-top{display:flex;align-items:center;gap:16px;padding:18px;border-radius:22px;background:var(--s1);border:1px solid var(--line);margin-top:6px}
 .lim-ring{width:78px;height:78px;flex:none;position:relative}.lim-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .lim-ring circle{fill:none;stroke-width:8}.lim-ring .bg{stroke:var(--line)}.lim-ring .fg{stroke:#3ecf8e;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.23,1,.32,1)}
@@ -4321,7 +4321,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const el = $("#starters"); if (!el) return;
     if (!agLoaded) { el.innerHTML = ""; if (!stTried && canUse()) { stTried = true; loadAgents(); } return; }
     if (AG.length) { el.innerHTML = ""; return; }
-    el.innerHTML = `<div class="st-h">${L("ابدأ بواحدة من هذه", "Start with one of these")}</div>` + STARTERS.map(([w, h], i) => `<button type="button" class="idea" data-st="${i}"><small>${esc(w)}</small><b>${esc(h)}</b><i aria-hidden="true">+</i></button>`).join("");
+    el.innerHTML = `<div class="ws-h">${L("ابدأ بواحدة من هذه", "Start with one of these")}</div>` + STARTERS.map(([w, h], i) => `<button type="button" class="idea" data-st="${i}"><small>${esc(w)}</small><b>${esc(h)}</b><i aria-hidden="true">+</i></button>`).join("");
     $$("#starters [data-st]").forEach(b => b.onclick = () => runIdea(STARTERS[+b.dataset.st][2], false));
   }
   // أمثلة تتبدّل في خانة الكتابة إلى أن يبدأ يكتب
@@ -5475,7 +5475,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     "s-sms": [{ s: "#sms-buy|#sms-steps|#sms-more", t: L("ربط رسائل البنك", "Link bank texts"), b: L("مرة وحدة وفي دقيقتين: اتبع الخطوات من هنا، وبعدها نسجل كل رسالة بنك في مصاريفك تلقائياً.", "Once, in two minutes: follow the steps here, and every bank text logs itself in your spending.") }],
     "s-cal": [{ s: "#cal-main", t: L("تقويم جوالك", "Your phone calendar"), b: L("اضغط هنا ووافق على الاشتراك، وبعدها يظهر كل موعد تسجّله في فزعة في تقويم جوالك.", "Tap here and accept the subscription; every appointment you add then shows in your phone calendar.") }],
     "s-ideas": [{ s: "#ideas .idea", t: L("أفكار جاهزة", "Ready ideas"), b: L("اضغط أي فكرة ونكمّلها مع بعض، وتصير موظف في طاقمك يتابع لك.", "Tap any idea and we finish it together. It becomes a crew member that watches for you.") }],
-    "s-sites": [{ s: "#st-new|#sites-box .st-act|#sites-box .st-card", t: L("مواقعي على الإنترنت", "My websites"), b: L("اضغط هنا وفزعة يصمم لك موقع. ومن هنا تفتح مواقعك أو تنسخ روابطها أو تعدّلها.", "Tap here and Fazaa designs a website for you. Open, copy or edit your sites here.") }],
+    "s-sites": [{ s: "#st-new|#sites-box .ws-act|#sites-box .ws-card", t: L("مواقعي على الإنترنت", "My websites"), b: L("اضغط هنا وفزعة يصمم لك موقع. ومن هنا تفتح مواقعك أو تنسخ روابطها أو تعدّلها.", "Tap here and Fazaa designs a website for you. Open, copy or edit your sites here.") }],
     "s-fcal": [{ s: "#fcal-box [data-cday]|#fcal-box", t: L("التقويم", "Calendar"), b: L("اضغط على أي يوم لترى مواعيده.", "Tap any day to see what's on it.") }]
   };
   // حامد 13 ديسمبر: مع كل تحديث، شرح للأشياء الجديدة بس (مرة وحدة لكل شي، أول ما يفتح صفحتها).
@@ -6522,13 +6522,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const box = $("#sites-box"); if (!box) return;
     $("#sites-h").textContent = L("مواقعي", "My websites");
     box.innerHTML = '<div class="skel" style="height:90px;border-radius:20px"></div>';
-    let r; try { r = await api("/sites"); } catch (e) { box.innerHTML = `<p class="st-empty">${esc(errText(e))}</p>`; return; }
+    let r; try { r = await api("/sites"); } catch (e) { box.innerHTML = `<p class="ws-empty">${esc(errText(e))}</p>`; return; }
     const lim = r.limit || 0, used = r.used || 0, left = Math.max(0, lim - used);
-    const sum = `<div class="st-sum"><b>${EN ? `${used} of ${lim} websites used` : `استخدمت ${AR(used)} من ${AR(lim)} مواقع`}</b><p>${left
+    const sum = `<div class="ws-sum"><b>${EN ? `${used} of ${lim} websites used` : `استخدمت ${AR(used)} من ${AR(lim)} مواقع`}</b><p>${left
       ? (EN ? `You can have ${left} more. ` : `يتبقى لك تصميم ${AR(left)} ${left === 1 ? "موقع" : left === 2 ? "موقعين" : "مواقع"}. `) : L("وصلت حد باقتك. ", "You've reached your plan's limit. ")}${L("تقدر تعدّل أي موقع من مواقعك في أي وقت. والموقع الذي تحذفه يبقى محسوب من الحد، يعني ما تقدر تسوي موقع بداله.", "You can edit any of your websites anytime. A deleted website still counts toward the limit, so it can't be replaced.")}</p></div>`;
-    if (!r.sites.length) { box.innerHTML = sum + `<div class="st-empty">${L("ما عندك مواقع للحين.", "No websites yet.")}${left ? `<br><button class="btn btn-primary" type="button" id="st-new" style="margin-top:14px">${L("اطلب من فزعة تصميم موقعك", "Ask Fazaa to design one")}</button>` : ""}</div>`; }
-    else box.innerHTML = sum + r.sites.map(s => `<div class="st-card"><b>${esc(s.name || L("موقعك", "Your website"))}</b><span class="u" dir="ltr">${esc(s.url.replace(/^https:\/\//, ""))}</span><span class="d">${L("آخر تعديل ", "Last edited ")}${esc(fmtDate(new Date(s.updated || s.created)))}</span>${s.dup ? `<span class="dupn">${L("عندك موقعين بنفس الاسم. احذف النسخة التي ما تريدها، وحذفها ما ينحسب من حد باقتك.", "You have two websites with the same name. Delete the copy you don't need. Deleting it won't count toward your plan's limit.")}</span>` : ""}
-      <div class="st-act"><a href="${esc(s.url)}" target="_blank" rel="noopener">${L("افتح الموقع", "Open")}</a><button type="button" data-stcopy="${esc(s.url)}">${L("انسخ الرابط", "Copy link")}</button><button type="button" data-stedit="${esc(s.name || "")}">${L("عدّله", "Edit")}</button><button type="button" class="del" data-stdel="${esc(s.slug)}" data-stname="${esc(s.name || "")}" data-stdup="${s.dup ? 1 : ""}" aria-label="${L("احذف", "Delete")}"><svg><use href="#i-trash"/></svg></button></div></div>`).join("");
+    if (!r.sites.length) { box.innerHTML = sum + `<div class="ws-empty">${L("ما عندك مواقع للحين.", "No websites yet.")}${left ? `<br><button class="btn btn-primary" type="button" id="st-new" style="margin-top:14px">${L("اطلب من فزعة تصميم موقعك", "Ask Fazaa to design one")}</button>` : ""}</div>`; }
+    else box.innerHTML = sum + r.sites.map(s => `<div class="ws-card"><b>${esc(s.name || L("موقعك", "Your website"))}</b><span class="u" dir="ltr">${esc(s.url.replace(/^https:\/\//, ""))}</span><span class="d">${L("آخر تعديل ", "Last edited ")}${esc(fmtDate(new Date(s.updated || s.created)))}</span>${s.dup ? `<span class="dupn">${L("عندك موقعين بنفس الاسم. احذف النسخة التي ما تريدها، وحذفها ما ينحسب من حد باقتك.", "You have two websites with the same name. Delete the copy you don't need. Deleting it won't count toward your plan's limit.")}</span>` : ""}
+      <div class="ws-act"><a href="${esc(s.url)}" target="_blank" rel="noopener">${L("افتح الموقع", "Open")}</a><button type="button" data-stcopy="${esc(s.url)}">${L("انسخ الرابط", "Copy link")}</button><button type="button" data-stedit="${esc(s.name || "")}">${L("عدّله", "Edit")}</button><button type="button" class="del" data-stdel="${esc(s.slug)}" data-stname="${esc(s.name || "")}" data-stdup="${s.dup ? 1 : ""}" aria-label="${L("احذف", "Delete")}"><svg><use href="#i-trash"/></svg></button></div></div>`).join("");
     const nb = $("#st-new"); if (nb) nb.onclick = () => { const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(() => { go("chat"); cardSay(L("أبي موقع لمشروعي، ", "I'd like a website for my business, ")); }, 300); };
     $$("#sites-box [data-stcopy]").forEach(b => b.onclick = () => copyText(b.dataset.stcopy, b));
     $$("#sites-box [data-stedit]").forEach(b => b.onclick = () => { const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(() => { go("chat"); cardSay(L(`عدّل موقع «${b.dataset.stedit}»: `, `Edit the website “${b.dataset.stedit}”: `)); }, 300); });
@@ -7384,7 +7384,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v206".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v207".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

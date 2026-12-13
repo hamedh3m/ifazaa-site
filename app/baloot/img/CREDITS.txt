@@ -1,0 +1,2 @@
+Card faces: "Bridge-Sized Playing Card Deck (PNG, CC0)" by Mesmedir, derived from Dmitry Fomin (Wikimedia Commons). License: CC0. https://opengameart.org/node/186480
+Table, rug, card back, avatars and card sounds: generated for Fazaa with ElevenLabs (13 Dec 2026).

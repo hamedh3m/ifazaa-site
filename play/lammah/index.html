@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تعال العب «لمّح» · فزعة</title>
+<meta property="og:title" content="صاحبك يبيك معه في «لمّح» 🎯">
+<meta property="og:description" content="لعبة كلمات للفريقين داخل تطبيق فزعة.">
+<meta property="og:image" content="https://ifazaa.com/share.jpg">
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 0%,#1b2552,#0a0f24 60%);color:#f3f4fb;font-family:-apple-system,"SF Arabic",system-ui,sans-serif;padding:24px}
+.c{width:100%;max-width:380px;text-align:center}
+.lg{font-size:56px;font-weight:800;background:linear-gradient(90deg,#2ee6a0,#a66bff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px;line-height:1.2}
+h1{font-size:24px;margin:0 0 8px}p{color:#9aa3c7;margin:0 0 20px;line-height:1.7}
+.code{display:inline-block;letter-spacing:6px;font-weight:800;font-size:28px;padding:8px 18px;border-radius:14px;background:rgba(255,255,255,.08);margin-bottom:22px;direction:ltr}
+a.b{display:block;padding:16px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;margin-top:12px}
+.p{background:linear-gradient(135deg,#0e8f60,#6a2fd6);color:#fff}.g{border:1px solid rgba(255,255,255,.2);color:#f3f4fb}
+.s{color:#9aa3c7;font-size:13px;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<main class="c">
+  <div class="lg" id="lg">لمّح</div>
+  <h1 id="h">صاحبك يبيك معه في «لمّح» 🎯</h1>
+  <p id="sub">لعبة كلمات لـ4 لاعبين داخل تطبيق فزعة. افتح التطبيق وتدخل الغرفة على طول.</p>
+  <div class="code" id="code"></div>
+  <a class="b p" id="open" href="#">افتح في تطبيق فزعة</a>
+  <a class="b g" id="get" href="https://apps.apple.com/app/id6835963098">حمّل فزعة</a>
+  <div class="s" id="note">ما عندك التطبيق؟ حمّله وسجّل دخول، وارجع لهالرابط واضغط «افتح في تطبيق فزعة».</div>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), en = q.get("lang") === "en";
+  var code = (q.get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  var android = /Android/i.test(navigator.userAgent || "");
+  var $ = function (i) { return document.getElementById(i); };
+  if (en) {
+    document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; document.title = "Play Lammah · Fazaa";
+    $("lg").textContent = "Lammah";
+    $("h").textContent = "Your friend wants you in Lammah 🎯";
+    $("sub").textContent = "A 4-player word game inside the Fazaa app. Open the app and you're straight in the room.";
+    $("open").textContent = "Open in the Fazaa app"; $("get").textContent = "Get Fazaa";
+    $("note").textContent = "Don't have the app? Install it, sign in, then come back to this link and tap “Open in the Fazaa app”.";
+  }
+  $("code").textContent = code || "—";
+  // الرابط يمشي على رابط «لودو» الموجود في التطبيق المنشور، والتطبيق يعرف غرفة «لمّح» من الكود (6 خانات يبدأ بـ L)
+  var deep = "fazaa://race" + (code ? "?r=" + code : "");
+  var store = android ? "https://play.google.com/store/apps/details?id=com.ifazaa.app" : "https://apps.apple.com/app/id6835963098";
+  $("get").href = store;
+  $("open").href = android ? "intent://race" + (code ? "?r=" + code : "") + "#Intent;scheme=fazaa;package=com.ifazaa.app;S.browser_fallback_url=" + encodeURIComponent(store) + ";end" : deep;
+})();
+</script>
+</body>
+</html>

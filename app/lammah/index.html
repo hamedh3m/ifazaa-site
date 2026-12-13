@@ -25,7 +25,7 @@ html[dir=ltr] .bk{transform:scaleX(-1)}
 #home .top{position:absolute;top:max(8px,env(safe-area-inset-top),var(--sat,0px));inset-inline-start:10px}
 .logo{font-size:64px;font-weight:800;background:linear-gradient(90deg,var(--g),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(166,107,255,.35));line-height:1.2}
 .sub{color:var(--muted);font-size:14px;max-width:300px;line-height:1.7;margin-bottom:10px}
-.big{width:min(320px,86vw);padding:15px 16px;border-radius:18px;font-weight:800;font-size:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;gap:12px;text-align:start}
+.big{color:inherit;text-decoration:none;width:min(320px,86vw);padding:15px 16px;border-radius:18px;font-weight:800;font-size:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;gap:12px;text-align:start}
 .big small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px}
 .big .em{font-size:24px;width:30px;text-align:center}
 .big.pri{background:linear-gradient(135deg,rgba(46,230,160,.22),rgba(166,107,255,.25));border-color:rgba(166,107,255,.5);box-shadow:0 0 24px rgba(166,107,255,.18)}
@@ -118,6 +118,7 @@ body.cap .c.r{opacity:.55}
   <button class="big pri" id="b-new"><span class="em">➕</span><span id="t-new">افتح غرفة<small>وأرسل الكود لأصحابك الثلاثة</small></span></button>
   <button class="big" id="b-join"><span class="em">🔑</span><span id="t-join">ادخل بكود<small>صاحبك أرسل لك كود الغرفة</small></span></button>
   <button class="big" id="b-back" hidden><span class="em">↩️</span><span id="t-back">ارجع للغرفة<small>الغرفة اللي كنت فيها</small></span></button>
+  <a class="big pri" id="b-get" hidden href="#" target="_blank" rel="noopener"><span class="em">📲</span><span id="t-get">حمّل فزعة<small>اللعبة داخل التطبيق</small></span></a>
   <button class="link" id="b-rules">طريقة اللعب</button>
 </section>
 
@@ -170,6 +171,10 @@ const ROLE = [L("قائد", "Spymaster"), L("مخمّن", "Guesser"), L("قائ�
 const TEAM = ["g", "g", "p", "p"];
 const REACTS = ["😂", "🔥", "😤", "👏", "😅", "🤔", "😎", "💪"];
 const TURN_SECS = 150;
+// اللعب من تطبيق فزعة بس: التطبيق يحط تذكرة موقّعة في الرابط (#t=...)، وممكن كود غرفة من دعوة (#j=...)
+const HS = new URLSearchParams(location.hash.slice(1));
+const TICKET = HS.get("t") || "";
+const STORE = /Android/i.test(navigator.userAgent) ? "https://play.google.com/store/apps/details?id=com.ifazaa.app" : "https://apps.apple.com/app/id6835963098";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 let ROOM = store("lammah-room") || "", S = null, V = 0, polling = 0, sel = -1, selT = 0, pickN = 1, tmr = 0, tEnd = 0, busy = false;
@@ -319,21 +324,21 @@ function overSheet() {
 function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; poll(); }
 async function newRoom() {
   if (busy) return; busy = true;
-  try { const j = await post("/new", { lang: EN ? "en" : "ar" }); enter(j.room); }
-  catch { toast(L("ما قدرت أفتح الغرفة، تأكد من النت", "Couldn’t create a room. Check your connection")); }
+  try { const j = await post("/new", { lang: EN ? "en" : "ar", t: TICKET }); enter(j.room); }
+  catch (e) { toast(e.code === "app" ? L("سكّر اللعبة وافتحها من جديد", "Close the game and open it again") : L("ما قدرت أفتح الغرفة، تأكد من النت", "Couldn’t create a room. Check your connection")); }
   busy = false;
 }
 async function joinCode(code) {
   if (busy) return; busy = true;
-  try { const j = await post("/join", { code }); closeOv(); enter(j.room); }
-  catch (e) { toast(e.code === "code" ? L("الكود غلط أو الغرفة انقفلت", "Wrong code or the room closed") : e.code === "full" ? L("الغرفة مليانة أو بدأت", "Room is full or already playing") : L("تأكد من النت", "Check your connection")); }
+  try { const j = await post("/join", { code, t: TICKET }); closeOv(); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
+  catch (e) { toast(e.code === "code" ? L("الكود غلط أو الغرفة انقفلت", "Wrong code or the room closed") : e.code === "full" ? L("الغرفة مليانة أو بدأت", "Room is full or already playing") : e.code === "app" ? L("سكّر اللعبة وافتحها من جديد", "Close the game and open it again") : L("تأكد من النت", "Check your connection")); }
   busy = false;
 }
 function joinSheet() {
-  ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (5 خانات).", "Enter the 5-character room code.")}</p><input class="fld" id="ci" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="ABCDE"><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
+  ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (6 خانات تبدأ بـ L).", "Enter the 6-character room code (starts with L).")}</p><input class="fld" id="ci" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="LABCDE"><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
   const i = $("#ci"); setTimeout(() => i.focus(), 120);
   $("#cx").onclick = closeOv;
-  const go = () => { const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 5) return toast(L("الكود 5 خانات", "The code has 5 characters")); joinCode(c); };
+  const go = () => { const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 6) return toast(L("الكود 6 خانات", "The code has 6 characters")); joinCode(c); };
   $("#cok").onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); };
 }
 function leaveSheet() {
@@ -344,7 +349,7 @@ function leaveSheet() {
 }
 async function share() {
   const c = S ? S.code : "";
-  const text = L(`تعال العب معي «لمّح» في فزعة 🎯\nكود الغرفة: ${c}\nhttps://ifazaa.com/app/lammah/?j=${c}`, `Come play Lammah with me on Fazaa 🎯\nRoom code: ${c}\nhttps://ifazaa.com/app/lammah/?lang=en&j=${c}`);
+  const text = L(`تعال العب معي «لمّح» في تطبيق فزعة 🎯\nكود الغرفة: ${c}\nادخل من هنا: https://ifazaa.com/play/lammah/?r=${c}`, `Come play Lammah with me in the Fazaa app 🎯\nRoom code: ${c}\nJoin here: https://ifazaa.com/play/lammah/?lang=en&r=${c}`);
   if (navigator.share) { try { await navigator.share({ text }); } catch {} return; }
   try { await navigator.clipboard.writeText(text); toast(L("انسخ، الصقه لأصحابك", "Copied, paste it to your friends")); } catch { open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
 }
@@ -373,13 +378,15 @@ if (EN) {
   $("#t-new").innerHTML = "Create a room<small>Send the code to three friends</small>";
   $("#t-join").innerHTML = "Join with a code<small>A friend sent you a room code</small>";
   $("#t-back").innerHTML = "Back to the room<small>The room you were in</small>";
+  $("#t-get").innerHTML = "Get Fazaa<small>The game is inside the app</small>";
   $("#b-rules").textContent = "How to play"; $("#n-g").textContent = "Green"; $("#n-p").textContent = "Purple";
   $("#l-title").textContent = "Room"; $("#l-hint").textContent = "Tap an empty seat to move there."; $("#l-codet").textContent = "Room code";
   $("#t-share").textContent = "Share code"; $("#t-start").textContent = "Start";
 }
-const J = (QS.get("j") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const J = (HS.get("j") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 if (ROOM) enter(ROOM); else goHome();
-if (J.length === 5 && !ROOM) joinCode(J);
+if (!TICKET) { $("#b-new").hidden = $("#b-join").hidden = true; $("#b-get").hidden = false; $("#b-get").href = STORE; $("#h-sub").textContent = L("«لمّح» تنلعب من تطبيق فزعة بس. حمّل التطبيق وادخل اللعبة من «حسابي».", "Lammah is played in the Fazaa app. Get the app and open the game from your account."); }
+else if (J.length === 6) joinCode(J);
 </script>
 </body>
 </html>

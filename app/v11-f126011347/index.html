@@ -3549,6 +3549,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   window.fzGo = what => {
     try {
       if (/^rem:\d+$/.test(what)) { closeThreads(); closeSheets(); showRemAlert(what.slice(4)); return true; }     // «أجّل» في منبّه الآيفون
+      if (/^race:L[A-Z0-9]{5}$/.test(what)) { closeThreads(); closeSheets(); openLammah(what.slice(5)); return true; }   // دعوة «لمّح» تجي على رابط لودو (fazaa://race?r=Lxxxxx)
       if (what === "race" || /^race:[A-Z0-9]{4,8}$/.test(what)) { closeThreads(); closeSheets(); openRace(what.slice(5)); return true; }
       closeThreads(); closeSheets();
       go("chat");
@@ -5921,7 +5922,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // «بلوت فزعة» (13 ديسمبر): أنت وفزعة ضد لاعبين كمبيوتر، بنفس قواعد البلوت السعودي. اللعبة محفوظة في الجهاز وتكمّل من مكانك
   $("#me-baloot").onclick = () => { const f = $("#baloot-f"); if (!f.dataset.on) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); const url = "/app/baloot/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-baloot"); };
-  $("#me-lammah").onclick = () => { const f = $("#lammah-f"); if (!f.dataset.on) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); const url = "/app/lammah/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-lammah"); };
+  // «لمّح»: تنلعب من التطبيق بس، فناخذ تذكرة من السيرفر (لازم يكون مسجّل دخول) ونحطها في الرابط. code = كود غرفة من دعوة (يبدأ بـ L)
+  async function openLammah(code) { const f = $("#lammah-f"); if (!f.dataset.on || code || Date.now() - (+f.dataset.at || 0) > 6 * 3600e3) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); let t = ""; try { t = (await api("/lammah/pass")).t || ""; } catch {} const h = new URLSearchParams(); if (t) h.set("t", t); if (code) h.set("j", code); const url = "/app/lammah/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : "") + "#" + h; try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; f.dataset.at = Date.now(); } openSheet("s-lammah"); }
+  $("#me-lammah").onclick = () => openLammah("");
   // حامد 13 ديسمبر: البلوت مخفي عن المستخدمين حتى نعيد بناءه. يطلع لحامد لو ضغط «صُنع في السعودية» تحت 5 مرات
   { const beta = () => { try { return localStorage.getItem("fz-beta") === "1"; } catch { return false; } };
     $("#me-baloot").hidden = $("#me-lammah").hidden = !beta(); let n = 0, tm = 0;
@@ -5933,7 +5936,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.fazaa === "baloot-close" && $("#s-baloot").classList.contains("on")) history.back(); });
   addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.fazaa === "lammah-close" && $("#s-lammah").classList.contains("on")) history.back(); });
   $("#me-race").onclick = () => openRace("");
-  try { const rc = new URLSearchParams(location.search).get("race"); if (rc && /^[A-Za-z0-9]{4,8}$/.test(rc)) setTimeout(() => openRace(rc.toUpperCase()), 600); } catch {}
+  try { const rc = new URLSearchParams(location.search).get("race"); if (rc && /^[A-Za-z0-9]{4,8}$/.test(rc)) setTimeout(() => /^L[A-Z0-9]{5}$/i.test(rc) ? openLammah(rc.toUpperCase()) : openRace(rc.toUpperCase()), 600); } catch {}
   if (EN) { $("#me-race-t").innerHTML = "Fazaa Ludo<br><small>Play with your friends</small>"; $("#race-h").textContent = "Fazaa Ludo"; }
   // ---------- التقارير الشهرية المحفوظة (PDF) ومحفظة الادخار ----------
   let repSel = 0, repList = null;

@@ -6521,7 +6521,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function papKind() {
     const other = $("#pap-kind").value === "other", t = $("#pap-label-t"), i = $("#pap-label");
     t.innerHTML = other ? L('اسم المستند أو البطاقة <b class="req">*</b>', 'Document or card name <b class="req">*</b>') : esc(L("اسم يميّزه (اختياري)", "A name for it (optional)"));
-    i.placeholder = other ? L("مثلاً: بطاقة العمل، رخصة البلدية", "e.g. Work card, municipal licence") : L("مثلاً: استمارة الديفندر، تأمين السيارة، جواز سفري", "e.g. Defender registration, car insurance, my passport");
+    i.placeholder = other ? L("مثلاً: بطاقة العمل، رخصة البلدية", "e.g. Work card, municipal licence") : L("مثلاً: جواز محمد، هوية سارة، استمارة الديفندر", "e.g. Mohammed's passport, Sara's ID, Defender registration");
     if (other) setTimeout(() => i.focus(), 50);
   }
   $("#pap-kind").addEventListener("change", papKind);
@@ -7296,7 +7296,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v184".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v185".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1981,7 +1981,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <button type="button" id="th-radar"><span class="ti">📡</span><b>الرادار</b></button>
     </div>
     <label class="thq"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="th-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث في المحادثات" aria-label="ابحث في المحادثات"></label>
-    <p class="dsec" id="th-sec">آخر المحادثات</p><p class="dhint" id="th-hint">اضغط مطوّلاً على المحادثة لتثبيتها أو حذفها</p>
+    <p class="dsec" id="th-sec">آخر المحادثات</p><p class="dhint" id="th-hint">اسحب المحادثة يمين أو يسار لحذفها، واضغط عليها مطوّلاً لتثبيتها</p>
     <div class="thl" id="th-list"></div>
     <button class="newth btm" type="button" id="th-new"><svg><use href="#i-plus"/></svg><span id="th-new-t">محادثة جديدة</span></button>
   </div>
@@ -3345,13 +3345,22 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     const list = q ? all.filter(t => (thTitle(t.id) + " " + (t.last || "")).toLowerCase().includes(q)) : all;
     const SQ = ["#e0213b", "#3d8bfd", "#22c58b", "#c9a45c", "#c2416b", "#7c5cff"];
     $("#th-list").innerHTML = (q && !list.length) ? `<p class="thnone">${L("لم أجد محادثة فيها هذه الكلمة", "No chat matches that")}</p>` : list.map(t => `<div class="th${t.id === S.thread ? " on" : ""}" role="button" tabindex="0" data-th="${t.id}"><span class="tsq" style="background:${SQ[Math.abs(t.id) % SQ.length]}"></span><div class="tt"><b>${esc(thTitle(t.id))}</b><span>${esc(String(t.last || "").replace(/^🎙️ /, "").replace(/[*_#`>]+/g, "").replace(/\s+/g, " ").trim().slice(0, 70)) || L("لا توجد رسائل حتى الآن", "No messages yet")}</span></div>${t.pinned ? `<span class="tpin" aria-label="${L("مثبّتة", "Pinned")}"><svg viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-5V20l-.5 1-.5-1v-6.5H6.5V12L10 8.5z" fill="currentColor"/></svg></span>` : ""}</div>`).join("");
-    // ضغطة = تفتح المحادثة. ضغط مطوّل = تثبيت أو حذف
+    // ضغطة = تفتح المحادثة. ضغط مطوّل = تثبيت أو حذف. حامد 13 ديسمبر: سحب يمين أو يسار = حذف (مع «متأكد؟»)
     $$("#th-list [data-th]").forEach(el => {
-      let t = 0, long = false;
-      el.addEventListener("pointerdown", () => { long = false; clearTimeout(t); t = setTimeout(() => { long = true; try { tick.prep(); tick.fire(); } catch {} thMenu(+el.dataset.th); }, 480); });
-      ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, () => clearTimeout(t)));
+      let t = 0, long = false, down = false, drag = false, moved = false, x0 = 0, y0 = 0, dx = 0;
+      el.style.touchAction = "pan-y";
+      el.addEventListener("pointerdown", e => { long = moved = drag = false; down = true; dx = 0; x0 = e.clientX; y0 = e.clientY; clearTimeout(t);
+        t = setTimeout(() => { if (moved) return; long = true; try { tick.prep(); tick.fire(); } catch {} thMenu(+el.dataset.th); }, 480); });
+      el.addEventListener("pointermove", e => { if (!down) return; const mx = e.clientX - x0, my = e.clientY - y0;
+        if (!drag && !moved && (Math.abs(mx) > 8 || Math.abs(my) > 8)) { moved = true; clearTimeout(t); drag = Math.abs(mx) > Math.abs(my) * 1.3; if (drag) { try { el.setPointerCapture(e.pointerId); } catch {} } }
+        if (drag) { dx = mx; el.style.transition = "none"; el.style.transform = `translateX(${dx}px)`; el.style.background = Math.abs(dx) > 80 ? "rgba(224,33,59,.3)" : ""; } });
+      const endSw = () => { clearTimeout(t); down = false; if (!drag) return; drag = false;
+        el.style.transition = "transform .2s, background .2s"; el.style.transform = ""; el.style.background = "";
+        if (Math.abs(dx) > 80) { long = true; try { tick.prep(); tick.fire(); } catch {} delThread(+el.dataset.th); } dx = 0; };
+      el.addEventListener("pointerup", endSw); el.addEventListener("pointercancel", endSw);
+      el.addEventListener("pointerleave", () => { if (!drag) { clearTimeout(t); down = false; } });
       el.addEventListener("contextmenu", e => e.preventDefault());
-      el.onclick = () => { if (long) { long = false; return; } switchThread(+el.dataset.th); };
+      el.onclick = () => { if (long || moved) { long = moved = false; return; } switchThread(+el.dataset.th); };
     });
   }
   const openThreads = () => {
@@ -3381,7 +3390,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   $("#th-rem").onclick = () => { closeThreads(); go("tasks"); };
   if (EN) $("#th-rem-t").textContent = "Reminders";
   $$("[data-tsheet]").forEach(b => b.onclick = () => { closeThreads(); const sh = b.dataset.tsheet; openSheet(sh); if (sh === "s-papers") loadPapers(); if (sh === "s-connect") loadConn(); });
-  if (EN) { $("#th-sec").textContent = "Recent chats"; $("#crop-x").textContent = "Cancel"; $("#crop-t").textContent = "Move and zoom"; $("#crop-ok").textContent = "Apply"; $("#cp-x").textContent = "Cancel"; $("#cp-ok").textContent = "Done"; $("#th-hint").textContent = "Press and hold a chat to pin or delete it"; $("#ta-x").textContent = "Cancel"; $$(".dtiles b")[1].textContent = "Documents"; $$(".dtiles b")[2].textContent = "Connect"; $$(".dtiles b")[3].textContent = "Radar"; }
+  if (EN) { $("#th-sec").textContent = "Recent chats"; $("#crop-x").textContent = "Cancel"; $("#crop-t").textContent = "Move and zoom"; $("#crop-ok").textContent = "Apply"; $("#cp-x").textContent = "Cancel"; $("#cp-ok").textContent = "Done"; $("#th-hint").textContent = "Swipe a chat left or right to delete it, or press and hold to pin it"; $("#ta-x").textContent = "Cancel"; $$(".dtiles b")[1].textContent = "Documents"; $$(".dtiles b")[2].textContent = "Connect"; $$(".dtiles b")[3].textContent = "Radar"; }
   if (EN) { $("#th-h").textContent = "Chats"; $("#th-new-t").textContent = "New chat"; $("#th-btn").setAttribute("aria-label", "Chats"); $("#th-x").setAttribute("aria-label", "Close"); }
 
   // ---------- المكالمة: تكلم فزعة بصوتك ويرد عليك بصوت ----------
@@ -7277,7 +7286,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v180".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v181".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

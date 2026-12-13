@@ -369,6 +369,7 @@ html[dir="ltr"] .drawer .dp{--din:-100%}
 .th .tsq{width:22px;height:22px;border-radius:6px;flex:none}
 .dp .newth.btm{margin:10px 0 0;order:9}
 .th{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;text-align:start;transition:background .2s}
+.th,.th *,#thact,#thact *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .th.on{background:var(--s3)}
 .th:active{background:var(--s2)}
 .th .tt{flex:1;min-width:0}
@@ -3322,7 +3323,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     const t = TH.find(x => x.id === id) || { id, pinned: false }, m = $("#thact");
     $("#ta-t").textContent = thTitle(id);
     $("#ta-pin").textContent = t.pinned ? L("📌 شيل التثبيت", "📌 Unpin") : L("📌 ثبّتها فوق", "📌 Pin to top");
-    $("#ta-del").textContent = id === 0 ? L("🗑️ امسح رسائلها", "🗑️ Clear messages") : L("🗑️ احذف المحادثة", "🗑️ Delete chat");
+    $("#ta-del").textContent = id === 0 ? L("🗑️ احذف كل رسائل هذي المحادثة", "🗑️ Delete all messages in this chat") : L("🗑️ احذف المحادثة", "🗑️ Delete chat");
     m.hidden = false;
     const done = () => { m.hidden = true; $("#ta-pin").onclick = $("#ta-del").onclick = $("#ta-x").onclick = m.onclick = null; };
     $("#ta-x").onclick = done; m.onclick = e => { if (e.target === m) done(); };
@@ -3331,11 +3332,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   }
   async function delThread(id) {
     const main = id === 0;
-    if (!(await ask(L("متأكد؟", "Are you sure?"), "", main ? L("امسح", "Clear") : L("احذف", "Delete")))) return;
+    if (!(await ask(L("متأكد؟", "Are you sure?"), main ? L("تنحذف كل رسائل المحادثة الرئيسية، وتبقى المحادثة فاضية.", "All messages in the main chat will be deleted, and the chat stays empty.") : "", L("احذف", "Delete")))) return;
     try {
       await api(`/threads/${id}/delete`, { method: "POST" });
       if (id === S.thread) { if (main) { S.msgs = []; lastId = 0; save(); renderChat(); } else await switchThread(0, true); }
-      await loadThreads(); toast(main ? L("مُسحت ✅", "Cleared ✅") : L("حُذفت ✅", "Deleted ✅"));
+      await loadThreads(); toast(main ? L("حُذفت الرسائل ✅", "Messages deleted ✅") : L("حُذفت ✅", "Deleted ✅"));
     } catch (e) { toast(errText(e)); }
   }
   async function loadThreads() { try { TH = (await api("/threads")).threads || []; } catch {} drawThreads(); syncHead(); }
@@ -3570,7 +3571,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   };
   const AGF = {   // حقول كل مساعد: [المفتاح، العنوان، المثال، مطلوب؟]
     morning: [["city", L("مدينتك", "Your city"), L("الرياض", "Riyadh")], ["topics", L("أخبار عن (اختياري، وإذا تركته فارغاً يجلب أخبار مدينتك)", "News about (optional; leave empty for your city's news)"), L("الاقتصاد، الهلال", "Economy, football")],
-      ["noappts", L("بدون مواعيدي (الطقس والأخبار فقط)", "Without my appointments (weather and news only)"), "", 0, null, "check"]],
+      ["noappts", L("لا تذكر مواعيدي في الموجز (الطقس والأخبار بس)", "Leave my appointments out of the brief (weather and news only)"), "", 0, null, "check"]],
     price: [["query", L("المنتج", "Product"), L("آيفون 17 برو 256", "iPhone 17 Pro 256GB"), 1], ["target", L("نبهني لو صار أقل من (ريال، اختياري)", "Alert me below (SAR, optional)"), "4500"]],
     travel: [["from", L("من", "From"), L("الرياض", "Riyadh"), 1, null, "city"], ["to", L("إلى", "To"), L("لندن", "London"), 1, null, "city"],
       ["trip", L("نوع الرحلة", "Trip type"), "", 0, [["oneway", L("ذهاب فقط", "One way")], ["round", L("ذهاب وعودة", "Round trip")]]],
@@ -7303,7 +7304,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v186".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v187".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

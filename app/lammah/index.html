@@ -31,6 +31,9 @@ html[dir=ltr] .bk{transform:scaleX(-1)}
 .big.pri{background:linear-gradient(135deg,rgba(59,130,246,.25),rgba(239,68,68,.22));border-color:rgba(239,68,68,.45)}
 .big.duo{background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(34,197,94,.08));border-color:rgba(34,197,94,.45)}
 .link{color:var(--muted);font-size:13px;text-decoration:underline;padding:8px}
+.namebox{width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;text-align:start;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.namebox .fld{font-size:16px;padding:11px 14px}
+.seat.mine{cursor:pointer}
 #lobby .ttl{flex:1;text-align:center;font-weight:800;font-size:17px}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .team{border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:7px}
@@ -138,6 +141,7 @@ body.cap .c.r{opacity:.55}
   <div class="top"><button class="ib" id="close" aria-label="إغلاق">✕</button></div>
   <div class="logo" id="h-logo">لمّح</div>
   <p class="sub" id="h-sub">القائد يلمّح بكلمة وحدة ورقم، وفريقه يخمّن كلماته من بين 25 كلمة. وانتبهوا من الفخ!</p>
+  <label class="namebox" id="namebox"><span id="t-name">اسمك في اللعبة</span><input class="fld" id="myname" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="مثلاً: أبو محمد"></label>
   <button class="big pri" id="b-new"><span class="em">⚔️</span><span id="t-new">فريقين<small>من 4 إلى 8 لاعبين: أزرق ضد أحمر</small></span></button>
   <button class="big duo" id="b-duo"><span class="em">🤝</span><span id="t-duo">تعاون<small>لاعبين اثنين ضد اللعبة</small></span></button>
   <button class="big" id="b-join"><span class="em">🔑</span><span id="t-join">ادخل بكود<small>صاحبك أرسل لك كود الغرفة</small></span></button>
@@ -200,6 +204,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const teamOf = i => i < 4 ? "g" : "p";
 const isCap = i => i % 4 === 0;
 const roleName = i => isCap(i) ? L("قائد", "Spymaster") : L("مخمّن", "Guesser");
+const nm = x => x ? (x.name || L("لاعب ", "Player ") + x.num) : "";
+let NAME = store("lammah-name") || "";
 
 let ROOM = store("lammah-room") || "", S = null, V = 0, polling = 0, pickN = 1, tmr = 0, tEnd = 0, busy = false;
 
@@ -242,7 +248,7 @@ function apply(s) {
   if (s.phase === "over" && (!prev || prev.phase !== "over")) setTimeout(overSheet, 700);
   if (s.phase !== "over" && $("#ovs .win")) closeOv();
 }
-function who(seat) { const x = S && S.seats[seat]; if (!x) return ""; if (x.me) return L("أنت", "You"); return S.mode === "duo" ? SIDE[seat] : L(roleName(seat) + " " + TN[teamOf(seat)], TN[teamOf(seat)] + " " + roleName(seat)); }
+function who(seat) { const x = S && S.seats[seat]; if (!x) return ""; if (x.me) return L("أنت", "You"); return nm(x); }
 function onEvent(e) {
   if (e.v <= V) return;
   const duo = S && S.mode === "duo";
@@ -272,11 +278,12 @@ function renderLobby() {
   const seat = (i, label) => {
     const x = s.seats[i];
     if (!x) return `<button class="seat" data-sit="${i}"><small>${label}</small><b style="color:var(--muted)">${L("مكان فاضي", "Empty")}</b></button>`;
-    return `<div class="seat on${x.me ? " mine" : ""}"><small>${label}</small><b>${x.me ? L("أنت", "You") : L("لاعب ", "Player ") + esc(x.num)}${x.host ? " 👑" : ""}</b></div>`;
+    return `<div class="seat on${x.me ? " mine" : ""}"${x.me ? ' id="myseat"' : ""}><small>${label}</small><b>${esc(nm(x))}${x.me ? " ✏️" : ""}${x.host ? " 👑" : ""}</b>${x.me ? `<small>${L("أنت · اضغط تغيّر اسمك", "You · tap to rename")}</small>` : ""}</div>`;
   };
   if (duo) $("#teams").innerHTML = `<div class="team a"><h3>${SIDE[0]}</h3>${seat(0, L("يلمّح ويخمّن", "Hints & guesses"))}</div><div class="team a"><h3>${SIDE[1]}</h3>${seat(1, L("يلمّح ويخمّن", "Hints & guesses"))}</div>`;
   else $("#teams").innerHTML = ["g", "p"].map(t => { const b = t === "g" ? 0 : 4; return `<div class="team ${t}"><h3>${TN[t]}</h3>${seat(b, L("قائد", "Spymaster"))}${[1, 2, 3].map(j => seat(b + j, L("مخمّن", "Guesser"))).join("")}</div>`; }).join("");
   document.querySelectorAll("[data-sit]").forEach(b => b.onclick = async () => { try { await act({ a: "sit", to: +b.dataset.sit }); } catch { toast(L("المكان انحجز", "Seat taken")); } });
+  if ($("#myseat")) $("#myseat").onclick = nameSheet;
   const n = s.seats.filter(Boolean).length, host = s.seats[s.me] && s.seats[s.me].host, ok = ready(s);
   $("#l-start").hidden = !host; $("#l-start").disabled = !ok;
   let w;
@@ -304,7 +311,7 @@ function renderGame() {
     $("#role").innerHTML = L(`أنت <b style="color:var(--a)">${SIDE[me]}</b> · الألوان اللي تشوفها هي مفتاحك`, `You are <b style="color:var(--a)">${SIDE[me]}</b> · the colours you see are your key`);
   } else {
     $("#score").innerHTML = ["g", "p"].map(t => `<div class="tm ${t}${s.turn === t && s.phase !== "over" ? " on" : ""}"><small>${TN[t]}</small><b>${s.remain[t]}</b></div>`).join("");
-    $("#role").innerHTML = L(`أنت: <b style="color:var(--${R.myT})">${roleName(me)} ${TN[R.myT]}</b>`, `You: <b style="color:var(--${R.myT})">${TN[R.myT]} ${roleName(me)}</b>`);
+    $("#role").innerHTML = L(`${esc(nm(s.seats[me]))}: <b style="color:var(--${R.myT})">${roleName(me)} ${TN[R.myT]}</b>`, `${esc(nm(s.seats[me]))}: <b style="color:var(--${R.myT})">${TN[R.myT]} ${roleName(me)}</b>`);
   }
   // الاقتراحات
   const picks = {}; for (const [seat, k] of Object.entries(s.picks || {})) (picks[k] = picks[k] || []).push(+seat);
@@ -328,7 +335,7 @@ function renderGame() {
     let html = esc(w);
     // 👤 = انفتحت وطلعت محايدة على مفتاح أ أو ب (وممكن تكون خضراء على المفتاح الثاني)
     if (R.duo) { const ab = [L("أ", "A"), L("ب", "B")]; if (!s.found[i] && s.by[0][i]) html += `<span class="by m">👤${ab[0]}</span>`; if (!s.found[i] && s.by[1][i]) html += `<span class="by o">👤${ab[1]}</span>`; }
-    if (picks[i]) html += `<span class="pks">${picks[i].map(x => `<i>${x === me ? L("أنت", "you") : "👆"}</i>`).join("")}</span>`;
+    if (picks[i]) html += `<span class="pks">${picks[i].map(x => `<i>${x === me ? L("أنت", "you") : esc(nm(s.seats[x]).split(" ")[0].slice(0, 7)) || "👆"}</i>`).join("")}</span>`;
     c.innerHTML = html;
     if (can) c.onclick = () => pick(i);
     b.appendChild(c);
@@ -406,13 +413,13 @@ function overSheet() {
 function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; $("#bot").dataset.mode = ""; poll(); }
 async function newRoom(mode) {
   if (busy) return; busy = true;
-  try { const j = await post("/new", { lang: EN ? "en" : "ar", t: TICKET, mode }); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
+  try { saveName(); const j = await post("/new", { lang: EN ? "en" : "ar", t: TICKET, mode, name: NAME }); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
   catch (e) { toast(e.code === "app" ? L("سكّر اللعبة وافتحها من جديد", "Close the game and open it again") : L("ما قدرت أفتح الغرفة، تأكد من النت", "Couldn’t create a room. Check your connection")); }
   busy = false;
 }
 async function joinCode(code) {
   if (busy) return; busy = true;
-  try { const j = await post("/join", { code, t: TICKET }); closeOv(); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
+  try { saveName(); const j = await post("/join", { code, t: TICKET, name: NAME }); closeOv(); if (ROOM && ROOM !== j.room) post("/leave", { room: ROOM }).catch(() => {}); enter(j.room); }
   catch (e) { toast(e.code === "code" ? L("الكود غلط أو الغرفة انقفلت", "Wrong code or the room closed") : e.code === "full" ? L("الغرفة مليانة أو بدأت", "Room is full or already playing") : e.code === "app" ? L("سكّر اللعبة وافتحها من جديد", "Close the game and open it again") : L("تأكد من النت", "Check your connection")); }
   busy = false;
 }
@@ -459,7 +466,15 @@ function rules(tab) {
   document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => rules(b.dataset.t));
   $("#ok").onclick = closeOv;
 }
-function goHome() { $("#b-back").hidden = !ROOM; show("home"); }
+function goHome() { $("#b-back").hidden = !ROOM; $("#myname").value = NAME; show("home"); }
+function saveName() { const v = ($("#myname").value || "").replace(/\s+/g, " ").trim().slice(0, 14); NAME = v; store("lammah-name", v || null); }
+function nameSheet() {
+  ov(`<h2>${L("اسمك في اللعبة", "Your name in the game")}</h2><p>${L("يشوفه بس اللي معك في الغرفة. حروف وأرقام، من 2 إلى 14.", "Only people in this room see it. Letters and numbers, 2–14.")}</p><input class="fld" id="nm2" maxlength="14" autocomplete="nickname" spellcheck="false" style="width:100%" value="${esc(NAME)}"><div class="row"><button class="bb" id="nx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="nok">${L("حفظ", "Save")}</button></div>`);
+  const i = $("#nm2"); setTimeout(() => i.focus(), 120);
+  $("#nx").onclick = closeOv;
+  const go = async () => { const v = i.value.replace(/\s+/g, " ").trim(); try { const r = await act({ a: "name", name: v }); NAME = r.name || ""; store("lammah-name", NAME || null); closeOv(); } catch { toast(L("الاسم ما ينفع، جرب اسم ثاني", "That name isn’t allowed, try another")); } };
+  $("#nok").onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); };
+}
 
 $("#b-new").onclick = () => newRoom("teams");
 $("#b-duo").onclick = () => newRoom("duo");
@@ -481,13 +496,14 @@ if (EN) {
   $("#t-join").innerHTML = "Join with a code<small>A friend sent you a room code</small>";
   $("#t-back").innerHTML = "Back to the room<small>The room you were in</small>";
   $("#t-get").innerHTML = "Get Fazaa<small>The game is inside the app</small>";
+  $("#t-name").textContent = "Your name in the game"; $("#myname").placeholder = "e.g. Sam";
   $("#b-rules").textContent = "How to play";
   $("#l-hint").textContent = "Tap an empty seat to move there."; $("#l-codet").textContent = "Room code";
   $("#t-share").textContent = "Share code"; $("#t-start").textContent = "Start";
 }
 const J = (HS.get("j") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 if (ROOM) enter(ROOM); else goHome();
-if (!TICKET) { $("#b-new").hidden = $("#b-duo").hidden = $("#b-join").hidden = true; $("#b-get").hidden = false; $("#b-get").href = STORE; $("#h-sub").textContent = L("«لمّح» تنلعب من تطبيق فزعة بس. حمّل التطبيق وادخل اللعبة من «حسابي».", "Lammah is played in the Fazaa app. Get the app and open the game from your account."); }
+if (!TICKET) { $("#b-new").hidden = $("#b-duo").hidden = $("#b-join").hidden = $("#namebox").hidden = true; $("#b-get").hidden = false; $("#b-get").href = STORE; $("#h-sub").textContent = L("«لمّح» تنلعب من تطبيق فزعة بس. حمّل التطبيق وادخل اللعبة من «حسابي».", "Lammah is played in the Fazaa app. Get the app and open the game from your account."); }
 else if (J.length === 6) joinCode(J);
 </script>
 </body>

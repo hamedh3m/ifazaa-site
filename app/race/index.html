@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>لودو فزعة · Fazaa Ludo</title>
+<script>(function(){try{var t=localStorage.getItem("fz-theme")||"dark",l=t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);if(l){document.documentElement.classList.add("light");document.querySelector('meta[name="theme-color"]').content="#f4f4f1";}}catch(e){}})();</script>
 <style>
 :root{--bg:#07070a;--s1:rgba(255,255,255,.05);--s2:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--ink:#f7f7f4;--muted:#a1a1aa;
   --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
@@ -138,8 +139,7 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
 .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s var(--spring)}
 .cube.ready{cursor:pointer;animation:nudge 1.2s ease-in-out infinite}
 @keyframes nudge{50%{translate:0 -5px}}
-.cube.spin{animation:tumble .65s cubic-bezier(.3,.7,.3,1)}
-@keyframes tumble{0%{transform:rotateX(0) rotateY(0)}100%{transform:rotateX(720deg) rotateY(540deg)}}
+.cube.spin{transition:none}
 .face{position:absolute;inset:0;border-radius:12px;background:linear-gradient(145deg,#fff,#e4e4e7);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),inset 0 -4px 6px rgba(0,0,0,.12);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face i{width:9px;height:9px;border-radius:50%;background:#18181b;place-self:center;visibility:hidden}
 .face i.v{visibility:visible}.face.one i.v{background:#ff2d4b;width:12px;height:12px}
@@ -210,6 +210,25 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
   .prow{grid-template-columns:minmax(0,1fr);direction:inherit}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* الوضع الفاتح (نفس اختيار المظهر في التطبيق) */
+html.light{--bg:#f4f4f1;--s1:rgba(20,20,22,.045);--s2:rgba(20,20,22,.08);--line:rgba(20,20,22,.11);--ink:#141416;--muted:#5f5f67;color-scheme:light}
+html.light .sky i{opacity:.14}html.light .sky i:nth-child(2){opacity:.12}html.light .sky::after{background-image:radial-gradient(rgba(20,20,22,.07) 1px,transparent 1px)}
+html.light .glass{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.78));border-color:rgba(20,20,22,.08);box-shadow:0 8px 24px -14px rgba(20,20,22,.25)}
+html.light .hero p{color:#44444b}html.light .xpbar{background:rgba(20,20,22,.1)}
+html.light .daily .ring::before{background:#fff}
+html.light .sheet .panel,html.light .tray{background:#fff}html.light .sheet{background:rgba(20,20,22,.35)}html.light .tray .grab{background:rgba(20,20,22,.2)}
+html.light .go{color:#fff}html.light .go.red{color:#fff}
+html.light .say{color:#9a5b00;text-shadow:none}
+html.light .pp .homes i{background:rgba(20,20,22,.12)}
+html.light .pb.mt{color:#0f7a43;background:rgba(15,122,67,.1);box-shadow:inset 0 0 0 1px rgba(15,122,67,.35)}
+html.light .lv em,html.light .lv b{color:#a86b00}
+html.light .boardw{background:linear-gradient(160deg,#ffffff,#e6e6ec);box-shadow:0 2px 0 #fff inset,0 -10px 0 #d2d2da inset,0 30px 50px -28px rgba(20,20,22,.45),0 0 0 1px rgba(20,20,22,.08)}
+html.light .win{background:rgba(244,244,241,.7)}html.light .win .xp{color:#a86b00}
+html.light .stk-big span{background:rgba(20,20,22,.78);color:#fff}
+html.light .pp .line{background:#141416;color:#fff}
+html.light .av{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 4px 10px rgba(20,20,22,.2)}
+html.light .face{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),inset 0 -4px 6px rgba(0,0,0,.12),0 4px 10px rgba(20,20,22,.18)}
 </style>
 </head>
 <body>
@@ -520,15 +539,24 @@ function status() {
     el.querySelector("small").textContent = (on && G.teams && done === 4 ? t().helping : !on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think) || "\u00a0";
     const cube = el.querySelector(".cube");
     cube.classList.toggle("ready", on && myTurn() && G.phase === "roll" && !busy);
-    if (!cube.classList.contains("spin")) cube.style.transform = FACE_ROT[on && G.dice ? G.dice : 6];
+    if (!cube.classList.contains("spin")) { const f = on && G.dice ? G.dice : (+cube.dataset.face || 6); cube.style.transform = rotS(...DROT[f]); cube.dataset.face = f; }
   });
 }
+// النرد: يلف لفتين ويوقف على الرقم نفسه مباشرة. قبل كان يوقف على 6 وبعدين يرجع يلف للرقم
+const DROT = {1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0]};
+const rotS = (x, y) => `rotateX(${x}deg) rotateY(${y}deg)`;
 function spinCube(seat, d, done) {
   const el = document.querySelector(`.pp[data-pi="${seat}"] .cube`);
   SFX.roll();
   if (!el) return done();
-  el.classList.remove("ready"); el.style.transform = ""; el.classList.remove("spin"); void el.offsetWidth; el.classList.add("spin");
-  later(() => { el.classList.remove("spin"); el.style.transform = FACE_ROT[d]; buzz(10); done(); }, 650);
+  const from = DROT[+el.dataset.face || 6], to = DROT[d], spinX = 720 + 360 * Math.floor(rnd() * 2), spinY = 720;
+  el.classList.remove("ready"); el.classList.add("spin"); el.style.transform = rotS(to[0] + spinX, to[1] + spinY);   // نفس شكل الرقم بعد اللف
+  const end = () => { el.style.transform = rotS(to[0], to[1]); void el.offsetWidth; el.dataset.face = d; el.classList.remove("spin"); buzz(10); done(); };
+  if (!el.animate) return later(end, 300);
+  const a = el.animate([{transform: rotS(from[0], from[1])}, {transform: rotS(to[0] + spinX, to[1] + spinY), offset: .82}, {transform: rotS(to[0] + spinX, to[1] + spinY)}],
+                       {duration: 900, easing: "cubic-bezier(.15,.7,.25,1)"});
+  let ok = false; const fin = () => { if (ok) return; ok = true; end(); };
+  a.onfinish = fin; later(fin, 1100);
 }
 function timerRing(left) {
   document.querySelectorAll(".av .tm").forEach(x => x.classList.remove("run"));
@@ -665,7 +693,7 @@ function animateMove(pi, k, from, to, caps, done) {
 // ---------- محلي: ضد فزعة / نفس الجوال ----------
 function localGame(mode, n) {
   online.stop(); clearTimers();
-  const colors = n === 2 ? [0, 2] : [0, 1, 2, 3], humans = mode === "local" ? colors.length : 1;
+  const colors = n === 2 ? [0, 2] : n === 3 ? [0, 1, 2] : [0, 1, 2, 3], humans = mode === "local" ? colors.length : 1;
   let bi = 0;
   G = {mode, me: 0, turn: 0, dice: 0, sixes: 0, phase: "roll", moves: [], over: false,
        players: colors.map((c, i) => { const bot = i >= humans; return {c, bot, fazaa: bot, me: i === 0 && humans === 1, plan: i === 0 && !bot ? MYPLAN : "", lvl: i === 0 && !bot ? level() : 0, tok: [-1, -1, -1, -1], name: bot ? t().bots[bi++] : humans > 1 ? t().colors[c] : t().you}; })};
@@ -861,6 +889,25 @@ function notFound() {
   $("x-bot").onclick = () => { hideSheet(); localGame("bot", 2); };
   $("x-keep").onclick = searchNow;
 }
+// ضد فزعة: واحد ضد واحد أو ضد 3 من فزعة. العائلة على نفس الجوال: 2 أو 3 أو 4 لاعبين (اقتراح المختبرين 13 ديسمبر)
+function countSheet(mode) {
+  const ar = lang === "ar", key = mode === "bot" ? "race-botn" : "race-localn", dots = cs => `<span class="dots">${cs.map(c => `<i style="background:${c}"></i>`).join("")}</span>`;
+  let n = +(store(key) || (mode === "bot" ? 2 : 4));
+  const opts = mode === "bot"
+    ? [[2, dots([SK.col[0], SK.col[2]]), ar ? "أنا ضد فزعة" : "Me vs Fazaa", ar ? "واحد ضد واحد" : "One on one"],
+       [4, dots(SK.col), ar ? "أنا ضد 3 من فزعة" : "Me vs 3 Fazaa bots", ar ? "فزعة وسند ونخوة… والطقطقة شغالة" : "Fazaa, Sanad and Nakhwa, with the banter"]]
+    : [[2, dots([SK.col[0], SK.col[2]]), ar ? "لاعبين" : "2 players", ar ? "واحد ضد واحد" : "One on one"],
+       [3, dots(SK.col.slice(0, 3)), ar ? "3 لاعبين" : "3 players", ar ? "كل واحد لحاله" : "Every player for themselves"],
+       [4, dots(SK.col), ar ? "4 لاعبين" : "4 players", ar ? "كل واحد لحاله" : "Every player for themselves"]];
+  const draw = () => {
+    sheet(`<h3>${mode === "bot" ? t().bot : t().local}</h3><p>${t().players}</p><div class="seg2" style="flex-direction:column;display:flex">${opts.map(([k, d, a, b]) => `<button class="opt ${n === k ? "on" : ""}" data-n="${k}" style="width:100%;display:flex;flex-direction:row;align-items:center;gap:10px;justify-content:flex-start">${d}<span style="text-align:start"><b style="display:block">${a}</b><small style="opacity:.7;font-weight:600">${b}</small></span></button>`).join("")}</div><button class="go red" id="x-go">${ar ? "يلا نلعب" : "Let's play"}</button>`);
+    $("panel").onclick = e => {
+      const o = e.target.closest(".opt"); if (o) { n = +o.dataset.n; SFX.tap(); return draw(); }
+      if (e.target.id === "x-go") { store(key, String(n)); hideSheet(); localGame(mode, n); }
+    };
+  };
+  draw();
+}
 function friendSheet() {
   let mode = "2";
   const draw = () => {
@@ -963,8 +1010,8 @@ function renderHome() {
 }
 $("m-find").onclick = startFind;
 $("m-friend").onclick = () => { SFX.tap(); friendSheet(); };
-$("m-bot").onclick = () => { SFX.tap(); localGame("bot", 2); };
-$("m-local").onclick = () => { SFX.tap(); localGame("local", 4); };
+$("m-bot").onclick = () => { SFX.tap(); countSheet("bot"); };
+$("m-local").onclick = () => { SFX.tap(); countSheet("local"); };
 $("lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; store("race-lang", lang); renderHome(); if (G) status(); };
 function sndLabel() { $("snd2").textContent = sound ? "🔊" : "🔇"; }
 $("snd").onclick = $("snd2").onclick = () => { sound = !sound; store("race-snd", sound ? "1" : "0"); renderHome(); sndLabel(); SFX.tap(); };

@@ -8,71 +8,78 @@
 <meta name="theme-color" content="#0b0b0e">
 <title>بلوت فزعة · Fazaa Baloot</title>
 <style>
-:root{--bg:#0b0b0e;--ink:#f6f6f3;--muted:#a1a1aa;--line:rgba(255,255,255,.1);--red:#e0213b;--gold:#f5b14c;--green:#3ecf8e;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#0b0b0e;--ink:#f6f6f3;--muted:#a1a1aa;--line:rgba(255,255,255,.1);--red:#e0213b;--gold:#f5b14c;--green:#3ecf8e;--ease:cubic-bezier(.2,.8,.2,1);--cw:72px;--tw:62px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Almarai,-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
-body{display:flex;flex-direction:column;padding:8px 10px calc(10px + env(safe-area-inset-bottom));overflow:hidden}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Almarai,-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation}
+body{display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 [hidden]{display:none!important}
-.bar{display:flex;align-items:center;gap:8px}
-.score{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:6px 10px}
-.score div{text-align:center;min-width:64px}
+.bar{display:flex;align-items:center;gap:6px}
+.score{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:15px;padding:4px 10px}
+.score div{text-align:center;min-width:56px}
 .score small{display:block;font-size:11px;color:var(--muted);font-weight:700}
-.score b{font-size:20px;font-weight:800}
+.score b{font-size:20px;font-weight:800;line-height:1.1}
 .score .us b{color:var(--green)}.score .them b{color:#ff8a9a}
 .score i{font-style:normal;color:var(--muted);font-size:11px}
-.ib{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
-.mode{display:flex;justify-content:center;gap:6px;margin:8px 0 2px;min-height:26px}
-.chip{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.ib{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;font-size:17px;flex:none}
+.mode{display:flex;justify-content:center;gap:6px;margin:6px 0 0;min-height:24px}
+.chip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
 .chip.red{background:rgba(224,33,59,.18);border-color:rgba(224,33,59,.4);color:#ff8a9a}
 .chip.gold{background:rgba(245,177,76,.16);border-color:rgba(245,177,76,.4);color:var(--gold)}
-.table{position:relative;flex:1;min-height:300px;margin:6px 0;border-radius:28px;overflow:hidden;
+.table{position:relative;flex:1;min-height:260px;margin:6px 0 0;border-radius:26px;overflow:hidden;
   background:radial-gradient(120% 90% at 50% 45%,#1d3a33 0%,#11231f 55%,#0b1513 100%);border:1px solid rgba(62,207,142,.18);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
-.table::before{content:"";position:absolute;inset:14px;border-radius:22px;border:1.5px dashed rgba(245,177,76,.16);pointer-events:none}
-.table::after{content:"ف";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:150px;font-weight:800;color:rgba(255,255,255,.035);pointer-events:none}
-.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:3;transition:filter .3s}
-.seat .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:800;background:linear-gradient(145deg,#2a2a31,#17171c);border:2px solid rgba(255,255,255,.14);transition:border-color .2s,box-shadow .2s}
+.table::before{content:"";position:absolute;inset:12px;border-radius:20px;border:1.5px dashed rgba(245,177,76,.16);pointer-events:none}
+.table::after{content:"ف";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:170px;font-weight:800;color:rgba(255,255,255,.035);pointer-events:none}
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:3}
+.seat .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;background:linear-gradient(145deg,#2a2a31,#17171c);border:2px solid rgba(255,255,255,.14);transition:border-color .2s,box-shadow .2s}
 .seat.p .av{background:linear-gradient(145deg,#ff4d66,#b5001d);color:#fff}
-.seat .nm{font-size:11.5px;font-weight:800;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:999px;white-space:nowrap}
-.seat .nm em{font-style:normal;color:var(--gold);font-size:10px}
+.seat .nm{font-size:12px;font-weight:800;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.seat .nm em{font-style:normal;color:var(--gold);font-size:10.5px}
 .seat.turn .av{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,177,76,.22),0 0 22px rgba(245,177,76,.45)}
-.s2{top:12px;left:50%;transform:translateX(-50%)}
-.s1{right:8px;top:42%;transform:translateY(-50%)}
-.s3{left:8px;top:42%;transform:translateY(-50%)}
-.s0{bottom:10px;left:50%;transform:translateX(-50%)}
+.s2{top:10px;left:50%;transform:translateX(-50%)}
+.s1{right:6px;top:44%;transform:translateY(-50%)}
+.s3{left:6px;top:44%;transform:translateY(-50%)}
+.s0{bottom:8px;left:50%;transform:translateX(-50%)}
 .s0 .av{display:none}
-.backs{display:flex;height:22px}
-.backs i{width:14px;height:21px;border-radius:3px;margin-inline-start:-8px;background:linear-gradient(145deg,#ff4d66,#a3001a);border:1px solid rgba(255,255,255,.5)}
+.backs{display:flex;height:24px}
+.backs i{width:15px;height:23px;border-radius:3px;margin-inline-start:-9px;background:linear-gradient(145deg,#ff4d66,#a3001a);border:1px solid rgba(255,255,255,.5)}
 .backs i:first-child{margin-inline-start:0}
-.bub{position:absolute;z-index:6;background:#fff;color:#111;font-weight:800;font-size:13px;padding:6px 11px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pop .25s var(--ease);white-space:nowrap}
-.bub.b2{top:76px;left:50%;transform:translateX(-50%)}
+.bub{position:absolute;z-index:6;background:#fff;color:#111;font-weight:800;font-size:14px;padding:6px 12px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:pop .25s var(--ease);white-space:nowrap}
+.bub.b2{top:84px;left:50%;transform:translateX(-50%)}
 .bub.b1{right:66px;top:34%}
 .bub.b3{left:66px;top:34%}
-.bub.b0{bottom:44px;left:50%;transform:translateX(-50%)}
+.bub.b0{bottom:42px;left:50%;transform:translateX(-50%)}
 .bub.gold{background:var(--gold)}
 @keyframes pop{from{opacity:0;scale:.7}}
-.center{position:absolute;left:50%;top:46%;width:0;height:0;z-index:4}
-.card{width:58px;height:84px;border-radius:9px;background:#fbfbf8;color:#16161a;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.35);border:1px solid rgba(0,0,0,.12);flex:none;font-family:-apple-system,system-ui,sans-serif}
+.center{position:absolute;left:50%;top:47%;width:0;height:0;z-index:4}
+.card{width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.13);background:#fbfbf8;color:#16161a;position:relative;box-shadow:0 4px 12px rgba(0,0,0,.35);border:1px solid rgba(0,0,0,.12);flex:none;font-family:-apple-system,system-ui,sans-serif}
 .card.r{color:#d61f38}
-.card .ix{position:absolute;top:4px;left:6px;font-size:16px;font-weight:800;line-height:1;text-align:center}
-.card .ix span{display:block;font-size:13px}
-.card .bg{position:absolute;right:5px;bottom:3px;font-size:30px;line-height:1}
+.card .ix{position:absolute;top:calc(var(--cw)*.06);left:calc(var(--cw)*.09);font-size:calc(var(--cw)*.3);font-weight:800;line-height:1;text-align:center;letter-spacing:-1px}
+.card .ix span{display:block;font-size:calc(var(--cw)*.26)}
+.card .bg{position:absolute;right:calc(var(--cw)*.08);bottom:calc(var(--cw)*.04);font-size:calc(var(--cw)*.52);line-height:1}
+.ctr .card,.reveal .card{--cw:var(--tw)}
 .card.face{box-shadow:0 0 0 3px var(--gold),0 6px 18px rgba(0,0,0,.4)}
 .ctr .card{position:absolute;left:0;top:0;transition:transform .35s var(--ease),opacity .35s}
-.lbl{position:absolute;left:50%;transform:translateX(-50%);top:52px;font-size:11px;font-weight:800;color:var(--gold);white-space:nowrap}
-.hand{display:flex;justify-content:center;padding:4px 0 2px;min-height:96px;direction:ltr}
-.hand .card{margin-left:-17px;transition:transform .18s var(--ease),filter .2s}
+.lbl{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--tw)*.75);font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap}
+.reveal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;background:rgba(10,10,12,.92);border:1px solid rgba(245,177,76,.45);border-radius:20px;padding:12px 14px;min-width:240px;max-width:94%;animation:pop .25s var(--ease)}
+.reveal h3{font-size:15px;font-weight:800;text-align:center;color:var(--gold);margin-bottom:8px}
+.reveal .row{margin-top:8px}
+.reveal .row b{display:block;font-size:13px;margin-bottom:5px;text-align:center}
+.reveal .cards{display:flex;justify-content:center;direction:ltr;--tw:40px}
+.reveal .cards .card{margin-left:-12px}.reveal .cards .card:first-child{margin-left:0}
+.reveal p{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.hint{text-align:center;color:var(--muted);font-size:13px;min-height:18px;margin-top:4px}
+.hand{display:flex;justify-content:center;padding:26px 0 0;min-height:calc(var(--cw)*1.42 + 26px);direction:ltr;touch-action:none}
+.hand .card{margin-left:calc(var(--cw)*-.45);transition:transform .18s var(--ease),filter .2s,box-shadow .18s}
 .hand .card:first-child{margin-left:0}
-.hand .card.ok{transform:translateY(-8px);cursor:pointer}
-.hand .card.no{filter:brightness(.55)}
-.hand.wait .card{transform:none;filter:none}
+.hand .card.no{filter:brightness(.5)}
+.hand .card.sel{transform:translateY(-24px);box-shadow:0 0 0 3px var(--gold),0 10px 22px rgba(0,0,0,.5);z-index:2}
 .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:50px;padding-top:6px}
-.acts button{min-width:76px;height:46px;padding:0 16px;border-radius:15px;font-weight:800;font-size:16px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.acts button{min-width:78px;height:48px;padding:0 16px;border-radius:15px;font-weight:800;font-size:17px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
 .acts .pri{background:linear-gradient(145deg,#ff4d66,#c0001f);border-color:transparent;color:#fff}
 .acts .gold{background:linear-gradient(145deg,#ffcf7a,#e89a1c);color:#2a1800;border-color:transparent}
 .acts .glow{box-shadow:0 0 0 3px rgba(245,177,76,.35);animation:gl 1.4s ease-in-out infinite}
 @keyframes gl{50%{box-shadow:0 0 0 6px rgba(245,177,76,.12)}}
-.hint{text-align:center;color:var(--muted);font-size:13px;min-height:20px;margin-top:2px}
 .ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px;animation:fd .2s}
 @keyframes fd{from{opacity:0}}
 .box{width:100%;max-width:380px;background:#17171c;border:1px solid var(--line);border-radius:24px;padding:18px;max-height:88vh;overflow:auto}
@@ -86,23 +93,21 @@ th{color:var(--muted);font-weight:700;font-size:12px}
 td:first-child,th:first-child{text-align:start;color:var(--muted)}
 tr.tot td{font-weight:800;font-size:18px;border-bottom:0}
 tr.tot td.us{color:var(--green)}tr.tot td.them{color:#ff8a9a}
-.res{font-size:15px;font-weight:800;text-align:center;margin-top:4px}
-.res.win{color:var(--green)}.res.lose{color:#ff8a9a}
-.rules{font-size:14px;line-height:1.75;color:#d6d6d0;text-align:start}
+.rules{font-size:14px;line-height:1.75;color:#d6d6d0;text-align:start;padding-inline-start:18px}
 .rules b{color:#fff}
 .rules li{margin:4px 0}
 .suits{display:flex;gap:10px;justify-content:center;margin-top:12px}
 .suits button{width:64px;height:64px;border-radius:18px;background:#fbfbf8;font-size:34px}
 .suits .r{color:#d61f38}.suits .k{color:#16161a}
-.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .25s}
-[dir=ltr] .card .ix{left:6px}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .25s;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="bar">
-  <button class="ib" id="menu" aria-label="القائمة">☰</button>
+  <button class="ib" id="close" aria-label="رجوع">✕</button>
   <div class="score"><div class="us"><small id="l-us">لنا</small><b id="sc0">0</b></div><i id="l-to">من 152</i><div class="them"><small id="l-them">لهم</small><b id="sc1">0</b></div></div>
-  <button class="ib" id="help" aria-label="طريقة اللعب">؟</button>
+  <button class="ib" id="snd" aria-label="الصوت">🔊</button>
+  <button class="ib" id="menu" aria-label="القائمة">☰</button>
 </div>
 <div class="mode" id="mode"></div>
 <div class="table" id="table">
@@ -133,7 +138,46 @@ const PNAME = { sira: T("سرا", "Sira"), fifty: T("خمسين", "Fifty"), hund
 document.title = T("بلوت فزعة", "Fazaa Baloot");
 $("#l-us").textContent = T("لنا", "Us"); $("#l-them").textContent = T("لهم", "Them"); $("#l-to").textContent = T("من 152", "of 152");
 
-let g = null, showTrick = null, busy = false, bubbles = {}, timer = null;
+let g = null, showTrick = null, busy = false, bubbles = {}, timer = null, sel = null, revealT = null, lastTurnSfx = "";
+// ---------- المقاسات: الورق على قد الشاشة ----------
+function fit() {
+  const W = Math.min(innerWidth, 640) - 16, H = innerHeight;
+  let cw = Math.floor(W / (1 + 7 * 0.55)); cw = Math.min(cw, 96, Math.floor(H * 0.125));
+  cw = Math.max(cw, 50);
+  document.documentElement.style.setProperty("--cw", cw + "px");
+  document.documentElement.style.setProperty("--tw", Math.round(Math.min(cw * 0.9, 74)) + "px");
+}
+fit(); addEventListener("resize", () => { fit(); if (g) draw(); });
+// ---------- الصوت (بدون ملفات: نولّده في الجوال) ----------
+const SND = { on: store("baloot-snd") !== "0", ctx: null };
+function ac() {
+  if (!SND.on) return null;
+  try { if (!SND.ctx) SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (SND.ctx.state === "suspended") SND.ctx.resume(); } catch { return null; }
+  return SND.ctx;
+}
+addEventListener("pointerdown", () => { ac(); }, { passive: true });
+function tone(f, d, type = "sine", vol = .12, at = 0) {
+  const c = ac(); if (!c) return; const t0 = c.currentTime + at, o = c.createOscillator(), gn = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0); gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(vol, t0 + .01); gn.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(gn).connect(c.destination); o.start(t0); o.stop(t0 + d + .02);
+}
+function snap(vol = .5, at = 0, freq = 2200) {
+  const c = ac(); if (!c) return; const t0 = c.currentTime + at, n = Math.floor(c.sampleRate * .07), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), gn = c.createGain(); s.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = .8; gn.gain.value = vol;
+  s.connect(f).connect(gn).connect(c.destination); s.start(t0);
+}
+const sfx = {
+  play: () => snap(.6, 0, 1800), deal: () => { for (let i = 0; i < 6; i++) snap(.3, i * .07, 2600); },
+  bid: () => tone(620, .08, "triangle", .07), turn: () => { tone(880, .1, "sine", .09); tone(1320, .12, "sine", .07, .08); },
+  ours: () => { tone(660, .12, "sine", .1); tone(990, .16, "sine", .09, .09); }, theirs: () => tone(330, .14, "sine", .07),
+  good: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .18, "triangle", .09, i * .1)), bad: () => [392, 330, 262].forEach((f, i) => tone(f, .22, "sine", .08, i * .13)),
+  proj: () => [784, 988, 1175].forEach((f, i) => tone(f, .12, "triangle", .08, i * .07)),
+};
+const sndIcon = () => { $("#snd").textContent = SND.on ? "🔊" : "🔇"; $("#snd").setAttribute("aria-label", SND.on ? T("الصوت شغال", "Sound on") : T("الصوت مطفي", "Sound off")); };
+$("#snd").onclick = () => { SND.on = !SND.on; store("baloot-snd", SND.on ? "1" : "0"); sndIcon(); if (SND.on) sfx.bid(); };
+sndIcon();
+$("#close").onclick = () => { try { if (parent !== window) { parent.postMessage({ fazaa: "baloot-close" }, location.origin); return; } } catch {} history.back(); };
 try { const s = store("baloot-g"); if (s) { const x = JSON.parse(s); if (x && x.R && !x.over && x.R.phase !== "done") g = x; } } catch {}
 const save = () => { try { store("baloot-g", g && !g.over ? JSON.stringify(g) : null); } catch {} };
 
@@ -144,7 +188,7 @@ function cardEl(c, cls = "") {
   return d;
 }
 function toast(t, ms = 1800) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
-function bubble(s, t, gold) { bubbles[s] = { t, gold, at: Date.now() }; drawBubbles(); setTimeout(() => { if (bubbles[s] && Date.now() - bubbles[s].at >= 1500) { delete bubbles[s]; drawBubbles(); } }, 1600); }
+function bubble(s, t, gold) { sfx.bid(); bubbles[s] = { t, gold, at: Date.now() }; drawBubbles(); setTimeout(() => { if (bubbles[s] && Date.now() - bubbles[s].at >= 1500) { delete bubbles[s]; drawBubbles(); } }, 1600); }
 function drawBubbles() {
   document.querySelectorAll(".bub").forEach(b => b.remove());
   for (const s in bubbles) { const b = document.createElement("div"); b.className = "bub b" + s + (bubbles[s].gold ? " gold" : ""); b.textContent = bubbles[s].t; $("#table").appendChild(b); }
@@ -179,9 +223,10 @@ function draw() {
   }
   // النص
   const ctr = $("#ctr"); ctr.innerHTML = "";
-  const POS = { 0: [-29, 26], 1: [24, -42], 2: [-29, -112], 3: [-82, -42] };
+  const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw")) || 62, th = tw * 1.42;
+  const POS = { 0: [-tw / 2, th * .32], 1: [tw * .42, -th / 2], 2: [-tw / 2, -th * 1.32], 3: [-tw * 1.42, -th / 2] };
   if (R.phase === "bid" || R.phase === "redeal") {
-    const f = cardEl(R.face, "face"); f.style.transform = "translate(-29px,-60px)"; ctr.appendChild(f);
+    const f = cardEl(R.face, "face"); f.style.transform = `translate(${-tw / 2}px,${-th * .72}px)`; ctr.appendChild(f);
     const l = document.createElement("div"); l.className = "lbl"; l.textContent = T("ورقة الشراء", "Bid card"); ctr.appendChild(l);
   } else {
     const tr = showTrick ? showTrick.cards : R.trick;
@@ -190,15 +235,29 @@ function draw() {
   // يدك
   const hand = $("#hand"); hand.innerHTML = "";
   const L = R.phase === "play" && R.turn === 0 && !showTrick && !busy ? B.legal(g, 0).map(c => c.id) : null;
-  hand.classList.toggle("wait", !L);
+  if (!L || !L.includes(sel)) sel = null;
   for (const c of sortHand(R.hands[0], R)) {
-    const e = cardEl(c, L ? (L.includes(c.id) ? "ok" : "no") : "");
-    if (L && L.includes(c.id)) e.onclick = () => humanPlay(c.id);
+    const e = cardEl(c, (L && !L.includes(c.id) ? "no " : "") + (sel === c.id ? "sel" : ""));
     hand.appendChild(e);
   }
+  if (L && R.turn === 0 && lastTurnSfx !== R.tricks.length + ":" + R.trick.length) { lastTurnSfx = R.tricks.length + ":" + R.trick.length; sfx.turn(); }
   drawActs(); drawBubbles(); save();
 }
 
+// الرمي: أول ضغطة ترفع الورقة، والثانية (أو تسحبها لفوق) ترميها، عشان ما ترمي ورقة بالغلط
+(() => {
+  const hand = $("#hand"); let down = null;
+  const legalNow = () => g && g.R.phase === "play" && g.R.turn === 0 && !showTrick && !busy ? B.legal(g, 0).map(c => c.id) : [];
+  hand.addEventListener("pointerdown", e => { const el = e.target.closest(".card"); if (!el) return; down = { id: el.dataset.id, y: e.clientY, el }; });
+  hand.addEventListener("pointermove", e => { if (!down) return; const dy = Math.min(0, e.clientY - down.y); if (dy < -6 && legalNow().includes(down.id)) down.el.style.transform = `translateY(${Math.max(dy, -90)}px)`; });
+  const up = e => {
+    if (!down) return; const d = down; down = null; const dy = e.clientY - d.y, L = legalNow();
+    if (!L.includes(d.id)) { d.el.style.transform = ""; if (g && g.R.phase === "play" && g.R.turn === 0) toast(T("ما تقدر تلعب هالورقة الحين", "You can't play that card now"), 1300); return; }
+    if (dy < -40 || sel === d.id) { sel = null; humanPlay(d.id); return; }
+    d.el.style.transform = ""; sel = d.id; sfx.bid(); draw();
+  };
+  hand.addEventListener("pointerup", up); hand.addEventListener("pointercancel", () => { if (down) down.el.style.transform = ""; down = null; });
+})();
 function drawActs() {
   const R = g.R, a = $("#acts"); a.innerHTML = ""; let hint = "";
   const btn = (t, f, cls = "") => { const b = document.createElement("button"); b.textContent = t; b.className = cls; b.onclick = f; a.appendChild(b); return b; };
@@ -213,7 +272,7 @@ function drawActs() {
       btn(T("المشاريع: ", "Projects: ") + R.proj[0].map(p => PNAME[p.t]).join(T("، ", ", ")), () => { B.declare(g, 0); bubble(0, R.proj[0].map(p => PNAME[p.t]).join(T(" + ", " + ")), true); draw(); }, "gold glow");
     }
     if (B.canClaim(g, 0) && !busy && !showTrick && R.hands[0].length > 1) btn(T("سوا", "Claim all"), humanClaim, "pri");
-    if (R.turn === 0 && !showTrick && !busy) hint = R.trick.length ? T("دورك: الأوراق المرفوعة هي اللي تقدر تلعبها", "Your turn: raised cards are playable") : T("دورك: ابدأ بأي ورقة", "Your turn: lead any card");
+    if (R.turn === 0 && !showTrick && !busy) hint = sel ? T("اضغطها مرة ثانية أو اسحبها لفوق وترميها", "Tap again or swipe up to play it") : (R.trick.length ? T("دورك: اختر ورقة (الغامقة ما تنلعب)", "Your turn: pick a card (dimmed ones can't be played)") : T("دورك: اختر الورقة اللي تبدأ فيها", "Your turn: pick a card to lead"));
   }
   $("#hint").textContent = hint;
 }
@@ -222,7 +281,7 @@ function schedule(f, ms) { clearTimeout(timer); timer = setTimeout(f, ms); }
 function step() {
   const R = g.R;
   if (g.over != null) return showOver();
-  if (R.phase === "redeal") { toast(T("كلهم قالوا بس، نعيد التوزيع", "Everyone passed, redealing")); return schedule(() => { B.newRound(g); bubbles = {}; draw(); step(); }, 1500); }
+  if (R.phase === "redeal") { toast(T("كلهم قالوا بس، نعيد التوزيع", "Everyone passed, redealing")); return schedule(() => { B.newRound(g); bubbles = {}; sfx.deal(); draw(); step(); }, 1500); }
   if (R.phase === "done") return showRound();
   if (R.phase === "bid" && R.turn !== 0) return schedule(() => { const s = R.turn, x = B.aiBid(g, s); const r = B.bid(g, s, x.b, x.suit); bubble(s, x.b === "hokm2" ? `${BID.hokm} ${SYM[x.suit]}` : x.b === "hokm" ? `${BID.hokm} ${SYM[R.face.s]}` : BID[x.b], x.b !== "pass"); afterBid(r); }, 750);
   if (R.phase === "double" && R.turn !== 0) return schedule(() => { const s = R.turn, y = B.aiDouble(g, s); B.double(g, s, y); bubble(s, y ? BID.double : BID.pass, y); draw(); step(); }, 750);
@@ -241,12 +300,30 @@ function afterBid(r) {
   draw(); step();
 }
 function after(res) {
+  sfx.play();
   if (res && res.done) {
     const R = g.R; showTrick = R.tricks[R.tricks.length - 1]; draw();
-    schedule(() => { showTrick = null; draw(); step(); }, 1050);
+    setTimeout(() => (B.team(showTrick ? showTrick.w : 0) === 0 ? sfx.ours : sfx.theirs)(), 350);
+    schedule(() => { showTrick = null; draw(); if (R.tricks.length === 1 && R.phase === "play") revealProjects(); else step(); }, 1050);
     return;
   }
   draw(); step();
+}
+// بعد أول أكلة: تنكشف مشاريع الفريق اللي فاز بالمشاريع عشان الكل يشوفها
+function revealProjects() {
+  const R = g.R, decl = [0, 1, 2, 3].filter(s => R.declared[s] && R.proj[s].length);
+  if (!decl.length || !R.tricks[0].cards.length) return step();
+  const rank = { sira: 1, fifty: 2, hundred: 3, four: 4 };
+  let best = null; for (let k = 0; k < 4; k++) { const s = (R.tricks[0].cards[0].s + k) % 4; if (!R.declared[s]) continue; for (const p of R.proj[s]) { const key = rank[p.t] * 100 + p.top; if (!best || key > best.key) best = { s, key }; } }
+  const wt = B.team(best.s), shown = decl.filter(s => B.team(s) === wt), lost = decl.filter(s => B.team(s) !== wt);
+  const mini = id => { const r = id.slice(0, -1), s = id.slice(-1); return cardEl({ r, s, id }).outerHTML; };
+  const box = document.createElement("div"); box.className = "reveal";
+  box.innerHTML = `<h3>${T("المشاريع", "Projects")}</h3>` + shown.map(s => `<div class="row"><b>${NAMES[s]}: ${R.proj[s].map(p => PNAME[p.t]).join(" + ")}</b>${R.proj[s].map(p => `<div class="cards">${p.cards.map(mini).join("")}</div>`).join("")}</div>`).join("") +
+    (lost.length ? `<p>${lost.map(s => NAMES[s] + ": " + R.proj[s].map(p => PNAME[p.t]).join(" + ")).join(T("، ", ", "))} ${T("(أقل، ما تنحسب)", "(lower, not counted)")}</p>` : "") +
+    `<p>${T("اضغط للمتابعة", "Tap to continue")}</p>`;
+  $("#table").appendChild(box); sfx.proj();
+  const go = () => { clearTimeout(revealT); if (!box.isConnected) return; box.remove(); step(); };
+  box.onclick = go; revealT = setTimeout(go, 4500);
 }
 function humanBid(o) {
   const R = g.R;
@@ -285,7 +362,8 @@ function showRound() {
     <tr class="tot"><td>${T("النتيجة", "Score")}</td><td class="us">${r.pts[us]}</td><td class="them">${r.pts[them]}</td></tr></table>
     <p style="margin-top:10px">${T("المجموع", "Total")}: ${T("لنا", "Us")} ${g.scores[0]} · ${T("لهم", "Them")} ${g.scores[1]}</p>
     <button class="btn" data-n>${g.over != null ? T("النتيجة النهائية", "Final result") : T("الجولة الجاية", "Next round")}</button>`);
-  ov.querySelector("[data-n]").onclick = () => { ov.remove(); if (g.over != null) return showOver(); B.newRound(g); bubbles = {}; draw(); step(); };
+  ov.querySelector("[data-n]").onclick = () => { ov.remove(); if (g.over != null) return showOver(); B.newRound(g); bubbles = {}; sfx.deal(); draw(); step(); };
+  ((mine && ok) || (!mine && !ok) ? sfx.good : sfx.bad)();
 }
 function showOver() {
   const win = g.over === 0;
@@ -293,9 +371,9 @@ function showOver() {
   ov.querySelector("[data-n]").onclick = () => { ov.remove(); newGame(); };
   save();
 }
-function newGame() { clearTimeout(timer); showTrick = null; bubbles = {}; g = B.newGame(); B.newRound(g); draw(); step(); }
+function newGame() { clearTimeout(timer); showTrick = null; bubbles = {}; sel = null; g = B.newGame(); B.newRound(g); sfx.deal(); draw(); step(); }
 
-$("#help").onclick = () => { const o = overlay(`<h2>${T("طريقة اللعب", "How to play")}</h2><ul class="rules">${AR ? `
+function showHelp() { const o = overlay(`<h2>${T("طريقة اللعب", "How to play")}</h2><ul class="rules">${AR ? `
 <li>أربعة لاعبين: أنت وشريكك <b>فزعة</b> ضد <b>أبو سعد</b> و<b>أبو خالد</b>. اللعب يمشي لليمين.</li>
 <li><b>الشراء:</b> كل واحد ياخذ 5 أوراق وتنكشف ورقة. تقول <b>حكم</b> (نوع الورقة يصير حكم)، أو <b>صن</b> (بدون حكم)، أو <b>أشكل</b> (صن والورقة لشريكك، للاعب الثالث والرابع بس)، أو <b>بس</b>. الصن يقلب على الحكم.</li>
 <li>لو كلهم قالوا بس: لفة ثانية، وتقدر تختار <b>حكم ثاني</b> بنوع ثاني. ولو قالوا بس مرة ثانية، نعيد التوزيع.</li>
@@ -313,8 +391,8 @@ $("#help").onclick = () => { const o = overlay(`<h2>${T("طريقة اللعب",
 <li><b>Order:</b> Sun A,10,K,Q,J,9,8,7. Trump J,9,A,10,K,Q,8,7.</li>
 <li><b>Projects</b> (declare before your first card): Sira (3 in a row), Fifty (4), Hundred (5, or four 10/K/Q/J), 400 (four aces in Sun). <b>Baloot</b>: K and Q of trump.</li>
 <li><b>Claim:</b> if all your cards are the highest left, claim the rest.</li>
-<li>Sun is worth 26, Hokm 16. The buyer must beat the other team or lose everything. First team to <b>152</b> wins.</li>`}</ul><button class="btn" data-x>${T("تمام", "Got it")}</button>`); o.querySelector("[data-x]").onclick = () => o.remove(); };
-$("#menu").onclick = () => { const o = overlay(`<h2>${T("بلوت فزعة", "Fazaa Baloot")}</h2><p>${T("تلعب أنت وفزعة ضد لاعبين كمبيوتر. اللعب مع الربع أونلاين قريب.", "You and Fazaa vs two computer players. Online play with friends is coming soon.")}</p><button class="btn" data-n>${T("لعبة جديدة", "New game")}</button><button class="btn ghost" data-x>${T("كمّل اللعبة", "Continue")}</button>`); o.querySelector("[data-n]").onclick = () => { o.remove(); newGame(); }; o.querySelector("[data-x]").onclick = () => o.remove(); };
+<li>Sun is worth 26, Hokm 16. The buyer must beat the other team or lose everything. First team to <b>152</b> wins.</li>`}</ul><button class="btn" data-x>${T("تمام", "Got it")}</button>`); o.querySelector("[data-x]").onclick = () => o.remove(); }
+$("#menu").onclick = () => { const o = overlay(`<h2>${T("بلوت فزعة", "Fazaa Baloot")}</h2><p>${T("تلعب أنت وفزعة ضد لاعبين كمبيوتر. اللعب مع الربع أونلاين قريب.", "You and Fazaa vs two computer players. Online play with friends is coming soon.")}</p><button class="btn ghost" data-h>${T("طريقة اللعب", "How to play")}</button><button class="btn" data-n>${T("لعبة جديدة", "New game")}</button><button class="btn ghost" data-x>${T("كمّل اللعبة", "Continue")}</button>`); o.querySelector("[data-h]").onclick = () => { o.remove(); showHelp(); }; o.querySelector("[data-n]").onclick = () => { o.remove(); newGame(); }; o.querySelector("[data-x]").onclick = () => o.remove(); };
 
 if (g) { if (g.R.phase === "play" && g.R.trick.length === 0) showTrick = null; draw(); step(); } else newGame();
 </script>

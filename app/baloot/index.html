@@ -238,7 +238,7 @@ function draw() {
     const c = document.createElement("span"); c.className = "chip red";
     c.textContent = R.mode === "sun" ? BID.sun : `${BID.hokm} ${SYM[R.trump]}`; m.appendChild(c);
     const b = document.createElement("span"); b.className = "chip"; b.textContent = T("المشتري: ", "Buyer: ") + NAMES[R.buyer]; m.appendChild(b);
-    if (R.dbl > 0) { const d = document.createElement("span"); d.className = "chip gold"; d.textContent = BID[DBLN[R.dbl - 1]]; m.appendChild(d); }
+    if (R.dbl > 0) { const d = document.createElement("span"); d.className = "chip gold"; d.textContent = BID[DBLN[R.dbl - 1]] + (R.closed ? T(" · مقفل", " · closed") : ""); m.appendChild(d); }
   } else if (R.phase === "bid") { const c = document.createElement("span"); c.className = "chip"; c.textContent = R.bidRound === 1 ? T("الشراء: اللفة الأولى", "Bidding: round 1") : T("الشراء: اللفة الثانية", "Bidding: round 2"); m.appendChild(c); }
   // المقاعد
   for (let s = 0; s < 4; s++) {
@@ -299,14 +299,18 @@ function drawActs() {
     for (const o of B.bidOptions(g, 0)) btn(o === "hokm" ? `${BID.hokm} ${SYM[R.face.s]}` : BID[o], () => humanBid(o), o === "pass" ? "" : "pri");
     hint = T("دورك في الشراء", "Your turn to bid");
   } else if (R.phase === "double" && R.turn === 0 && !busy) {
-    const lv = R.dbl || 0; btn(BID[DBLN[lv]], () => humanDouble(true), "gold"); btn(BID.pass, () => humanDouble(false));
+    const lv = R.dbl || 0;
+    if (R.mode === "hokm" && (lv === 0 || lv === 2)) { btn(BID[DBLN[lv]] + T(" مفتوح", " open"), () => humanDouble(true, false), "gold"); btn(BID[DBLN[lv]] + T(" مقفل", " closed"), () => humanDouble(true, true), "gold"); }
+    else btn(BID[DBLN[lv]], () => humanDouble(true), "gold");
+    btn(BID.pass, () => humanDouble(false));
     hint = [T("تدبّل على المشتري؟ (النقاط ×2)", "Double the buyer? (points ×2)"), T("ثري؟ (النقاط ×3)", "Three? (points ×3)"), T("فور؟ (النقاط ×4)", "Four? (points ×4)"), T("قهوة؟ اللي يربح الجولة ياخذ اللعبة كلها", "Gahwa? Whoever wins this round wins the game")][lv];
   } else if (R.phase === "play") {
     if (R.tricks.length === 0 && R.proj[0].length && !R.declared[0] && R.hands[0].length === 8) {
       btn(T("المشاريع: ", "Projects: ") + R.proj[0].map(p => PNAME[p.t]).join(T("، ", ", ")), () => { B.declare(g, 0); bubble(0, R.proj[0].map(p => PNAME[p.t]).join(T(" + ", " + ")), true); draw(); }, "gold glow");
     }
     if (B.canClaim(g, 0) && !busy && !showTrick && R.hands[0].length > 1) btn(T("سوا", "Claim all"), humanClaim, "pri");
-    if (R.turn === 0 && !showTrick && !busy) hint = sel ? T("اضغطها مرة ثانية أو اسحبها لفوق وترميها", "Tap again or swipe up to play it") : (R.trick.length ? T("دورك: اختر ورقة (الغامقة ما تنلعب)", "Your turn: pick a card (dimmed ones can't be played)") : T("دورك: اختر الورقة اللي تبدأ فيها", "Your turn: pick a card to lead"));
+    if (sel && !busy && !showTrick && B.canAkka(g, 0, sel)) btn(T("أكة", "Akka"), () => { const id = sel; sel = null; bubble(0, T("أكة", "Akka"), true); humanPlay(id); }, "gold glow");
+    if (R.turn === 0 && !showTrick && !busy) hint = sel ? T("اضغطها مرة ثانية أو اسحبها لفوق وترميها", "Tap again or swipe up to play it") : (R.trick.length ? T("دورك: اختر ورقة (المرفوعة تنلعب)", "Your turn: pick a raised card") : (R.closed ? T("مقفل: ما تبدأ بالحكم", "Closed: you can't lead trump") : T("دورك: اختر الورقة اللي تبدأ فيها", "Your turn: pick a card to lead")));
   }
   $("#hint").textContent = hint;
 }
@@ -318,13 +322,14 @@ function step() {
   if (R.phase === "redeal") { toast(T("كلهم قالوا بس، نعيد التوزيع", "Everyone passed, redealing")); return schedule(() => { B.newRound(g); bubbles = {}; prevHand = new Set(); sfx.deal(); draw(); step(); }, 1500); }
   if (R.phase === "done") return showRound();
   if (R.phase === "bid" && R.turn !== 0) return schedule(() => { const s = R.turn, x = B.aiBid2(g, s); const r = B.bid(g, s, x.b, x.suit); bubble(s, x.b === "hokm2" ? `${BID.hokm} ${SYM[x.suit]}` : x.b === "hokm" ? `${BID.hokm} ${SYM[R.face.s]}` : BID[x.b], x.b !== "pass"); afterBid(r); }, 750);
-  if (R.phase === "double" && R.turn !== 0) return schedule(() => { const s = R.turn, lv = R.dbl || 0, y = B.aiDouble2(g, s); B.double(g, s, y); bubble(s, y ? BID[DBLN[lv]] : BID.pass, y); draw(); step(); }, 750);
+  if (R.phase === "double" && R.turn !== 0) return schedule(() => { const s = R.turn, lv = R.dbl || 0, y = B.aiDouble2(g, s), cl = R.mode === "hokm" && (lv === 0 || lv === 2); B.double(g, s, y, cl); bubble(s, y ? BID[DBLN[lv]] + (cl ? T(" مقفل", " closed") : "") : BID.pass, y); draw(); step(); }, 750);
   if (R.phase === "play" && R.turn !== 0 && !showTrick) return schedule(() => {
-    const s = R.turn, c = B.aiPlay3(g, s, { ms: 300 }), first = R.tricks.length === 0 && R.proj[s].length && !R.declared[s];
+    const s = R.turn, c = B.aiPlay3(g, s, { ms: 300 }), first = R.tricks.length === 0 && R.proj[s].length && !R.declared[s], akka = B.canAkka(g, s, c.id);
     fly = { id: c.id, rect: seatRect(s), s };
     const res = B.play(g, s, c.id);
     if (first) bubble(s, R.proj[s].map(p => PNAME[p.t]).join(" + "), true);
     if (R.baloot === s && !R.balootShown) { R.balootShown = true; bubble(s, T("بلوت", "Baloot"), true); }
+    else if (akka) bubble(s, T("أكة", "Akka"), true);
     after(res);
   }, 650);
   draw();
@@ -372,7 +377,7 @@ function humanBid(o) {
   if (o === "hokm2") return pickSuit(su => { const r = B.bid(g, 0, "hokm2", su); bubble(0, `${BID.hokm} ${SYM[su]}`, true); afterBid(r); });
   const r = B.bid(g, 0, o); bubble(0, o === "hokm" ? `${BID.hokm} ${SYM[R.face.s]}` : BID[o], o !== "pass"); afterBid(r);
 }
-function humanDouble(y) { const lv = g.R.dbl || 0; B.double(g, 0, y); bubble(0, y ? BID[DBLN[lv]] : BID.pass, y); draw(); step(); }
+function humanDouble(y, closed) { const lv = g.R.dbl || 0; B.double(g, 0, y, closed); bubble(0, y ? BID[DBLN[lv]] + (closed ? T(" مقفل", " closed") : "") : BID.pass, y); draw(); step(); }
 function humanPlay(id) {
   const R = g.R; if (busy || showTrick) return;
   if (R.tricks.length === 0 && R.proj[0].length && !R.declared[0] && R.hands[0].length === 8) toast(T("ما أعلنت مشروعك، راح عليك", "You didn't declare your project"), 1500);
@@ -420,7 +425,8 @@ function showHelp() { const o = overlay(`<h2>${T("طريقة اللعب", "How t
 <li>أربعة لاعبين: أنت وشريكك <b>فزعة</b> ضد <b>أبو سعد</b> و<b>أبو خالد</b>. اللعب يمشي لليمين.</li>
 <li><b>الشراء:</b> كل واحد ياخذ 5 أوراق وتنكشف ورقة. تقول <b>حكم</b> (نوع الورقة يصير حكم)، أو <b>صن</b> (بدون حكم)، أو <b>أشكل</b> (صن والورقة لشريكك، للاعب الثالث والرابع بس)، أو <b>بس</b>. الصن يقلب على الحكم.</li>
 <li>لو كلهم قالوا بس: لفة ثانية، وتقدر تختار <b>حكم ثاني</b> بنوع ثاني. ولو قالوا بس مرة ثانية، نعيد التوزيع.</li>
-<li><b>الدبل:</b> في الحكم من البداية، وفي الصن بس لو المشتري وصل 100 والخصم تحت 100. يكون قبل توزيع الورق الباقي: <b>دبل</b> ×2، بعدها المشتري يقدر يقول <b>ثري</b> ×3، والمدبّل <b>فور</b> ×4، والمشتري <b>قهوة</b>: اللي يربح الجولة ياخذ اللعبة كلها. والتعادل خسارة للمدبّل.</li>
+<li><b>الدبل:</b> في الحكم من البداية، وفي الصن بس لو المشتري وصل 100 والخصم تحت 100. يكون قبل توزيع الورق الباقي: <b>دبل</b> ×2، بعدها المشتري يقدر يقول <b>ثري</b> ×3، والمدبّل <b>فور</b> ×4، والمشتري <b>قهوة</b>: اللي يربح الجولة ياخذ اللعبة كلها. والتعادل خسارة للمدبّل. المدبّل يختار <b>مفتوح</b> أو <b>مقفل</b>: في المقفل ما أحد يبدأ بالحكم، تدق فيه بس.</li>
+<li><b>أكة:</b> في الحكم لو تبدأ بأكبر ورقة باقية في نوعها بعد ما طلعت الإكة، تعلن «أكة» يعني هالورقة تاكل.</li>
 <li><b>اللعب:</b> لازم تلعب من نفس النوع لو عندك. في الحكم لو ما عندك النوع لازم تدق بالحكم، إلا لو شريكك ماكل.</li>
 <li><b>الترتيب:</b> في الصن A، 10، K، Q، J، 9، 8، 7. وفي الحكم J، 9، A، 10، K، Q، 8، 7.</li>
 <li><b>المشاريع</b> (تعلنها قبل أول ورقة لك): سرا (3 متتالية)، خمسين (4)، مية (5 أو أربع من 10/K/Q/J)، أربعمية (أربع A في الصن). و<b>بلوت</b>: K وQ الحكم عندك.</li>
@@ -429,7 +435,8 @@ function showHelp() { const o = overlay(`<h2>${T("طريقة اللعب", "How t
 <li>Four players: you and your partner <b>Fazaa</b> vs <b>Abu Saad</b> and <b>Abu Khalid</b>. Play goes to the right.</li>
 <li><b>Bidding:</b> 5 cards each and one card face up. Say <b>Hokm</b> (its suit becomes trump), <b>Sun</b> (no trump), <b>Ashkal</b> (Sun, card goes to your partner; 3rd and 4th bidders only) or <b>Pass</b>. Sun beats Hokm.</li>
 <li>If everyone passes: a second round where you can pick <b>2nd Hokm</b> in another suit. If everyone passes again, redeal.</li>
-<li><b>Double:</b> any time in Hokm; in Sun only when the buyer has 100+ and the defenders are under 100. Before the rest is dealt: <b>Double</b> ×2, then the buyer may say <b>Three</b> ×3, the doubler <b>Four</b> ×4, and the buyer <b>Gahwa</b>: whoever wins the round wins the game. A tie goes against the doubler.</li>
+<li><b>Double:</b> any time in Hokm; in Sun only when the buyer has 100+ and the defenders are under 100. Before the rest is dealt: <b>Double</b> ×2, then the buyer may say <b>Three</b> ×3, the doubler <b>Four</b> ×4, and the buyer <b>Gahwa</b>: whoever wins the round wins the game. A tie goes against the doubler. The doubler picks <b>open</b> or <b>closed</b>: when closed nobody may lead trump, only ruff with it.</li>
+<li><b>Akka:</b> in Hokm, leading the highest remaining card of a suit after its ace is gone, you call "Akka": this card wins.</li>
 <li><b>Play:</b> follow suit if you can. In Hokm, if you can't follow you must trump, unless your partner is winning the trick.</li>
 <li><b>Order:</b> Sun A,10,K,Q,J,9,8,7. Trump J,9,A,10,K,Q,8,7.</li>
 <li><b>Projects</b> (declare before your first card): Sira (3 in a row), Fifty (4), Hundred (5, or four 10/K/Q/J), 400 (four aces in Sun). <b>Baloot</b>: K and Q of trump.</li>

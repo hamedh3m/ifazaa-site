@@ -83,22 +83,24 @@
   // الدبل (قوانين كملنا): في الحكم من البداية، وفي الصن بس لو المشتري وصل 100 والخصم تحت 100.
   // يكون قبل توزيع الورق الباقي (حامد 13 ديسمبر). دبل ×2 ← ثري ×3 (المشتري) ← فور ×4 (المدبّل) ← قهوة (اللي يربح ياخذ اللعبة كلها).
   const DBL = ["double", "three", "four", "gahwa"];
-  function canDouble(g) { const R = g.R, bt = team(R.buyer); return R.mode === "hokm" || (g.scores[bt] >= 100 && g.scores[1 - bt] < 100); }
+  function canDouble(g) { const R = g.R, bt = team(R.buyer); return R.mode === "hokm" || (g.scores[bt] > 100 && g.scores[1 - bt] <= 100); }   // الصن: المشتري فوق 100 والمدبّل 100 أو أقل
   function finishBid(g) {
     const R = g.R; R.dbl = 0; R.doubled = false;
     if (canDouble(g)) { R.phase = "double"; R.turn = next(R.buyer); R.dblAsked = 0; return "double"; }
     dealRest(g); return "play";
   }
   function doubleOptions(g, s) { const R = g.R; return R.phase === "double" && R.turn === s ? [DBL[R.dbl], "pass"] : []; }
-  function double(g, s, yes) {
+  // مقفل (حامد): ما أحد يبدأ بالحكم، يدق فيه بس (إلا لو كل ورقه حكم). المدبّل يختار في الدبل والفور، والثري والقهوة مفتوحة.
+  function double(g, s, yes, closed) {
     const R = g.R; if (!doubleOptions(g, s).length) throw new Error("bad double");
     if (R.dbl === 0) {                                   // الخصمين: واحد بعد الثاني
-      if (yes) { R.dbl = 1; R.doubled = true; R.doubler = s; R.turn = R.buyer; return null; }
+      if (yes) { R.dbl = 1; R.doubled = true; R.doubler = s; R.closed = R.mode === "hokm" && !!closed; R.turn = R.buyer; return null; }
       R.dblAsked++; if (R.dblAsked >= 2) { dealRest(g); return "play"; }
       R.turn = (s + 2) % 4; return null;
     }
     if (!yes) { dealRest(g); return "play"; }
-    R.dbl++; if (R.dbl >= 4) { dealRest(g); return "play"; }
+    R.dbl++; R.closed = R.dbl === 3 && R.mode === "hokm" && !!closed;
+    if (R.dbl >= 4) { dealRest(g); return "play"; }
     R.turn = R.dbl % 2 === 0 ? R.doubler : R.buyer; return null;   // ثري للمشتري، فور للمدبّل، قهوة للمشتري
   }
 
@@ -138,7 +140,7 @@
       const s = (R.leader + k) % 4;
       if (!R.declared[s]) continue;
       for (const p of R.proj[s]) {
-        const key = [PROJ_RANK[p.t], p.top];
+        const key = [PROJ_RANK[p.t], p.t === "hundred" && R.mode === "sun" && p.suit ? 20 + p.top : p.top];
         if (!best || key[0] > best.key[0] || (key[0] === best.key[0] && key[1] > best.key[1])) best = { s, key };
       }
     }
@@ -159,7 +161,8 @@
 
   function legal(g, s) {
     const R = g.R; if (R.phase !== "play" || R.turn !== s) return [];
-    const h = R.hands[s]; if (!R.trick.length) return h.slice();
+    const h = R.hands[s];
+    if (!R.trick.length) { if (R.closed && R.mode === "hokm") { const nt = h.filter(c => c.s !== R.trump); if (nt.length) return nt; } return h.slice(); }
     const led = R.trick[0].c.s, follow = h.filter(c => c.s === led);
     const w = winnerOf(R.trick, R);
     if (follow.length) {
@@ -197,6 +200,13 @@
     return { done: true, trick: w.s };
   }
 
+  // «أكة» (حامد): في الحكم تبدأ بأكبر ورقة باقية في نوع غير الحكم وهي مو الإكة نفسها (يعني الإكة طلعت)، وتعلن إنها تاكل
+  function canAkka(g, s, id) {
+    const R = g.R; if (R.mode !== "hokm" || R.phase !== "play" || R.turn !== s || R.trick.length) return false;
+    const c = R.hands[s].find(x => x.id === id); if (!c || c.s === R.trump || c.r === "A") return false;
+    const seen = new Set(R.played.concat(R.hands[s].map(x => x.id)));
+    return !SEQ.some(r => !seen.has(r + c.s) && ORD_SUN[r] > ORD_SUN[c.r]);
+  }
   // «سوا»: كل ورقة عندك أعلى ورقة باقية من نوعها، وفي الحكم الخصوم ما عندهم حكم (أو كل أوراقك حكم)
   function canClaim(g, s) {
     const R = g.R; if (R.phase !== "play" || R.turn !== s || R.trick.length || !R.hands[s].length) return false;
@@ -502,6 +512,6 @@
   }
 
   const API = { SUITS, SEQ, team, next, newGame, newRound, bidOptions, bid, doubleOptions, double, legal, play, declare,
-    canClaim, claim, aiBid, aiDouble, aiPlay, aiPlay2, aiBid2, aiDouble2, aiPlay3, aiBid3, aiDouble3, calc, DBL, canDouble, P, findProjects, projVal, winnerOf, pts, ord, isTrump };
+    canClaim, claim, aiBid, aiDouble, aiPlay, aiPlay2, aiBid2, aiDouble2, aiPlay3, aiBid3, aiDouble3, calc, DBL, canDouble, canAkka, P, findProjects, projVal, winnerOf, pts, ord, isTrump };
   if (typeof module !== "undefined") module.exports = API; else root.Baloot = API;
 })(this);

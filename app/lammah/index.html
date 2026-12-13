@@ -49,7 +49,7 @@ html[dir=ltr] .bk{transform:scaleX(-1)}
 .seat b{font-size:13px}
 .codebox{margin-top:auto;text-align:center;padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .codebox small{color:var(--muted);font-size:12px}
-.code{font-size:38px;font-weight:800;letter-spacing:8px;direction:ltr;margin:4px 0 10px;color:#fff;text-shadow:0 0 18px rgba(239,68,68,.5)}
+.code{display:block;margin-inline:auto;font-size:38px;font-weight:800;letter-spacing:8px;direction:ltr;margin:4px 0 10px;color:#fff;text-shadow:0 0 18px rgba(239,68,68,.5)}
 .wait{color:var(--muted);font-size:13px;text-align:center;margin:10px 0 0;line-height:1.6}
 .score{flex:1;display:flex;align-items:center;justify-content:center;gap:10px}
 .tm{flex:1;max-width:130px;border-radius:14px;padding:5px 8px;text-align:center;border:1.5px solid transparent;transition:.25s var(--ease)}
@@ -171,7 +171,8 @@ body.kb .fld{padding:9px 12px;font-size:16px}
   <p class="wait" id="l-hint">اضغط على أي مكان فاضي عشان تنتقل له.</p>
   <div class="codebox">
     <small id="l-codet">كود الغرفة</small>
-    <div class="code" id="l-code">------</div>
+    <button class="code" id="l-code" aria-label="انسخ الكود">------</button>
+    <div class="row" style="justify-content:center;gap:4px;margin:-6px 0 6px"><button class="link" id="l-copy">📋 <span id="t-copy">انسخ الكود</span></button><button class="link" id="l-link">🔗 <span id="t-link">انسخ الرابط</span></button></div>
     <div class="row"><button class="bb" id="l-share">📤 <span id="t-share">أرسل الكود</span></button><button class="bb end" id="l-start" hidden>▶️ <span id="t-start">ابدأ</span></button></div>
     <p class="wait" id="l-wait"></p>
   </div>
@@ -458,11 +459,12 @@ async function joinCode(code) {
   busy = false;
 }
 function joinSheet() {
-  ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (6 خانات تبدأ بـ L).", "Enter the 6-character room code (starts with L).")}</p><input class="fld" id="ci" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="LABCDE"><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
+  ov(`<h2>${L("ادخل بكود", "Join with a code")}</h2><p>${L("اكتب كود الغرفة اللي أرسله صاحبك (6 خانات تبدأ بـ L).", "Enter the 6-character room code (starts with L).")}</p><input class="fld" id="ci" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;letter-spacing:8px;direction:ltr;font-size:26px" placeholder="LABCDE"><button class="link" id="cpaste" style="display:block;margin:6px auto 0">📋 ${L("الصق الكود", "Paste code")}</button><div class="row"><button class="bb" id="cx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="cok">${L("ادخل", "Join")}</button></div>`);
   const i = $("#ci"); setTimeout(() => i.focus(), 120);
   $("#cx").onclick = closeOv;
   const go = () => { const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (c.length !== 6) return toast(L("الكود 6 خانات", "The code has 6 characters")); joinCode(c); };
   $("#cok").onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); };
+  $("#cpaste").onclick = async () => { try { const t = (await navigator.clipboard.readText()) || ""; const m = t.toUpperCase().match(/\bL[A-Z0-9]{5}\b/); i.value = m ? m[0] : t.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (i.value.length === 6) go(); } catch { i.focus(); toast(L("اضغط مطوّل على الخانة واختر «لصق»", "Long-press the box and choose Paste")); } };
 }
 function leaveSheet() {
   const playing = S && S.started && S.phase !== "over", hostWait = S && !S.started && S.seats[S.me] && S.seats[S.me].host;
@@ -470,6 +472,13 @@ function leaveSheet() {
   ov(`<h2>${L("تطلع من الغرفة؟", "Leave the room?")}</h2><p>${msg}</p><div class="row"><button class="bb" id="lx">${L("لا، خلني", "Stay")}</button><button class="bb end" id="lok">${L("اطلع", "Leave")}</button></div>`);
   $("#lx").onclick = closeOv;
   $("#lok").onclick = async () => { try { await post("/leave", { room: ROOM }); } catch {} gone(); };
+}
+// نسخ الكود: الحافظة العادية، ولو رفضها الجوال داخل الإطار نستخدم الطريقة القديمة
+async function copyText(t, done) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch {}
+  if (!ok) { try { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); ok = document.execCommand("copy"); a.remove(); } catch {} }
+  toast(ok ? (done || L(`انسخ الكود ${t} ✓`, `Copied ${t} ✓`)) : t); buzz(15);
 }
 async function share() {
   const c = S ? S.code : "", duo = S && S.mode === "duo";
@@ -517,6 +526,8 @@ $("#b-back").onclick = () => enter(ROOM);
 $("#b-rules").onclick = () => rules(); $("#l-rules").onclick = () => rules(); $("#g-rules").onclick = () => rules();
 $("#l-back").onclick = leaveSheet; $("#g-back").onclick = leaveSheet;
 $("#l-share").onclick = share;
+$("#l-copy").onclick = $("#l-code").onclick = () => S && copyText(S.code);
+$("#l-link").onclick = () => S && copyText(`https://ifazaa.com/play/lammah/?${EN ? "lang=en&" : ""}r=${S.code}`, L("انسخ الرابط ✓", "Link copied ✓"));
 $("#l-start").onclick = async () => { try { await act({ a: "start" }); } catch { toast(L("ناقص لاعبين", "Missing players")); } };
 for (const id of ["#board", "#strip", "#role"]) $(id).addEventListener("pointerdown", () => { const a = document.activeElement; if (a && a.id === "cw") a.blur(); });
 $("#close").onclick = () => { try { if (parent !== window) { parent.postMessage({ fazaa: "lammah-close" }, location.origin); return; } } catch {} history.back(); };
@@ -533,7 +544,7 @@ if (EN) {
   $("#t-name").textContent = "Your name in the game"; $("#myname").placeholder = "e.g. Sam";
   $("#b-rules").textContent = "How to play";
   $("#l-hint").textContent = "Tap an empty seat to move there."; $("#l-codet").textContent = "Room code";
-  $("#t-share").textContent = "Share code"; $("#t-start").textContent = "Start";
+  $("#t-share").textContent = "Share code"; $("#t-copy").textContent = "Copy code"; $("#t-link").textContent = "Copy link"; $("#t-start").textContent = "Start";
 }
 const J = (HS.get("j") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 if (ROOM) enter(ROOM); else goHome();

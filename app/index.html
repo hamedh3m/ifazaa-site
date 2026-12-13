@@ -3597,6 +3597,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   window.fzGo = what => {
     try {
       if (/^rem:\d+$/.test(what)) { closeThreads(); closeSheets(); showRemAlert(what.slice(4)); return true; }     // «أجّل» في منبّه الآيفون
+      if (/^race:F[A-Z0-9]{7}$/.test(what)) { closeThreads(); closeSheets(); joinFamily(what.slice(5)); return true; }   // دعوة إيليت العائلية (ifazaa.com/invite/family) تجي على رابط لودو
       if (/^race:L[A-Z0-9]{5}$/.test(what)) { closeThreads(); closeSheets(); openLammah(what.slice(5)); return true; }   // دعوة «لمّح» تجي على رابط لودو (fazaa://race?r=Lxxxxx)
       if (what === "race" || /^race:[A-Z0-9]{4,8}$/.test(what)) { closeThreads(); closeSheets(); openRace(what.slice(5)); return true; }
       closeThreads(); closeSheets();
@@ -6566,7 +6567,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   $("#fam-share").onclick = async () => {
     const url = fam && fam.invite && fam.invite.url; if (!url) return;
-    const text = L("أضفتك معي في فزعة إيليت 🎁 افتح الرابط ووافق، ويصير لديك اشتراك مجاناً:", "I added you to my Fazaa Elite 🎁 Open the link and accept to get it for free:");
+    const text = L("أضفتك معي في فزعة إيليت 🎁 افتح الرابط من جوالك، واضغط «افتح في تطبيق فزعة» ووافق، ويصير لديك اشتراك مجاناً:", "I added you to my Fazaa Elite 🎁 Open the link on your phone, tap “Open in the Fazaa app” and accept to get it for free:");
     try { if (navigator.share) { await navigator.share({ title: L("فزعة", "Fazaa"), text, url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text + " " + url); toast(L("تم نسخ الدعوة ✅", "Invite copied ✅")); } catch { prompt(L("انسخ الرابط:", "Copy the link:"), url); }
   };
@@ -6582,9 +6583,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!/^\d{1,9}$/.test(ref)) return;
     try { await api("/ref", { method: "POST", body: JSON.stringify({ r: ref }) }); localStorage.removeItem("fz-ref"); } catch {}
   }
-  async function joinFamily() {
-    sendRef();
-    let t = ""; try { t = new URLSearchParams(location.search).get("join") || ""; } catch {}
+  async function joinFamily(code) {
+    if (code && !S.token) { try { localStorage.setItem("fz-join", code); } catch {} return; }   // فتح الدعوة قبل ما يسجّل: نكمّلها بعد الدخول
+    if (!code) sendRef();
+    let t = code || ""; if (!t) try { t = new URLSearchParams(location.search).get("join") || localStorage.getItem("fz-join") || ""; } catch {}
+    try { localStorage.removeItem("fz-join"); } catch {}
     if (!t) return;
     try { const u = new URL(location.href); u.searchParams.delete("join"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch {}
     if (!(await ask(L("دعوة لـ فزعة إيليت 🎁", "Invite to Fazaa Elite 🎁"), L("أحد أفراد العائلة أضافك معه في اشتراكه. هل توافق؟ بياناتك ومحادثاتك تبقى لك، وهو يقدر يسجّل لك تذكيرات فقط.", "Someone in your family added you to their plan. Accept? Your data and chats stay yours; they can only add reminders for you."), L("انضم", "Join")))) return;
@@ -6784,7 +6787,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const m = it("msgs"), r = it("reminders"), c = it("crew"), g = it("images"), E = planPick === "elite", P = T[planPick];
       if (pct(m) >= 70) { h = L("رسائلك قاربت على النفاد", "You're running out of messages"); s = E ? L("مع إيليت تصبح 600 رسالة بالشهر، لك ولفرد من عائلتك.", "Elite gives you 600 messages a month, for you and a family member.") : L("مع برايم تصير 300 رسالة بالشهر، ثلاث أضعاف اللي عندك.", "Prime gives you 300 messages a month, three times what you have."); why = L("رسائلك", "your messages"); }
       else if (pct(r) >= 70) { h = L("تذكيراتك قاربت على النفاد", "You're running out of reminders"); s = L(`مع ${P} سجّل مواعيدك وتذكيراتك بلا حد، وما يفوتك شيء.`, `With ${P}, add unlimited appointments and reminders.`); why = L("تذكيراتك", "your reminders"); }
-      else if (c && c.limit && c.used >= c.limit) { h = L("طاقمك مكتمل", "Your crew is full"); s = L(`مع ${P} يصير عندك ${E ? 8 : 4} موظفين يتابعون لك الأسعار والأخبار ليل ونهار.`, `${P} gives you ${E ? 10 : 4} crew members tracking prices and news around the clock.`); why = L("طاقمك", "your crew"); }
+      else if (c && c.limit && c.used >= c.limit) { h = L("طاقمك مكتمل", "Your crew is full"); s = L(`مع ${P} يصير عندك ${E ? 8 : 4} موظفين يتابعون لك الأسعار والأخبار ليل ونهار.`, `${P} gives you ${E ? 8 : 4} crew members tracking prices and news around the clock.`); why = L("طاقمك", "your crew"); }
       else if (pct(g) >= 70) { h = L("صورك قاربت على النفاد", "You're running out of images"); s = L(`مع ${P} ${E ? 40 : 20} صورة بالشهر، يصممها لك فزعة أو يعدّلها.`, `${P} gives you ${E ? 40 : 20} images a month, designed or edited by Fazaa.`); why = L("صورك", "your images"); }
       else { h = name ? L(`${name}، دع فزعة ينجز لك أكثر`, `${name}, let Fazaa do more for you`) : L("دع فزعة ينجز لك أكثر", "Let Fazaa do more for you"); s = L("رسائل أكثر، وتذكيرات بلا حد، وطاقم يشتغل لك ليل ونهار.", "More messages, unlimited reminders, and a crew working for you around the clock."); }
     }
@@ -6793,8 +6796,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const rows = mine === "free" ? ub(L("الرسائل", "Messages"), it("msgs")) + ub(L("المواعيد والتذكيرات", "Appointments and reminders"), it("reminders")) + ub(L("طاقم عملي", "My crew"), it("crew"))
         : ub(L("الرسائل", "Messages"), it("msgs")) + ub(L("طاقم عملي", "My crew"), it("crew"));
       if (!rows || !items.some(i => i.monthly !== false && i.used > 0)) return "";      // ما فيه استهلاك يستاهل نقراه: ما نعرض البطاقة
-      const rec = mine === "prime" ? L(`ننصحك بـ <b>إيليت</b> إذا حبيت تشارك فزعة مع أحد من عائلتك.`, `We suggest <b>Elite</b> if you'd like to share Fazaa with family.`)
-        : why ? L(`ننصحك بـ <b>برايم</b>: ${why} هي الأكثر استهلاك عندك هذا الشهر.`, `We suggest <b>Prime</b>: ${why} are what's running low this month.`) : L(`ننصحك بـ <b>برايم</b> إذا حبيت فزعة يساعدك في أشياء أكثر من يومك.`, `We suggest <b>Prime</b> if you'd like Fazaa to handle more of your day.`);
+      // التوصية تتبع الباقة اللي فاتحها (برايم أو إيليت)، مو برايم دايماً
+      const recE = mine === "prime" || planPick === "elite";
+      const rec = recE
+        ? (why && mine !== "prime" ? L(`ننصحك بـ <b>إيليت</b>: ${why} أكثر شيء تستهلكه هذا الشهر، وإيليت يكفيك أنت وأحد من عائلتك.`, `We suggest <b>Elite</b>: ${why} are what's running low this month, and Elite covers you and a family member.`)
+          : L(`ننصحك بـ <b>إيليت</b> إذا تبغى فزعة لك ولأحد من عائلتك بنفس الاشتراك.`, `We suggest <b>Elite</b> if you want Fazaa for you and a family member on one plan.`))
+        : why ? L(`ننصحك بـ <b>برايم</b>: ${why} أكثر شيء تستهلكه هذا الشهر.`, `We suggest <b>Prime</b>: ${why} are what's running low this month.`)
+        : L(`ننصحك بـ <b>برايم</b> إذا تبغى رسائل أكثر وتذكيرات بلا حد.`, `We suggest <b>Prime</b> if you want more messages and unlimited reminders.`);
       return `<div class="pw-ins"><p class="k">${pwIc("spark")}${L("من استخدامك هذا الشهر", "From your usage this month")}</p>${rows}<p class="pw-rec">${rec}</p></div>`;
     })();
     const seg = mine === "elite" ? "" : `<div class="pw-seg" role="tablist" aria-label="${L("الباقات", "Plans")}">${["prime", "elite"].filter(t => !(mine === "prime" && t === "prime")).map(t => `<button type="button" role="tab" id="tier-${t}" data-pick="${t}" aria-selected="${planPick === t}">${T[t]}</button>`).join("")}</div>`;
@@ -7395,7 +7403,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v209".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v210".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

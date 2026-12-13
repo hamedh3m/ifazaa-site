@@ -11,7 +11,7 @@
 :root{--bg:#d9b98a;--ink:#f6f6f3;--muted:#a1a1aa;--line:rgba(255,255,255,.1);--mar:#7a1020;--mar2:#4f0912;--gld:#c9a24e;--red:#e0213b;--gold:#f5b14c;--green:#3ecf8e;--ease:cubic-bezier(.2,.8,.2,1);--cw:72px;--tw:62px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#d9b98a url(img/sand.webp) center/cover;color:var(--ink);font-family:Almarai,-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation}
-body{display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));overflow:hidden}
+body{display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top),var(--sat,0px)) 8px max(6px,env(safe-area-inset-bottom),var(--sab,0px));overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 [hidden]{display:none!important}
 .bar{display:flex;align-items:center;gap:6px}
@@ -65,9 +65,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .reveal p{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
 .hint{text-align:center;color:#4a2a10;font-weight:700;font-size:13px;min-height:18px;margin-top:2px}
 .hand{display:flex;justify-content:center;padding:30px 0 4px;min-height:calc(var(--cw)*1.558 + 40px);direction:ltr;touch-action:none}
-.hand .card{margin-left:calc(var(--cw)*-.6);transform-origin:50% 130%;transform:translateY(calc(var(--y,0px) + var(--lift,0px))) rotate(var(--r,0deg));transition:transform .2s var(--ease),filter .2s,box-shadow .2s}
+.hand .card{margin-left:calc(var(--cw)*-.58);transform-origin:50% 130%;transform:translateY(calc(var(--y,0px) + var(--y2,0px) + var(--lift,0px))) rotate(var(--r,0deg));transition:transform .2s var(--ease),filter .2s,box-shadow .2s}
 .hand .card:first-child{margin-left:0}
-.hand .card.no{filter:brightness(.62) saturate(.7)}
+.hand .card.no{filter:brightness(.8)}
+.hand.myturn .card:not(.no){--y2:-14px}
+.hand .card{--y2:0px}
 .hand .card.sel{--lift:-28px;box-shadow:0 0 0 3px var(--gold),0 14px 26px rgba(0,0,0,.55);z-index:2}
 .hand .card.drag{transition:none}
 .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:50px;padding-top:6px}
@@ -122,6 +124,7 @@ tr.tot td.us{color:var(--green)}tr.tot td.them{color:#ff8a9a}
 const B = window.Baloot;
 const QS = new URLSearchParams(location.search);
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { return null; } };
+for (const k of ["sat", "sab"]) { const v = parseFloat(QS.get(k)); if (v > 0 && v < 120) document.documentElement.style.setProperty("--" + k, v + "px"); }
 const lang = (QS.get("lang") || store("baloot-lang") || "ar") === "en" ? "en" : "ar";
 const AR = lang === "ar", T = (a, e) => AR ? a : e;
 if (!AR) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
@@ -147,10 +150,10 @@ const seatRect = s => rectOf($("#seat" + s + " .backs") || $("#seat" + s));
 // ---------- المقاسات: الورق على قد الشاشة ----------
 function fit() {
   const W = Math.min(innerWidth, 640) - 16, H = innerHeight;
-  let cw = Math.floor((W - 22) / (1 + 7 * 0.4)); cw = Math.min(cw, 112, Math.floor(H * 0.125));
+  let cw = Math.floor((W - 46) / (1 + 7 * 0.42)); cw = Math.min(cw, 108, Math.floor(H * 0.12));
   cw = Math.max(cw, 52);
   document.documentElement.style.setProperty("--cw", cw + "px");
-  document.documentElement.style.setProperty("--tw", Math.round(Math.min(cw * 0.92, 80)) + "px");
+  document.documentElement.style.setProperty("--tw", Math.round(Math.min(cw * 0.8, 74)) + "px");
 }
 fit(); addEventListener("resize", () => { fit(); if (g) draw(); });
 // ---------- الصوت: أصوات ورق نظيفة (مولّدة في ElevenLabs) + نغمات خفيفة للتنبيه ----------
@@ -246,7 +249,7 @@ function draw() {
   // النص
   const ctr = $("#ctr"); ctr.innerHTML = "";
   const tw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tw")) || 62, th = tw * 1.558;
-  const POS = { 0: [-tw / 2, th * .32], 1: [tw * .42, -th / 2], 2: [-tw / 2, -th * 1.32], 3: [-tw * 1.42, -th / 2] };
+  const POS = { 0: [-tw / 2, th * .16], 1: [tw * .34, -th / 2], 2: [-tw / 2, -th * 1.16], 3: [-tw * 1.34, -th / 2] };
   if (R.phase === "bid" || R.phase === "redeal") {
     const f = cardEl(R.face, "face"); f.style.transform = `translate(${-tw / 2}px,${-th * .72}px)`; ctr.appendChild(f);
     if (faceShown !== R.face.id + g.rounds.length) { faceShown = R.face.id + g.rounds.length; if (!RM && f.animate) f.animate([{ scale: ".2", rotate: "-25deg", opacity: 0 }, { scale: "1", rotate: "0deg", opacity: 1 }], { duration: 420, delay: 380, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }); }
@@ -260,10 +263,11 @@ function draw() {
   const hand = $("#hand"); hand.innerHTML = "";
   const L = R.phase === "play" && R.turn === 0 && !showTrick && !busy ? B.legal(g, 0).map(c => c.id) : null;
   if (!L || !L.includes(sel)) sel = null;
+  hand.classList.toggle("myturn", !!L);
   const hs = sortHand(R.hands[0], R), mid = (hs.length - 1) / 2, fresh = [];
   hs.forEach((c, i) => {
     const e = cardEl(c, (L && !L.includes(c.id) ? "no " : "") + (sel === c.id ? "sel" : ""));
-    e.style.setProperty("--r", ((i - mid) * 2.6) + "deg"); e.style.setProperty("--y", (Math.pow(i - mid, 2) * 1.4) + "px");
+    e.style.setProperty("--r", ((i - mid) * 1.8) + "deg"); e.style.setProperty("--y", (Math.pow(i - mid, 2) * 1.1) + "px");
     hand.appendChild(e); if (!prevHand.has(c.id)) fresh.push(e);
   });
   if (fresh.length && fresh.length < 9 && prevHand.size + fresh.length === hs.length) { const from = deckRect(); fresh.forEach((e, k) => { anim(e, from, { scale: .45, spin: -30, dur: 360, delay: 120 + k * 75 }); sfx.slide(.12 + k * .075); }); }

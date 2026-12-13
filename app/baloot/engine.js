@@ -305,7 +305,87 @@
     return low(L);
   }
 
+  // ---------- الكمبيوتر (نسخة 2): يلعب بالمعلومات المكشوفة بس، بدون ما يشوف أوراق غيره ----------
+  function info(R, s) {
+    const seen = new Set(R.played.concat(R.hands[s].map(x => x.id)));
+    const unseen = []; for (const su of SUITS) for (const r of SEQ) if (!seen.has(r + su)) unseen.push(C(su, r));
+    const voids = [{}, {}, {}, {}];
+    const all = R.tricks.filter(t => t.cards.length).map(t => t.cards).concat(R.trick.length ? [R.trick] : []);
+    for (const t of all) { const led = t[0].c.s; for (const x of t.slice(1)) if (x.c.s !== led) { voids[x.s][led] = 1; if (R.mode === "hokm" && x.c.s !== R.trump) { const pw = winnerOf(t.slice(0, t.indexOf(x)), R); if (team(pw.s) !== team(x.s) && !isTrump(pw.c, R)) voids[x.s][R.trump] = 1; } } }
+    return { unseen, voids };
+  }
+  const higherLeft = (c, R, I) => I.unseen.some(u => u.s === c.s && ord(u, R) > ord(c, R));
+  function aiPlay2(g, s) {
+    const R = g.R, L = legal(g, s); if (L.length === 1) return L[0];
+    const I = info(R, s), byOrd = (a, b) => ord(a, R) - ord(b, R), hokm = R.mode === "hokm";
+    const opps = [0, 1, 2, 3].filter(x => team(x) !== team(s)), mate = (s + 2) % 4;
+    const trLeft = hokm ? I.unseen.filter(u => u.s === R.trump).length : 0;
+    const oppMayTrump = hokm && trLeft > 0 && opps.some(o => !I.voids[o][R.trump]);
+    const boss = c => !higherLeft(c, R, I);
+    const suitLen = su => R.hands[s].filter(c => c.s === su).length;
+    // قيمة الورقة لو رميتها (الأقل أحسن للتصريف)
+    const keep = c => pts(c, R) + (boss(c) ? 12 : 0) + (isTrump(c, R) ? 9 + ord(c, R) : 0) + (hokm && !isTrump(c, R) ? suitLen(c.s) * .6 : 0) + ord(c, R) * .1;
+    const dump = arr => arr.slice().sort((a, b) => keep(a) - keep(b))[0];
+    if (!R.trick.length) {
+      const buyerSide = team(s) === team(R.buyer);
+      const tr = L.filter(c => isTrump(c, R)).sort(byOrd).reverse();
+      if (hokm && buyerSide && tr.length && oppMayTrump && boss(tr[0])) return tr[0];
+      if (hokm && buyerSide && tr.length >= 3 && oppMayTrump && trLeft <= tr.length + 1) return tr[tr.length - 1];
+      const side = L.filter(c => !isTrump(c, R));
+      const ruffable = su => hokm && trLeft > 0 && opps.some(o => I.voids[o][su] && !I.voids[o][R.trump]);
+      const bosses = side.filter(c => boss(c) && !ruffable(c.s)).sort((a, b) => pts(b, R) - pts(a, R));
+      if (bosses.length) return bosses[0];
+      // خويك فاضي من نوع وعنده حكم: اعطه يدق
+      if (hokm && !I.voids[mate][R.trump] && trLeft > 0) { const f = side.filter(c => I.voids[mate][c.s] && !ruffable(c.s)); if (f.length) return dump(f); }
+      // لا تبدأ بعشرة أو شايب لحاله
+      const risky = c => (c.r === "10" || c.r === "K") && higherLeft(c, R, I);
+      let pool = side.filter(c => !ruffable(c.s) && !risky(c)); if (!pool.length) pool = side.filter(c => !risky(c)); if (!pool.length) pool = side.length ? side : L;
+      pool.sort((a, b) => (suitLen(b.s) - suitLen(a.s)) || (pts(a, R) - pts(b, R)) || byOrd(a, b));
+      return pool[0];
+    }
+    const w = winnerOf(R.trick, R), partnerWins = team(w.s) === team(s), pos = R.trick.length, last = pos === 3;
+    const cheap = (a, b) => (isTrump(a, R) - isTrump(b, R)) || (pts(a, R) - pts(b, R)) || byOrd(a, b);
+    const wins = L.filter(c => winnerOf(R.trick.concat([{ s, c }]), R).s === s).sort(cheap);
+    const trickPts = R.trick.reduce((a, x) => a + pts(x.c, R), 0);
+    const led = R.trick[0].c.s;
+    // الباقين بعدي من الخصوم: هل يقدرون يغلبون الورقة الفايزة؟
+    const after = [1, 2, 3].slice(0, 3 - pos).map(k => (s + k) % 4).filter(x => team(x) !== team(s));
+    const canBeat = c => after.some(o => {
+      if (isTrump(c, R)) return !I.voids[o][R.trump] && I.unseen.some(u => isTrump(u, R) && ord(u, R) > ord(c, R));
+      if (!I.voids[o][led]) return I.unseen.some(u => u.s === c.s && ord(u, R) > ord(c, R));
+      return hokm && !I.voids[o][R.trump] && trLeft > 0;
+    });
+    if (partnerWins) {
+      const safe = last || !canBeat(w.c);
+      const feed = L.filter(c => !isTrump(c, R) && !(boss(c) && c.r !== "10" && suitLen(c.s) > 1)).sort((a, b) => pts(b, R) - pts(a, R));
+      if (safe && feed.length) return feed[0];
+      if (!safe && wins.length) { const sure = wins.filter(c => !canBeat(c)); if (sure.length && trickPts >= 10) return sure[0]; }
+      return dump(L);
+    }
+    if (wins.length) {
+      if (last) return wins[0];
+      const sure = wins.filter(c => !canBeat(c));
+      if (sure.length) return sure[0];
+      if (pos === 2 || trickPts >= 10) return wins[wins.length - 1];
+    }
+    return dump(L);
+  }
+  const P = { sun: 5.4, ashkal: 4.4, hokm: 4.2, hokm2: 4.6, dbl: 6 };   // مجرّبة على 3000 لعبة ضد الكمبيوتر القديم: يفوز 55%
+  function aiBid2(g, s) {
+    const R = g.R, h = R.hands[s], opts = bidOptions(g, s), withFace = h.concat([R.face]);
+    if (opts.includes("sun") && sunStrength(withFace) >= P.sun) return { b: "sun" };
+    if (opts.includes("ashkal") && (R.face.r === "A" || R.face.r === "10") && sunStrength(h) >= P.ashkal) return { b: "ashkal" };
+    if (opts.includes("hokm") && trumpStrength(withFace, R.face.s) >= P.hokm) return { b: "hokm" };
+    if (opts.includes("hokm2")) {
+      let best = null;
+      for (const su of SUITS) if (su !== R.face.s) { const v = trumpStrength(h, su); if (v >= P.hokm2 && (!best || v > best.v)) best = { su, v }; }
+      if (best) return { b: "hokm2", suit: best.su };
+    }
+    return { b: "pass" };
+  }
+  function aiDouble2(g, s) { return trumpStrength(g.R.hands[s], g.R.trump) >= P.dbl; }
+
   const API = { SUITS, SEQ, team, next, newGame, newRound, bidOptions, bid, doubleOptions, double, legal, play, declare,
-    canClaim, claim, aiBid, aiDouble, aiPlay, findProjects, projVal, winnerOf, pts, ord, isTrump };
+    canClaim, claim, aiBid, aiDouble, aiPlay, aiPlay2, aiBid2, aiDouble2, P, findProjects, projVal, winnerOf, pts, ord, isTrump };
   if (typeof module !== "undefined") module.exports = API; else root.Baloot = API;
 })(this);

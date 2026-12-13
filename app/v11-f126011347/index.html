@@ -6089,6 +6089,21 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (s === "gmail" && !(await ask(L("قبل الربط", "Before you connect"), L("ستظهر لك صفحة من قوقل تقول إن التطبيق لم يتم التحقق منه بعد (لأننا في مرحلة التحقق). اضغط «Advanced» أو «متقدم» ثم «Go to Fazaa Mail». فزعة يقرأ إيميلاتك فقط عندما تطلب، ولا يرسل ولا يحذف شيئاً منها.", "Google will show a page saying the app isn't verified yet (we're still in review). Tap “Advanced”, then “Go to Fazaa Mail”. Fazaa only reads your email when you ask, and never sends or deletes anything from it."), L("كمّل", "Continue")))) return;
     let r;
     try { r = await api("/connect/" + s, { method: "POST" }); } catch (e) { if (e.message === "prime") { $("#buy").click(); return; } toast(errText(e)); return; }
+    // حامد 13 ديسمبر: في تطبيق الجوال الربط يفتح داخل التطبيق (نافذة Safari المدمجة) ويقفلها لحاله أول ما يتم الربط، فيرجع للتطبيق مو لصفحة سفاري
+    const BR = NATIVE && CAP && CAP.Plugins && CAP.Plugins.Browser;
+    if (BR && BR.open) {
+      try {
+        await BR.open({ url: r.url, presentationStyle: "popover" });
+        const until = Date.now() + 10 * 60000;
+        const tick = async () => {
+          if (Date.now() > until) return;
+          try { const c = await api("/connections"); if (c && c[s]) { conn = c; syncConn(c.calendar); syncApps(); syncSoon(); try { await BR.close(); } catch {} toast(L("تم الربط ✅", "Connected ✅")); return; } } catch {}
+          setTimeout(tick, 2500);
+        };
+        setTimeout(tick, 3000);
+        return;
+      } catch {}
+    }
     const w = open(r.url, "_blank"); if (!w) location.href = r.url;
     toast(L("أكمل الموافقة في الصفحة التي فُتحت", "Finish approving in the page that opened"));
   }
@@ -7277,7 +7292,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v177".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v178".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

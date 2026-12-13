@@ -1695,9 +1695,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="menu">
         <button data-sheet="s-connect"><span class="mi" style="background:rgba(42,171,238,.15);color:#5cc3f5"><svg><use href="#i-plug"/></svg></span><span class="lbl">ربط التطبيقات<br><small>تقويم الجوال وتطبيقاتك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-sites" id="me-sites"><span class="mi" style="background:rgba(92,195,245,.14);color:#5cc3f5"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.4 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.4-3.8-8.5s1.2-6 3.8-8.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="lbl" id="sites-lbl">مواقعي على الإنترنت<br><small id="sites-small">صممها لك فزعة، وتعدّلها في أي وقت</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button type="button" id="me-race"><span class="mi" style="background:rgba(201,184,154,.15);color:var(--sand);font-size:17px">🏁</span><span class="lbl" id="me-race-t">سباق الطاقم<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-care" id="me-care"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🚑</span><span class="lbl">الطوارئ<br><small id="care-small">أقرب المراكز الصحية وجهة اتصال الطوارئ (اختياري)</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-meds" id="me-meds" style="display:none"><span class="mi" style="background:rgba(37,211,102,.12);color:#6fe6a5;font-size:17px">💊</span><span class="lbl">سجل أدويتي<br><small>إيش أخذت ومتى بالضبط</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+      </div>
+      <p class="msec" id="ms-fun">ترفيه</p>
+      <div class="menu">
+        <button type="button" id="me-race"><span class="mi" style="background:linear-gradient(135deg,rgba(224,33,59,.16),rgba(245,177,76,.18))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(16 21 11)"><rect x="14" y="4" width="14" height="14" rx="3.6" fill="#f5b14c"/><circle cx="18" cy="8" r="1.5" fill="#3a2a10"/><circle cx="24" cy="14" r="1.5" fill="#3a2a10"/><circle cx="21" cy="11" r="1.5" fill="#3a2a10"/></g><g transform="rotate(-12 11 21)"><rect x="3" y="13" width="17" height="17" rx="4.2" fill="#e0213b"/><circle cx="7.6" cy="17.6" r="1.7" fill="#fff"/><circle cx="15.4" cy="17.6" r="1.7" fill="#fff"/><circle cx="11.5" cy="21.5" r="1.7" fill="#fff"/><circle cx="7.6" cy="25.4" r="1.7" fill="#fff"/><circle cx="15.4" cy="25.4" r="1.7" fill="#fff"/></g><path d="M27 21.5l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2z" fill="#ffd36b"/></svg></span><span class="lbl" id="me-race-t">لودو فزعة<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="msec" id="ms-help">المساعدة</p>
       <div class="menu">
@@ -1800,9 +1803,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   </div>
 </section>
 
-<section class="sheet" id="s-race" aria-label="سباق الطاقم">
-  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="race-h">سباق الطاقم</h1><span style="width:42px"></span></header>
-  <div class="body" style="padding:0;display:flex"><iframe id="race-f" title="سباق الطاقم" style="flex:1;width:100%;border:0;min-height:70vh;background:#07070a" allow="clipboard-write"></iframe></div>
+<section class="sheet" id="s-race" aria-label="لودو فزعة">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="race-h">لودو فزعة</h1><span style="width:42px"></span></header>
+  <div class="body" style="padding:0;display:flex"><iframe id="race-f" title="لودو فزعة" style="flex:1;width:100%;border:0;min-height:70vh;background:#07070a" allow="clipboard-write"></iframe></div>
 </section>
 
 
@@ -4062,7 +4065,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (NT.unread) { try { await api("/notices/read", { method: "POST" }); } catch {} NT.unread = 0; drawBell(); }
   };
   setTimeout(loadNotices, 1500);
-  if (EN) [["#ms-sub", "Your plan"], ["#ms-app", "Fazaa"], ["#ms-help", "Help"], ["#ms-priv", "Privacy"]].forEach(([q, t]) => { const e = $(q); if (e) e.textContent = t; });
+  if (EN) [["#ms-sub", "Your plan"], ["#ms-app", "Fazaa"], ["#ms-fun", "Fun"], ["#ms-help", "Help"], ["#ms-priv", "Privacy"]].forEach(([q, t]) => { const e = $(q); if (e) e.textContent = t; });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadNotices(); });
   // تثبيت 3 بالكثير فوق. والباقي ترتيبه بآخر تحديث (السيرفر يرتّب)
   async function agPin(id) {
@@ -5946,7 +5949,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let moneyCard = "", moneyAll = false, moneyRep = null; let savFocus = false; let salEdit = false;
   $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { if (incEdit) incEdit = null; else { billEdit = null; moneyMode = ""; } drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
   if (EN) $("#money-back-t").textContent = "Back";
-  // «سباق الطاقم»: code = رمز غرفة من دعوة صديق (fazaa://race?r=CODE أو رابط الدعوة) يدخله الغرفة مباشرة
+  // «لودو فزعة»: code = رمز غرفة من دعوة صديق (fazaa://race?r=CODE أو رابط الدعوة) يدخله الغرفة مباشرة
   async function openRace(code) {
     const f = $("#race-f");
     if (!(f.src || f.dataset.on) || code) {
@@ -5961,7 +5964,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   $("#me-race").onclick = () => openRace("");
   try { const rc = new URLSearchParams(location.search).get("race"); if (rc && /^[A-Za-z0-9]{4,8}$/.test(rc)) setTimeout(() => openRace(rc.toUpperCase()), 600); } catch {}
-  if (EN) { $("#me-race-t").innerHTML = "Crew race<br><small>Play with your friends</small>"; $("#race-h").textContent = "Crew race"; }
+  if (EN) { $("#me-race-t").innerHTML = "Fazaa Ludo<br><small>Play with your friends</small>"; $("#race-h").textContent = "Fazaa Ludo"; }
   // ---------- التقارير الشهرية المحفوظة (PDF) ومحفظة الادخار ----------
   let repSel = 0, repList = null;
   const REP_DISC = L("فزعة أداة تساعدك تنظّم مصاريفك فقط. هذا التقرير والنصائح معلومات عامة من العمليات المسجلة عندك، ومو نصيحة مالية أو استثمارية، وفزعة ما يحتفظ بفلوسك ولا ينقلها. القرار المالي قرارك، ولأي قرار مالي كبير استشر مختص مرخّص.", "Fazaa only helps you organize your spending. This report and its tips are general information based on the transactions you logged, not financial or investment advice, and Fazaa never holds or moves your money. Financial decisions are yours; for big ones, talk to a licensed professional.");
@@ -7366,7 +7369,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v200".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v202".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

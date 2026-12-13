@@ -1763,7 +1763,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   </div>
 </section>
 
-<section class="sheet" id="s-baloot" aria-label="بلوت فزعة" style="background:#0b0b0e;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)">
+<section class="sheet" id="s-baloot" aria-label="بلوت فزعة" style="background:#d9b98a;padding:0">
   <iframe id="baloot-f" title="بلوت فزعة" style="flex:1;width:100%;border:0;background:#0b0b0e" allow="autoplay"></iframe>
 </section>
 <section class="sheet" id="s-race" aria-label="لودو فزعة">
@@ -5923,7 +5923,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     openSheet("s-race");
   }
   // «بلوت فزعة» (13 ديسمبر): أنت وفزعة ضد لاعبين كمبيوتر، بنفس قواعد البلوت السعودي. اللعبة محفوظة في الجهاز وتكمّل من مكانك
-  $("#me-baloot").onclick = () => { const f = $("#baloot-f"); if (!f.dataset.on) { const url = "/app/baloot/" + (EN ? "?lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-baloot"); };
+  $("#me-baloot").onclick = () => { const f = $("#baloot-f"); if (!f.dataset.on) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); const url = "/app/baloot/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-baloot"); };
   // حامد 13 ديسمبر: البلوت مخفي عن المستخدمين حتى نعيد بناءه. يطلع لحامد لو ضغط «صُنع في السعودية» تحت 5 مرات
   { const beta = () => { try { return localStorage.getItem("fz-beta") === "1"; } catch { return false; } };
     $("#me-baloot").hidden = !beta(); let n = 0, tm = 0;
@@ -7339,7 +7339,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v205".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v206".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

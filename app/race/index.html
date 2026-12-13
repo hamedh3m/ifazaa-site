@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>سباق الطاقم · Crew Race</title>
+<title>لودو فزعة · Fazaa Ludo</title>
 <style>
 :root{--bg:#07070a;--s1:rgba(255,255,255,.05);--s2:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--ink:#f7f7f4;--muted:#a1a1aa;
   --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
@@ -253,7 +253,7 @@ try { if (window.self !== window.top) document.documentElement.classList.add("em
 (() => {
 "use strict";
 const T = {
-  ar: {title: "سباق الطاقم", lvl: "مستوى", hero: "من <em>الأسرع</em> في إيصال طاقمه؟", sub: "العب ضد لاعبين حقيقيين عبر الإنترنت، أو تحدَّ صديقك برابط.",
+  ar: {title: "لودو فزعة", lvl: "مستوى", hero: "من <em>الأسرع</em> في إيصال طاقمه؟", sub: "العب ضد لاعبين حقيقيين عبر الإنترنت، أو تحدَّ صديقك برابط.",
        find: "ابحث عن خصم", findS: "نطابقك مع أي لاعب متصل الآن", size: "كم لاعب؟", s2: "واحد ضد واحد", s2s: "أنت وخصم", s4: "4 لاعبين، فريقين", s4s: "أنت وزميلك ضد اثنين، وإذا ما اكتمل العدد يكمّله فزعة", go4: "ابحث", mate: "زميلك", teamWin: "فاز فريقك! 🎉", teamLose: "فاز الفريق الثاني", teamRule: "في اللعب بـ4 لاعبين أونلاين: كل لاعبين متقابلين فريق، وما تقدر تاكل قطع زميلك، واللي يوصّل كل قطعه يكمّل الرمي ويلعب بقطع زميله، ويفوز الفريق اللي يوصّل لاعبينه كل قطعهم.", helping: "يلعب عن زميله 🤝", live: "عبر الإنترنت", friend: "تحدَّ صديقك", friendS: "رابط ترسله عبر واتساب",
        bot: "ضد فزعة", botS: "تدرّب دون إنترنت", local: "مع العائلة على نفس الجوال", localS: "تبادلوا الجوال بينكم",
        skins: "شكل اللوحة", stats: "إنجازاتك", w: "فوز", p: "جولة", c: "القطع المأكولة", rules: "تحتاج 6 حتى تطلّع قطعة. الرقم 6 يعطيك رمية ثانية، وإذا وقفت على قطعة خصم ترجعها لبيتها وتاخذ رمية. مربعات ★ ومربعات البداية آمنة. ثلاث ستات ورا بعض تخسّرك الدور.",
@@ -261,7 +261,7 @@ const T = {
        tap: "ارمِ النرد", pick: "اختر قطعة", think: "يفكر…", home: n => `${n}/4 وصلت`, auto: "انتهى وقتك، فلعبنا عنك ⏱", sub2: "يلعب فزعة عنه",
        searching: "نبحث لك عن خصم…", cancel: "إلغاء", notFound: "ما لقينا أحد الحين", tryBot: "العب ضد فزعة", keep: "واصل البحث",
        players: "كم لاعب؟", two: "لاعبين", four: "4 لاعبين", create: "أنشئ الغرفة", share: "أرسل الرابط", startNow: "ابدأ الآن (يكمل فزعة المقاعد الفارغة)",
-       roomCode: "رمز الغرفة", waitFriend: "ننتظر دخول صديقك…", shareText: "تعال نلعب «سباق الطاقم» 🎲 ادخل من هنا: ", copied: "تم نسخ الرابط ✅",
+       roomCode: "رمز الغرفة", waitFriend: "ننتظر دخول صديقك…", shareText: "تعال نلعب «لودو فزعة» 🎲 ادخل من هنا: ", copied: "تم نسخ الرابط ✅",
        offline: "اللعب عبر الإنترنت متاح قريباً. جرّب اللعب ضد فزعة الآن 💪", full: "الغرفة ممتلئة أو بدأت", badCode: "انتهت صلاحية الرابط أو أنه غير صحيح",
        leave: "خروج", sure: "هل تريد الخروج؟", sureOn: "تنحسب منسحب وخاسر، وفزعة يلعب بقطعك حتى تنتهي الجولة.", sureTeam: "يأخذ فزعة مكانك مع صديقك.", sureBot: "تنحسب خاسر في هذه الجولة.", sureLocal: "ستنتهي الجولة.", stay: "واصل اللعب", yesOut: "نعم، اخرج", closedOut: "انقفلت الجولة لأنك غبت أكثر من دقيقة، فانحسبت منسحب", resumed: "أعدناك إلى جولتك 👋", fwin: "فزت! الخصم انسحب 🎉", again: "جولة أخرى", homeBtn: "الرئيسية",
        wins: n => n === "أنت" ? "فزت! 🎉" : `${n} فاز!`, winSub: me => me ? "وصل طاقمك كاملاً إلى البيت 👏" : "المرة القادمة لك 😉", xp: x => `+${x} نقطة خبرة`,
@@ -269,7 +269,7 @@ const T = {
        skinNames: ["فزعة", "ليل نجد", "نيون"], lockAt: l => `مستوى ${l}`, levelUp: l => `🎉 وصلت المستوى ${l}`,
        phr: {lucky: "يا حظك 😤", dont: "لا تاكلني 😭", hurry: "يلا دورك ⏳", gg: "مبروك يا بطل 👏", revenge: "بردّها لك 😈", oops: "ما قصدت 😅"}, wait: "شوي شوي 😄",
        quips: {cap: ["رجّعته البيت! 😅", "يا ساتر 🏠", "اللعب لعب 😄"], six: ["ستة! 🔥", "ما شاء الله"], home: ["وحدة وصلت ✅", "قربنا 💪"], three: ["ثلاث ستات… راح الدور 🙃"]}},
-  en: {title: "Crew Race", lvl: "Level", hero: "Who gets their crew home <em>first</em>?", sub: "Play real people online, or challenge a friend with a link.",
+  en: {title: "Fazaa Ludo", lvl: "Level", hero: "Who gets their crew home <em>first</em>?", sub: "Play real people online, or challenge a friend with a link.",
        find: "Find a match", findS: "We pair you with someone playing now", size: "How many players?", s2: "One on one", s2s: "You and one opponent", s4: "4 players, two teams", s4s: "You and a teammate vs two; Fazaa fills empty seats", go4: "Search", mate: "Teammate", teamWin: "Your team wins! 🎉", teamLose: "The other team wins", teamRule: "In 4-player online games, players sitting opposite are a team. You can't capture your teammate; once your pieces are all home you keep rolling and move your teammate's pieces, and the first team to get both players home wins.", helping: "Playing for teammate 🤝", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
        bot: "Vs Fazaa", botS: "Practice, works offline", local: "Family on one phone", localS: "Pass the phone around",
        skins: "Board style", stats: "Your stats", w: "Wins", p: "Games", c: "Captures", rules: "Roll a 6 to bring a piece out. A 6 gives another roll; landing on an opponent sends it home and gives you a roll. ★ and start squares are safe. Three sixes in a row loses your turn.",
@@ -277,7 +277,7 @@ const T = {
        tap: "Roll the dice", pick: "Pick a piece", think: "Thinking…", home: n => `${n}/4 home`, auto: "Time's up, we played for you ⏱", sub2: "Fazaa plays for them",
        searching: "Finding you a match…", cancel: "Cancel", notFound: "No one's around right now", tryBot: "Play vs Fazaa", keep: "Keep looking",
        players: "How many players?", two: "2 players", four: "4 players", create: "Create room", share: "Send the link", startNow: "Start now (Fazaa fills empty seats)",
-       roomCode: "Room code", waitFriend: "Waiting for your friend…", shareText: "Let's play Crew Race 🎲 join here: ", copied: "Link copied ✅",
+       roomCode: "Room code", waitFriend: "Waiting for your friend…", shareText: "Let's play Fazaa Ludo 🎲 join here: ", copied: "Link copied ✅",
        offline: "Online play opens soon. Try Fazaa for now 💪", full: "Room is full or already started", badCode: "That link expired or is wrong",
        leave: "Leave", sure: "Leave the game?", sureOn: "It counts as a forfeit, and Fazaa plays your pieces until the game ends.", sureTeam: "Fazaa takes your place next to your friend.", sureBot: "This game counts as a loss.", sureLocal: "The game will end.", stay: "Keep playing", yesOut: "Yes, leave", closedOut: "The game closed because you were away for more than a minute, so it counts as a forfeit", resumed: "Welcome back to your game 👋", fwin: "You win! The other side left 🎉", again: "Play again", homeBtn: "Home",
        wins: n => n === "You" ? "You win! 🎉" : `${n} wins!`, winSub: me => me ? "Your whole crew made it home 👏" : "Next one's yours 😉", xp: x => `+${x} XP`,
@@ -948,7 +948,7 @@ function renderHome() {
   $("d-s").textContent = P.dc >= DAILY_GOAL ? t().dailyDone : t().dailyS(P.dc, DAILY_GOAL);
   $("d-ring").style.background = `conic-gradient(#ffc933 ${Math.min(1, P.dc / DAILY_GOAL) * 360}deg, rgba(255,255,255,.1) 0)`;
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  document.title = t().title + (lang === "ar" ? " · Crew Race" : " · سباق الطاقم");
+  document.title = t().title + (lang === "ar" ? " · Fazaa Ludo" : " · لودو فزعة");
   const pins = $("hero-pins"); pins.innerHTML = "";
   [0, 1, 2, 3].forEach(i => { const s = mk("svg", {viewBox: "-.5 -.75 1 1.15"}, pins); pinSVG(i, s, defs(s, SK), SK); });
   const sk = $("skins"); sk.innerHTML = "";

@@ -80,20 +80,26 @@
     for (let s = 0; s < 4; s++) R.proj[s] = findProjects(R.hands[s], R);
     R.phase = "play"; R.turn = R.leader; R.dealt = true;
   }
+  // الدبل (قوانين كملنا): في الحكم من البداية، وفي الصن بس لو المشتري وصل 100 والخصم تحت 100.
+  // يكون قبل توزيع الورق الباقي (حامد 13 ديسمبر). دبل ×2 ← ثري ×3 (المشتري) ← فور ×4 (المدبّل) ← قهوة (اللي يربح ياخذ اللعبة كلها).
+  const DBL = ["double", "three", "four", "gahwa"];
+  function canDouble(g) { const R = g.R, bt = team(R.buyer); return R.mode === "hokm" || (g.scores[bt] >= 100 && g.scores[1 - bt] < 100); }
   function finishBid(g) {
-    const R = g.R;
-    // حامد 13 ديسمبر: الدبل يكون قبل توزيع الورق الباقي (والخصم معه 5 أوراق بس)
-    if (R.mode === "hokm") { R.phase = "double"; R.turn = next(R.buyer); R.dblAsked = 0; return "double"; }
+    const R = g.R; R.dbl = 0; R.doubled = false;
+    if (canDouble(g)) { R.phase = "double"; R.turn = next(R.buyer); R.dblAsked = 0; return "double"; }
     dealRest(g); return "play";
   }
-
-  function doubleOptions(g, s) { const R = g.R; return R.phase === "double" && R.turn === s ? ["double", "pass"] : []; }
+  function doubleOptions(g, s) { const R = g.R; return R.phase === "double" && R.turn === s ? [DBL[R.dbl], "pass"] : []; }
   function double(g, s, yes) {
     const R = g.R; if (!doubleOptions(g, s).length) throw new Error("bad double");
-    if (yes) { R.doubled = true; R.doubler = s; }
-    R.dblAsked++;
-    if (yes || R.dblAsked >= 2) { dealRest(g); return "play"; }
-    R.turn = (s + 2) % 4; return null;     // الخصم الثاني
+    if (R.dbl === 0) {                                   // الخصمين: واحد بعد الثاني
+      if (yes) { R.dbl = 1; R.doubled = true; R.doubler = s; R.turn = R.buyer; return null; }
+      R.dblAsked++; if (R.dblAsked >= 2) { dealRest(g); return "play"; }
+      R.turn = (s + 2) % 4; return null;
+    }
+    if (!yes) { dealRest(g); return "play"; }
+    R.dbl++; if (R.dbl >= 4) { dealRest(g); return "play"; }
+    R.turn = R.dbl % 2 === 0 ? R.doubler : R.buyer; return null;   // ثري للمشتري، فور للمدبّل، قهوة للمشتري
   }
 
   // ---------- المشاريع ----------
@@ -209,8 +215,11 @@
     return score(g);
   }
 
-  function score(g) {
-    const R = g.R, bt = team(R.buyer), dt = 1 - bt, sun = R.mode === "sun";
+  // تحويل الأبناط (كملنا): الصن نقرّب لأقرب عشرة ونضرب في 2 ونقسم على 10 (إلا لو آخره 5 نضاعف ونقسم بدون تقريب).
+  // الحكم نقسم على 10 ونقرّب، والنص ينزل (3.5 = 3).
+  const sunPts = r => (r % 10 === 5 ? r * 2 / 10 : Math.round(r / 10) * 2);
+  function calc(R) {
+    const bt = team(R.buyer), dt = 1 - bt, sun = R.mode === "sun";
     const eat = [0, 1].map(t => R.won[t].reduce((a, c) => a + pts(c, R), 0));
     const ground = [0, 0]; ground[team(R.lastWin)] = 10;
     const raw = [eat[0] + ground[0], eat[1] + ground[1]];
@@ -218,22 +227,29 @@
     let p;
     const kaboot = R.tricks.every(t => team(t.w) === team(R.tricks[0].w)) ? team(R.tricks[0].w) : null;
     if (kaboot != null) { p = [0, 0]; p[kaboot] = sun ? 44 : 25; }
-    else if (sun) { const a = Math.round(raw[0] / 5); p = [a, total - a]; }
+    else if (sun) { const a = sunPts(raw[0]); p = [a, total - a]; }
     else { const a = Math.floor((raw[0] + 4) / 10); p = [a, total - a]; }
     const pw = projectWinner(R), projPts = [0, 0], projRaw = [0, 0];
     if (pw != null) for (let s = 0; s < 4; s++) if (team(s) === pw && R.declared[s]) for (const x of R.proj[s]) { projPts[pw] += projVal(x, R); projRaw[pw] += projVal(x, R) * (sun ? 5 : 10); }
     const bal = [0, 0]; if (R.baloot != null) bal[team(R.baloot)] = 2;
     const tot = [p[0] + projPts[0], p[1] + projPts[1]];
-    let fin, result;
-    if (R.doubled) {
-      const winT = tot[bt] > tot[dt] ? bt : dt; fin = [0, 0]; fin[winT] = (total + projPts[0] + projPts[1]) * 2; result = winT === bt ? "win" : "lose";
-    } else if (tot[bt] > tot[dt]) { fin = tot.slice(); result = "win"; }
+    let fin, result, gahwa = null;
+    // المشتري ياخذ نقاطه لو جاب النص أو أكثر (13 في الصن، 8 في الحكم)، والتعادل في الدبل خسارة للمدبّل
+    const buyerOk = tot[bt] >= tot[dt];
+    if (R.dbl >= 1) {
+      const winT = buyerOk ? bt : dt; fin = [0, 0]; result = winT === bt ? "win" : "lose";
+      if (R.dbl >= 4) gahwa = winT; else fin[winT] = (total + projPts[0] + projPts[1]) * (R.dbl + 1);
+    } else if (buyerOk) { fin = tot.slice(); result = "win"; }
     else { fin = [0, 0]; fin[dt] = total + projPts[0] + projPts[1]; result = "lose"; if (kaboot === dt) fin[dt] = (sun ? 44 : 25) + projPts[0] + projPts[1]; }
     fin[0] += bal[0]; fin[1] += bal[1];
+    return { mode: R.mode, trump: R.trump, buyer: R.buyer, doubled: R.dbl >= 1, dbl: R.dbl || 0, gahwa, result, eat, ground, proj: projRaw, raw: [raw[0] + projRaw[0], raw[1] + projRaw[1]], pts: fin, kaboot, baloot: R.baloot };
+  }
+  function score(g) {
+    const R = g.R, res = calc(R), fin = res.pts;
     g.scores[0] += fin[0]; g.scores[1] += fin[1];
-    const res = { mode: R.mode, trump: R.trump, buyer: R.buyer, doubled: R.doubled, result, eat, ground, proj: projRaw, raw: [raw[0] + projRaw[0], raw[1] + projRaw[1]], pts: fin, kaboot, baloot: R.baloot };
+    if (res.gahwa != null) { g.scores[res.gahwa] = Math.max(g.scores[res.gahwa], g.target); g.over = res.gahwa; }
     g.rounds.push(res); R.phase = "done"; R.res = res;
-    if (g.scores[0] >= g.target || g.scores[1] >= g.target) g.over = g.scores[0] === g.scores[1] ? team(R.buyer) : (g.scores[0] > g.scores[1] ? 0 : 1);
+    if (g.over == null && (g.scores[0] >= g.target || g.scores[1] >= g.target)) g.over = g.scores[0] === g.scores[1] ? team(R.buyer) : (g.scores[0] > g.scores[1] ? 0 : 1);
     return res;
   }
 
@@ -383,9 +399,109 @@
     }
     return { b: "pass" };
   }
-  function aiDouble2(g, s) { return trumpStrength(g.R.hands[s], g.R.trump) >= P.dbl; }
+  function aiDouble2(g, s) { const R = g.R; if (R.mode === "sun") return (R.dbl || 0) === 0 && sunStrength(R.hands[s]) >= 6; return trumpStrength(R.hands[s], R.trump) >= P.dbl + (R.dbl || 0) * 1.5; }
+
+  // ---------- الكمبيوتر (نسخة 3): يجرّب في راسه ----------
+  // لكل ورقة يقدر يلعبها: يتخيّل توزيعات ممكنة لأوراق الباقين (تطابق اللي انكشف: مين خلص من أي نوع، وورقة الشراء عند المشتري)،
+  // ويكمّل الجولة في كل توزيع، ويختار الورقة اللي تجيب أحسن نتيجة بالمتوسط. نفس الفكرة للشراء والدبل.
+  const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+  function cloneG(g) {
+    const R = g.R;
+    const R2 = Object.assign({}, R, { hands: R.hands.map(h => h.slice()), trick: R.trick.slice(), tricks: R.tricks.slice(), won: R.won.map(w => w.slice()),
+      played: R.played.slice(), proj: R.proj.slice(), declared: R.declared.slice(), rest: R.rest ? R.rest.slice() : [], bids: R.bids.slice() });
+    return { scores: g.scores.slice(), target: g.target, dealer: g.dealer, R: R2, over: null, rounds: [] };
+  }
+  function sampleHands(g, s, I) {
+    const R = g.R, others = [0, 1, 2, 3].filter(p => p !== s), need = {}, out = { [s]: R.hands[s].slice() };
+    for (const p of others) { need[p] = R.hands[p].length; out[p] = []; }
+    let pool = I.unseen.slice();
+    // ورقة الشراء مكشوفة: لو ما انلعبت فهي عند المشتري
+    if (R.face && R.buyer != null && R.buyer !== s && R.dealt) { const k = pool.findIndex(c => c.id === R.face.id); if (k >= 0 && need[R.buyer] > 0) { out[R.buyer].push(pool[k]); need[R.buyer]--; pool.splice(k, 1); } }
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const nd = Object.assign({}, need), hs = {}; for (const p of others) hs[p] = out[p].slice();
+      const strict = attempt < 25, cards = shuffle(pool.slice());
+      const ok = c => others.filter(p => nd[p] > 0 && (!strict || (!I.voids[p][c.s] && !(isTrump(c, R) && I.voids[p][R.trump]))));
+      cards.sort((a, b) => ok(a).length - ok(b).length);
+      let fail = false;
+      for (const c of cards) {
+        const cand = ok(c); if (!cand.length) { fail = true; break; }
+        let tot = 0; for (const p of cand) tot += nd[p]; let r = Math.random() * tot, pick = cand[0];
+        for (const p of cand) { r -= nd[p]; if (r <= 0) { pick = p; break; } }
+        hs[pick].push(c); nd[pick]--;
+      }
+      if (!fail) { for (const p of others) out[p] = hs[p]; return out; }
+    }
+    return null;
+  }
+  function playout(gc) {
+    const R = gc.R; let res = null, guard = 0;
+    for (let p = 0; p < 4; p++) if (R.proj[p] && R.proj[p].length) R.declared[p] = true;
+    while (R.phase === "play" && guard++ < 40) { const p = R.turn, c = aiPlay2(gc, p); const r = play(gc, p, c.id); if (r && r.round) res = r.round; }
+    return res;
+  }
+  const value = (res, T) => !res ? 0 : (res.gahwa != null ? (res.gahwa === T ? 60 : -60) : res.pts[T] - res.pts[1 - T]) + (res.raw[T] - res.raw[1 - T]) * .01;
+  function aiPlay3(g, s, opt) {
+    const R = g.R, L = legal(g, s); if (L.length === 1) return L[0];
+    const N = (opt && opt.samples) || 40, budget = (opt && opt.ms) || 350, t0 = now(), I = info(R, s), T = team(s);
+    const sum = new Map(L.map(c => [c.id, 0])); let n = 0;
+    for (let k = 0; k < N; k++) {
+      const hs = sampleHands(g, s, I); if (!hs) break;
+      for (const c of L) {
+        const gc = cloneG(g); gc.R.hands = [0, 1, 2, 3].map(p => hs[p].slice());
+        play(gc, s, c.id); const res = gc.R.phase === "done" ? gc.R.res : playout(gc);
+        sum.set(c.id, sum.get(c.id) + value(res, T));
+      }
+      n++; if (n >= 8 && now() - t0 > budget) break;
+    }
+    if (!n) return aiPlay2(g, s);
+    let best = null, bv = -1e9; for (const c of L) { const v = sum.get(c.id) + (c.id === aiPlay2(g, s).id ? .3 * n : 0); if (v > bv) { bv = v; best = c; } }
+    return best;
+  }
+  // يتخيّل أوراق الباقين قبل التوزيع الثاني (يعرف أوراقه وورقة الشراء بس)
+  function dealSample(g, s) {
+    const R = g.R, gc = cloneG(g), mine = new Set(R.hands[s].map(c => c.id).concat([R.face.id]));
+    const unk = []; for (const su of SUITS) for (const r of SEQ) if (!mine.has(r + su)) unk.push(C(su, r));
+    shuffle(unk); let k = 0;
+    for (let p = 0; p < 4; p++) if (p !== s) gc.R.hands[p] = unk.slice(k, k += R.hands[p].length);
+    gc.R.rest = unk.slice(k); return gc;
+  }
+  function evalBid(g, s, b, suit, N, dbl) {
+    let sum = 0, wins = 0;
+    for (let i = 0; i < N; i++) {
+      const gc = dealSample(g, s), R = gc.R;
+      if (b) { R.phase = "bid"; R.turn = s; bid(gc, s, b, suit); if (R.phase !== "play") { R.dbl = dbl || 0; R.doubled = R.dbl > 0; dealRest(gc); } }
+      else { R.dbl = dbl || 0; R.doubled = R.dbl > 0; dealRest(gc); }
+      const res = playout(gc), v = value(res, team(R.buyer)); sum += v; if (res && res.result === "win") wins++;
+    }
+    return { e: sum / N, p: wins / N };
+  }
+  function aiBid3(g, s, opt) {
+    const R = g.R, opts = bidOptions(g, s), N = (opt && opt.samples) || 24, M = (opt && opt.margin) != null ? opt.margin : 3;
+    let best = { b: "pass", e: M };
+    for (const b of opts) {
+      if (b === "pass") continue;
+      const suits = b === "hokm2" ? SUITS.filter(x => x !== R.face.s) : [null];
+      for (const su of suits) { const r = evalBid(g, s, b, su, N); const e = b === "ashkal" ? r.e : r.e; if (e > best.e) best = { b, suit: su, e }; }
+    }
+    return best.b === "hokm2" ? { b: "hokm2", suit: best.suit } : { b: best.b };
+  }
+  // الدبل: يقارن نتيجته لو دبّل ولو ما دبّل (من جهة اللي عليه الدور)
+  function aiDouble3(g, s, opt) {
+    const R = g.R, N = (opt && opt.samples) || 24, lvl = R.dbl || 0, me = team(s), buyerT = team(R.buyer);
+    let sumYes = 0, sumNo = 0, winsMine = 0;
+    for (let i = 0; i < N; i++) {
+      const gc = dealSample(g, s); gc.R.dbl = lvl; gc.R.doubled = lvl > 0; dealRest(gc);
+      const snap = cloneG(gc); const resNo = playout(gc);
+      snap.R.dbl = lvl + 1; snap.R.doubled = true; const resYes = playout(snap);
+      sumNo += value(resNo, me); sumYes += value(resYes, me);
+      if (resYes && ((resYes.result === "win") === (me === buyerT))) winsMine++;
+    }
+    const pw = winsMine / N;
+    if (lvl + 1 >= 4) return pw >= .85;            // القهوة: بس لو متأكد
+    return sumYes > sumNo + N * 1.5 && pw >= .6;
+  }
 
   const API = { SUITS, SEQ, team, next, newGame, newRound, bidOptions, bid, doubleOptions, double, legal, play, declare,
-    canClaim, claim, aiBid, aiDouble, aiPlay, aiPlay2, aiBid2, aiDouble2, P, findProjects, projVal, winnerOf, pts, ord, isTrump };
+    canClaim, claim, aiBid, aiDouble, aiPlay, aiPlay2, aiBid2, aiDouble2, aiPlay3, aiBid3, aiDouble3, calc, DBL, canDouble, P, findProjects, projVal, winnerOf, pts, ord, isTrump };
   if (typeof module !== "undefined") module.exports = API; else root.Baloot = API;
 })(this);

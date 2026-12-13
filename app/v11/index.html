@@ -5890,10 +5890,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // «سباق الطاقم»: code = رمز غرفة من دعوة صديق (fazaa://race?r=CODE أو رابط الدعوة) يدخله الغرفة مباشرة
   async function openRace(code) {
     const f = $("#race-f");
-    if (!f.src || code) {
+    if (!(f.src || f.dataset.on) || code) {
       let ps = ""; try { ps = (await api("/race/pass")).pass || ""; } catch {}   // شارة إيليت/برايم جنب اسمه في اللعبة
       const q = new URLSearchParams(); if (EN) q.set("lang", "en"); if (code) q.set("r", code);
-      f.src = "/app/race/" + (q.toString() ? "?" + q : "") + (ps ? "#p=" + encodeURIComponent(ps) : "");
+      // حامد 13 ديسمبر: «رجوع» كان يرجّع صفحة اللعبة (شاشة سودا) بدل ما يقفلها، لأن تحميل الإطار ينضاف لسجل الرجوع.
+      // replace يحمّلها بدون ما ينضاف للسجل
+      const url = "/app/race/" + (q.toString() ? "?" + q : "") + (ps ? "#p=" + encodeURIComponent(ps) : "");
+      try { f.contentWindow.location.replace(url); f.dataset.on = "1"; } catch { f.src = url; }
     }
     openSheet("s-race");
   }
@@ -7304,7 +7307,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v187".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v188".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

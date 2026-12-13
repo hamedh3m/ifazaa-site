@@ -4421,12 +4421,28 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     return e.n === 1 ? `كل ${f[0]}` : e.n === 2 ? `كل ${f[1]}` : e.n <= 10 ? `كل ${e.n} ${f[2]}` : `كل ${e.n} ${f[3]}`; };
   const setRep = v => { const sel = $("#ap-repeat"); v = v || "none";
     if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML("beforeend", `<option value="${v}">${everyTxt(v) || v}</option>`);
-    sel.value = v; $("#ap-repeat-b").textContent = (REPEAT.find(([k]) => k === v) || [0, everyTxt(v) || v])[1]; };
+    sel.value = v; $("#ap-repeat-b").textContent = (REPEAT.find(([k]) => k === v) || [0, everyTxt(v) || repTxt(v) || v])[1]; };
+  // حامد 13 ديسمبر: موعد يتكرر في أيام محددة (مثل الاثنين والخميس) بتذكير واحد
+  const WK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const pickDays = cur => new Promise(res => {
+    const pick = new Set(String(cur || "").startsWith("days:") ? cur.slice(5).split(",").map(x => x.trim()) : []);
+    const t0 = $("#bp-t").textContent, s0 = $("#bp-sub").textContent;
+    $("#bp-t").textContent = L("أيام التكرار", "Repeat on"); $("#bp-sub").textContent = L("اختر يوم أو أكثر", "Pick one or more days");
+    const draw = () => { $("#bp-l").innerHTML = WK.map(d => `<button type="button" class="bp-row${pick.has(d) ? " on" : ""}" data-d="${d}"><span class="ck">✓</span>${DAYN[d]}</button>`).join("");
+      $$("#bp-l [data-d]").forEach(r => r.onclick = () => { const d = r.dataset.d; pick.has(d) ? pick.delete(d) : pick.add(d); draw(); }); };
+    draw(); $("#bp").hidden = false;
+    const done = ok => { $("#bp").hidden = true; $("#bp-ok").onclick = $("#bp-x").onclick = $("#bp").onclick = null; $("#bp-t").textContent = t0; $("#bp-sub").textContent = s0;
+      if (!ok || !pick.size) return res(null);
+      const ds = WK.filter(d => pick.has(d));
+      res(ds.length === 7 ? "daily" : ds.join() === "sun,mon,tue,wed,thu" ? "weekdays" : ds.join() === "fri,sat" ? "weekends" : "days:" + ds.join(",")); };
+    $("#bp-x").onclick = () => done(false); $("#bp").onclick = e => { if (e.target.id === "bp") done(false); }; $("#bp-ok").onclick = () => done(true);
+  });
   $("#ap-repeat-b").onclick = async () => {
-    const cur = $("#ap-repeat").value, items = [...REPEAT.map(r => r[1]), L("مخصص…", "Custom…")];
-    const at = REPEAT.findIndex(([k]) => k === cur);
-    const i = await wheelPick("list", { items, idx: at >= 0 ? at : items.length - 1, title: L("يتكرر", "Repeats") }); if (i === null || i === undefined) return;
+    const cur = $("#ap-repeat").value, items = [...REPEAT.map(r => r[1]), L("أيام محددة…", "Specific days…"), L("مخصص…", "Custom…")];
+    const at = REPEAT.findIndex(([k]) => k === cur), isDays = /^days:|^weekdays$|^weekends$/.test(cur);
+    const i = await wheelPick("list", { items, idx: at >= 0 ? at : isDays ? REPEAT.length : items.length - 1, title: L("يتكرر", "Repeats") }); if (i === null || i === undefined) return;
     if (i < REPEAT.length) { setRep(REPEAT[i][0]); return; }
+    if (i === REPEAT.length) { const v = await pickDays(cur === "weekdays" ? "days:sun,mon,tue,wed,thu" : cur === "weekends" ? "days:fri,sat" : cur); if (v) setRep(v); return; }
     const e = everyOf(cur) || { n: 2, u: 0 };
     const r = await wheelPick("every", e); if (!r) return;
     const unit = EVERY_UNITS[r.u][0];
@@ -6149,9 +6165,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     for (const x of reminders || []) {
       if (x.paper) continue;                 // تذكيرات المستند: نعرض تاريخ انتهائه بدلها
       let t = new Date(x.at); const rp = x.repeat || "none";
-      const step = d => { const n = new Date(d); if (rp === "daily" || rp === "weekdays" || rp === "weekends") n.setDate(n.getDate() + 1); else if (rp === "weekly") n.setDate(n.getDate() + 7); else if (rp === "monthly") n.setMonth(n.getMonth() + 1); else if (rp === "yearly") n.setFullYear(n.getFullYear() + 1); else return null; return n; };
+      const dset = rp.startsWith("days:") ? new Set(rp.slice(5).split(",").map(x => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(x.trim().slice(0, 3)))) : null;
+      const step = d => { const n = new Date(d); if (rp === "daily" || rp === "weekdays" || rp === "weekends" || dset) n.setDate(n.getDate() + 1); else if (rp === "weekly") n.setDate(n.getDate() + 7); else if (rp === "monthly") n.setMonth(n.getMonth() + 1); else if (rp === "yearly") n.setFullYear(n.getFullYear() + 1); else return null; return n; };
       for (let i = 0; i < 400 && t && t < b; i++) {
-        const wd = t.getDay(), ok = rp === "weekdays" ? wd !== 5 && wd !== 6 : rp === "weekends" ? wd === 5 || wd === 6 : true;
+        const wd = t.getDay(), ok = dset ? dset.has(wd) : rp === "weekdays" ? wd !== 5 && wd !== 6 : rp === "weekends" ? wd === 5 || wd === 6 : true;
         if (t >= a && t.getTime() > now && ok) out.push({ k: "up", day: dk(t), t, title: x.title, rp, id: x.id });   // عدّى وقته ولو بدقيقة: صار من السابقة
         t = step(t);
       }
@@ -7267,7 +7284,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v176".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v177".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

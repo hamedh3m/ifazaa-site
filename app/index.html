@@ -1659,7 +1659,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       </div>
       <p class="msec" id="ms-fun">ترفيه</p>
       <div class="menu">
-        <button type="button" id="me-baloot"><span class="mi" style="background:linear-gradient(135deg,rgba(62,207,142,.16),rgba(245,177,76,.16))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(-16 16 26)"><rect x="6" y="6" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M12.5 11.5c-1.6-2.2-4.3-.6-3 1.6l3 3.4 3-3.4c1.3-2.2-1.4-3.8-3-1.6z" fill="#e0213b"/></g><g transform="rotate(14 16 26)"><rect x="13" y="5" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M19.5 9.6l-3.4 4.6c-.9 1.3.3 2.8 1.8 2.3l1.1-.4-.5 2.1h2l-.5-2.1 1.1.4c1.5.5 2.7-1 1.8-2.3z" fill="#16161a"/></g><path d="M27.4 3.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#f5b14c"/></svg></span><span class="lbl" id="me-baloot-t">بلوت فزعة<br><small>أنت وفزعة ضد لاعبين كمبيوتر</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" id="me-baloot" hidden><span class="mi" style="background:linear-gradient(135deg,rgba(62,207,142,.16),rgba(245,177,76,.16))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(-16 16 26)"><rect x="6" y="6" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M12.5 11.5c-1.6-2.2-4.3-.6-3 1.6l3 3.4 3-3.4c1.3-2.2-1.4-3.8-3-1.6z" fill="#e0213b"/></g><g transform="rotate(14 16 26)"><rect x="13" y="5" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M19.5 9.6l-3.4 4.6c-.9 1.3.3 2.8 1.8 2.3l1.1-.4-.5 2.1h2l-.5-2.1 1.1.4c1.5.5 2.7-1 1.8-2.3z" fill="#16161a"/></g><path d="M27.4 3.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#f5b14c"/></svg></span><span class="lbl" id="me-baloot-t">بلوت فزعة<br><small>أنت وفزعة ضد لاعبين كمبيوتر</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" id="me-race"><span class="mi" style="background:linear-gradient(135deg,rgba(224,33,59,.16),rgba(245,177,76,.18))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(16 21 11)"><rect x="14" y="4" width="14" height="14" rx="3.6" fill="#f5b14c"/><circle cx="18" cy="8" r="1.5" fill="#3a2a10"/><circle cx="24" cy="14" r="1.5" fill="#3a2a10"/><circle cx="21" cy="11" r="1.5" fill="#3a2a10"/></g><g transform="rotate(-12 11 21)"><rect x="3" y="13" width="17" height="17" rx="4.2" fill="#e0213b"/><circle cx="7.6" cy="17.6" r="1.7" fill="#fff"/><circle cx="15.4" cy="17.6" r="1.7" fill="#fff"/><circle cx="11.5" cy="21.5" r="1.7" fill="#fff"/><circle cx="7.6" cy="25.4" r="1.7" fill="#fff"/><circle cx="15.4" cy="25.4" r="1.7" fill="#fff"/></g><path d="M27 21.5l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2z" fill="#ffd36b"/></svg></span><span class="lbl" id="me-race-t">لودو فزعة<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="msec" id="ms-help">المساعدة</p>
@@ -1672,7 +1672,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <button data-sheet="s-privacy"><span class="mi" style="background:var(--s2)"><svg><use href="#i-lock"/></svg></span><span class="lbl">الخصوصية وبياناتك</span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button id="delacct"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e"><svg><use href="#i-trash"/></svg></span><span class="lbl" style="color:#ff6b7e">حذف الحساب</span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
-      <p class="note" style="text-align:center">فزعة · صُنع في السعودية</p>
+      <p class="note" style="text-align:center" id="madein">فزعة · صُنع في السعودية</p>
       <p class="note" style="text-align:center;margin-top:-6px;font-size:12px">فزعة علامة تجارية لشركة نابيكس لتقنية المعلومات القابضة، الرقم الوطني الموحد 7055611177</p>
     </section>
   </main>
@@ -5437,7 +5437,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
-    { v: 203, key: "v:me", s: "#me-baloot", t: L("جديد: بلوت فزعة 🃏", "New: Fazaa Baloot 🃏"), b: L("العب بلوت أنت وفزعة ضد لاعبين كمبيوتر، بنفس القواعد اللي تعرفها: حكم وصن وأشكل ودبل ومشاريع.", "Play Baloot with Fazaa as your partner against computer players: Hokm, Sun, Ashkal, Double and projects.") },
+    { v: 203, key: "v:none", s: "#me-baloot", t: L("جديد: بلوت فزعة 🃏", "New: Fazaa Baloot 🃏"), b: L("العب بلوت أنت وفزعة ضد لاعبين كمبيوتر، بنفس القواعد اللي تعرفها: حكم وصن وأشكل ودبل ومشاريع.", "Play Baloot with Fazaa as your partner against computer players: Hokm, Sun, Ashkal, Double and projects.") },
     { v: 195, key: "v:crew", s: "#ag-list", t: L("جديد: حدّث موظف واحد", "New: refresh one crew member"), b: L("الطاقم يتحدّث لحاله في موعده. ولو تبي نتيجة الآن، اضغط على الموظف واضغط زر التحديث ↻.", "Your crew updates on its own schedule. For a result right now, tap a crew member and press ↻.") },
     { v: 178, key: "s-appt", s: "#ap-repeat-b", t: L("جديد: أيام محددة", "New: specific days"), b: L("اضغط «يتكرر» واختر «أيام محددة…»، مثلاً كل إثنين وخميس.", "Tap Repeats and choose «Specific days…», like every Monday and Thursday.") },
     { v: 183, key: "v:me", s: "#me-fill", t: L("فريق فزعة يريد تهنئتك", "The Fazaa team wants to celebrate you"), b: L("أضف تاريخ ميلادك من هنا، وتوصلك تهنئة باسمك الساعة 12 ليلة ميلادك.", "Add your birthday here and get a wish with your name at midnight on the day.") },
@@ -5924,6 +5924,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // «بلوت فزعة» (13 ديسمبر): أنت وفزعة ضد لاعبين كمبيوتر، بنفس قواعد البلوت السعودي. اللعبة محفوظة في الجهاز وتكمّل من مكانك
   $("#me-baloot").onclick = () => { const f = $("#baloot-f"); if (!f.dataset.on) { const url = "/app/baloot/" + (EN ? "?lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-baloot"); };
+  // حامد 13 ديسمبر: البلوت مخفي عن المستخدمين حتى نعيد بناءه. يطلع لحامد لو ضغط «صُنع في السعودية» تحت 5 مرات
+  { const beta = () => { try { return localStorage.getItem("fz-beta") === "1"; } catch { return false; } };
+    $("#me-baloot").hidden = !beta(); let n = 0, tm = 0;
+    $("#madein").addEventListener("click", () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500); if (++n < 5) return; n = 0;
+      try { localStorage.setItem("fz-beta", beta() ? "0" : "1"); } catch {} $("#me-baloot").hidden = !beta(); toast(beta() ? L("فتحت الألعاب التجريبية", "Beta games on") : L("قفلت الألعاب التجريبية", "Beta games off")); }); }
   if (EN) { $("#me-baloot-t").innerHTML = "Fazaa Baloot<br><small>You and Fazaa vs computer players</small>"; $("#s-baloot").setAttribute("aria-label", "Fazaa Baloot"); }
   // اللعبة بالشاشة كاملة (حامد 13 ديسمبر)، وزر ✕ داخلها يقفلها
   addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.fazaa === "baloot-close" && $("#s-baloot").classList.contains("on")) history.back(); });
@@ -7334,7 +7339,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v204".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v205".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

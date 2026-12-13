@@ -1693,16 +1693,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="msec" id="ms-app">فزعة</p>
       <div class="menu">
         <button data-sheet="s-connect"><span class="mi" style="background:rgba(42,171,238,.15);color:#5cc3f5"><svg><use href="#i-plug"/></svg></span><span class="lbl">ربط التطبيقات<br><small>تقويم الجوال وتطبيقاتك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button data-sheet="s-sound" id="me-sound" style="display:none"><span class="mi" style="background:rgba(245,177,76,.15);color:#f5b14c;font-size:17px">🔔</span><span class="lbl" id="me-sound-t">التذكير على الشاشة<br><small>يبقى ظاهراً حتى تسحبه</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-sites" id="me-sites"><span class="mi" style="background:rgba(92,195,245,.14);color:#5cc3f5"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.4 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.4-3.8-8.5s1.2-6 3.8-8.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="lbl" id="sites-lbl">مواقعي<br><small id="sites-small">المواقع التي صممها لك فزعة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" id="me-race"><span class="mi" style="background:rgba(201,184,154,.15);color:var(--sand);font-size:17px">🏁</span><span class="lbl" id="me-race-t">سباق الطاقم<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-care" id="me-care"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🚑</span><span class="lbl">الطوارئ<br><small id="care-small">أقرب المراكز الصحية وجهة اتصال الطوارئ (اختياري)</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-meds" id="me-meds" style="display:none"><span class="mi" style="background:rgba(37,211,102,.12);color:#6fe6a5;font-size:17px">💊</span><span class="lbl">سجل أدويتي<br><small>ماذا أخذت ومتى بالضبط</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button type="button" id="me-money" style="display:none"><span class="mi" style="background:rgba(62,207,142,.13);color:#3ecf8e;font-size:17px">💰</span><span class="lbl">مصاريفي<br><small>كم باقي لك اليوم، والتزاماتك الشهرية</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="msec" id="ms-help">المساعدة</p>
       <div class="menu">
-        <button type="button" id="me-intro"><span class="mi" style="background:rgba(230,57,70,.14);color:#ff6b7a"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="lbl">كيف يشتغل فزعة<br><small>فيديو دقيقة عن كل الخدمات</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-feedback" id="me-fb"><span class="mi" style="background:rgba(245,177,76,.15);color:#f5b14c;font-size:17px">💡</span><span class="lbl">شاركنا رأيك<br><small>اقتراح أو مشكلة، يوصل لفريق فزعة مباشرة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button id="help"><span class="mi" style="background:var(--s2)"><svg><use href="#i-help"/></svg></span><span class="lbl">تواصل معنا</span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
@@ -2030,15 +2027,6 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button class="newth btm" type="button" id="th-new"><svg><use href="#i-plus"/></svg><span id="th-new-t">محادثة جديدة</span></button>
   </div>
 </section>
-<div class="introw" id="intro-c" hidden role="dialog" aria-modal="true" aria-labelledby="iw-h"><div class="iwbox">
-  <button type="button" class="iwclose" id="intro-x" aria-label="إغلاق">✕</button>
-  <button type="button" class="iwthumb" id="intro-play" aria-label="افتح الفيديو"><img src="/app/intro-poster-v5.jpg" alt=""><span class="iwp"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="iwd">1:00</span></button>
-  <h3 id="iw-h">فيديو يشرح لك فزعة</h3><p>في دقيقة واحدة تعرف كل ما يقدر أن يقدمه لك، من التذكيرات والمستندات إلى طاقم عملي. ننصحك بمشاهدته.</p>
-  <button type="button" class="btn iwgo" id="intro-go">▶ افتح الفيديو</button>
-  <label class="iwnever"><input type="checkbox" id="intro-never"> لا تُظهر لي هذا الفيديو مجدداً</label>
-  <button type="button" class="iwlater" id="intro-close2">إغلاق</button>
-</div></div>
-<div class="introv" id="intro-v" hidden role="dialog" aria-modal="true" aria-label="كيف يشتغل فزعة"><video id="intro-vid" playsinline controls preload="none" poster="/app/intro-poster-v5.jpg"></video><button type="button" class="ivx" id="intro-close" aria-label="إغلاق">✕</button></div>
 <section class="call" id="call" hidden role="dialog" aria-modal="true" aria-label="مكالمة فزعة">
   <span class="ct" id="c-time">0:00</span>
   <b class="cn" id="c-name">فزعة</b>
@@ -2385,25 +2373,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   fitH(); addEventListener("resize", fitH); try { visualViewport && visualViewport.addEventListener("resize", fitH); } catch {}
   document.addEventListener("focusout", () => { setTimeout(fitH, 120); setTimeout(fitH, 450); });
   try { const KB2 = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Keyboard; if (KB2 && KB2.addListener) { KB2.addListener("keyboardDidHide", () => { fitH(); setTimeout(fitH, 150); }); KB2.addListener("keyboardDidShow", fitH); } } catch {}
-  // فيديو «كيف يشتغل فزعة»: بطاقة مرة واحدة فوق المحادثة (يختار يفتحه، ما يشتغل لحاله) + سطر في «حسابي». عربي بس للحين
-  const INTRO_KEY = "fz-intro-never", INTRO_SRC = "/app/intro-ar-v5.mp4";   // يطلع كل ما يفتح التطبيق، إلى أن يختار «لا عاد تطلع لي»
-  // تطلع البطاقة ٣ مرات بالكثير، وما ترجع أبد لو شاف الفيديو كامل أو اختار «لا عاد تطلع لي»
-  const INTRO_N = "fz-intro-n", INTRO_DONE = "fz-intro-done";
-  const introSeen = () => { try { return !!localStorage.getItem(INTRO_KEY) || !!localStorage.getItem(INTRO_DONE) || (+localStorage.getItem(INTRO_N) || 0) >= 3; } catch { return true; } };
-  const markIntro = () => { if ($("#intro-never").checked) { try { localStorage.setItem(INTRO_KEY, "1"); } catch {} } $("#intro-c").hidden = true; };
-  let introShown = false;
-  function openIntro() {
-    markIntro(); const v = $("#intro-vid"); if (!v.src) v.src = INTRO_SRC;
-    $("#intro-v").hidden = false; try { v.currentTime = 0; v.play().catch(() => {}); } catch {}
-  }
-  function closeIntro() { const v = $("#intro-vid"); try { v.pause(); } catch {} $("#intro-v").hidden = true; }
-  // تطلع بعد ما يسجل دخول أول مرة (مو فوق شاشة الترحيب)، ومرة وحدة بس
-  function introMaybe() { if (EN || introSeen() || introShown || (typeof S !== "undefined" && !S.onb)) return; setTimeout(() => { if (!introSeen() && !introShown && $("#radar").hidden !== false) { introShown = true; $("#intro-c").hidden = false; try { localStorage.setItem(INTRO_N, String((+localStorage.getItem(INTRO_N) || 0) + 1)); } catch {} } }, 900); }
-  introMaybe();
-  $("#intro-play").onclick = openIntro; $("#intro-go").onclick = openIntro; $("#intro-x").onclick = markIntro; $("#intro-close2").onclick = markIntro;
-  $("#intro-close").onclick = closeIntro;
-  $("#intro-vid").addEventListener("ended", () => { try { localStorage.setItem(INTRO_DONE, "1"); } catch {} closeIntro(); });   // شافه كامل: ما يطلع له مرة ثانية
-  if ($("#me-intro")) { $("#me-intro").hidden = EN; $("#me-intro").onclick = openIntro; }
+  // حامد 13 ديسمبر: فيديو «كيف يشتغل فزعة» انشال نهائياً (بدلناه بالشرح خطوة بخطوة في كل صفحة)
+  const introSeen = () => true, introShown = true;
   const ideas = EN ? ["Remind me to call Abdulaziz tomorrow afternoon to congratulate him", "My car registration expires on January 10, remind me before", "What's on my schedule?", "Write a congratulations message for Khalid on his new baby"]
     : ["ذكرني أتصل على عبدالعزيز أبارك له بكرة العصر", "استمارتي تنتهي 10 يناير، ذكرني قبلها", "ماذا لدي؟", "اكتب لي تهنئة لخالد بالمولود"];
   const sugg = EN ? [["What do I have today?", "What do I have today?"], ["⏰ Remind me…", "Remind me "], ["✍️ Write a message", "Write me a message "], ["🎨 Make an image", "Make me an image of "], ["📄 My documents", "@papers"]]
@@ -3269,7 +3240,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (calLinked === null && canUse()) { calLinked = false; api("/connections").then(r => { calLinked = !!r.calendar; }).catch(() => { calLinked = null; }); }
     const b = $("#radar-btn"), n = $("#radar-n"), unseen = RI.filter(x => !seen().includes(x.key));
     b.hidden = false; n.hidden = !unseen.length; n.textContent = AR(unseen.length);
-    if (auto && unseen.length && canUse() && S.onb && $("#onb").hidden && $("#intro-c").hidden && (EN || introSeen() || introShown) && $("#v-chat").classList.contains("on") && !$(".sheet.on")) openRadar(RI.indexOf(unseen[0]));
+    if (auto && unseen.length && canUse() && S.onb && $("#onb").hidden && (EN || introSeen() || introShown) && $("#v-chat").classList.contains("on") && !$(".sheet.on")) openRadar(RI.indexOf(unseen[0]));
   }
   // بطاقة «اربط» المغبّشة: توريه تذكيره الجاي مغبّش وتعرض ربط تقويم الجوال، مرة كل 7 أيام بالكثير
   var calLinked = null;
@@ -5416,7 +5387,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let moneyOn = false;     // قبل الإطلاق: تطلع بس للمختبرين (السيرفر يرد 404 للباقين)
   // زر «مصاريفي»: يطلع على طول من آخر مرة (محفوظ في الجوال)، عشان ما يدخل الشريط بعد ما يفتح التطبيق. بعدها نتأكد من السيرفر.
   const moneyTab = on => { try { on ? localStorage.setItem("fz-money", "1") : localStorage.removeItem("fz-money"); } catch {}
-    const tm = $("#tab-money"); if (tm) { tm.hidden = !on; $(".tabs").style.gridTemplateColumns = on ? "repeat(5,1fr)" : ""; } $("#me-money").style.display = on ? "" : "none"; };
+    const tm = $("#tab-money"); if (tm) { tm.hidden = !on; $(".tabs").style.gridTemplateColumns = on ? "repeat(5,1fr)" : ""; }  };
   try { if (localStorage.getItem("fz-money") === "1") { moneyOn = true; moneyTab(true); } } catch {}
   // نخفيه بس لو السيرفر قال صراحة إنها مو لك (404)، مو لو النت فاصل أو الدخول لسا ما خلص
   async function checkMoney() { if (!S.token) return setTimeout(checkMoney, 800);
@@ -5469,10 +5440,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     "s-sites": [{ s: "#st-new|#sites-box .st-act|#sites-box .st-card", t: L("مواقعي", "My websites"), b: L("اضغط هنا وفزعة يصمم لك موقع. ومن هنا تفتح مواقعك أو تنسخ رابطها أو تعدّلها.", "Tap here and Fazaa designs a website for you. Open, copy or edit your sites here.") }],
     "s-fcal": [{ s: "#fcal-box [data-cday]|#fcal-box", t: L("التقويم", "Calendar"), b: L("اضغط على أي يوم تشوف مواعيده.", "Tap any day to see what's on it.") }]
   };
+  // حامد 13 ديسمبر: مع كل تحديث، شرح للأشياء الجديدة بس (مرة وحدة لكل شي، أول ما يفتح صفحتها).
+  // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
+  // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
+  const NEWS = [
+    { v: 178, key: "s-appt", s: "#ap-repeat-b", t: L("جديد: أيام محددة", "New: specific days"), b: L("اضغط «يتكرر» واختر «أيام محددة…»، مثلاً كل إثنين وخميس.", "Tap Repeats and choose «Specific days…», like every Monday and Thursday.") },
+    { v: 178, key: "v:tasks", s: "#rm-health", t: L("جديد في صحتي", "New in My health"), b: L("سجل تطعيمات أطفالك مع الشهادة، وسجل أدويتك السابقة، كلها هنا.", "Your kids' vaccine record with certificates, and your past medicines, all here.") }];
+  const newId = n => "fz-new-" + n.v + "-" + n.key;
   let tourOn = false;
   function tourMaybe(key, delay = 450, tries = 5) {
-    const steps0 = TOURS[key]; if (!steps0 || tourOn) return;
-    try { if (localStorage.getItem("fz-tour-" + key)) return; } catch { return; }
+    if (tourOn) return;
+    let baseSeen, news;
+    try { baseSeen = !!localStorage.getItem("fz-tour-" + key); news = NEWS.filter(n => n.key === key && !localStorage.getItem(newId(n))); } catch { return; }
+    const steps0 = [...(baseSeen ? [] : TOURS[key] || []), ...news]; if (!steps0.length) return;
     setTimeout(() => {
       if (tourOn || document.querySelector(".remx") || !S.onb) return;
       // انتقل لصفحة ثانية قبل ما تطلع الجولة: لا تطلع جولة صفحة على صفحة غيرها (ونعرضها لما يرجع لها)
@@ -5483,7 +5463,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const pick = sel => { for (const q of String(sel || "").split("|")) { const el = [...document.querySelectorAll(q.trim())].find(vis); if (el) return el; } return null; };
       const steps = steps0.map(x => ({ ...x, el: pick(x.s) })).filter(x => x.el);
       if (!steps.length) { if (tries > 1) tourMaybe(key, 700, tries - 1); return; }   // المحتوى لسا يحمّل: نجرب بعد شوي
-      try { localStorage.setItem("fz-tour-" + key, "1"); } catch {}
+      try { localStorage.setItem("fz-tour-" + key, "1"); news.forEach(n => localStorage.setItem(newId(n), "1")); } catch {}
       tourOn = true; let i = 0;
       const w = document.createElement("div"); w.className = "tourx"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
       w.innerHTML = `<div class="tx-dim"></div><div class="tx-dim"></div><div class="tx-dim"></div><div class="tx-dim"></div><div class="tx-ring none"></div><div class="tx-arr none"></div><div class="tx-card"><p class="tx-t"></p><p class="tx-b"></p><div class="tx-f"><span class="tx-n"></span><button type="button" class="tx-skip">${L("تخطي", "Skip")}</button><button type="button" class="tx-go"></button></div></div>`;
@@ -6107,7 +6087,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       catch (e) { btn.disabled = false; toast(errText(e)); }
     };
   }
-  $("#me-money").addEventListener("click", () => openMoney());
   // ---------- ربط البرامج (قوقل، Notion، أوت لوك) ----------
   let conn = { available: [] };
   const PRIME_SVC = ["gmail"];      // قراءة Gmail: ميزة Prime
@@ -7344,7 +7323,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v178".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v179".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

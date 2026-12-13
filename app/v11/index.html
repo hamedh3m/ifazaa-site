@@ -159,7 +159,7 @@ body.kb .tabs,body.kb .demo-note{display:none}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes dot{50%{opacity:.25;transform:translateY(-3px)}}
 .composer{flex:none;padding:8px 12px 10px}
-.comp{display:flex;align-items:flex-end;gap:8px;padding:6px;border-radius:26px;background:var(--s1);border:1px solid var(--line)}
+.comp{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:8px;padding:6px;border-radius:26px;background:var(--s1);border:1px solid var(--line)}[dir=ltr] .comp{flex-direction:row}
 .comp textarea{flex:1;resize:none;max-height:120px;min-height:40px;padding:9px 10px;font-size:16px;line-height:1.4}
 .comp textarea::placeholder{color:#77777e}
 .send{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s3);transition:background .2s,transform 140ms var(--ease)}
@@ -7307,7 +7307,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v191".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v192".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

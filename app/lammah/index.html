@@ -119,6 +119,17 @@ body.cap .c.r{opacity:.55}
 .win .em{font-size:54px}
 .win h2{font-size:24px;margin:6px 0}
 .toast{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--sab,0px)) + 130px);left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .25s var(--ease);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+/* الكيبورد مفتوح: نرفع كل شي فوقه ونصغّر الكلمات عشان اللوحة كلها تبان */
+body.kb .role,body.kb .reacts{display:none}
+body.kb .top .ib{width:34px;height:34px;border-radius:11px;font-size:15px}
+body.kb .tm{padding:2px 6px}body.kb .tm small{font-size:10px}body.kb .tm b{font-size:16px}
+body.kb .strip{min-height:32px;margin:4px 0;padding:3px 8px;font-size:12px;gap:5px}
+body.kb .strip b{font-size:13px}body.kb .strip .tag{font-size:10px;padding:2px 7px}
+body.kb .board{gap:4px}
+body.kb .c{min-height:0;font-size:clamp(10px,2.9vw,13px);padding:1px;border-radius:9px}
+body.kb .bot{margin-top:6px;gap:5px}
+body.kb .nums button{padding:6px 0;font-size:13px}
+body.kb .fld{padding:9px 12px;font-size:16px}
 /* القواعد */
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:800;font-size:14px}
@@ -409,6 +420,29 @@ function overSheet() {
   tone(523, .12); setTimeout(() => tone(659, .12), 120); setTimeout(() => tone(784, .2), 240);
 }
 
+// الكيبورد يغطي اللوحة (حامد 13 ديسمبر): نقيس كم يغطي من إطار اللعبة ونرفع الصفحة فوقه
+const KB = (() => {
+  let focus = false;
+  const top = (() => { try { return window.top && window.top.visualViewport ? window.top : window; } catch { return window; } })();
+  const vv = top.visualViewport;
+  function cover() {
+    if (!vv) return 0;
+    let bottom = innerHeight;
+    try { if (window.frameElement) bottom = window.frameElement.getBoundingClientRect().bottom; } catch {}
+    return Math.max(0, Math.round(bottom - (vv.offsetTop + vv.height)));
+  }
+  function fit() {
+    let h = focus ? cover() : 0;
+    if (focus && h < 80) h = Math.round(innerHeight * .42);   // ما قدرنا نقيس: نفترض الكيبورد تقريباً
+    document.body.classList.toggle("kb", h > 0);
+    document.body.style.paddingBottom = h ? (h + 6) + "px" : "";
+    if (h) { scrollTo(0, 0); try { top.scrollTo(0, 0); } catch {} }
+  }
+  document.addEventListener("focusin", e => { if (e.target && e.target.id === "cw") { focus = true; setTimeout(fit, 60); setTimeout(fit, 350); setTimeout(fit, 700); } });
+  document.addEventListener("focusout", e => { if (e.target && e.target.id === "cw") { focus = false; setTimeout(fit, 60); } });
+  if (vv) { vv.addEventListener("resize", () => focus && fit()); vv.addEventListener("scroll", () => focus && fit()); }
+  return { fit };
+})();
 // الدخول والخروج
 function enter(room) { ROOM = room; store("lammah-room", room); V = 0; S = null; $("#bot").dataset.mode = ""; poll(); }
 async function newRoom(mode) {

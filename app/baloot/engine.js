@@ -72,14 +72,19 @@
     return null;
   }
 
-  function finishBid(g) {
+  // توزيع الباقي: المشتري ياخذ الورقة المكشوفة + 2، والباقين 3 3
+  function dealRest(g) {
     const R = g.R;
-    // توزيع الباقي: المشتري ياخذ الورقة المكشوفة + 2، والباقين 3 3
     R.hands[R.buyer].push(R.face);
     for (let i = 1; i <= 4; i++) { const s = (g.dealer + i) % 4; const n = s === R.buyer ? 2 : 3; for (let k = 0; k < n; k++) R.hands[s].push(R.rest.pop()); }
     for (let s = 0; s < 4; s++) R.proj[s] = findProjects(R.hands[s], R);
+    R.phase = "play"; R.turn = R.leader; R.dealt = true;
+  }
+  function finishBid(g) {
+    const R = g.R;
+    // حامد 13 ديسمبر: الدبل يكون قبل توزيع الورق الباقي (والخصم معه 5 أوراق بس)
     if (R.mode === "hokm") { R.phase = "double"; R.turn = next(R.buyer); R.dblAsked = 0; return "double"; }
-    R.phase = "play"; R.turn = R.leader; return "play";
+    dealRest(g); return "play";
   }
 
   function doubleOptions(g, s) { const R = g.R; return R.phase === "double" && R.turn === s ? ["double", "pass"] : []; }
@@ -87,7 +92,7 @@
     const R = g.R; if (!doubleOptions(g, s).length) throw new Error("bad double");
     if (yes) { R.doubled = true; R.doubler = s; }
     R.dblAsked++;
-    if (yes || R.dblAsked >= 2) { R.phase = "play"; R.turn = R.leader; return "play"; }
+    if (yes || R.dblAsked >= 2) { dealRest(g); return "play"; }
     R.turn = (s + 2) % 4; return null;     // الخصم الثاني
   }
 
@@ -259,7 +264,7 @@
     }
     return { b: "pass" };
   }
-  function aiDouble(g, s) { const R = g.R; return trumpStrength(R.hands[s], R.trump) >= 6.5; }
+  function aiDouble(g, s) { const R = g.R; return trumpStrength(R.hands[s], R.trump) >= 5.2; }
 
   function remainingHigher(c, R, s) {   // هل فيه ورقة أعلى منها باقية عند غيره؟
     const seen = new Set(R.played.concat(R.hands[s].map(x => x.id)));

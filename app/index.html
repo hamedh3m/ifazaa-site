@@ -1763,9 +1763,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   </div>
 </section>
 
-<section class="sheet" id="s-baloot" aria-label="بلوت فزعة">
-  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="baloot-h">بلوت فزعة</h1><span style="width:42px"></span></header>
-  <div class="body" style="padding:0;display:flex"><iframe id="baloot-f" title="بلوت فزعة" style="flex:1;width:100%;border:0;min-height:70vh;background:#0b0b0e"></iframe></div>
+<section class="sheet" id="s-baloot" aria-label="بلوت فزعة" style="background:#0b0b0e;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)">
+  <iframe id="baloot-f" title="بلوت فزعة" style="flex:1;width:100%;border:0;background:#0b0b0e" allow="autoplay"></iframe>
 </section>
 <section class="sheet" id="s-race" aria-label="لودو فزعة">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="race-h">لودو فزعة</h1><span style="width:42px"></span></header>
@@ -5925,7 +5924,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // «بلوت فزعة» (13 ديسمبر): أنت وفزعة ضد لاعبين كمبيوتر، بنفس قواعد البلوت السعودي. اللعبة محفوظة في الجهاز وتكمّل من مكانك
   $("#me-baloot").onclick = () => { const f = $("#baloot-f"); if (!f.dataset.on) { const url = "/app/baloot/" + (EN ? "?lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-baloot"); };
-  if (EN) { $("#me-baloot-t").innerHTML = "Fazaa Baloot<br><small>You and Fazaa vs computer players</small>"; $("#baloot-h").textContent = "Fazaa Baloot"; }
+  if (EN) { $("#me-baloot-t").innerHTML = "Fazaa Baloot<br><small>You and Fazaa vs computer players</small>"; $("#s-baloot").setAttribute("aria-label", "Fazaa Baloot"); }
+  // اللعبة بالشاشة كاملة (حامد 13 ديسمبر)، وزر ✕ داخلها يقفلها
+  addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.fazaa === "baloot-close" && $("#s-baloot").classList.contains("on")) history.back(); });
   $("#me-race").onclick = () => openRace("");
   try { const rc = new URLSearchParams(location.search).get("race"); if (rc && /^[A-Za-z0-9]{4,8}$/.test(rc)) setTimeout(() => openRace(rc.toUpperCase()), 600); } catch {}
   if (EN) { $("#me-race-t").innerHTML = "Fazaa Ludo<br><small>Play with your friends</small>"; $("#race-h").textContent = "Fazaa Ludo"; }
@@ -7333,7 +7334,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v203".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v204".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

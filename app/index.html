@@ -189,7 +189,10 @@ body.kb .tabs,body.kb .demo-note{display:none}
 .home{padding:14px 2px 4px;text-align:start}
 .home .hi{font-size:30px;font-weight:800;line-height:1.25}
 .home .hi-sub{color:var(--muted);margin-top:6px;font-size:15px}
-.hcards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -18px 2px;padding:2px 18px 10px;scrollbar-width:none}
+.hcards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -12px 2px;padding:2px 12px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+/* الصفحة الأولى ثابتة: البطاقات كانت أعرض من المحادثة بـ 6px فكانت الصفحة كلها تتحرك يمين ويسار (حامد 14 ديسمبر) */
+.msgs{overflow-x:hidden;overscroll-behavior:contain}
+.home{overflow-x:clip}
 .hcards::-webkit-scrollbar{display:none}
 .hcards:empty{display:none}
 .hcard{flex:0 0 76%;max-width:290px;scroll-snap-align:center;min-height:148px;border-radius:22px;padding:16px;display:flex;flex-direction:column;text-align:start;position:relative;overflow:hidden;border:1px solid rgba(var(--wrgb),.08);transition:transform 160ms var(--ease)}
@@ -7411,7 +7414,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v211".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v212".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

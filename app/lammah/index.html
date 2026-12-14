@@ -68,7 +68,9 @@ html[dir=ltr] .bk{transform:scaleX(-1)}
 .strip .tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff}
 .tag.g{background:var(--g)}.tag.p{background:var(--p)}.tag.a{background:var(--a2)}
 .strip .tmr{position:absolute;bottom:0;inset-inline-start:0;height:3px;background:linear-gradient(90deg,var(--g),var(--p));transition:width 1s linear}
-.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:1fr;gap:6px}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(0,1fr);gap:6px}   /* الصفوف تصغر مع الشاشة وما تدخل تحت الأزرار */
+.board .c{min-height:0;overflow:hidden}
+@media (max-height:620px){.board{gap:4px}.c{font-size:clamp(10px,3.1vw,14px);border-radius:10px}}
 .c{position:relative;border-radius:12px;background:linear-gradient(180deg,#fde8d0,#f4cfa4);border:1px solid #e3b384;color:#5b3a1e;display:grid;place-items:center;padding:3px;font-weight:800;font-size:clamp(11px,3.4vw,16px);line-height:1.2;text-align:center;word-break:break-word;transition:transform .18s var(--ease),background .3s,border-color .3s,box-shadow .3s;min-height:44px}
 .c.can:active{transform:scale(.96)}
 .c.r{animation:flip .45s var(--ease)}

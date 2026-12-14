@@ -111,10 +111,12 @@ html.ingame .top{display:none}
 .bw{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
 .boardw{width:min(100cqw,100cqh)!important;height:auto}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;direction:ltr}
-.pp{direction:rtl;position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:20px;height:86px;overflow:visible;transition:all .3s var(--ease);opacity:.55}
+.pp{direction:rtl;position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:20px;height:86px;overflow:visible;transition:all .3s var(--ease)}
+.pp.glass{backdrop-filter:none;-webkit-backdrop-filter:none}   /* الـ blur يسطّح النرد ثلاثي الأبعاد في الآيفون */
+.pp:not(.on)>.av,.pp:not(.on)>.info{opacity:.55}   /* نخفف اللاعب اللي مو دوره بدون ما نخفف النرد */
 html[dir=ltr] .pp{direction:ltr}
 .pp.empty{visibility:hidden}
-.pp.on{opacity:1;border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset,0 10px 30px -10px var(--pc);transform:translateY(-2px)}
+.pp.on{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc) inset,0 10px 30px -10px var(--pc);transform:translateY(-2px)}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:none;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.35)}
 .av .tm{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--pc) calc(var(--p,1)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 24px,#000 25px);mask:radial-gradient(circle,transparent 24px,#000 25px);opacity:0;transition:opacity .2s}
 .pp.on .av .tm.run{opacity:1}
@@ -138,7 +140,11 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
 @keyframes pop2{0%{transform:scale(0) translateY(10px)}15%{transform:scale(1.25)}25%{transform:scale(1)}80%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-26px)}}
 .dbox{width:52px;height:52px;perspective:300px;flex:none;visibility:hidden}
 .pp.on .dbox{visibility:visible}
-.pp:not(.on) .dbox{transform:scale(.6);margin:0 -10px}   /* نرد اللي مو دوره أصغر، عشان يبان اسمه كامل */
+@media (max-width:400px){   /* الجوالات الصغيرة: كرت اللاعب يتسع لاسمه والنرد */
+  .pp{gap:7px;padding:7px 8px}.av{width:34px;height:34px;font-size:13px}.pp .info b{font-size:12.5px}.pp .info small{font-size:10px}
+  .pp.on .dbox{transform:scale(.8);margin:0 -5px}
+}
+.pp:not(.on) .dbox{width:0;margin-inline-start:-10px}.pp:not(.on) .dbox .face i.v{visibility:hidden}   /* نرد اللي مو دوره ما ياخذ مكان اسمه */
 .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s var(--spring)}
 .cube.ready{cursor:pointer;animation:nudge 1.2s ease-in-out infinite}
 @keyframes nudge{50%{translate:0 -5px}}
@@ -146,6 +152,7 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
 .face{position:absolute;inset:0;border-radius:12px;background:linear-gradient(145deg,#fff,#e4e4e7);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),inset 0 -4px 6px rgba(0,0,0,.12);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face i{width:9px;height:9px;border-radius:50%;background:#18181b;place-self:center;visibility:hidden}
 .face i.v{visibility:visible}.face.one i.v{background:#ff2d4b;width:12px;height:12px}
+.face{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .f1{transform:translateZ(26px)}.f6{transform:rotateY(180deg) translateZ(26px)}.f2{transform:rotateY(90deg) translateZ(26px)}
 .f5{transform:rotateY(-90deg) translateZ(26px)}.f3{transform:rotateX(90deg) translateZ(26px)}.f4{transform:rotateX(-90deg) translateZ(26px)}
 .boardw{position:relative;width:100%;aspect-ratio:1;border-radius:26px;padding:9px;
@@ -557,24 +564,19 @@ function status() {
 const DROT = {1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0]};
 const rotS = (x, y) => `rotateX(${x}deg) rotateY(${y}deg)`;
 function spinCube(seat, d, done) {
-  // النرد يتقلب على وجوه عشوائية وبعدين يوقف على الرقم مرة وحدة. ما نستخدم لف ثلاثي الأبعاد طويل:
-  // سفاري في الآيفون كان يعرض وجه 6 بس وهو يلف، فيبان كأنه وقف على 6 وبعدين راح للرقم (حامد 14 ديسمبر)
   const el = document.querySelector(`.pp[data-pi="${seat}"] .cube`);
   SFX.roll();
   if (!el) return done();
-  el.classList.remove("ready"); el.classList.add("spin");
-  const steps = 7; let last = +el.dataset.face || 6, k = 0;
-  const tick = () => {
-    if (k < steps) {
-      let f; do { f = 1 + Math.floor(rnd() * 6); } while (f === last || f === d);
-      last = f; k++;
-      el.style.transform = rotS(...DROT[f]); el.style.rotate = (k % 2 ? 14 : -14) + "deg"; el.style.translate = "0 " + (k % 2 ? -6 : 0) + "px";
-      return later(tick, 70);
-    }
-    el.style.transform = rotS(...DROT[d]); el.style.rotate = ""; el.style.translate = "";
-    void el.offsetWidth; el.dataset.face = d; el.classList.remove("spin"); buzz(10); done();
-  };
-  tick();
+  // اللف ثلاثي الأبعاد زي ما كان. سبب «يوقف على 6»: سفاري كان يسطّح النرد وقت اللف، فوجه 6 (اللي ورا)
+  // ينرسم فوق الوجه الأمامي. الحل: الوجه اللي ظهره لنا ما ينرسم (backface-visibility)، وكرت اللاعب بدون blur وشفافية
+  const from = DROT[+el.dataset.face || 6], to = DROT[d], spinX = 720 + 360 * Math.floor(rnd() * 2), spinY = 720;
+  el.classList.remove("ready"); el.classList.add("spin"); el.style.transform = rotS(to[0] + spinX, to[1] + spinY);   // نفس شكل الرقم بعد اللف
+  const end = () => { el.style.transform = rotS(to[0], to[1]); void el.offsetWidth; el.dataset.face = d; el.classList.remove("spin"); buzz(10); done(); };
+  if (!el.animate) return later(end, 300);
+  const a = el.animate([{transform: rotS(from[0], from[1])}, {transform: rotS(to[0] + spinX, to[1] + spinY), offset: .82}, {transform: rotS(to[0] + spinX, to[1] + spinY)}],
+                       {duration: 900, easing: "cubic-bezier(.15,.7,.25,1)"});
+  let ok = false; const fin = () => { if (ok) return; ok = true; end(); };
+  a.onfinish = fin; later(fin, 1100);
 }
 function timerRing(left) {
   document.querySelectorAll(".av .tm").forEach(x => x.classList.remove("run"));
@@ -735,8 +737,14 @@ function localRoll() {
     if (d === 6) say(t().quips.six);
     G.phase = "move"; place(); status();
     if (p.bot) later(() => localMove(botChoice(p, d)), 550);
-    else if (new Set(G.moves.map(k => p.tok[k])).size === 1) later(() => localMove(G.moves[0]), 350);
+    else if (d !== 6 && new Set(G.moves.map(k => p.tok[k])).size === 1) later(() => localMove(G.moves[0]), 350);   // ما عنده إلا حركة وحدة: تمشي لحالها (إلا مع 6، يختار هو)
   });
+}
+// أونلاين: لو ما عندي إلا حركة وحدة والنرد مو 6، تمشي لحالها
+function autoOne(v) {
+  if (!G || G.mode !== "online" || G.phase !== "move" || G.turn !== G.me || G.dice === 6 || !G.moves.length) return;
+  const p = G.players[G.me]; if (!p || new Set(G.moves.map(k => p.tok[k])).size !== 1 || !canPick(G.me, G.moves[0])) return;
+  later(() => { if (online.v === v && G && G.phase === "move" && G.turn === G.me) onPick(G.me, G.moves[0]); }, 350);
 }
 function onPick(pi, k) {
   if (!canPick(pi, k)) return;
@@ -854,6 +862,7 @@ const online = {
     G.turn = next.turn; G.dice = next.dice; G.phase = next.phase; G.moves = next.moves;
     G.players.forEach((p, i) => { p.tok = next.players[i].tok; p.gone = next.players[i].gone; });
     place(); status(); timerRing(s.left);
+    autoOne(this.v);
     this.after(s);
   },
   after(s) { if (s.over && !G.over) { this.alive = false; if (s.winner >= 0) finish(s.winner); else goHome(); } },

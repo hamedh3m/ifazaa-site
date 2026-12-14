@@ -131,7 +131,7 @@ if (!AR) { document.documentElement.lang = "en"; document.documentElement.dir = 
 const $ = s => document.querySelector(s);
 const SYM = { S: "♠", H: "♥", D: "♦", C: "♣" }, RED = { H: 1, D: 1 };
 const SUIT_NAME = { S: T("سبيت", "Spades"), H: T("هاص", "Hearts"), D: T("ديمن", "Diamonds"), C: T("شيريا", "Clubs") };
-const NAMES = [T("أنت", "You"), T("أبو سعد", "Abu Saad"), T("فزعة", "Fazaa"), T("أبو خالد", "Abu Khalid")];
+const NAMES = [T("أنت", "You"), T("فزعاوي 1", "Fazaawi 1"), T("فزعاوي 2", "Fazaawi 2"), T("فزعاوي 3", "Fazaawi 3")];   // الكمبيوتر «فزعاوي» ورقم (حامد 14 ديسمبر)
 const BID = { hokm: T("حكم", "Hokm"), hokm2: T("حكم ثاني", "2nd Hokm"), sun: T("صن", "Sun"), ashkal: T("أشكل", "Ashkal"), pass: T("بس", "Pass"), double: T("دبل", "Double"), three: T("ثري", "Three"), four: T("فور", "Four"), gahwa: T("قهوة", "Gahwa") };
 const DBLN = ["double", "three", "four", "gahwa"];
 const PNAME = { sira: T("سرا", "Sira"), fifty: T("خمسين", "Fifty"), hundred: T("مية", "Hundred"), four: T("أربعمية", "400") };
@@ -422,7 +422,7 @@ function showOver() {
 function newGame() { clearTimeout(timer); showTrick = null; bubbles = {}; sel = null; prevHand = new Set(); g = B.newGame(); B.newRound(g); sfx.deal(); draw(); step(); }
 
 function showHelp() { const o = overlay(`<h2>${T("طريقة اللعب", "How to play")}</h2><ul class="rules">${AR ? `
-<li>أربعة لاعبين: أنت وشريكك <b>فزعة</b> ضد <b>أبو سعد</b> و<b>أبو خالد</b>. اللعب يمشي لليمين.</li>
+<li>أربعة لاعبين: أنت وشريكك <b>فزعاوي 2</b> ضد <b>فزعاوي 1</b> و<b>فزعاوي 3</b>. اللعب يمشي لليمين.</li>
 <li><b>الشراء:</b> كل واحد ياخذ 5 أوراق وتنكشف ورقة. تقول <b>حكم</b> (نوع الورقة يصير حكم)، أو <b>صن</b> (بدون حكم)، أو <b>أشكل</b> (صن والورقة لشريكك، للاعب الثالث والرابع بس)، أو <b>بس</b>. الصن يقلب على الحكم.</li>
 <li>لو كلهم قالوا بس: لفة ثانية، وتقدر تختار <b>حكم ثاني</b> بنوع ثاني. ولو قالوا بس مرة ثانية، نعيد التوزيع.</li>
 <li><b>الدبل:</b> في الحكم من البداية، وفي الصن بس لو المشتري وصل 100 والخصم تحت 100. يكون قبل توزيع الورق الباقي: <b>دبل</b> ×2، بعدها المشتري يقدر يقول <b>ثري</b> ×3، والمدبّل <b>فور</b> ×4، والمشتري <b>قهوة</b>: اللي يربح الجولة ياخذ اللعبة كلها. والتعادل خسارة للمدبّل. المدبّل يختار <b>مفتوح</b> أو <b>مقفل</b>: في المقفل ما أحد يبدأ بالحكم، تدق فيه بس.</li>
@@ -432,7 +432,7 @@ function showHelp() { const o = overlay(`<h2>${T("طريقة اللعب", "How t
 <li><b>المشاريع</b> (تعلنها قبل أول ورقة لك): سرا (3 متتالية)، خمسين (4)، مية (5 أو أربع من 10/K/Q/J)، أربعمية (أربع A في الصن). و<b>بلوت</b>: K وQ الحكم عندك.</li>
 <li><b>سوا:</b> لو كل أوراقك أعلى شي باقي، تقول سوا وتاخذ الباقي كله.</li>
 <li>الصن 26 نقطة والحكم 16. المشتري لازم يجيب النص أو أكثر (13 في الصن، 8 في الحكم)، وإلا يروح كل شي للخصم. أول فريق يوصل <b>152</b> يفوز.</li>` : `
-<li>Four players: you and your partner <b>Fazaa</b> vs <b>Abu Saad</b> and <b>Abu Khalid</b>. Play goes to the right.</li>
+<li>Four players: you and your partner <b>Fazaawi 2</b> vs <b>Fazaawi 1</b> and <b>Fazaawi 3</b>. Play goes to the right.</li>
 <li><b>Bidding:</b> 5 cards each and one card face up. Say <b>Hokm</b> (its suit becomes trump), <b>Sun</b> (no trump), <b>Ashkal</b> (Sun, card goes to your partner; 3rd and 4th bidders only) or <b>Pass</b>. Sun beats Hokm.</li>
 <li>If everyone passes: a second round where you can pick <b>2nd Hokm</b> in another suit. If everyone passes again, redeal.</li>
 <li><b>Double:</b> any time in Hokm; in Sun only when the buyer has 100+ and the defenders are under 100. Before the rest is dealt: <b>Double</b> ×2, then the buyer may say <b>Three</b> ×3, the doubler <b>Four</b> ×4, and the buyer <b>Gahwa</b>: whoever wins the round wins the game. A tie goes against the doubler. The doubler picks <b>open</b> or <b>closed</b>: when closed nobody may lead trump, only ruff with it.</li>

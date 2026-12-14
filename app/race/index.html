@@ -138,6 +138,7 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
 @keyframes pop2{0%{transform:scale(0) translateY(10px)}15%{transform:scale(1.25)}25%{transform:scale(1)}80%{opacity:1;transform:translateY(-14px)}100%{opacity:0;transform:translateY(-26px)}}
 .dbox{width:52px;height:52px;perspective:300px;flex:none;visibility:hidden}
 .pp.on .dbox{visibility:visible}
+.pp:not(.on) .dbox{transform:scale(.6);margin:0 -10px}   /* نرد اللي مو دوره أصغر، عشان يبان اسمه كامل */
 .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s var(--spring)}
 .cube.ready{cursor:pointer;animation:nudge 1.2s ease-in-out infinite}
 @keyframes nudge{50%{translate:0 -5px}}
@@ -214,6 +215,8 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* الوضع الفاتح (نفس اختيار المظهر في التطبيق) */
+.namebox{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;margin:12px 0 0;font-size:12px;color:var(--muted);font-weight:700}
+.namebox input{font:inherit;font-size:16px;font-weight:600;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--ink);outline:none}
 html.light{--bg:#f4f4f1;--s1:rgba(20,20,22,.045);--s2:rgba(20,20,22,.08);--line:rgba(20,20,22,.11);--ink:#141416;--muted:#5f5f67;color-scheme:light}
 html.light .sky i{opacity:.14}html.light .sky i:nth-child(2){opacity:.12}html.light .sky::after{background-image:radial-gradient(rgba(20,20,22,.07) 1px,transparent 1px)}
 html.light .glass{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.78));border-color:rgba(20,20,22,.08);box-shadow:0 8px 24px -14px rgba(20,20,22,.25)}
@@ -242,6 +245,7 @@ html.light .face{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),inset 0 -4px 6px rgba
 
 <div class="wrap" id="home">
   <div class="hero glass"><h2 id="t-hero"></h2><p id="t-sub"></p><div class="pins" id="hero-pins"></div></div>
+  <label class="namebox glass"><span id="t-name"></span><input id="myname" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
   <div class="modes">
     <button class="mode big" id="m-find"><span class="ic">⚡</span><span class="live"><i></i><span id="t-live"></span></span><b id="t-find"></b><small id="t-find-s"></small></button>
     <button class="mode glass" id="m-friend"><span class="ic" style="background:rgba(34,224,122,.15)">🔗</span><b id="t-friend"></b><small id="t-friend-s"></small></button>
@@ -278,7 +282,7 @@ const T = {
        find: "ابحث عن خصم", findS: "نطابقك مع أي لاعب متصل الآن", size: "كم لاعب؟", s2: "واحد ضد واحد", s2s: "أنت وخصم", s4: "4 لاعبين، فريقين", s4s: "أنت وزميلك ضد اثنين، وإذا ما اكتمل العدد يكمّله فزعة", go4: "ابحث", mate: "زميلك", teamWin: "فاز فريقك! 🎉", teamLose: "فاز الفريق الثاني", teamRule: "في اللعب بـ4 لاعبين أونلاين: كل لاعبين متقابلين فريق، وما تقدر تاكل قطع زميلك، واللي يوصّل كل قطعه يكمّل الرمي ويلعب بقطع زميله، ويفوز الفريق اللي يوصّل لاعبينه كل قطعهم.", helping: "يلعب عن زميله 🤝", live: "عبر الإنترنت", friend: "تحدَّ صديقك", friendS: "رابط ترسله عبر واتساب",
        bot: "ضد فزعة", botS: "تدرّب دون إنترنت", local: "مع العائلة على نفس الجوال", localS: "تبادلوا الجوال بينكم",
        skins: "شكل اللوحة", stats: "إنجازاتك", w: "فوز", p: "جولة", c: "القطع المأكولة", rules: "تحتاج 6 حتى تطلّع قطعة. الرقم 6 يعطيك رمية ثانية، وإذا وقفت على قطعة خصم ترجعها لبيتها وتاخذ رمية. مربعات ★ ومربعات البداية آمنة. ثلاث ستات ورا بعض تخسّرك الدور.",
-       lang: "English", on: "🔊", off: "🔇", you: "أنت", anon: n => `فزعاوي ${n}`, bots: ["فزعة", "سند", "نخوة"], colors: ["الأحمر", "الأخضر", "الذهبي", "الأزرق"],
+       lang: "English", on: "🔊", off: "🔇", you: "أنت", anon: n => `لاعب ${n}`, bots: ["فزعاوي 1", "فزعاوي 2", "فزعاوي 3"], colors: ["الأحمر", "الأخضر", "الذهبي", "الأزرق"],
        tap: "ارمِ النرد", pick: "اختر قطعة", think: "يفكر…", home: n => `${n}/4 وصلت`, auto: "انتهى وقتك، فلعبنا عنك ⏱", sub2: "يلعب فزعة عنه",
        searching: "نبحث لك عن خصم…", cancel: "إلغاء", notFound: "ما لقينا أحد الحين", tryBot: "العب ضد فزعة", keep: "واصل البحث",
        players: "كم لاعب؟", two: "لاعبين", four: "4 لاعبين", create: "أنشئ الغرفة", share: "أرسل الرابط", startNow: "ابدأ الآن (يكمل فزعة المقاعد الفارغة)",
@@ -294,7 +298,7 @@ const T = {
        find: "Find a match", findS: "We pair you with someone playing now", size: "How many players?", s2: "One on one", s2s: "You and one opponent", s4: "4 players, two teams", s4s: "You and a teammate vs two; Fazaa fills empty seats", go4: "Search", mate: "Teammate", teamWin: "Your team wins! 🎉", teamLose: "The other team wins", teamRule: "In 4-player online games, players sitting opposite are a team. You can't capture your teammate; once your pieces are all home you keep rolling and move your teammate's pieces, and the first team to get both players home wins.", helping: "Playing for teammate 🤝", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
        bot: "Vs Fazaa", botS: "Practice, works offline", local: "Family on one phone", localS: "Pass the phone around",
        skins: "Board style", stats: "Your stats", w: "Wins", p: "Games", c: "Captures", rules: "Roll a 6 to bring a piece out. A 6 gives another roll; landing on an opponent sends it home and gives you a roll. ★ and start squares are safe. Three sixes in a row loses your turn.",
-       lang: "عربي", on: "🔊", off: "🔇", you: "You", anon: n => `Fazaawi ${n}`, bots: ["Fazaa", "Sanad", "Nakhwa"], colors: ["Red", "Green", "Gold", "Blue"],
+       lang: "عربي", on: "🔊", off: "🔇", you: "You", anon: n => `Player ${n}`, bots: ["Fazaawi 1", "Fazaawi 2", "Fazaawi 3"], colors: ["Red", "Green", "Gold", "Blue"],
        tap: "Roll the dice", pick: "Pick a piece", think: "Thinking…", home: n => `${n}/4 home`, auto: "Time's up, we played for you ⏱", sub2: "Fazaa plays for them",
        searching: "Finding you a match…", cancel: "Cancel", notFound: "No one's around right now", tryBot: "Play vs Fazaa", keep: "Keep looking",
        players: "How many players?", two: "2 players", four: "4 players", create: "Create room", share: "Send the link", startNow: "Start now (Fazaa fills empty seats)",
@@ -349,9 +353,12 @@ function addXP(x) { const before = level(); P.xp += x; saveP(); if (level() > be
 
 // ---------- أشكال اللوحة ----------
 const SKINS = [
-  {lvl: 1, bg: "#141419", cell: "#24242c", col: ["#ff2d4b", "#22e07a", "#ffc933", "#3d8bff"], yard: "#0e0e12", star: "#6b6b78"},
-  {lvl: 3, bg: "#0d1530", cell: "#1a2547", col: ["#e2574c", "#3cb371", "#e8b04b", "#5aa9e6"], yard: "#0a1024", star: "#c9a35a", sadu: true},
-  {lvl: 6, bg: "#07060f", cell: "#16132b", col: ["#ff2fa8", "#2bffb3", "#fff23d", "#3dd6ff"], yard: "#05040b", star: "#8a7dff", neon: true},
+  {lvl: 1, bg: "#141419", cell: "#24242c", col: ["#ff2d4b", "#22e07a", "#ffc933", "#3d8bff"], yard: "#0e0e12", star: "#6b6b78",
+   light: {bg: "#d9d9e1", cell: "#ffffff", yard: "#ffffff", star: "#9a9aa8"}},
+  {lvl: 3, bg: "#0d1530", cell: "#1a2547", col: ["#e2574c", "#3cb371", "#e8b04b", "#5aa9e6"], yard: "#0a1024", star: "#c9a35a", sadu: true,
+   light: {bg: "#cfd8ee", cell: "#f5f8ff", yard: "#ffffff", star: "#b08a3e"}},
+  {lvl: 6, bg: "#07060f", cell: "#16132b", col: ["#ff2fa8", "#2bffb3", "#fff23d", "#3dd6ff"], yard: "#05040b", star: "#8a7dff", neon: true,
+   light: {bg: "#dcd7f3", cell: "#ffffff", yard: "#ffffff", star: "#7a6cf0", edge: "#cfc8f2"}},
 ];
 let SK = SKINS[Math.min(P.skin, SKINS.length - 1)];
 const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)); return `rgb(${c})`; };
@@ -450,6 +457,8 @@ function pinSVG(i, parent, px, sk) {
   return g;
 }
 function drawBoard(svg, sk, rot = 0) {
+  // الوضع الفاتح: لوحة فاتحة بنفس ألوان اللاعبين (حامد 14 ديسمبر: كانت سودا في الفاتح)
+  if (document.documentElement.classList.contains("light") && sk.light) sk = {...sk, ...sk.light, dark: false, mid: "#141416"};
   svg.innerHTML = ""; const px = defs(svg, sk), col = sk.col, R = rot ? {transform: `rotate(${rot} 7.5 7.5)`} : {}, B = mk("g", R, svg);
   mk("rect", {x: 0, y: 0, width: 15, height: 15, rx: .8, fill: sk.bg}, B);
   if (sk.sadu) mk("rect", {x: 0, y: 0, width: 15, height: 15, rx: .8, fill: `url(#${px}sadu)`}, B);
@@ -461,13 +470,13 @@ function drawBoard(svg, sk, rot = 0) {
   });
   TRACK.forEach(([x, y], i) => {
     const sc = START.indexOf(i);
-    mk("rect", {x: x + .06, y: y + .06, width: .88, height: .88, rx: .22, fill: sc >= 0 ? col[sc] : sk.cell, ...(sk.neon && sc < 0 ? {stroke: "#2a2450", "stroke-width": .04} : {})}, B);
+    mk("rect", {x: x + .06, y: y + .06, width: .88, height: .88, rx: .22, fill: sc >= 0 ? col[sc] : sk.cell, ...(sk.neon && sc < 0 ? {stroke: sk.edge || "#2a2450", "stroke-width": .04} : {})}, B);
     if (sc >= 0) mk("path", {d: `M${x+.5} ${y+.24}l.08 .17.19.03-.14.13.03.19-.16-.09-.16.09.03-.19-.14-.13.19-.03z`, fill: "#fff", opacity: .95}, B);
     else if (SAFE.has(i)) { const s = mk("text", {x: x + .5, y: y + .7, "text-anchor": "middle", "font-size": .55, fill: sk.star}, B); s.textContent = "★"; }
   });
   HOME_COL.forEach((cl, c) => cl.forEach(([x, y], k) => mk("rect", {x: x + .06, y: y + .06, width: .88, height: .88, rx: .22, fill: col[c], opacity: .3 + k * .14}, B)));
   [[[6,6],[6,9],0], [[6,6],[9,6],1], [[9,6],[9,9],2], [[6,9],[9,9],3]].forEach(([a, b, c]) => mk("polygon", {points: `${a} ${b} 7.5,7.5`, fill: `url(#${px}yg${c})`, stroke: sk.bg, "stroke-width": .07}, B));
-  mk("circle", {cx: 7.5, cy: 7.5, r: .82, fill: sk.bg, stroke: "#fff", "stroke-opacity": .2, "stroke-width": .05}, B);
+  mk("circle", {cx: 7.5, cy: 7.5, r: .82, fill: sk.mid || sk.bg, stroke: "#fff", "stroke-opacity": .2, "stroke-width": .05}, B);
   const f = mk("text", {x: 7.5, y: 7.86, "text-anchor": "middle", "font-size": 1, "font-weight": 800, fill: "#fff", ...(rot ? {transform: `rotate(${-rot} 7.5 7.5)`} : {})}, B); f.textContent = "ف";
   return {layer: mk("g", R, svg), px};
 }
@@ -544,21 +553,28 @@ function status() {
     if (!cube.classList.contains("spin")) { const f = on && G.dice ? G.dice : (+cube.dataset.face || 6); cube.style.transform = rotS(...DROT[f]); cube.dataset.face = f; }
   });
 }
-// النرد: يلف لفتين ويوقف على الرقم نفسه مباشرة. قبل كان يوقف على 6 وبعدين يرجع يلف للرقم
+// النرد: وجه كل رقم (الدوران اللي يعرض الوجه)
 const DROT = {1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0]};
 const rotS = (x, y) => `rotateX(${x}deg) rotateY(${y}deg)`;
 function spinCube(seat, d, done) {
+  // النرد يتقلب على وجوه عشوائية وبعدين يوقف على الرقم مرة وحدة. ما نستخدم لف ثلاثي الأبعاد طويل:
+  // سفاري في الآيفون كان يعرض وجه 6 بس وهو يلف، فيبان كأنه وقف على 6 وبعدين راح للرقم (حامد 14 ديسمبر)
   const el = document.querySelector(`.pp[data-pi="${seat}"] .cube`);
   SFX.roll();
   if (!el) return done();
-  const from = DROT[+el.dataset.face || 6], to = DROT[d], spinX = 720 + 360 * Math.floor(rnd() * 2), spinY = 720;
-  el.classList.remove("ready"); el.classList.add("spin"); el.style.transform = rotS(to[0] + spinX, to[1] + spinY);   // نفس شكل الرقم بعد اللف
-  const end = () => { el.style.transform = rotS(to[0], to[1]); void el.offsetWidth; el.dataset.face = d; el.classList.remove("spin"); buzz(10); done(); };
-  if (!el.animate) return later(end, 300);
-  const a = el.animate([{transform: rotS(from[0], from[1])}, {transform: rotS(to[0] + spinX, to[1] + spinY), offset: .82}, {transform: rotS(to[0] + spinX, to[1] + spinY)}],
-                       {duration: 900, easing: "cubic-bezier(.15,.7,.25,1)"});
-  let ok = false; const fin = () => { if (ok) return; ok = true; end(); };
-  a.onfinish = fin; later(fin, 1100);
+  el.classList.remove("ready"); el.classList.add("spin");
+  const steps = 7; let last = +el.dataset.face || 6, k = 0;
+  const tick = () => {
+    if (k < steps) {
+      let f; do { f = 1 + Math.floor(rnd() * 6); } while (f === last || f === d);
+      last = f; k++;
+      el.style.transform = rotS(...DROT[f]); el.style.rotate = (k % 2 ? 14 : -14) + "deg"; el.style.translate = "0 " + (k % 2 ? -6 : 0) + "px";
+      return later(tick, 70);
+    }
+    el.style.transform = rotS(...DROT[d]); el.style.rotate = ""; el.style.translate = "";
+    void el.offsetWidth; el.dataset.face = d; el.classList.remove("spin"); buzz(10); done();
+  };
+  tick();
 }
 function timerRing(left) {
   document.querySelectorAll(".av .tm").forEach(x => x.classList.remove("run"));
@@ -792,7 +808,7 @@ const danger = (p, ti) => G.players.some(o => o !== p && o.tok.some(q => { const
 const online = {
   room: "", v: 0, alive: false, queue: [], applying: false, gen: 0,
   async post(path, body) {
-    const r = await fetch(API + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pid: PID, pass: PASS, lvl: level(), ...body})});
+    const r = await fetch(API + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pid: PID, pass: PASS, lvl: level(), name: store("lammah-name") || "", ...body})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || "net"); e.code = j.error || "net"; throw e; }
     return j;
@@ -848,7 +864,7 @@ function fromState(s) {
   return {mode: "online", team: !!s.team, teams: !!s.teams, me: s.me, turn: s.turn, dice: s.dice, phase: s.phase, moves: s.moves || [], over: false,
     players: s.seats.map((x, i) => { const fazaa = x.bot && !x.num;
       return {c: x.c, bot: x.bot, fazaa, gone: x.bot && !!x.num, me: x.me, num: x.num, plan: x.plan || "", lvl: x.lvl || 0, tok: (s.tok[i] || [-1, -1, -1, -1]).slice(),
-              name: x.me ? t().you : fazaa ? t().bots[bi++ % 3] : t().anon(x.num)}; })};
+              name: x.me ? t().you : fazaa ? t().bots[bi++ % 3] : (x.name || t().anon(x.num))}; })};
 }
 
 // ---------- الشاشات ----------
@@ -897,7 +913,7 @@ function countSheet(mode) {
   let n = +(store(key) || (mode === "bot" ? 2 : 4));
   const opts = mode === "bot"
     ? [[2, dots([SK.col[0], SK.col[2]]), ar ? "أنا ضد فزعة" : "Me vs Fazaa", ar ? "واحد ضد واحد" : "One on one"],
-       [4, dots(SK.col), ar ? "أنا ضد 3 من فزعة" : "Me vs 3 Fazaa bots", ar ? "فزعة وسند ونخوة… والطقطقة شغالة" : "Fazaa, Sanad and Nakhwa, with the banter"]]
+       [4, dots(SK.col), ar ? "أنا ضد 3 من فزعة" : "Me vs 3 Fazaa bots", ar ? "3 من فزعاوي… والطقطقة شغالة" : "3 Fazaawi bots, with the banter"]]
     : [[2, dots([SK.col[0], SK.col[2]]), ar ? "لاعبين" : "2 players", ar ? "واحد ضد واحد" : "One on one"],
        [3, dots(SK.col.slice(0, 3)), ar ? "3 لاعبين" : "3 players", ar ? "كل واحد لحاله" : "Every player for themselves"],
        [4, dots(SK.col), ar ? "4 لاعبين" : "4 players", ar ? "كل واحد لحاله" : "Every player for themselves"]];
@@ -981,7 +997,28 @@ $("again").onclick = () => { const m = G ? G.mode : "bot", n = G ? G.players.len
 $("win-home").onclick = goHome;
 
 // ---------- الرئيسية ----------
+// اسم اللاعب: نفس اسم «لمّح» (نفس المكان في الجوال)، 12 حرف ورقمين بالكثير. الكمبيوتر اسمه «فزعاوي» ورقم
+function fixName(v) {
+  let L_ = 0, D = 0, out = "";
+  for (const ch of String(v || "").normalize("NFKC").replace(/\s+/g, " ")) {
+    if (/\p{Nd}/u.test(ch)) { if (D < 2) { D++; out += ch; } }
+    else if (/\p{L}|\p{M}/u.test(ch)) { if (L_ < 12) { L_++; out += ch; } }
+    else if (ch === " " && out && !out.endsWith(" ")) out += ch;
+  }
+  return out;
+}
+function nameBox() {
+  const i = $("myname"); if (!i) return;
+  const ar = lang === "ar";
+  $("t-name").textContent = ar ? "اسمك في اللعبة" : "Your name in the game";
+  i.placeholder = ar ? "مثلاً: أبو محمد" : "e.g. Sam";
+  if (document.activeElement !== i) i.value = store("lammah-name") || "";
+  if (i.dataset.ok) return; i.dataset.ok = 1;
+  i.addEventListener("input", () => { const f = fixName(i.value); if (f !== i.value) { i.value = f; toast(lang === "ar" ? "بالكثير 12 حرف ورقمين، وبدون رموز" : "Up to 12 letters and 2 numbers, no symbols"); } });
+  i.addEventListener("change", () => store("lammah-name", fixName(i.value).trim()));
+}
 function renderHome() {
+  nameBox();
   const L = level(), lo = lvlFloor(L), hi = lvlFloor(L + 1);
   $("t-lvl").textContent = t().lvl; $("lvl-n").textContent = L;
   const nr = nextRank(L), lvEl = document.querySelector(".brand .lvl");

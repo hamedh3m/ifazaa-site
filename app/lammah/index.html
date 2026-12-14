@@ -277,7 +277,7 @@ async function poll() {
     try {
       const r = await fetch(`${API}/state?room=${encodeURIComponent(ROOM)}&pid=${encodeURIComponent(PID)}&v=${V}`);
       if (my !== polling) return;
-      if (r.status === 410) { gone(L("طلعت من الجولة لأنك غبت أكثر من 10 دقائق", "You were taken out of the round after being away for over 10 minutes")); return; }
+      if (r.status === 410) { gone(L("طلعت من الجولة لأنك غبت وقت دور فريقك", "You were taken out of the round for being away during your team's turn")); return; }
       if (r.status === 404 || r.status === 403) { gone(L("الغرفة انقفلت", "The room was closed")); return; }
       if (!r.ok) throw 0;
       apply(await r.json());

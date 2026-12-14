@@ -1801,6 +1801,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     </div>
     <div id="fam-on" hidden>
       <div class="gbox"><b id="fam-who"></b><p id="fam-how"></p></div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="fam-acc" checked><span id="fam-acc-t">أقبل التذكيرات اللي يضيفها لي</span></label>
       <p class="note" style="font-size:13px"><button class="linkish" id="fam-leave" type="button">إلغاء الربط</button></p>
     </div>
   </div>
@@ -6184,6 +6185,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ? L("قل لفزعة مثلاً «ذكّر ", "Tell Fazaa, for example, “Remind ") + (f.partner || L("أمي", "Mom")) + L(" بالدواء الساعة 9» ويصله التذكير.", " to take the medicine at 9” and they'll get the reminder.")
         : L("أنت معنا في اشتراك إيليت عند ", "You're on the Elite plan of ") + (f.partner || "") + L(". تقدر تقول لفزعة «ذكّره بـ…» ويصله التذكير.", ". You can tell Fazaa “remind them…” and they'll get it.");
     }
+    if (f.role) {     // كل واحد يختار: يقبل تذكيرات من الثاني أو لا (حامد 14 ديسمبر)
+      const nm = f.partner || L("الشخص اللي معك", "your family member");
+      $("#fam-acc").checked = f.accept !== false;
+      $("#fam-acc-t").innerHTML = esc(L("أقبل التذكيرات اللي يضيفها لي ", "Accept reminders added for me by ") + nm) + "<br><small class=\"note\">" + esc(L("إذا طفيتها، ما يقدر يضيف لك تذكيرات. وأنت تقدر تذكّره عادي.", "If you turn this off, they can't add reminders for you. You can still remind them.")) + "</small>";
+    }
     const sm = $("#fam-small"); if (sm) sm.textContent = f.role ? (f.partner || "") + L(" معك ✅", " is with you ✅") : L("معك بنفس اشتراك إيليت", "On the same Elite plan");
   }
   const loadFam = () => api("/family").then(r => { fam = r; syncFam(); }).catch(() => {});
@@ -6530,6 +6536,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const text = L("أضفتك معي في فزعة إيليت 🎁 افتح الرابط من جوالك، واضغط «افتح في تطبيق فزعة» ووافق، ويصير لديك اشتراك مجاناً:", "I added you to my Fazaa Elite 🎁 Open the link on your phone, tap “Open in the Fazaa app” and accept to get it for free:");
     try { if (navigator.share) { await navigator.share({ title: L("فزعة", "Fazaa"), text, url }); return; } } catch { return; }
     try { await navigator.clipboard.writeText(text + " " + url); toast(L("تم نسخ الدعوة ✅", "Invite copied ✅")); } catch { prompt(L("انسخ الرابط:", "Copy the link:"), url); }
+  };
+  $("#fam-acc").onchange = async (e) => {
+    const on = e.target.checked;
+    try { fam = await api("/family/accept", { method: "POST", body: JSON.stringify({ on }) }); syncFam(); toast(on ? L("تمام، توصلك تذكيراته", "Done, you'll get their reminders") : L("وقّفنا التذكيرات منه", "Reminders from them are off")); }
+    catch (err) { e.target.checked = !on; toast(errText(err)); }
   };
   $("#fam-leave").onclick = async () => {
     if (!(await ask(L("تلغي الربط؟", "Remove the link?"), fam && fam.role === "member" ? L("ستعود إلى الباقة المجانية، وتبقى تذكيراتك.", "You'll go back to the free plan, and your reminders stay.") : L("الشخص اللي معك راح يرجع للباقة المجانية، وتذكيراته تبقى عنده.", "Your family member goes back to the free plan, and keeps their reminders."), L("إلغاء الربط", "Remove")))) return;
@@ -7363,7 +7374,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v213".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v214".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

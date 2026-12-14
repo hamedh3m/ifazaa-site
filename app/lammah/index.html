@@ -185,7 +185,7 @@ body.kb .hdr{display:none}
   <div class="top"><button class="ib" id="close" aria-label="إغلاق">✕</button></div>
   <div class="logo" id="h-logo">لمّح</div>
   <p class="sub" id="h-sub">القائد يلمّح بكلمة وحدة ورقم، وفريقه يخمّن كلماته من بين 25 كلمة. وانتبهوا من الفخ!</p>
-  <label class="namebox" id="namebox"><span id="t-name">اسمك في اللعبة</span><input class="fld" id="myname" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="مثلاً: أبو محمد"></label>
+  <label class="namebox" id="namebox"><span id="t-name">اسمك في اللعبة</span><input class="fld" id="myname" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="مثلاً: أبو محمد"></label>
   <button class="big pri" id="b-new"><span class="em">⚔️</span><span id="t-new">فريقين<small>من 4 إلى 8 لاعبين: أزرق ضد أحمر</small></span></button>
   <button class="big duo" id="b-duo"><span class="em">🤝</span><span id="t-duo">تعاون<small>لاعبين اثنين ضد اللعبة</small></span></button>
   <button class="big" id="b-pub"><span class="em">🌍</span><span id="t-pub">العب مع ناس<small>فريقين مع لاعبين عشوائيين (4)</small></span></button>
@@ -606,15 +606,27 @@ function logSheet() {
   $("#lgx").onclick = close; o.onclick = e => { if (e.target === o) close(); };
 }
 function goHome() { $("#b-back").hidden = !ROOM; $("#myname").value = NAME; show("home"); }
-function saveName() { const v = ($("#myname").value || "").replace(/\s+/g, " ").trim().slice(0, 14); NAME = v; store("lammah-name", v || null); }
+// الاسم (حامد 14 ديسمبر): حروف وأرقام بس، 12 حرف ورقمين بالكثير، عشان محد يكتب جواله أو إيميله. السيرفر يشيّك بعد.
+function fixName(v) {
+  let L_ = 0, D = 0, out = "";
+  for (const ch of String(v || "").normalize("NFKC").replace(/\s+/g, " ")) {
+    if (/\p{Nd}/u.test(ch)) { if (D < 2) { D++; out += ch; } }
+    else if (/\p{L}|\p{M}/u.test(ch)) { if (L_ < 12) { L_++; out += ch; } }
+    else if (ch === " " && out && !out.endsWith(" ")) out += ch;
+  }
+  return out;
+}
+function nameGuard(i) { i.addEventListener("input", () => { const f = fixName(i.value); if (f !== i.value) { i.value = f; toast(L("بالكثير 12 حرف ورقمين، وبدون رموز", "Up to 12 letters and 2 numbers, no symbols")); } }); }
+function saveName() { const v = fixName($("#myname").value).trim(); NAME = v; store("lammah-name", v || null); }
 function nameSheet() {
-  ov(`<h2>${L("اسمك في اللعبة", "Your name in the game")}</h2><p>${L("يشوفه بس اللي معك في الغرفة. حروف وأرقام، من 2 إلى 14.", "Only people in this room see it. Letters and numbers, 2–14.")}</p><input class="fld" id="nm2" maxlength="14" autocomplete="nickname" spellcheck="false" style="width:100%" value="${esc(NAME)}"><div class="row"><button class="bb" id="nx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="nok">${L("حفظ", "Save")}</button></div>`);
-  const i = $("#nm2"); setTimeout(() => i.focus(), 120);
+  ov(`<h2>${L("اسمك في اللعبة", "Your name in the game")}</h2><p>${L("يشوفه بس اللي معك في الغرفة. بالكثير 12 حرف ورقمين، وبدون إيميل أو رابط أو رقم جوال.", "Only people in this room see it. Up to 12 letters and 2 numbers, no email, link or phone number.")}</p><input class="fld" id="nm2" maxlength="16" autocomplete="nickname" spellcheck="false" style="width:100%" value="${esc(NAME)}"><div class="row"><button class="bb" id="nx">${L("إلغاء", "Cancel")}</button><button class="bb end" id="nok">${L("حفظ", "Save")}</button></div>`);
+  const i = $("#nm2"); nameGuard(i); setTimeout(() => i.focus(), 120);
   $("#nx").onclick = closeOv;
-  const go = async () => { const v = i.value.replace(/\s+/g, " ").trim(); try { const r = await act({ a: "name", name: v }); NAME = r.name || ""; store("lammah-name", NAME || null); closeOv(); } catch { toast(L("الاسم ما ينفع، جرب اسم ثاني", "That name isn’t allowed, try another")); } };
+  const go = async () => { const v = fixName(i.value).trim(); try { const r = await act({ a: "name", name: v }); NAME = r.name || ""; store("lammah-name", NAME || null); closeOv(); } catch { toast(L("الاسم ما ينفع: بدون إيميل أو رابط أو رقم جوال أو كلام مو حلو", "That name isn’t allowed: no email, link, phone number or rude words")); } };
   $("#nok").onclick = go; i.onkeydown = e => { if (e.key === "Enter") go(); };
 }
 
+nameGuard($("#myname"));
 $("#b-new").onclick = () => newRoom("teams");
 $("#b-duo").onclick = () => newRoom("duo");
 $("#b-join").onclick = joinSheet;

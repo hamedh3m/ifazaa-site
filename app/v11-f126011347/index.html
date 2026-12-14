@@ -1659,9 +1659,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       </div>
       <p class="msec" id="ms-fun">ترفيه</p>
       <div class="menu">
-        <button type="button" id="me-baloot" hidden><span class="mi" style="background:linear-gradient(135deg,rgba(62,207,142,.16),rgba(245,177,76,.16))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(-16 16 26)"><rect x="6" y="6" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M12.5 11.5c-1.6-2.2-4.3-.6-3 1.6l3 3.4 3-3.4c1.3-2.2-1.4-3.8-3-1.6z" fill="#e0213b"/></g><g transform="rotate(14 16 26)"><rect x="13" y="5" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M19.5 9.6l-3.4 4.6c-.9 1.3.3 2.8 1.8 2.3l1.1-.4-.5 2.1h2l-.5-2.1 1.1.4c1.5.5 2.7-1 1.8-2.3z" fill="#16161a"/></g><path d="M27.4 3.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#f5b14c"/></svg></span><span class="lbl" id="me-baloot-t">بلوت فزعة<br><small>أنت وفزعة ضد لاعبين كمبيوتر</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button type="button" id="me-lammah"><span class="mi" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(239,68,68,.2))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><rect x="3" y="5" width="12" height="10" rx="2.5" fill="#3b82f6"/><rect x="17" y="5" width="12" height="10" rx="2.5" fill="#ef4444"/><rect x="3" y="17" width="12" height="10" rx="2.5" fill="#ef4444"/><rect x="17" y="17" width="12" height="10" rx="2.5" fill="#000" stroke="#71717a" stroke-width="1.4"/><path d="M23 19.5v3.6M23 25v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl" id="me-lammah-t">لمّح<br><small>لعبة كلمات للفريقين، القائد يلمّح والباقي يخمّنون</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button type="button" id="me-race"><span class="mi" style="background:linear-gradient(135deg,rgba(224,33,59,.16),rgba(245,177,76,.18))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(16 21 11)"><rect x="14" y="4" width="14" height="14" rx="3.6" fill="#f5b14c"/><circle cx="18" cy="8" r="1.5" fill="#3a2a10"/><circle cx="24" cy="14" r="1.5" fill="#3a2a10"/><circle cx="21" cy="11" r="1.5" fill="#3a2a10"/></g><g transform="rotate(-12 11 21)"><rect x="3" y="13" width="17" height="17" rx="4.2" fill="#e0213b"/><circle cx="7.6" cy="17.6" r="1.7" fill="#fff"/><circle cx="15.4" cy="17.6" r="1.7" fill="#fff"/><circle cx="11.5" cy="21.5" r="1.7" fill="#fff"/><circle cx="7.6" cy="25.4" r="1.7" fill="#fff"/><circle cx="15.4" cy="25.4" r="1.7" fill="#fff"/></g><path d="M27 21.5l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2z" fill="#ffd36b"/></svg></span><span class="lbl" id="me-race-t">لودو فزعة<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" data-sheet="s-games" id="me-games"><span class="mi" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(224,33,59,.2));font-size:18px">🎮</span><span class="lbl" id="me-games-t">الألعاب<br><small>لودو ولمّح: العب مع أصحابك أو مع ناس</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="msec" id="ms-help">المساعدة</p>
       <div class="menu">
@@ -1816,6 +1814,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 <section class="sheet" id="s-feedback" aria-label="شاركنا رأيك">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="fb-h">شاركنا رأيك</h1><span style="width:42px"></span></header>
   <div class="body"><div id="fb-body"></div></div>
+</section>
+<section class="sheet" id="s-games" aria-label="الألعاب">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="games-h">الألعاب</h1><span style="width:42px"></span></header>
+  <div class="body"><p class="mu" id="games-sub" style="margin:4px 4px 14px;font-size:14px">العب مع أصحابك بكود أو رابط، أو مع أي أحد.</p><div class="menu">
+        <button type="button" id="me-baloot" hidden><span class="mi" style="background:linear-gradient(135deg,rgba(62,207,142,.16),rgba(245,177,76,.16))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(-16 16 26)"><rect x="6" y="6" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M12.5 11.5c-1.6-2.2-4.3-.6-3 1.6l3 3.4 3-3.4c1.3-2.2-1.4-3.8-3-1.6z" fill="#e0213b"/></g><g transform="rotate(14 16 26)"><rect x="13" y="5" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M19.5 9.6l-3.4 4.6c-.9 1.3.3 2.8 1.8 2.3l1.1-.4-.5 2.1h2l-.5-2.1 1.1.4c1.5.5 2.7-1 1.8-2.3z" fill="#16161a"/></g><path d="M27.4 3.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#f5b14c"/></svg></span><span class="lbl" id="me-baloot-t">بلوت فزعة<br><small>أنت وفزعة ضد لاعبين كمبيوتر</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" id="me-lammah"><span class="mi" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(239,68,68,.2))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><rect x="3" y="5" width="12" height="10" rx="2.5" fill="#3b82f6"/><rect x="17" y="5" width="12" height="10" rx="2.5" fill="#ef4444"/><rect x="3" y="17" width="12" height="10" rx="2.5" fill="#ef4444"/><rect x="17" y="17" width="12" height="10" rx="2.5" fill="#000" stroke="#71717a" stroke-width="1.4"/><path d="M23 19.5v3.6M23 25v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl" id="me-lammah-t">لمّح<br><small>لعبة كلمات للفريقين، القائد يلمّح والباقي يخمّنون</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" id="me-race"><span class="mi" style="background:linear-gradient(135deg,rgba(224,33,59,.16),rgba(245,177,76,.18))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(16 21 11)"><rect x="14" y="4" width="14" height="14" rx="3.6" fill="#f5b14c"/><circle cx="18" cy="8" r="1.5" fill="#3a2a10"/><circle cx="24" cy="14" r="1.5" fill="#3a2a10"/><circle cx="21" cy="11" r="1.5" fill="#3a2a10"/></g><g transform="rotate(-12 11 21)"><rect x="3" y="13" width="17" height="17" rx="4.2" fill="#e0213b"/><circle cx="7.6" cy="17.6" r="1.7" fill="#fff"/><circle cx="15.4" cy="17.6" r="1.7" fill="#fff"/><circle cx="11.5" cy="21.5" r="1.7" fill="#fff"/><circle cx="7.6" cy="25.4" r="1.7" fill="#fff"/><circle cx="15.4" cy="25.4" r="1.7" fill="#fff"/></g><path d="M27 21.5l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2z" fill="#ffd36b"/></svg></span><span class="lbl" id="me-race-t">لودو فزعة<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div></div>
 </section>
 <section class="sheet" id="s-care" aria-label="الطوارئ">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1>الطوارئ</h1><span style="width:42px"></span></header>
@@ -4027,7 +4033,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (NT.unread) { try { await api("/notices/read", { method: "POST" }); } catch {} NT.unread = 0; drawBell(); }
   };
   setTimeout(loadNotices, 1500);
-  if (EN) [["#ms-sub", "Your plan"], ["#ms-app", "Fazaa"], ["#ms-fun", "Fun"], ["#ms-help", "Help"], ["#ms-priv", "Privacy"]].forEach(([q, t]) => { const e = $(q); if (e) e.textContent = t; });
+  if (EN) [["#games-h", "Games"], ["#games-sub", "Play with friends using a code or link, or with anyone."], ["#ms-sub", "Your plan"], ["#ms-app", "Fazaa"], ["#ms-fun", "Fun"], ["#ms-help", "Help"], ["#ms-priv", "Privacy"]].forEach(([q, t]) => { const e = $(q); if (e) e.textContent = t; });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadNotices(); });
   // تثبيت 3 بالكثير فوق. والباقي ترتيبه بآخر تحديث (السيرفر يرتّب)
   async function agPin(id) {
@@ -5436,7 +5442,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
-    { v: 209, key: "v:me", s: "#me-lammah", t: L("جديد: لمّح 🎯", "New: Lammah 🎯"), b: L("لعبة كلمات مع أصحابك: فريقين من 4 إلى 8، أو تعاون لاعبين اثنين. القائد يلمّح بكلمة ورقم، والفريق يخمّن.", "A word game with friends: two teams of 4–8, or co-op for two. The spymaster hints with one word and a number, the team guesses.") },
+    { v: 211, key: "v:me", s: "#me-games", t: L("الألعاب في مكان واحد 🎮", "All games in one place 🎮"), b: L("لودو ولمّح صاروا تحت «الألعاب». العب مع أصحابك بكود أو رابط، أو مع أي أحد.", "Ludo and Lammah now live under «Games». Play with friends using a code or link, or with anyone.") },
+    { v: 209, key: "v:me", s: "#me-games", t: L("جديد: لمّح 🎯", "New: Lammah 🎯"), b: L("لعبة كلمات مع أصحابك: فريقين من 4 إلى 8، أو تعاون لاعبين اثنين. القائد يلمّح بكلمة ورقم، والفريق يخمّن.", "A word game with friends: two teams of 4–8, or co-op for two. The spymaster hints with one word and a number, the team guesses.") },
     { v: 203, key: "v:none", s: "#me-baloot", t: L("جديد: بلوت فزعة 🃏", "New: Fazaa Baloot 🃏"), b: L("العب بلوت أنت وفزعة ضد لاعبين كمبيوتر، بنفس القواعد اللي تعرفها: حكم وصن وأشكل ودبل ومشاريع.", "Play Baloot with Fazaa as your partner against computer players: Hokm, Sun, Ashkal, Double and projects.") },
     { v: 195, key: "v:crew", s: "#ag-list", t: L("جديد: حدّث موظف واحد", "New: refresh one crew member"), b: L("الطاقم يتحدّث لحاله في موعده. ولو تبي نتيجة الآن، اضغط على الموظف واضغط زر التحديث ↻.", "Your crew updates on its own schedule. For a result right now, tap a crew member and press ↻.") },
     { v: 178, key: "s-appt", s: "#ap-repeat-b", t: L("جديد: أيام محددة", "New: specific days"), b: L("اضغط «يتكرر» واختر «أيام محددة…»، مثلاً كل إثنين وخميس.", "Tap Repeats and choose «Specific days…», like every Monday and Thursday.") },
@@ -5933,6 +5940,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#madein").addEventListener("click", () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500); if (++n < 5) return; n = 0;
       try { localStorage.setItem("fz-beta", beta() ? "0" : "1"); } catch {} $("#me-baloot").hidden = !beta(); toast(beta() ? L("فتحت الألعاب التجريبية", "Beta games on") : L("قفلت الألعاب التجريبية", "Beta games off")); }); }
   if (EN) { $("#me-baloot-t").innerHTML = "Fazaa Baloot<br><small>You and Fazaa vs computer players</small>"; $("#s-baloot").setAttribute("aria-label", "Fazaa Baloot"); }
+  if (EN) { $("#me-games-t").innerHTML = "Games<br><small>Ludo and Lammah: play with friends or anyone</small>"; $("#s-games").setAttribute("aria-label", "Games"); }
   if (EN) { $("#me-lammah-t").innerHTML = "Lammah<br><small>Team word game: the spymaster hints, the team guesses</small>"; $("#s-lammah").setAttribute("aria-label", "Lammah"); }
   // اللعبة بالشاشة كاملة (حامد 13 ديسمبر)، وزر ✕ داخلها يقفلها
   addEventListener("message", e => { if (e.origin === location.origin && e.data && e.data.fazaa === "baloot-close" && $("#s-baloot").classList.contains("on")) history.back(); });
@@ -7351,7 +7359,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v210".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v211".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

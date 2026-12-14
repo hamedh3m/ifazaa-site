@@ -10,13 +10,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>لودو فزعة · Fazaa Ludo</title>
-<script>(function(){try{var t=localStorage.getItem("fz-theme")||"dark",l=t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);if(l){document.documentElement.classList.add("light");document.querySelector('meta[name="theme-color"]').content="#f4f4f1";}}catch(e){}})();</script>
+<script>
+{ const v = parseFloat(new URLSearchParams(location.search).get("sab")); if (v > 0 && v < 400) document.documentElement.style.setProperty("--sab", Math.min(v, 34) + "px"); }   // حد الشاشة تحت من التطبيق (الأندرويد)
+(function(){try{var t=localStorage.getItem("fz-theme")||"dark",l=t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);if(l){document.documentElement.classList.add("light");document.querySelector('meta[name="theme-color"]').content="#f4f4f1";}}catch(e){}})();</script>
 <style>
 :root{--bg:#07070a;--s1:rgba(255,255,255,.05);--s2:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--ink:#f7f7f4;--muted:#a1a1aa;
   --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
 html,body{background:var(--bg);color:var(--ink);font-family:Almarai,-apple-system,system-ui,sans-serif;min-height:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-body{padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);overflow-x:hidden}
+body{padding:env(safe-area-inset-top) 14px max(min(env(safe-area-inset-bottom,0px),34px),var(--sab,0px));overflow-x:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 .sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -81,7 +83,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .daily b{font-size:14.5px}.daily small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .rules{color:var(--muted);font-size:12.5px;line-height:1.8;margin-top:16px}
 .sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);animation:fade .2s}
-.sheet .panel{width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 18px);background:#121217;border:1px solid var(--line);animation:up .35s var(--ease)}
+.sheet .panel{width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 18px calc(max(min(env(safe-area-inset-bottom,0px),34px),var(--sab,0px)) + 18px);background:#121217;border:1px solid var(--line);animation:up .35s var(--ease)}
 @keyframes up{from{transform:translateY(40%);opacity:0}}@keyframes fade{from{opacity:0}}
 .panel h3{font-size:20px;margin-bottom:6px}.panel p{color:var(--muted);font-size:14px;line-height:1.7}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
@@ -101,7 +103,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .lob .av.empty{background:var(--s1)!important;border:2px dashed var(--line);color:var(--muted)}
 html.ingame,html.ingame body{height:100%;overflow:hidden;touch-action:none}
 html.ingame .top{display:none}
-.game{position:fixed;inset:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 10px) max(12px,env(safe-area-inset-left));touch-action:manipulation}
+.game{position:fixed;inset:0;z-index:5;padding:calc(env(safe-area-inset-top) + 8px) max(12px,env(safe-area-inset-right)) calc(max(min(env(safe-area-inset-bottom,0px),34px),var(--sab,0px)) + 10px) max(12px,env(safe-area-inset-left));touch-action:manipulation}
 .stage{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .gbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
 .gbar .say{flex:1;min-width:0}
@@ -165,7 +167,7 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
 #rbtn{width:52px;height:52px;border-radius:50%;font-size:26px;display:grid;place-items:center;transition:transform .15s var(--spring)}
 #rbtn:active{transform:scale(.9)}
 .tray-bg{position:fixed;inset:0;z-index:24;background:rgba(0,0,0,.35);animation:fade .2s}
-.tray{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0 auto;max-width:520px;border-radius:26px 26px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 14px);background:#121217;border:1px solid var(--line);animation:up .3s var(--ease)}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0 auto;max-width:520px;border-radius:26px 26px 0 0;padding:16px 14px calc(max(min(env(safe-area-inset-bottom,0px),34px),var(--sab,0px)) + 14px);background:#121217;border:1px solid var(--line);animation:up .3s var(--ease)}
 .tray .grab{width:38px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin:0 auto 12px}
 .tray .stk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .tray .stk button{aspect-ratio:1;border-radius:16px;background:var(--s1);padding:4px;transition:transform .15s var(--spring)}
@@ -201,7 +203,7 @@ html.embed .sky{-webkit-mask-image:linear-gradient(transparent,#000 160px);mask-
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .conf{position:fixed;top:-14px;width:9px;height:15px;border-radius:2px;z-index:31;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(800deg)}}
-.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);z-index:40;padding:12px 18px;border-radius:16px;background:#f7f7f4;color:#000;font-weight:800;font-size:14px;animation:up .3s var(--ease);max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:calc(max(min(env(safe-area-inset-bottom,0px),34px),var(--sab,0px)) + 18px);left:50%;transform:translateX(-50%);z-index:40;padding:12px 18px;border-radius:16px;background:#f7f7f4;color:#000;font-weight:800;font-size:14px;animation:up .3s var(--ease);max-width:90vw;text-align:center}
 @media (min-width:900px) and (min-height:600px){
   .top,.game{max-width:1080px}
   .stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto auto auto 1fr;gap:12px 22px;align-content:start}

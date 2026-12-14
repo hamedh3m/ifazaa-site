@@ -5925,6 +5925,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!(f.src || f.dataset.on) || code) {
       let ps = ""; try { ps = (await api("/race/pass")).pass || ""; } catch {}   // شارة إيليت/برايم جنب اسمه في اللعبة
       const q = new URLSearchParams(); if (EN) q.set("lang", "en"); if (code) q.set("r", code);
+      { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-bottom:var(--bot)"; document.body.appendChild(pr); const sb = Math.round(parseFloat(getComputedStyle(pr).paddingBottom) || 0); pr.remove(); if (sb > 0) q.set("sab", sb); }   // حد الشاشة تحت (الأندرويد ما يعطيه للإطار)
       // حامد 13 ديسمبر: «رجوع» كان يرجّع صفحة اللعبة (شاشة سودا) بدل ما يقفلها، لأن تحميل الإطار ينضاف لسجل الرجوع.
       // replace يحمّلها بدون ما ينضاف للسجل
       const url = "/app/race/" + (q.toString() ? "?" + q : "") + (ps ? "#p=" + encodeURIComponent(ps) : "");
@@ -5933,9 +5934,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     openSheet("s-race");
   }
   // «بلوت فزعة» (13 ديسمبر): أنت وفزعة ضد لاعبين كمبيوتر، بنفس قواعد البلوت السعودي. اللعبة محفوظة في الجهاز وتكمّل من مكانك
-  $("#me-baloot").onclick = () => { const f = $("#baloot-f"); if (!f.dataset.on) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); const url = "/app/baloot/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-baloot"); };
+  $("#me-baloot").onclick = () => { const f = $("#baloot-f"); if (!f.dataset.on) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:var(--bot)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); const url = "/app/baloot/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : ""); try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; } openSheet("s-baloot"); };
   // «لمّح»: تنلعب من التطبيق بس، فناخذ تذكرة من السيرفر (لازم يكون مسجّل دخول) ونحطها في الرابط. code = كود غرفة من دعوة (يبدأ بـ L)
-  async function openLammah(code) { const f = $("#lammah-f"); if (!f.dataset.on || code || Date.now() - (+f.dataset.at || 0) > 6 * 3600e3) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); let t = ""; try { t = (await api("/lammah/pass")).t || ""; } catch {} const h = new URLSearchParams(); if (t) h.set("t", t); if (code) h.set("j", code); const url = "/app/lammah/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : "") + "#" + h; try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; f.dataset.at = Date.now(); } openSheet("s-lammah"); }
+  async function openLammah(code) { const f = $("#lammah-f"); if (!f.dataset.on || code || Date.now() - (+f.dataset.at || 0) > 6 * 3600e3) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:var(--bot)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); let t = ""; try { t = (await api("/lammah/pass")).t || ""; } catch {} const h = new URLSearchParams(); if (t) h.set("t", t); if (code) h.set("j", code); const url = "/app/lammah/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : "") + "#" + h; try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; f.dataset.at = Date.now(); } openSheet("s-lammah"); }
   $("#me-lammah").onclick = () => openLammah("");
   // حامد 13 ديسمبر: البلوت مخفي عن المستخدمين حتى نعيد بناءه. يطلع لحامد لو ضغط «صُنع في السعودية» تحت 5 مرات
   { const beta = () => { try { return localStorage.getItem("fz-beta") === "1"; } catch { return false; } };
@@ -7362,7 +7363,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v212".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v213".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

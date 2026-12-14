@@ -11,7 +11,7 @@
 :root{--bg:#0a0f24;--ink:#f3f4fb;--muted:#9aa3c7;--line:rgba(255,255,255,.1);--g:#3b82f6;--g2:#1d4ed8;--p:#ef4444;--p2:#b91c1c;--a:#22c55e;--a2:#15803d;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1b2552 0%,var(--bg) 60%);color:var(--ink);font-family:Almarai,-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation}
-body{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top),var(--sat,0px)) 10px max(8px,env(safe-area-inset-bottom),var(--sab,0px))}
+body{display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top),var(--sat,0px)) 10px max(8px,min(env(safe-area-inset-bottom,0px),34px),var(--sab,0px))}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:disabled{opacity:.45}
 input{font:inherit}
@@ -118,7 +118,7 @@ body.cap .c.r{opacity:.55}
 .win{text-align:center}
 .win .em{font-size:54px}
 .win h2{font-size:24px;margin:6px 0}
-.toast{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom),var(--sab,0px)) + 130px);left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .25s var(--ease);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;bottom:calc(max(8px,min(env(safe-area-inset-bottom,0px),34px),var(--sab,0px)) + 130px);left:50%;transform:translateX(-50%);background:#fff;color:#111;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:up .25s var(--ease);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 /* الكيبورد مفتوح: نرفع كل شي فوقه ونصغّر الكلمات عشان اللوحة كلها تبان */
 body.kb .role,body.kb .reacts{display:none}
 body.kb .top .ib{width:34px;height:34px;border-radius:11px;font-size:15px}
@@ -229,7 +229,7 @@ body.kb .hdr{display:none}
 <script>
 "use strict";
 const QS = new URLSearchParams(location.search);
-for (const k of ["sat", "sab"]) { const v = parseFloat(QS.get(k)); if (v > 0 && v < 120) document.documentElement.style.setProperty("--" + k, v + "px"); }
+for (const k of ["sat", "sab"]) { const v = parseFloat(QS.get(k)); if (v > 0 && v < 400) document.documentElement.style.setProperty("--" + k, Math.min(v, k === "sab" ? 34 : 120) + "px"); }   // تحت: 34 بالكثير مثل التطبيق
 const EN = QS.get("lang") === "en";
 const L = (a, e) => EN ? e : a;
 const $ = s => document.querySelector(s);

@@ -682,6 +682,7 @@ a.il{display:inline-block;margin:2px 4px;padding:2px 9px;border-radius:999px;bac
 .pin{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
 .row .acts{display:flex;gap:2px;flex:none;align-self:center}
 .sec-t{font-size:15px;color:var(--muted);margin:22px 0 10px;font-weight:700}
+.act{display:block;width:100%;text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:6px}.act p{font-size:16px;line-height:1.75;margin:0}.act-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.act-t{background:var(--s2);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}.act-t small{font-size:13px;color:var(--muted)}.act-t b{font-size:24px;font-weight:800;line-height:1.2}.act-t b em{font-style:normal;font-size:13px;font-weight:400;color:var(--muted)}.act-t span{font-size:12px;color:var(--muted)}.act-pb{height:6px;border-radius:6px;background:rgba(var(--wrgb),.1);overflow:hidden}.act-pb i{display:block;height:100%;border-radius:6px}.act-more{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:15px;font-weight:700}.act-more svg{width:18px;height:18px;transform:scaleX(-1);color:var(--muted)}html[dir="ltr"] .act-more svg{transform:none}.act-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;background:#e0213b;color:#fff;font-size:16px;font-weight:800;margin-top:14px}.act-ch{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:18px;margin-top:14px}.act-ch>small{font-size:13px;color:var(--muted)}.act-ch .big{display:flex;align-items:baseline;gap:8px}.act-ch .big b{font-size:34px;font-weight:800}.act-ch .big span{font-size:14px;color:var(--muted)}.act-bars{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:10px;border-bottom:1px solid rgba(var(--wrgb),.12)}.act-bars i{flex:1;max-width:34px;border-radius:8px 8px 0 0}.act-bars i.no{height:6px!important;border-radius:3px;border:1px dashed rgba(var(--wrgb),.3);background:none!important}.act-lab{display:flex;gap:10px;font-size:11px;color:var(--muted);margin-top:4px}.act-lab span{flex:1;max-width:34px;text-align:center;white-space:nowrap}.act-rows{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:4px 18px}.act-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.act-row:first-child{border-top:0}.act-row div{flex:1;min-width:0}.act-row div b{display:block;font-size:16px}.act-row div small{display:block;font-size:13px;color:var(--muted);margin-top:3px}.act-row>b{flex:none;font-size:20px;font-weight:800}.act-row>b em{font-style:normal;font-size:13px;font-weight:400;color:var(--muted)}.act-note{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 0}.act-disc{border:1px solid var(--line);border-radius:22px;padding:16px 18px;font-size:14px;line-height:1.8;color:var(--muted);margin-top:18px}.act-mg{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;border:1px solid rgba(var(--wrgb),.14);font-size:15px;font-weight:700;margin-top:14px}
 
 /* account */
 html{touch-action:manipulation}
@@ -1853,6 +1854,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 <section class="sheet" id="s-meds" aria-label="سجل أدويتي">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1>سجل أدويتي</h1><span style="width:42px"></span></header>
   <div class="body"><div id="meds-body"></div></div>
+</section>
+<section class="sheet" id="s-act" aria-label="نشاطك">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="act-h">نشاطك</h1><span style="width:42px"></span></header>
+  <div class="body"><div id="act-body"></div></div>
 </section>
 <section class="sheet" id="s-med1" aria-label="الدواء">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="med1-h">الدواء</h1><span style="width:42px"></span></header>
@@ -4675,6 +4680,92 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   // صفحة «تذكير»: سريع + مستنداتي + أدويتي + رسالة موعد + أفكار
   const V = fn => { fn.view = true; return fn; };     // يفتح تبويب (مو صفحة فوق): نقفل صفحة «تذكير» أول
+  // ---------- «نشاطك» في صحتي (حامد 15 ديسمبر): أرقام تطبيق الصحة. بطاقة مبسطة، وصفحة كاملة لمن يبي التفاصيل ----------
+  // ما نذكر من وين الرقم (جوال أو ساعة). نقارنه بمعدّل الشخص نفسه بس، مو بأرقام طبية. السيرفر يحفظ آخر 7 أيام (سياسة الخصوصية)
+  let ACT = null;
+  const actOn = () => !!(FH && S.token);
+  const actNum = n => Math.round(n).toLocaleString("en-US");
+  const actHM = m => Math.floor(m / 60) + ":" + String(Math.round(m) % 60).padStart(2, "0");
+  const sleepTxt = m => { const h = Math.floor(m / 60), mm = Math.round(m) % 60;
+    return EN ? `${h} h ${mm} min` : `${h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h + (h <= 10 ? " ساعات" : " ساعة")}${mm ? ` و${mm} دقيقة` : ""}`; };
+  function actData() {
+    if (!ACT) return null;
+    const today = ACT.today, days = ACT.days || [], t = days.find(d => d.day === today) || {};
+    const past = days.filter(d => d.day !== today);
+    const avg = k => { const v = past.map(d => d[k]).filter(x => x != null && x > 0); return v.length >= 2 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const w = days.filter(d => d.weight_kg != null).pop();
+    return { today, days, t, avg, w };
+  }
+  function actCard() {
+    if (!actOn()) return "";
+    const head = `<p class="sec-t" style="margin-top:6px">${L("نشاطك اليوم", "Your activity today")}</p>`;
+    if (!S.healthOn) return head + `<div class="act"><b style="font-size:19px;font-weight:800">${L("شوف نومك وخطواتك هنا", "See your sleep and steps here")}</b>
+      <p style="color:var(--muted);font-size:15px;margin-top:8px">${L("اسمح لفزعة يقرأ مجموع يومك: الخطوات، والنوم، والنبض، والتمرين. نقرأ بس، وما نغيّر شي في بياناتك.", "Let Fazaa read your daily totals: steps, sleep, heart rate and exercise. Read only, nothing in your data changes.")}</p>
+      <button type="button" class="act-btn" id="act-link">${L("اربط نشاطك", "Link your activity")}</button></div>`;
+    const D = actData();
+    if (!D || !Object.keys(D.t).length) return head + `<div class="act"><p style="color:var(--muted)">${ACT ? L("ما وصلت أرقام اليوم للحين. إذا ما تغيّر شي بعد شوي، تأكد إنك سمحت لفزعة في تطبيق الصحة.", "Today's numbers haven't arrived yet. If nothing changes soon, check that Fazaa is allowed in the Health app.") : L("نجيب أرقام يومك…", "Getting your day…")}</p></div>`;
+    const t = D.t, sAvg = D.avg("sleep_min"), stAvg = D.avg("steps"), hrAvg = D.avg("resting_hr");
+    let line = "";
+    if (t.sleep_min) {
+      line += L("نمت ", "You slept ") + `<b>${sleepTxt(t.sleep_min)}</b>`;
+      if (sAvg) { const df = Math.round(t.sleep_min - sAvg); line += Math.abs(df) < 10 ? L("، قريب من معدلك", ", close to your average") : df > 0 ? L(`، أكثر من معدلك بـ${df} دقيقة`, `, ${df} min more than your average`) : L(`، أقل من معدلك بـ${-df} دقيقة`, `, ${-df} min less than your average`); }
+      line += L(". ", ". ");
+    }
+    if (t.steps != null) line += (t.sleep_min ? L("ومشيت ", "You've walked ") : L("مشيت ", "You've walked ")) + `<b>${actNum(t.steps)} ${L("خطوة", "steps")}</b>` + L(" للحين.", " so far.");
+    const pb = (v, a, c) => a ? `<div class="act-pb"><i style="width:${Math.min(100, Math.round(v / a * 100))}%;background:${c}"></i></div>` : "";
+    const tile = (lab, val, unit, sub, bar) => `<div class="act-t"><small>${lab}</small><b>${val}${unit ? ` <em>${unit}</em>` : ""}</b>${bar || ""}${sub ? `<span>${sub}</span>` : ""}</div>`;
+    const dash = "—";
+    return head + `<button type="button" class="act" id="act-open">${line ? `<p>${line}</p>` : ""}<div class="act-g">`
+      + tile(L("الخطوات", "Steps"), t.steps != null ? actNum(t.steps) : dash, "", stAvg ? L("معدلك ", "Your avg ") + actNum(stAvg) : "", t.steps != null ? pb(t.steps, stAvg, "#3ecf8e") : "")
+      + tile(L("النوم", "Sleep"), t.sleep_min ? actHM(t.sleep_min) : dash, "", sAvg ? L("معدلك ", "Your avg ") + actHM(sAvg) : "", t.sleep_min ? pb(t.sleep_min, sAvg, "#5cc3f5") : "")
+      + tile(L("نبض الراحة", "Resting heart rate"), t.resting_hr || dash, t.resting_hr ? L("نبضة/د", "bpm") : "", hrAvg ? L("معدلك ", "Your avg ") + Math.round(hrAvg) : "")
+      + tile(L("التمرين", "Exercise"), t.exercise_min != null ? Math.round(t.exercise_min) : dash, t.exercise_min != null ? L("دقيقة", "min") : "", "")
+      + `</div><div class="act-more"><span>${L("كل التفاصيل", "All details")}</span><svg><use href="#i-chev"/></svg></div></button>`;
+  }
+  const ACT_WD = EN ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+  function drawAct() {
+    const D = actData(); $("#act-h").textContent = L("نشاطك", "Your activity");
+    if (!D) { $("#act-body").innerHTML = `<p class="sub">${L("نجيب أرقامك…", "Getting your numbers…")}</p>`; return; }
+    const base = new Date(D.today + "T12:00:00"), week = [];
+    for (let i = 6; i >= 0; i--) { const d = new Date(base); d.setDate(d.getDate() - i); const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      week.push({ k, lab: i ? ACT_WD[d.getDay()] : L("اليوم", "Today"), r: D.days.find(x => x.day === k) || {} }); }
+    const chart = (key, title, fmt, c1, c2) => {
+      const vals = week.map(w => w.r[key] > 0 ? w.r[key] : null), got = vals.filter(v => v != null);
+      if (!got.length) return "";
+      const prev = vals.slice(0, 6).filter(v => v != null), base2 = prev.length >= 2 ? prev : got;      // المعدل من الأيام اللي قبل اليوم، زي البطاقة
+      const max = Math.max(...got), a = base2.reduce((x, y) => x + y, 0) / base2.length;
+      return `<div class="act-ch"><small>${title}</small><div class="big"><b>${fmt(a)}</b><span>${L("معدلك باليوم", "your daily average")}</span></div>
+        <div class="act-bars">${vals.map((v, i) => v == null ? `<i class="no" aria-label="${esc(week[i].lab)}: ${L("ما وصل رقم", "no number")}"></i>` : `<i style="height:${Math.max(6, Math.round(v / max * 110))}px;background:${i === 6 ? c1 : c2}" aria-label="${esc(week[i].lab)}: ${fmt(v)}"></i>`).join("")}</div>
+        <div class="act-lab">${week.map(w => `<span>${esc(w.lab)}</span>`).join("")}</div></div>`;
+    };
+    const gaps = week.some(w => !Object.keys(w.r).length);
+    const t = D.t, row = (lab, v, unit, sub) => v == null ? "" : `<div class="act-row"><div><b>${lab}</b>${sub ? `<small>${sub}</small>` : ""}</div><b>${v}${unit ? ` <em>${unit}</em>` : ""}</b></div>`;
+    const hrA = D.avg("resting_hr"), dA = D.avg("distance_m"), y = week[5].r;
+    const wAgo = D.w ? Math.round((base - new Date(D.w.day + "T12:00:00")) / 864e5) : 0;
+    const rows = row(L("نبض الراحة", "Resting heart rate"), t.resting_hr, L("نبضة/د", "bpm"), hrA ? L("معدلك ", "Your average ") + Math.round(hrA) : "")
+      + row(L("دقائق التمرين", "Exercise minutes"), t.exercise_min != null ? Math.round(t.exercise_min) : null, L("دقيقة", "min"), y.exercise_min != null ? L("أمس ", "Yesterday ") + Math.round(y.exercise_min) : "")
+      + row(L("المسافة", "Distance"), t.distance_m != null ? (t.distance_m / 1000).toFixed(1) : null, L("كم", "km"), dA ? L("معدلك ", "Your average ") + (dA / 1000).toFixed(1) + L(" كم", " km") : "")
+      + row(L("السعرات المحروقة", "Active calories"), t.active_kcal != null ? actNum(t.active_kcal) : null, L("سعرة", "kcal"), L("من الحركة والتمرين", "From movement and exercise"))
+      + row(L("الوزن", "Weight"), D.w ? D.w.weight_kg : null, L("كجم", "kg"), D.w ? (wAgo === 0 ? L("آخر تسجيل اليوم", "Last logged today") : wAgo === 1 ? L("آخر تسجيل أمس", "Last logged yesterday") : L(`آخر تسجيل قبل ${wAgo} أيام`, `Last logged ${wAgo} days ago`)) : "");
+    const c1 = chart("sleep_min", L("النوم", "Sleep"), actHM, "#5cc3f5", "rgba(92,195,245,.35)"), c2 = chart("steps", L("الخطوات", "Steps"), actNum, "#3ecf8e", "rgba(62,207,142,.35)");
+    $("#act-body").innerHTML = `<p class="sub">${L("آخر 7 أيام", "The last 7 days")}</p>` + c1 + c2
+      + (gaps ? `<p class="act-note">${L("اليوم الفاضي: ما انفتحت فزعة ذاك اليوم، فما وصلنا رقمه.", "An empty day: Fazaa wasn't opened that day, so its number didn't arrive.")}</p>` : "")
+      + (rows ? `<p class="sec-t">${L("اليوم", "Today")}</p><div class="act-rows">${rows}</div>` : "")
+      + `<div class="act-disc">${L("نقارنك بأرقامك أنت بس، مو بأرقام طبية. لو لاحظت شي يقلقك، راجع طبيبك.", "We only compare you with your own numbers, not medical ranges. If something worries you, see your doctor.")}</div>`
+      + `<button type="button" class="act-mg" id="act-mg">${L("إدارة الربط", "Manage link")}</button>`;
+    $("#act-mg").onclick = () => toast(L("مربوط ✅ تقدر تعدّل الصلاحيات من تطبيق الصحة", "Linked ✅ you can change permissions in the Health app"));
+  }
+  async function loadAct(after) {
+    if (!actOn() || !S.healthOn) return;
+    try { await healthSync(true); } catch {}
+    try { ACT = await api("/health/days"); } catch { if (!ACT) ACT = { today: "", days: [] }; }
+    after && after();
+  }
+  function actBind(root, redraw) {
+    const o = root.querySelector("#act-open"); if (o) o.onclick = () => { openSheet("s-act"); drawAct(); loadAct(() => { if ($("#s-act").classList.contains("on")) drawAct(); }); };
+    const k = root.querySelector("#act-link"); if (k) k.onclick = async () => { if (await healthConnect()) { redraw(); loadAct(redraw); } };
+  }
+
   // صفحة «تذكيراتي» (حامد 12 ديسمبر): ثلاث مربعات، كل واحد يفتح خياراته: موعد أو تذكير، صحتي، مستنداتي
   const docsGo = V(() => { go("papers"); papFrom = true; });
   const OPTS = {
@@ -4721,7 +4812,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const o = OPTS[mode], [h, sub, groups] = typeof o === "function" ? o() : o; roFns = []; optsMode = mode;
     $("#ro-h").textContent = h; $("#ro-sub").textContent = sub; $("#ro-sub").hidden = !!CAL_SUB[mode];      // حامد: بدون سطر الوصف في صفحات الأقسام $("#s-remopts").setAttribute("aria-label", h);
     const keep = calScope; calScope = mode; let saved = ""; try { saved = secList(true); } catch {} calScope = keep;
-    const top = CAL_SUB[mode] ? `${saved}<p class="sec-t" style="margin-top:22px">${L("أضف", "Add")}</p>` : "";
+    const top = CAL_SUB[mode] ? `${mode === "health" ? actCard() : ""}${saved}<p class="sec-t" style="margin-top:22px">${L("أضف", "Add")}</p>` : "";
     const calRow = CAL_SUB[mode] ? `<button type="button" class="past-btn" id="ro-cal" style="margin:22px 0 6px"><span>🗓</span><b>${L("التقويم", "Calendar")}<small>${CAL_SUB[mode]}</small></b><svg class="chev"><use href="#i-chev"/></svg></button>` : "";
     $("#remopts").innerHTML = top + groups.map(([ic, name, rows]) => (name ? `<div class="idc t-sand">${ic} ${esc(name)}</div>` : "") + rows.map(([e, hh, p, fn]) => {
       const i = roFns.push(fn) - 1;
@@ -4733,6 +4824,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("#remopts [data-cmed]").forEach(b => b.onclick = () => openMed(+b.dataset.cmed));
     bindBlister($("#remopts"), () => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
     if (mode === "health") vaxBind($("#remopts"), () => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
+    if (mode === "health") { const re = () => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); }; actBind($("#remopts"), re); if (load) loadAct(re); }
     $$("#remopts [data-cpap]").forEach(b => b.onclick = () => papView(+b.dataset.cpap));
     $$("#remopts [data-cedit]").forEach(b => b.onclick = () => { const x = (reminders || []).find(r => String(r.id) === b.dataset.cedit); if (x) editRem(x); });
     if (load) Promise.all([api("/reminders").then(r => { reminders = r.reminders || []; }).catch(() => {}), api("/papers").then(r => { papers = r.papers || papers; }).catch(() => {}),
@@ -7442,7 +7534,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v218".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v219".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1395,6 +1395,7 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .mz-st{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:30px 2px 0}.mz-st h3{margin:0;font-size:22px;font-weight:800}.mz-st small{font-size:13px;color:var(--muted);text-align:end}.mz-st button{font-size:15px;font-weight:700;color:#e0213b;min-height:36px}
 .mz-rv{display:flex;align-items:center;gap:12px;margin-top:12px;padding:16px;border-radius:22px;background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.38)}.mz-rv b{display:block;font-size:17px}.mz-rv small{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
 .mz-pill{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 18px;min-height:44px;font-weight:800;font-size:15px;flex:none}
+.mz-pill-g{background:transparent;color:var(--ink);border:1px solid var(--line)}.mz-rq{background:rgba(62,207,142,.08);border-color:rgba(62,207,142,.38)}
 .mz-eq{padding:8px 20px}.mz-eq>div{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--muted);cursor:pointer}.mz-eq>div b{color:var(--ink);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.mz-eq .mz-add{color:#e0213b;font-size:15px}
 .mz-eq .tot{border-top:1px solid var(--line);margin-top:4px;padding:10px 0 6px;color:var(--ink);font-weight:700;font-size:17px;cursor:default}.mz-eq .tot b{font-size:28px;font-weight:800}
 .mz-sent{font-size:17px;font-weight:700;line-height:1.55;margin:2px 0 6px}.mz-sent em{font-style:normal;color:#f5a524}
@@ -5724,6 +5725,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="mz-cap">${L(`صرفت ${SARd(d.spent_today)} من حدّك اليومي ${SARd(Math.round(d.today))}`, `Spent ${SARd(d.spent_today)} of today's ${SARd(Math.round(d.today))}`)}</div>
       ${fcLine ? `<div class="mz-fc">${fcLine}<br><button type="button" class="mz-link" id="mo-fz-ask">${L("اسأل فزعة ›", "Ask Fazaa ›")}</button></div>` : ""}</section>` : tiles;
     const rvCard = uc.count ? `<div class="mz-rv" id="mz-rvcard"><div style="flex:1;min-width:0"><b>${L(`${AR(uc.count)} ${uc.count === 1 ? "عملية" : uc.count <= 10 ? "عمليات" : "عملية"} بدون فئة`, `${uc.count} without a category`)}</b><small>${L("رتّبها في دقيقة لتعرف أين تذهب أموالك", "Sort them in a minute and see where your money went")}</small></div><button type="button" class="mz-pill" id="mz-rv">${L("رتّبها", "Sort")}</button></div>` : "";
+    // حامد 15 ديسمبر: المسترجع ما ينخصم من صرف الشهر إلا لو قال «اخصمه» (ممكن الشراء كان في شهر قبل)
+    const rqCard = (sp.recent || []).filter(r => r.kind === "refund" && r.in_month == null).slice(0, 3).map(r => { const nm = esc(r.name || r.merchant || "");
+      return `<div class="mz-rv mz-rq"><div style="flex:1;min-width:0"><b>${L(`↩️ مسترجع ${SARd(r.amount)}${nm ? " من " + nm : ""}`, `↩️ Refund ${SARd(r.amount)}${nm ? " from " + nm : ""}`)}</b><small>${L("تخصمه من صرف هالشهر؟", "Take it off this month's spending?")}</small></div><button type="button" class="mz-pill" data-rfd="${r.id}" data-v="1">${L("اخصمه", "Yes")}</button><button type="button" class="mz-pill mz-pill-g" data-rfd="${r.id}" data-v="0">${L("لا", "No")}</button></div>`; }).join("");
     const income = (MONEY.budget || 0) + (d && d.extra || 0);
     const eq = `<div class="mz-st"><h3>${esc(mon)}</h3><small>${L("دخلك بعد خصم التزاماتك ومصروفاتك", "Income minus commitments and spending")}</small></div>
       <div class="mz-card mz-eq">${MONEY.budget ? `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b>${SARd(Math.round(income))}</b></div>` : `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b class="mz-add">${L("أضفه", "Add it")}</b></div>`}
@@ -5765,12 +5769,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     txRows.slice(0, moneyAll ? 300 : 40).forEach(r => { const dn = dayName(r.at), un = r.category === UNC;
       if (dn !== lastD) { txH += `${lastD ? "</div>" : ""}<div class="mz-dh"><span>${esc(dn)}</span><span class="mz-dh-r">${dayTot[dn].back ? `<span class="mz-chip in">+${SARd(Math.round(dayTot[dn].back * 100) / 100)} ${L("مسترجع", "refund")}</span>` : ""}<span class="mz-chip">${SARd(Math.round(dayTot[dn].out * 100) / 100)}</span></span></div><div class="mz-card mz-list">`; lastD = dn; }
       const nm = esc(r.name || r.merchant || catName(r.category || "أخرى"));
-      const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? L("مسترجع", "refund") : ""].filter(Boolean).join(" · ");
+      const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · ما ينخصم", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
       txH += `<div class="mz-li" data-tx="${r.id}" role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
     if (lastD) txH += "</div>";
     const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok w">● ${L("مربوطة، وننتظر أول رسالة شراء من البنك", "Connected. Waiting for the first purchase text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
     const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`بدون فئة ${AR(uc.count)}`, `No category ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
-    const TX = `${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
+    const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
     // تبويب الالتزامات
     // حامد 13 ديسمبر: البنك يرسل نفس الكشف أكثر من مرة: نفس اليوم ونفس المبلغ يطلع مرة وحدة، وزر حذف يحذفها كلها
@@ -5789,7 +5793,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + `<div class="medl" id="mo-inc-add" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💵 ${L("الدخل الإضافي", "Extra income")}</b><small>${L("إيجار تستلمه، عمل حر، مكافأة… أضفه حتى يدخل في حساب ما تقدر تصرفه.", "Rent you collect, freelance work, a bonus… add it and it counts toward what you can spend.")}</small></div><span class="st">${L("+ إضافة", "+ Add")}</span></div>`;      // حامد: مربع زي «راتبك»
     const seg = `<div class="mz-top"><div class="mz-seg" role="tablist">${[["sum", L("الملخص", "Summary")], ["tx", L("العمليات", "Purchases")], ["bills", L("الالتزامات", "Bills")]].map(([k, t]) => `<button type="button" role="tab" data-mztab="${k}" aria-pressed="${mTab === k}">${t}</button>`).join("")}</div><button type="button" class="mz-gear" id="mo-set" aria-label="${L("إعدادات مصاريفي", "Spending settings")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>`;
     const fab = `<div class="mz-fabw"><button type="button" class="mz-fab" id="${mTab === "bills" ? "mo-add" : "mo-exp"}">${mTab === "bills" ? L("+ التزام", "+ Commitment") : L("+ مصروف", "+ Expense")}</button></div>`;
-    const MAIN = `${seg}${mTab === "tx" ? TX : mTab === "bills" ? BILLS : `${hero}${eq}${cats2}${links}`}${fab}`;
+    const MAIN = `${seg}${mTab === "tx" ? TX : mTab === "bills" ? BILLS : `${rqCard}${hero}${eq}${cats2}${links}`}${fab}`;
     tourMaybe("v:money", 700);
     const SETT = `<div class="mz-pg mz-set"><h2 class="mz-h">${L("إعدادات مصاريفي", "Spending settings")}</h2>
       ${MONEY.budget && !salEdit ? `<div class="medl" id="mo-sal-row" role="button" tabindex="0" style="margin-top:10px"><div class="mt"><b>💰 ${L("راتبك ", "Salary ")}${SAR(MONEY.budget)}</b><small>${MONEY.payday ? L(`ينزل يوم ${AR(MONEY.payday)} من كل شهر`, `Lands on day ${MONEY.payday} of each month`) : L("نحسب على بداية كل شهر", "Counted from the start of each month")}</small></div><span class="st">${L("عدّل", "Edit")}</span></div>` : `<p class="sec-t" style="margin-top:10px;font-size:13px">${L("راتبك أو ما تصرف منه شهرياً", "Your salary or monthly spending money")}</p>
@@ -5856,6 +5860,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("#money-body [data-mcard]").forEach(x => x.onclick = () => { moneyCard = x.dataset.mcard; moneyTxCat = ""; drawMoney(); });
     $$("#money-body [data-tx]").forEach(x => x.onclick = () => { mTx = +x.dataset.tx; moneyMode = "txd"; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
     const rvb = $("#mz-rv"); if (rvb) rvb.onclick = openReview;
+    bindRfd(drawMoney);
     const vm = $("#v-money"); if (vm && !vm._mzs) { vm._mzs = 1; let ly = 0;      // الزر الأحمر يختفي وهو ينزل (ما يغطي المبالغ) ويرجع لما يطلع
       vm.addEventListener("scroll", () => { const y = vm.scrollTop, f = $(".mz-fabw"); if (f) { if (y > ly + 6 && y > 80) f.classList.add("hide"); else if (y < ly - 6) f.classList.remove("hide"); } ly = y; }, { passive: true }); }
     const cal = $("#mz-catall"); if (cal) cal.onclick = () => { moneyCatAll = !moneyCatAll; drawMoney(); };
@@ -5863,6 +5868,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("#money-body [data-mzadd]").forEach(x => x.onclick = () => { billEdit = { id: 0, title: "", amount: "", day: new Date().getDate(), kind: "rent", remind: 7, months: 0, every: 12, first: "", noDate: true }; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
   }
   let mTab = "sum", moneyTxCat = "", moneyCatAll = false, mTx = 0;
+  function bindRfd(after) {        // جواب «تخصمه من صرف هالشهر؟» للمسترجع
+    $$("#money-body [data-rfd]").forEach(x => x.onclick = async () => { const yes = x.dataset.v === "1"; x.disabled = true;
+      try { await moneyCall(`/expense/${x.dataset.rfd}/refund`, { deduct: yes }); after(); toast(yes ? L("تمام، خصمناه من صرف هالشهر ✅", "Done, taken off this month ✅") : L("تمام، ما راح ينخصم من صرف الشهر", "OK, it won't count this month")); }
+      catch (e) { x.disabled = false; toast(errText(e)); } });
+  }
   // ---- صفحة العملية الوحدة: فئتها، اسم المحل، حذفها ----
   function drawTxd() {
     const b = $("#money-body"), r = ((MONEY && MONEY.spending && MONEY.spending.recent) || []).find(i => i.id === mTx);
@@ -5872,6 +5882,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${r.merchant && r.merchant !== r.name ? `<small class="raw">${L("في رسالة البنك:", "In the bank text:")} <bdi dir="ltr">${esc(r.merchant)}</bdi></small>` : ""}
       <div class="m${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</div>
       <small class="d">${fmtDate(new Date(r.at))} · ${fmtT(r.at)}${r.orig ? " · " + L("دفعت ", "paid ") + esc(r.orig) : ""}${r.card ? ` · <bdi dir="ltr">••${esc(r.card)}</bdi>` : ""}</small></div>
+      ${r.kind === "refund" ? `<div class="mz-st"><h3>${L("تخصمه من صرف هالشهر؟", "Take it off this month's spending?")}</h3></div><div class="mz-chips"><button type="button" data-rfd="${r.id}" data-v="1" aria-pressed="${r.in_month === 1}">${L("اخصمه", "Yes")}</button><button type="button" data-rfd="${r.id}" data-v="0" aria-pressed="${r.in_month === 0}">${L("لا", "No")}</button></div>` : ""}
       <div class="mz-st"><h3>${un ? L("ما نوعها؟", "What was it?") : L("الفئة", "Category")}</h3></div>
       <div class="mgrid">${CATS.map(k => `<button type="button" data-tcat="${k}" aria-pressed="${r.category === k}"><i>${CAT_IC[k] || "↔️"}</i>${esc(catName(k))}</button>`).join("")}</div>
       ${r.merchant && bank ? `<label class="chk" style="margin-top:14px"><input type="checkbox" id="tx-rem" checked><span>${L("كل عمليات هذا المحل تصير في نفس الفئة", "Every purchase from this place goes to the same category")}</span></label>` : ""}
@@ -5882,6 +5893,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       try { const res = await moneyCall(`/expense/${r.id}/category`, { category: x.dataset.tcat, remember: rem ? rem.checked : false });
         toast(res.n > 1 ? L(`تمام ✅ صنّفنا ${AR(res.n)} عمليات من هذا المحل`, `Done ✅ ${res.n} purchases from this place sorted`) : L("تمام ✅", "Done ✅")); moneyMode = ""; drawMoney(); }
       catch (e) { x.disabled = false; toast(errText(e)); } });
+    bindRfd(drawTxd);
     const ns = $("#tx-nm-s"); if (ns) ns.onclick = async () => { try { await moneyCall(`/expense/${r.id}/name`, { name: $("#tx-nm").value }); toast(L("تم حفظ الاسم ✅", "Name saved ✅")); drawTxd(); } catch (e) { toast(errText(e)); } };
     $("#tx-del").onclick = async () => {
       if (!(await ask(L("تحذف هذه العملية؟", "Delete this purchase?"), `${r.name || r.merchant || catName(r.category || "أخرى")} · ${SARt(r.amount)}. ${L("راح يتم حذفها من مصاريف الشهر.", "It'll be removed from this month's spending.")}`, L("احذف", "Delete")))) return;
@@ -7376,7 +7388,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v216".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v217".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

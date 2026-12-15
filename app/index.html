@@ -1451,6 +1451,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .mz-chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(var(--wrgb),.07);color:var(--muted);white-space:nowrap}.mz-chip.soon{background:rgba(245,165,36,.14);color:#f5a524}.mz-chip.late{background:rgba(224,33,59,.14);color:#ff5a6e}
 .mz-list{padding:4px 18px;margin-top:8px}
 .mz-dh{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 0;font-size:15px;font-weight:700}
+.mz-dh-r{display:flex;gap:6px;align-items:center}.mz-chip.in{background:rgba(62,207,142,.14);color:#3ecf8e}
 .mz-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;scrollbar-width:none}.mz-chips::-webkit-scrollbar{display:none}
 .mz-chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}.mz-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mz-chips button.w{color:#f5a524;border-color:rgba(245,165,36,.45)}.mz-chips button.w[aria-pressed="true"]{background:#f5a524;color:#09090a}
 .mz-ok{display:block;font-size:13px;color:#3ecf8e;font-weight:700;padding:2px 4px}.mz-ok.w{color:#f5a524}.mz-ok.n{color:#e0213b;min-height:36px;text-align:start}
@@ -5811,9 +5812,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     // تبويب العمليات
     const txRows = (sp.recent || []).filter(r => (r.kind === "expense" || r.kind === "refund") && (!moneyCard || r.card === moneyCard) && (!moneyTxCat || (r.category || "أخرى") === moneyTxCat));
     let txH = "", lastD = "", dayTot = {};
-    txRows.forEach(r => { const dn = dayName(r.at); dayTot[dn] = (dayTot[dn] || 0) + (r.kind === "refund" ? -r.amount : +r.amount); });
+    // مجموع اليوم = المشتريات بس، والمسترجع يطلع في شارة لحاله (ما ينخصم من صرف اليوم)
+    txRows.forEach(r => { const dn = dayName(r.at); dayTot[dn] = dayTot[dn] || { out: 0, back: 0 }; dayTot[dn][r.kind === "refund" ? "back" : "out"] += +r.amount; });
     txRows.slice(0, moneyAll ? 300 : 40).forEach(r => { const dn = dayName(r.at), un = r.category === UNC;
-      if (dn !== lastD) { txH += `${lastD ? "</div>" : ""}<div class="mz-dh"><span>${esc(dn)}</span><span class="mz-chip">${SARd(Math.round(dayTot[dn] * 100) / 100)}</span></div><div class="mz-card mz-list">`; lastD = dn; }
+      if (dn !== lastD) { txH += `${lastD ? "</div>" : ""}<div class="mz-dh"><span>${esc(dn)}</span><span class="mz-dh-r">${dayTot[dn].back ? `<span class="mz-chip in">+${SARd(Math.round(dayTot[dn].back * 100) / 100)} ${L("مسترجع", "refund")}</span>` : ""}<span class="mz-chip">${SARd(Math.round(dayTot[dn].out * 100) / 100)}</span></span></div><div class="mz-card mz-list">`; lastD = dn; }
       const nm = esc(r.name || r.merchant || catName(r.category || "أخرى"));
       const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? L("مسترجع", "refund") : ""].filter(Boolean).join(" · ");
       txH += `<div class="mz-li" data-tx="${r.id}" role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
@@ -7426,7 +7428,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v215".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v216".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

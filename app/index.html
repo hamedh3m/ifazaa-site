@@ -2243,8 +2243,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const NP = NATIVE ? (CAP.Plugins || {}) : {};
   const PLAT = NATIVE && CAP.getPlatform ? CAP.getPlatform() : "web";       // ios | android | web
 
-  // حامد 11 ديسمبر: تطبيق 1.0 القديم (يفتح /app/ مو /app/v11/) يطلب منه يحدّث من المتجر. 1.1 وما بعده يفتح /app/v11/.
-  if (NATIVE && PLAT === "ios" && !/^\/app\/v11/.test(location.pathname)) {   // أندرويد 1.1 لسا في مراجعة قوقل: لا نقفل عليهم شاشة تحديث ما لها نسخة
+  // حامد 15 ديسمبر: أي آيفون أقدم من 1.3 يطلب منه يحدّث. 1.3 هي أول نسخة فيها إضافة FazaaHealth (صحة أبل)، فوجودها = 1.3 أو أحدث.
+  // النسخة الجاية: لو نبي نجبر الناس عليها، نغيّر هالشرط لإضافة جديدة تنزل معها.
+  const IOS13 = NATIVE && ((CAP.isPluginAvailable && CAP.isPluginAvailable("FazaaHealth")) || !!(CAP.Plugins && CAP.Plugins.FazaaHealth));
+  if (NATIVE && PLAT === "ios" && !IOS13) {   // أندرويد لسا في مراجعة قوقل: لا نقفل عليهم شاشة تحديث ما لها نسخة
     const en = (navigator.language || "").startsWith("en") && !/[?&]lang=ar/.test(location.search);
     const ios = PLAT === "ios";
     const url = ios ? "itms-apps://apps.apple.com/app/id6835963098" : "https://play.google.com/store/apps/details?id=com.ifazaa.app";
@@ -2254,7 +2256,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     up.style.cssText = "position:fixed;inset:0;z-index:99999;background:#09090a;color:#f5f5f2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 28px calc(32px + env(safe-area-inset-bottom));font-family:inherit;direction:" + (en ? "ltr" : "rtl");
     up.innerHTML = `<div style="width:84px;height:84px;border-radius:24px;background:#e0213b;display:grid;place-items:center;font-size:46px;font-weight:800;color:#fff;margin-bottom:26px">ف</div>
       <b style="font-size:28px;font-weight:800;line-height:1.35">${en ? "A new Fazaa update is here" : "يوجد تحديث جديد لفزعة"}</b>
-      <p style="font-size:17px;line-height:1.7;color:#b9b9b5;margin:12px 0 30px;max-width:340px">${en ? "Update from the " + (ios ? "App Store" : "Play Store") + " to get My spending, bank texts, monthly plans and everything new." : "حدّث التطبيق من " + (ios ? "App Store" : "Google Play") + " لتصلك «مصاريفي» ورسائل البنك والاشتراك الشهري وكل جديد."}</p>
+      <p style="font-size:17px;line-height:1.7;color:#b9b9b5;margin:12px 0 30px;max-width:340px">${en ? "Update from the " + (ios ? "App Store" : "Play Store") + " to get the latest features, including Apple Health." : "حدّث التطبيق من " + (ios ? "App Store" : "Google Play") + " عشان توصلك آخر الإضافات، ومنها ربط صحة أبل."}</p>
       <a href="${url}" style="display:flex;align-items:center;justify-content:center;width:100%;max-width:340px;min-height:56px;border-radius:999px;background:#e0213b;color:#fff;font-size:17px;font-weight:800;text-decoration:none">${en ? "Update now" : "حدّث الآن"}</a>
       <small style="font-size:13px;color:#9d9da4;margin-top:16px">${en ? "Your reminders and data stay as they are." : "تبقى تذكيراتك وبياناتك كما هي."}</small>`;
     const put = () => document.body && !document.getElementById("fz-update") && document.body.appendChild(up);
@@ -7395,7 +7397,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v217".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v218".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

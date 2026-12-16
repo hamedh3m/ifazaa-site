@@ -5313,8 +5313,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         if (!res && seen < 8) return;
         clearInterval(smsTestT); tb.disabled = false; tb.textContent = L("اختبر مرة ثانية", "Test again"); prep();
         if (res === "ok" || res === "other") { smsScName = name; try { localStorage.setItem("fz-sc-name", name); } catch {} }
-        if (res === "ok") out.innerHTML = L("✅ <b>الاختصار سليم ورابطك صحيح.</b><br>باقي شيء واحد: افتح الاختصارات ← <b>التحكم التلقائي</b>، وتأكد أن «رسالة تحتوي على ا» موجود ومفعّل ومكتوب فيه <b>تشغيل مباشرة</b>. بعدها أي رسالة من البنك تتسجل تلقائياً.",
-          "✅ <b>The shortcut works and your link is right.</b><br>One thing left: open Shortcuts → <b>Automation</b> and check that “Message contains ا” is there, switched on, and set to <b>Run Immediately</b>. After that every bank text is logged on its own.");
+        // حامد 16 ديسمبر: الرسالة القديمة ما كانت واضحة للمستخدم البسيط. صارت خطوتين: الاختصار ✅، ورسالة وحدة توصل ⏳ (تتحول لحالها)
+        if (res === "ok") { out.innerHTML = `<p>✅ <b>${L("1. الاختصار شغّال", "1. The shortcut works")}</b></p>
+          <p style="margin-top:8px">⏳ <b>${L("2. باقي رسالة واحدة تصلك", "2. One text left to arrive")}</b><br>${L("اطلب من أي شخص يرسل لك رسالة نصية الآن، أو انتظر أول رسالة من البنك. أول ما تصل تتحول هذه الشاشة إلى «الربط يعمل ✅» بدون أن تعمل أي شيء.", "Ask anyone to send you a text now, or wait for your next bank text. When it arrives this screen turns into “You're connected ✅” on its own.")}</p>
+          <button type="button" class="linkish" id="sms-auto-h" style="display:block;margin:12px 0 0;color:#f5a524">${L("وصلتني رسالة ولم يتغيّر شيء ›", "A text arrived and nothing changed ›")}</button>
+          <div id="sms-auto-s" hidden style="margin-top:10px"><p>${L("افتح تطبيق <b>الاختصارات</b> وتأكد من 3 أشياء:", "Open the <b>Shortcuts</b> app and check 3 things:")}</p>
+          <p style="margin-top:8px"><b>${L("1.", "1.")}</b> ${L("اضغط <b>التحكم التلقائي</b> (Automation).", "Tap <b>Automation</b>.")}</p><img src="/app/img/sms/auto-1.jpg" alt="" loading="lazy" style="width:100%;max-width:300px;border-radius:14px;margin:6px 0;display:block">
+          <p><b>${L("2.", "2.")}</b> ${L("لازم تشوف سطرين باسم «فزعة رسائل»، والزر الأخضر بجانب كل واحد <b>مفعّل</b>.", "You should see two rows named “فزعة رسائل”, each with the green switch <b>on</b>.")}</p><img src="/app/img/sms/auto-2.jpg" alt="" loading="lazy" style="width:100%;max-width:300px;border-radius:14px;margin:6px 0;display:block">
+          <p><b>${L("3.", "3.")}</b> ${L("اضغط على كل سطر وتأكد أن المختار <b>تشغيل مباشرة</b> (Run Immediately)، وليس «التأكيد قبل التشغيل».", "Tap each row and make sure <b>Run Immediately</b> is selected, not “Run After Confirmation”.")}</p>
+          <p style="margin-top:8px">${L("ما فيه أي سطر؟ اضغط «العودة إلى الخطوات» وأضف الاختصار من جديد.", "No rows at all? Tap “Back to the steps” and add the shortcut again.")}</p></div>`;
+          $("#sms-auto-h").onclick = () => { const d = $("#sms-auto-s"); d.hidden = !d.hidden; }; }
         else if (res === "other") { out.innerHTML = L("⚠️ <b>الاختصار في جوالك فيه رابط حساب قديم</b>، ورسائلك تذهب إليه وليس إلى حسابك هذا.<br>الحل: اضغط «نسخ رابطي» ← افتح الاختصارات ← اضغط مطوّلاً على «فزعة رسائل» ← <b>تعديل</b> ← امسح الرابط القديم والصق الجديد ← تم. ثم اختبر مرة ثانية.",
           "⚠️ <b>The shortcut on your phone has an old account's link</b>, so your texts go there, not to this account.<br>Fix: tap “Copy my link” → open Shortcuts → long-press “فزعة رسائل” → <b>Edit</b> → delete the old link and paste the new one → Done. Then test again.") + `<button type="button" class="btn btn-ghost" id="sms-test-cp" style="width:100%;margin-top:10px">${L("نسخ رابطي", "Copy my link")}</button>`;
           $("#sms-test-cp").onclick = () => $("#sms-copy").click(); }
@@ -7424,7 +7432,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v221".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v222".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

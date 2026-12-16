@@ -3547,14 +3547,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     go("chat"); let t = ""; try { t = (await api("/call/opening", { method: "POST", body: JSON.stringify({ event_id: eid }) })).text || ""; } catch {}
     startCall(t || L("هلا، معك فزعة. عندك تذكير مهم.", "Hi, it's Fazaa. You have an important reminder."));
   }
-  function ringIn(eid) {
-    if (!eid || CALL.on) return; go("chat");
-    let el = $("#ring"); if (!el) { el = document.createElement("div"); el.id = "ring"; el.className = "ring"; document.body.appendChild(el); }
-    el.innerHTML = `<div class="ring-c"><div class="ring-o">ف</div><b>${L("فزعة يتصل بك", "Fazaa is calling")}</b><small>${L("تذكير مهم", "Important reminder")}</small><div class="row2"><button type="button" class="btn btn-ghost" id="ring-no">${L("لاحقاً", "Later")}</button><button type="button" class="btn btn-red" id="ring-yes">📞 ${L("رد", "Answer")}</button></div></div>`;
-    el.hidden = false;
-    $("#ring-no").onclick = () => { el.hidden = true; };
-    $("#ring-yes").onclick = async () => { el.hidden = true; let t = ""; try { t = (await api("/call/opening", { method: "POST", body: JSON.stringify({ event_id: eid }) })).text || ""; } catch {} startCall(t || L("هلا، معك فزعة. عندك تذكير مهم.", "Hi, it's Fazaa. You have an important reminder.")); };
-  }
+
   try { const FC = NP.FazaaCall; if (FC) {
     const sendTok = t => { if (t && S.token) api("/push/voip", { method: "POST", body: JSON.stringify({ token: t }) }).catch(() => {}); };
     FC.addListener("token", e => sendTok(e && e.token)); FC.token().then(r => sendTok(r && r.token)).catch(() => {});
@@ -7797,7 +7790,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v236".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v237".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

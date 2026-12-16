@@ -717,8 +717,12 @@ function localGame(mode, n) {
   let bi = 0;
   G = {mode, me: 0, turn: 0, dice: 0, sixes: 0, phase: "roll", moves: [], over: false,
        players: colors.map((c, i) => { const bot = i >= humans; return {c, bot, fazaa: bot, me: i === 0 && humans === 1, plan: i === 0 && !bot ? MYPLAN : "", lvl: i === 0 && !bot ? level() : 0, tok: [-1, -1, -1, -1], name: bot ? t().bots[bi++] : humans > 1 ? t().colors[c] : t().you}; })};
+  G.gid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  localPing("start");
   enterGame(); botMaybe();
 }
+// لودو في الجوال (ضد فزعة/العائلة): نبلّغ السيرفر بالبداية والنهاية بس، عشان تطلع في لوحة الألعاب. ما يأثر على اللعب لو النت فاصل
+function localPing(ev, extra) { if (!G || !G.gid || G.mode === "online") return; online.post("/local", {gid: G.gid, mode: G.mode, n: G.players.length, ev, ...(extra || {})}).catch(() => {}); }
 const legal = (pl, d) => { const out = []; pl.tok.forEach((p, k) => { if (p < 0) { if (d === 6) out.push(k); } else if (p < LAST && p + d <= LAST) out.push(k); }); return out; };
 function onRoll() {
   if (!G || busy || G.over || G.phase !== "roll" || !myTurn()) return;
@@ -1002,6 +1006,7 @@ function finish(pi) {
   dropSnap(); G.over = true; clearTimers(); closeTray(); status(); timerRing(0);
   const p = G.players[pi], meWon = G.mode === "local" ? !p.bot : G.teams ? pi % 2 === G.me % 2 : pi === G.me;
   let xp = 0;
+  localPing("end", {won: meWon, winner_c: p.c});
   if (G.mode !== "local") { P.g++; xp = G.mode === "online" ? (meWon ? 60 : 20) : (meWon ? 30 : 10); if (meWon) P.w++; saveP(); addXP(xp); }
   $("win-text").textContent = G.teams ? (meWon ? t().teamWin : t().teamLose) : t().wins(p.name); $("win-emoji").textContent = meWon ? "🏆" : "🤝";
   $("win-sub").textContent = t().winSub(meWon); $("win-xp").textContent = xp ? t().xp(xp) : "";
@@ -1021,6 +1026,7 @@ $("leave").onclick = () => {
     if (G && !G.over) {
       if (G.mode === "online") { online.post("/leave", {room: online.room}).catch(() => {}); if (!G.team) { P.g++; saveP(); } }
       else if (G.mode === "bot") { P.g++; saveP(); }
+      localPing("leave");
     }
     goHome();
   };

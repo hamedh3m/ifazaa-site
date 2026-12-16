@@ -2421,13 +2421,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     const att = m.me && Array.isArray(m.att) ? m.att : null;     // مرفقات مختلطة: [{t: img|vid|file, src, name}]
     const pics = att ? att.filter(a => a.t !== "file" && a.src).map(a => a.src) : m.me ? (m.imgs || (m.img ? [m.img] : [])) : imgsOf(m.text);
     const pk = m.me ? "" : ((m.text || "").match(/⟦pick:(date|time|datetime)⟧/) || [])[1] || "";
-    const txt = (att ? (m.cap || "") : m.me && (m.img || m.imgs) ? (m.text || "").replace(/^📷\s*(صورة|Photo)\s*/, "") : (m.text || "")).replace(PICK_RE, "\n").trim();
+    const noPic = m.me && !att && !(m.img || m.imgs) && IMG_LAB.test(m.text || "") && /^(📷|🖼)/.test(m.text || "");
+    const txt = (att ? (m.cap || "") : m.me && (m.img || m.imgs || noPic) ? capOf(m.text) : (m.text || "")).replace(PICK_RE, "\n").trim();
     const rest = pics.length ? txt.replace(IMG_RE, "").replace(/\n{3,}/g, "\n\n").trim() : txt;
     msgs.querySelectorAll(".pickb").forEach(b => b.remove());      // العجلة بس لآخر سؤال
     const vidSet = new Set(att ? att.filter(a => a.t === "vid").map(a => a.src) : []);
     const fileH = att ? att.filter(a => a.t === "file").map(a => `<span class="mfile">📄 <span dir="auto">${esc(a.name || L("ملف", "File"))}</span></span>`).join("") : "";
     const picsH = pics.map(u => `<button type="button" class="gimg${vidSet.has(u) ? " vid" : ""}" data-img="${esc(u)}"><img src="${esc(u)}" alt="${esc(m.me ? L("الصورة اللي أرسلتها", "The photo you sent") : L("صورة من فزعة", "Image from Fazaa"))}" loading="lazy"></button>`).join("");
-    el.innerHTML = (m.me && pics.length > 1 ? `<div class="mimgs">${picsH}</div>` : picsH) + fileH
+    el.innerHTML = (noPic ? `<span class="mfile">📷 ${L("صورة", "Photo")}</span>` : "") + (m.me && pics.length > 1 ? `<div class="mimgs">${picsH}</div>` : picsH) + fileH
       + (rest ? linkify(rest) : "") + (!m.me && (rest || pics.length)
         ? `<div class="mf"><time>${fmtTime(new Date(m.ts))}</time>${rest ? `<button type="button" class="cp" aria-label="${L("انسخ الرد", "Copy reply")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>${L("نسخ", "Copy")}</span></button>` : ""}<button type="button" class="cp rp" aria-label="${L("بلّغ عن هذا الرد", "Report this reply")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg><span>${L("بلّغ", "Report")}</span></button></div>`
         : `<time>${fmtTime(new Date(m.ts))}</time>`);
@@ -2670,14 +2671,27 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (x.id && S.msgs.some(m => m.id === x.id)) return true;
     for (let i = S.msgs.length - 1, k = 0; i >= 0 && k < 12; i--, k++) {
       const m = S.msgs[i];
-      if (!m.id && m.me === x.me && m.text === x.text) { m.id = x.id; return true; }
+      if (!m.id && m.me === x.me && (m.text === x.text || (m.me && (m.img || m.imgs) && capOf(m.text) === capOf(x.text)))) { m.id = x.id; return true; }
     }
     return false;
+  }
+  // الصورة اللي أرسلها: السيرفر ما يحفظها، فنرجع مصغّرتها المحفوظة على الجهاز لنفس الرسالة (نطابق بالكلام اللي معها)
+  const IMG_LAB = /^(📷|🖼️?)\s*(صورة|صورتين|\d+\s*صور|Photos?|\d+\s*photos)?\s*[:：]?\s*/i;
+  const capOf = t => (t || "").replace(IMG_LAB, "").replace(/\s+/g, " ").trim();
+  function keepPics(old, fresh) {
+    const pool = old.filter(m => m.me && (m.img || m.imgs));
+    fresh.forEach(x => {
+      if (!x.me || !IMG_LAB.test(x.text || "") || x.img || x.imgs) return;
+      const i = pool.findIndex(m => capOf(m.text) === capOf(x.text) && Math.abs((m.ts || 0) - (x.ts || 0)) < 6 * 3600e3);
+      if (i < 0) return;
+      const m = pool.splice(i, 1)[0]; if (m.imgs) x.imgs = m.imgs; else x.img = m.img;
+    });
+    return fresh;
   }
   async function loadHistory() {
     try {
       const r = await api("/messages?after=0&thread=" + S.thread);
-      S.msgs = r.messages.map(fromServer); lastId = r.messages.length ? r.messages[r.messages.length - 1].id : 0;
+      S.msgs = keepPics(S.msgs || [], r.messages.map(fromServer)); lastId = r.messages.length ? r.messages[r.messages.length - 1].id : 0;
       save(); renderChat();
     } catch {}
   }
@@ -7739,7 +7753,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v234".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v235".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

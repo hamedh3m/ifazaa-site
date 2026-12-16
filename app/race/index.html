@@ -288,9 +288,9 @@ const T = {
   ar: {title: "لودو فزعة", lvl: "مستوى", hero: "من <em>الأسرع</em> في إيصال طاقمه؟", sub: "العب ضد لاعبين حقيقيين عبر الإنترنت، أو تحدَّ صديقك برابط.",
        find: "ابحث عن خصم", findS: "نطابقك مع أي لاعب متصل الآن", size: "كم لاعب؟", s2: "واحد ضد واحد", s2s: "أنت وخصم", s4: "4 لاعبين، فريقين", s4s: "أنت وزميلك ضد اثنين، وإذا ما اكتمل العدد يكمّله فزعة", go4: "ابحث", mate: "زميلك", teamWin: "فاز فريقك! 🎉", teamLose: "فاز الفريق الثاني", teamRule: "في اللعب بـ4 لاعبين أونلاين: كل لاعبين متقابلين فريق، وما تقدر تاكل قطع زميلك، واللي يوصّل كل قطعه يكمّل الرمي ويلعب بقطع زميله، ويفوز الفريق اللي يوصّل لاعبينه كل قطعهم.", helping: "يلعب عن زميله 🤝", live: "عبر الإنترنت", friend: "تحدَّ صديقك", friendS: "رابط ترسله عبر واتساب",
        bot: "ضد فزعة", botS: "تدرّب دون إنترنت", local: "مع العائلة على نفس الجوال", localS: "تبادلوا الجوال بينكم",
-       skins: "شكل اللوحة", stats: "إنجازاتك", w: "فوز", p: "جولة", c: "القطع المأكولة", rules: "تحتاج 6 حتى تطلّع قطعة. الرقم 6 يعطيك رمية ثانية، وإذا وقفت على قطعة خصم ترجعها لبيتها وتاخذ رمية. مربعات ★ ومربعات البداية آمنة. ثلاث ستات ورا بعض تخسّرك الدور.",
+       skins: "شكل اللوحة", stats: "إنجازاتك", w: "فوز", p: "جولة", c: "القطع المأكولة", rules: "تحتاج 6 حتى تُخرج قطعة. إذا جاءك 6 ترمي مرة ثانية، وبعد أول رقم غير 6 تلعب كل أرقامك بالترتيب. ثلاث ستات متتالية تُضيّع الدور. وإذا وقفت على قطعة خصم ترجعها لبيتها وتأخذ رمية. مربعات ★ ومربعات البداية آمنة.",
        lang: "English", on: "🔊", off: "🔇", you: "أنت", anon: n => `لاعب ${n}`, bots: ["فزعاوي 1", "فزعاوي 2", "فزعاوي 3"], colors: ["الأحمر", "الأخضر", "الذهبي", "الأزرق"],
-       tap: "ارمِ النرد", pick: "اختر قطعة", think: "يفكر…", home: n => `${n}/4 وصلت`, auto: "انتهى وقتك، فلعبنا عنك ⏱", sub2: "يلعب فزعة عنه",
+       tap: "ارمِ النرد", pick: "اختر قطعة", again6: "ستة! ارمِ مرة ثانية", left: a => `بعدها: ${a.join("، ")}`, skip: d => `ما فيه حركة للرقم ${d}`, rule6: "قانون جديد في لودو 🎲 إذا جاءك 6 ترمي مرة ثانية، وتلعب كل أرقامك بعد أول رقم غير 6. ثلاث ستات تُضيّع الدور.", think: "يفكر…", home: n => `${n}/4 وصلت`, auto: "انتهى وقتك، فلعبنا عنك ⏱", sub2: "يلعب فزعة عنه",
        searching: "نبحث لك عن خصم…", cancel: "إلغاء", notFound: "ما لقينا أحد الحين", tryBot: "العب ضد فزعة", keep: "واصل البحث",
        players: "كم لاعب؟", two: "لاعبين", four: "4 لاعبين", create: "أنشئ الغرفة", share: "أرسل الرابط", startNow: "ابدأ الآن (يكمل فزعة المقاعد الفارغة)",
        roomCode: "رمز الغرفة", waitFriend: "ننتظر دخول صديقك…", shareText: "تعال نلعب «لودو فزعة» 🎲 ادخل من هنا: ", copied: "تم نسخ الرابط ✅",
@@ -304,9 +304,9 @@ const T = {
   en: {title: "Fazaa Ludo", lvl: "Level", hero: "Who gets their crew home <em>first</em>?", sub: "Play real people online, or challenge a friend with a link.",
        find: "Find a match", findS: "We pair you with someone playing now", size: "How many players?", s2: "One on one", s2s: "You and one opponent", s4: "4 players, two teams", s4s: "You and a teammate vs two; Fazaa fills empty seats", go4: "Search", mate: "Teammate", teamWin: "Your team wins! 🎉", teamLose: "The other team wins", teamRule: "In 4-player online games, players sitting opposite are a team. You can't capture your teammate; once your pieces are all home you keep rolling and move your teammate's pieces, and the first team to get both players home wins.", helping: "Playing for teammate 🤝", live: "Online", friend: "Challenge a friend", friendS: "Send a link on WhatsApp",
        bot: "Vs Fazaa", botS: "Practice, works offline", local: "Family on one phone", localS: "Pass the phone around",
-       skins: "Board style", stats: "Your stats", w: "Wins", p: "Games", c: "Captures", rules: "Roll a 6 to bring a piece out. A 6 gives another roll; landing on an opponent sends it home and gives you a roll. ★ and start squares are safe. Three sixes in a row loses your turn.",
+       skins: "Board style", stats: "Your stats", w: "Wins", p: "Games", c: "Captures", rules: "Roll a 6 to bring a piece out. A 6 means roll again, and after your first non-6 you play all your numbers in order. Three sixes in a row loses your turn. Landing on an opponent sends it home and gives you a roll. ★ and start squares are safe.",
        lang: "عربي", on: "🔊", off: "🔇", you: "You", anon: n => `Player ${n}`, bots: ["Fazaawi 1", "Fazaawi 2", "Fazaawi 3"], colors: ["Red", "Green", "Gold", "Blue"],
-       tap: "Roll the dice", pick: "Pick a piece", think: "Thinking…", home: n => `${n}/4 home`, auto: "Time's up, we played for you ⏱", sub2: "Fazaa plays for them",
+       tap: "Roll the dice", pick: "Pick a piece", again6: "A six! Roll again", left: a => `Next: ${a.join(", ")}`, skip: d => `No move for ${d}`, rule6: "New Ludo rule 🎲 A 6 means roll again, and you play all your numbers after the first non-6. Three sixes lose the turn.", think: "Thinking…", home: n => `${n}/4 home`, auto: "Time's up, we played for you ⏱", sub2: "Fazaa plays for them",
        searching: "Finding you a match…", cancel: "Cancel", notFound: "No one's around right now", tryBot: "Play vs Fazaa", keep: "Keep looking",
        players: "How many players?", two: "2 players", four: "4 players", create: "Create room", share: "Send the link", startNow: "Start now (Fazaa fills empty seats)",
        roomCode: "Room code", waitFriend: "Waiting for your friend…", shareText: "Let's play Fazaa Ludo 🎲 join here: ", copied: "Link copied ✅",
@@ -554,7 +554,7 @@ function status() {
     const tg = el.querySelector(".tg"); if (tg) tg.innerHTML = (G.teams && pi !== G.me && pi % 2 === G.me % 2 ? `<span class="pb mt">🤝 ${t().mate}</span>` : "") + playerTag(p);
     const done = p.tok.filter(q => q >= LAST).length;
     el.querySelectorAll(".homes i").forEach((h, i) => h.classList.toggle("in", i < done));
-    el.querySelector("small").textContent = (on && G.teams && done === 4 ? t().helping : !on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? t().tap : G.phase === "move" ? t().pick : "") : t().think) || "\u00a0";
+    el.querySelector("small").textContent = (on && G.teams && done === 4 ? t().helping : !on ? t().home(done) : p.gone ? t().sub2 : myTurn() ? (G.phase === "roll" ? ((G.pool || []).length ? t().again6 : t().tap) : G.phase === "move" ? t().pick + ((G.pool || []).length ? " · " + t().left(G.pool) : "") : "") : ((G.pool || []).length ? "🎲 " + G.pool.join(" · ") : t().think)) || "\u00a0";
     const cube = el.querySelector(".cube");
     cube.classList.toggle("ready", on && myTurn() && G.phase === "roll" && !busy);
     if (!cube.classList.contains("spin")) { const f = on && G.dice ? G.dice : (+cube.dataset.face || 6); cube.style.transform = rotS(...DROT[f]); cube.dataset.face = f; }
@@ -730,15 +730,33 @@ function localRoll() {
   const p = G.players[G.turn], d = 1 + Math.floor(rnd() * 6);
   busy = true; G.phase = "rolling"; status();
   spinCube(G.turn, d, () => {
-    busy = false; G.dice = d;
-    if (d === 6) { G.sixes++; if (G.sixes === 3) { say(t().quips.three); G.phase = "none"; status(); return later(nextTurn, 900); } }
-    G.moves = legal(p, d);
-    if (!G.moves.length) { G.phase = "none"; status(); return later(() => d === 6 ? again() : nextTurn(), 800); }
-    if (d === 6) say(t().quips.six);
-    G.phase = "move"; place(); status();
-    if (p.bot) later(() => localMove(botChoice(p, d)), 550);
-    else if (d !== 6 && new Set(G.moves.map(k => p.tok[k])).size === 1) later(() => localMove(G.moves[0]), 350);   // ما عنده إلا حركة وحدة: تمشي لحالها (إلا مع 6، يختار هو)
+    busy = false; G.dice = d; G.pool = G.pool || [];
+    if (d === 6) {
+      G.sixes++;
+      if (G.sixes === 3) { say(t().quips.three); G.pool = []; G.phase = "none"; status(); return later(nextTurn, 900); }
+      G.pool.push(6); say(t().quips.six); G.phase = "none"; status();
+      return later(again, 650);                 // الستة: يرمي مرة ثانية قبل ما يلعب
+    }
+    G.pool.push(d); later(playNext, 350);
   });
+}
+// يلعب أرقامه بالترتيب: الرقم اللي ما له حركة يتخطاه، ولما تخلص: رمية جديدة لو أكل أو وصّل، وإلا الدور للي بعده
+function playNext() {
+  if (!G || G.over) return;
+  const p = G.players[G.turn];
+  while ((G.pool || []).length) {
+    const d = G.pool.shift(); G.dice = d; G.moves = legal(p, d);
+    if (G.moves.length) {
+      G.phase = "move"; place(); status();
+      if (p.bot) later(() => localMove(botChoice(p, d)), 550);
+      else if (d !== 6 && new Set(G.moves.map(k => p.tok[k])).size === 1) later(() => localMove(G.moves[0]), 350);   // ما عنده إلا حركة وحدة: تمشي لحالها (إلا مع 6، يختار هو)
+      return;
+    }
+    if (!p.bot) toast(t().skip(d));
+  }
+  G.moves = []; G.phase = "none"; status();
+  if (G.bonus) { G.bonus = false; G.sixes = 0; return later(again, 600); }
+  later(nextTurn, 600);
 }
 // أونلاين: لو ما عندي إلا حركة وحدة والنرد مو 6، تمشي لحالها
 function autoOne(v) {
@@ -759,7 +777,8 @@ function localMove(k) {
   if (ti >= 0 && !SAFE.has(ti)) G.players.forEach((o, oi) => { if (oi !== pi) o.tok.forEach((q, j) => { if (trackIdx(o.c, q) === ti) caps.push([oi, j]); }); });
   animateMove(pi, k, from, to, caps, () => {
     if (p.tok.every(q => q >= LAST)) return finish(pi);
-    later(() => (d === 6 || caps.length || to === LAST) ? again() : nextTurn(), 380);
+    if (caps.length || to === LAST) G.bonus = true;
+    later(playNext, 380);
   });
 }
 function again() { if (!G || G.over) return; G.phase = "roll"; G.dice = 0; place(); status(); snap(); botMaybe(); }
@@ -787,7 +806,7 @@ document.addEventListener("visibilitychange", () => {
     goHome(); toast(t().closedOut);
   }
 });
-function nextTurn() { if (!G) return; G.sixes = 0; G.turn = (G.turn + 1) % G.players.length; again(); }
+function nextTurn() { if (!G) return; G.sixes = 0; G.pool = []; G.bonus = false; G.turn = (G.turn + 1) % G.players.length; again(); }
 function botMaybe() {
   if (!G || G.over || G.mode === "online") return; const p = G.players[G.turn];
   if (!p.bot) return;
@@ -849,9 +868,12 @@ const online = {
       if (e.t === "roll") {
         G.turn = e.seat; G.dice = 0; G.phase = "rolling"; status();
         await new Promise(res => spinCube(e.seat, e.d, res)); G.dice = e.d; status();
-        if (e.three) say(t().quips.three); else if (e.d === 6) say(t().quips.six);
+        if (e.three) say(t().quips.three); else if (e.d === 6) say(e.again ? t().again6 : t().quips.six);
         if (e.auto && e.seat === G.me) toast(t().auto);
         if (e.none) await new Promise(res => later(res, 500));
+      } else if (e.t === "skip") {
+        if (e.seat === G.me) toast(t().skip(e.d));
+        await new Promise(res => later(res, 400));
       } else if (e.t === "move") {
         G.turn = e.seat; await new Promise(res => animateMove(e.own ?? e.seat, e.k, e.from, e.to, e.caps, res));
       } else if (e.t === "react" && e.seat !== G.me) react(e.seat, e.r);
@@ -859,7 +881,7 @@ const online = {
     }
     this.v = s.v;
     const next = fromState(s); next.players.forEach((p, i) => { p.tok = s.tok[i].slice(); });
-    G.turn = next.turn; G.dice = next.dice; G.phase = next.phase; G.moves = next.moves;
+    G.turn = next.turn; G.dice = next.dice; G.phase = next.phase; G.moves = next.moves; G.pool = next.pool;
     G.players.forEach((p, i) => { p.tok = next.players[i].tok; p.gone = next.players[i].gone; });
     place(); status(); timerRing(s.left);
     autoOne(this.v);
@@ -870,7 +892,7 @@ const online = {
 };
 function fromState(s) {
   let bi = 0;
-  return {mode: "online", team: !!s.team, teams: !!s.teams, me: s.me, turn: s.turn, dice: s.dice, phase: s.phase, moves: s.moves || [], over: false,
+  return {mode: "online", team: !!s.team, teams: !!s.teams, me: s.me, turn: s.turn, dice: s.dice, pool: s.pool || [], phase: s.phase, moves: s.moves || [], over: false,
     players: s.seats.map((x, i) => { const fazaa = x.bot && !x.num;
       return {c: x.c, bot: x.bot, fazaa, gone: x.bot && !!x.num, me: x.me, num: x.num, plan: x.plan || "", lvl: x.lvl || 0, tok: (s.tok[i] || [-1, -1, -1, -1]).slice(),
               name: x.me ? t().you : fazaa ? t().bots[bi++ % 3] : (x.name || t().anon(x.num))}; })};
@@ -973,6 +995,7 @@ async function joinCode(code) {
 function enterGame() {
   $("home").hidden = true; $("game").hidden = false; $("win").classList.remove("on"); document.documentElement.classList.add("ingame"); scrollTo(0, 0); sndLabel();
   buildTokens(); panels(); $("say").textContent = "";
+  if (!store("ludo-rule6")) { store("ludo-rule6", "1"); later(() => toast(t().rule6), 900); }
   closeTray(); $("rbtn").onclick = openTray;
 }
 function finish(pi) {

@@ -5432,6 +5432,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function syncConn(cal) {
     calLinked = !!cal;
     const t = $('#apps .app-t[data-act="cal"] small'); if (t) t.textContent = cal ? L("مربوط", "Linked") : L("اربط", "Link");
+    // «رسائل الجوال» (حامد 16 ديسمبر): كانت تقول «اربط» دايماً. الحين: مربوط لو وصلت رسالة، وبانتظار رسالة لو الرابط موجود
+    const m = $('#apps .app-t[data-act="sms"] small'); if (m && conn && "sms" in conn) m.textContent = conn.sms_hit ? L("مربوط", "Linked") : conn.sms ? L("بانتظار رسالة", "Waiting for a text") : L("اربط", "Link");
   }
   // ---------- فلوسي: الالتزامات الشهرية والمصاريف وميزانية الشهر ----------
   let MONEY = null, billEdit = null, moneyMode = "";
@@ -7453,7 +7455,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v233".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v234".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

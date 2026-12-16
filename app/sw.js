@@ -1,11 +1,11 @@
 // فزعة: يخزن ملفات التطبيق عشان يفتح بسرعة وبدون نت
 // مساحة التخزين المؤقت مشتركة على مستوى الموقع كله، والموقع فيه أكثر من نسخة من التطبيق
-// (/app/ و /app/app/ و /app/test/). كان كل عامل خدمة يحذف أي مفتاح غير مفتاحه، فالنسخ
+// (/app/ و /app/v11/). كان كل عامل خدمة يحذف أي مفتاح غير مفتاحه، فالنسخ
 // تمسح تخزين بعضها وتضيّع العمل دون اتصال عند كل تحديث. صرنا ننسب المفتاح لنطاق النسخة
 // ونحذف مفاتيح نطاقنا وحدها — ولو انتسخ المجلد مرة ثانية ينعزل من نفسه.
 const SCOPE = new URL("./", self.location).pathname;            // "/app/" أو "/app/test/" ...
 const PREFIX = "fz" + SCOPE;                                    // "fz/app/" أو "fz/app/test/"
-const CACHE = PREFIX + "v233";
+const CACHE = PREFIX + "v234";
 const MINE = new RegExp("^" + PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "v\\d+$");
 const OLD = /^fazaa-app-v\d+$/;                                 // الأسماء القديمة المشتركة: تُنظّف مرة
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];

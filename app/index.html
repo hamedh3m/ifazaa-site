@@ -3507,6 +3507,19 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     startCall(t || L("هلا، معك فزعة. عندك تذكير مهم.", "Hi, it's Fazaa. You have an important reminder."));
   }
 
+  // رمز مراجعة قوقل (ifazaa.com/app/?review=…): بعد الدخول بحساب قوقل يفتح الخدمات اللي تحت التجربة لهذا الحساب بس
+  try {
+    const rq = new URLSearchParams(location.search).get("review");
+    if (rq) { localStorage.setItem("fz-review", rq.slice(0, 40)); history.replaceState(null, "", location.pathname + location.hash); }
+    const tryRev = () => {
+      const rc = localStorage.getItem("fz-review"); if (!rc) return;
+      if (!S.token || !S.email) return setTimeout(tryRev, 3000);
+      api("/review/unlock", { method: "POST", body: JSON.stringify({ code: rc }) })
+        .then(() => { localStorage.removeItem("fz-review"); toast(L("تم تفعيل وصول المراجعة ✅", "Review access enabled ✅")); })
+        .catch(e => { if (e && e.message === "offline") return setTimeout(tryRev, 5000); localStorage.removeItem("fz-review"); toast(L("رمز المراجعة غير صحيح", "This review code isn't valid")); });
+    };
+    setTimeout(tryRev, 1500);
+  } catch {}
   try { const FC = NP.FazaaCall; if (FC) {
     const sendTok = t => { if (t && S.token) api("/push/voip", { method: "POST", body: JSON.stringify({ token: t }) }).catch(() => {}); };
     FC.addListener("token", e => sendTok(e && e.token)); FC.token().then(r => sendTok(r && r.token)).catch(() => {});
@@ -7746,7 +7759,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v237".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v238".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

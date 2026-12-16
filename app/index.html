@@ -2280,10 +2280,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     // 1.4: آخر 7 أيام مرة كل 6 ساعات (اليوم اللي ما انفتح فيه فزعة ما يضيع)، وبينها اليوم بس
     let last7 = 0; try { last7 = +localStorage.getItem("fz-h7at") || 0; } catch {}
     if (healthDaysOK() && Date.now() - last7 > (force ? 10 * 60e3 : 6 * 3600e3)) {
-      try { const r = await FH.days({ n: 7 }), list = (r && r.days) || [];
+      // أول مرة: آخر 31 يوم (الشهر اللي فات من تطبيق الصحة، لمقارنة الشهر في «نشاطك»)، وبعدها 7 أيام
+      let full = false; try { full = !!localStorage.getItem("fz-h31"); } catch {}
+      try { const r = await FH.days({ n: full ? 7 : 31 }), list = (r && r.days) || [];
         if (list.length) { S.healthDays = true; save();
           for (const d of list) await api("/health/day", { method: "POST", body: JSON.stringify(Object.assign({}, d, { source: src })) });
-          try { localStorage.setItem("fz-h7at", String(Date.now())); } catch {}
+          try { localStorage.setItem("fz-h7at", String(Date.now())); if (list.length > 7 || !full) localStorage.setItem("fz-h31", "1"); } catch {}
           return; } } catch {}
     }
     try { const d = await FH.today(); await api("/health/day", { method: "POST", body: JSON.stringify(Object.assign({}, d, { source: src })) }); } catch {}
@@ -7767,7 +7769,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v231".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v232".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

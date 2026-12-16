@@ -5434,9 +5434,37 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!smsWaitFrom) smsWaitFrom = new Date(Date.now() - 60000).toISOString();
     box.innerHTML = `<div class="stp sw" style="text-align:center"><div class="sw-pulse">📩</div><p class="sw-h" style="justify-content:center">${L("بانتظار أول رسالة من البنك…", "Waiting for your first bank text…")}</p>
       <p class="sw-t">${L("اشترِ أي شيء ببطاقتك، أو اطلب من أحد يحوّل لك ريال واحد. وفي أول مرة جوالك راح يسألك عن السماح لـ«فزعة رسائل»: اختر <b>السماح دائماً</b>.", "Buy anything with your card, or ask someone to send you 1 SAR. The first time, your phone will ask to allow “Fazaa Messages”: choose <b>Always Allow</b>.")}</p>
-      <p class="note" style="max-width:none;font-size:13px">${L("تقدر تقفل هذه الصفحة، ونبلّغك أول ما توصل.", "You can close this page; we'll let you know when it arrives.")}</p></div>
+      <p class="note" style="max-width:none;font-size:13px">${L("تقدر تقفل هذه الصفحة، ونبلّغك أول ما توصل.", "You can close this page; we'll let you know when it arrives.")}</p>
+      ${smsPlat !== "and" ? `<button type="button" class="btn btn-red" id="sms-test" style="width:100%;margin-top:14px">${L("اختبر الربط الآن", "Test the link now")}</button><p class="note" style="max-width:none;font-size:13px;margin-top:6px">${L("نشغّل الاختصار مرة ونخبرك هل هو سليم، بدون ما تنتظر رسالة من البنك.", "We run the shortcut once and tell you if it's set up right, no bank text needed.")}</p><div id="sms-test-r" hidden style="margin-top:10px;padding:14px;border-radius:16px;background:rgba(var(--wrgb),.06);font-size:15px;line-height:1.7;text-align:start"></div>` : ""}</div>
       <div class="sw-nav"><button type="button" class="btn btn-ghost" id="sw-back">${L("العودة إلى الخطوات", "Back to the steps")}</button></div>`;
     $("#sw-back").onclick = () => { smsI = Math.max(0, smsGuide(smsPlat).length - 1); smsSteps(); };
+    // حامد 16 ديسمبر: «اختبر الربط». نشغّل الاختصار بنص اختبار ونشوف وين وصل: نفس الحساب، حساب قديم، أو ما وصل
+    const newTest = () => api("/sms", { method: "POST", body: JSON.stringify({ test: true }) });
+    const prep = () => newTest().then(r => { smsTestCode = r.test_code || ""; }).catch(() => {});
+    const tb = $("#sms-test"); if (tb) prep();
+    if (tb) tb.onclick = async () => {
+      const out = $("#sms-test-r"); tb.disabled = true; clearInterval(smsTestT);
+      let code = smsTestCode; smsTestCode = "";          // الرمز جاهز من قبل، عشان فتح الاختصار يصير مع الضغطة نفسها
+      if (!code) { try { code = (await newTest()).test_code; } catch (e) { tb.disabled = false; return toast(errText(e)); } }
+      out.hidden = false; out.innerHTML = L("⏳ فتحنا لك الاختصار. إذا سألك جوالك اضغط <b>السماح دائماً</b>، وبعدها ارجع إلى فزعة.", "⏳ We opened the shortcut. If your phone asks, tap <b>Always Allow</b>, then come back to Fazaa.");
+      location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("فزعة رسائل") + "&input=text&text=" + encodeURIComponent("FAZAA-TEST " + code);
+      let seen = 0;
+      smsTestT = setInterval(async () => {
+        if (!out.isConnected) return clearInterval(smsTestT);
+        if (document.hidden) return;
+        let s; try { s = await api("/sms", { method: "POST", body: "{}" }); } catch { return; }
+        const res = s.test && s.test.res; seen++;
+        if (!res && seen < 8) return;
+        clearInterval(smsTestT); tb.disabled = false; tb.textContent = L("اختبر مرة ثانية", "Test again"); prep();
+        if (res === "ok") out.innerHTML = L("✅ <b>الاختصار سليم ورابطك صحيح.</b><br>باقي شيء واحد: افتح الاختصارات ← <b>التحكم التلقائي</b>، وتأكد أن «رسالة تحتوي على ا» موجود ومفعّل ومكتوب فيه <b>تشغيل مباشرة</b>. بعدها أي رسالة من البنك تتسجل تلقائياً.",
+          "✅ <b>The shortcut works and your link is right.</b><br>One thing left: open Shortcuts → <b>Automation</b> and check that “Message contains ا” is there, switched on, and set to <b>Run Immediately</b>. After that every bank text is logged on its own.");
+        else if (res === "other") { out.innerHTML = L("⚠️ <b>الاختصار في جوالك فيه رابط حساب قديم</b>، ورسائلك تذهب إليه وليس إلى حسابك هذا.<br>الحل: اضغط «نسخ رابطي» ← افتح الاختصارات ← اضغط مطوّلاً على «فزعة رسائل» ← <b>تعديل</b> ← امسح الرابط القديم والصق الجديد ← تم. ثم اختبر مرة ثانية.",
+          "⚠️ <b>The shortcut on your phone has an old account's link</b>, so your texts go there, not to this account.<br>Fix: tap “Copy my link” → open Shortcuts → long-press “فزعة رسائل” → <b>Edit</b> → delete the old link and paste the new one → Done. Then test again.") + `<button type="button" class="btn btn-ghost" id="sms-test-cp" style="width:100%;margin-top:10px">${L("نسخ رابطي", "Copy my link")}</button>`;
+          $("#sms-test-cp").onclick = () => $("#sms-copy").click(); }
+        else out.innerHTML = L("❌ <b>لم يصلنا الاختبار.</b> السبب غالباً واحد من ثلاثة:<br>1. الاختصار «فزعة رسائل» غير مضاف، أو تغيّر اسمه.<br>2. لم تلصق رابطك عند إضافته.<br>3. جوالك سألك عن السماح ولم تضغط «السماح».<br>الحل: ارجع إلى الخطوة 1، احذف الاختصار وأضفه من جديد والصق الرابط، ثم اختبر مرة ثانية.",
+          "❌ <b>The test didn't reach us.</b> Usually one of three things:<br>1. The “فزعة رسائل” shortcut isn't added, or was renamed.<br>2. Your link wasn't pasted when you added it.<br>3. Your phone asked for permission and you didn't tap Allow.<br>Fix: go back to step 1, delete the shortcut, add it again and paste the link, then test again.");
+      }, 2500);
+    };
     const check = async () => {
       if (!box.isConnected || $("#s-sms").hidden) return clearInterval(smsPoll);
       try {
@@ -5452,6 +5480,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     };
     smsPoll = setInterval(check, 5000); check();
   }
+  let smsTestT = 0, smsTestCode = "";
   const SMS_SC = "https://www.icloud.com/shortcuts/7b7215e1e692400493847a49e944dcbd";
   const SMS_SC27 = "https://www.icloud.com/shortcuts/0bb997c84ed14ea78727baeab09e1f4a";   // iOS 27: التحكم التلقائي («ا» و «a») جاهز داخل الاختصار
   async function openSmsShortcut() {
@@ -5918,7 +5947,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · ما ينخصم", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
       txH += `<div class="mz-li" data-tx="${r.id}" role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
     if (lastD) txH += "</div>";
-    const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok w">● ${L("مربوطة، وننتظر أول رسالة شراء من البنك", "Connected. Waiting for the first purchase text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
+    const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<button type="button" class="mz-ok w" id="mo-sms3">● ${L("مربوطة، وننتظر أول رسالة من البنك · اختبر الربط ›", "Connected, waiting for the first bank text · Test it ›")}</button>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
     const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`بدون فئة ${AR(uc.count)}`, `No category ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
     const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
@@ -5965,6 +5994,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     };
     const ms = $("#mo-sms"); if (ms) ms.onclick = () => openSms();
     const ms2 = $("#mo-sms2"); if (ms2) ms2.onclick = () => openSms();
+    const ms3 = $("#mo-sms3"); if (ms3) ms3.onclick = async () => { await openSms(); if (smsUrl && !$("#s-sms").hidden) { smsI = 99; smsSteps(); } };
     const svo = $("#mo-sv-open"); if (svo) svo.onclick = () => { savFocus = false; moneyMode = "savings"; drawMoney(); $("#v-money").scrollTop = 0; };
     const sva = $("#mo-sv-add"); if (sva) sva.onclick = () => { savFocus = true; moneyMode = "savings"; drawMoney(); $("#v-money").scrollTop = 0; };
     const mst = $("#mo-set"); if (mst) mst.onclick = () => { moneyMode = "settings"; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); };
@@ -7534,7 +7564,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v219".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v220".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

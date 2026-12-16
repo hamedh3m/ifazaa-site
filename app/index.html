@@ -2275,7 +2275,22 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   async function healthSync(force) {
     if (!FH || !S.healthOn || !S.token || (!force && Date.now() - healthAt < 15 * 60000)) return;
     healthAt = Date.now();
-    try { const d = await FH.today(); await api("/health/day", { method: "POST", body: JSON.stringify(Object.assign({}, d, { source: /Android/i.test(navigator.userAgent) ? "google" : "apple" })) }); } catch {}
+    const src = /Android/i.test(navigator.userAgent) ? "google" : "apple";
+    // 1.4: آخر 7 أيام مرة كل 6 ساعات (اليوم اللي ما انفتح فيه فزعة ما يضيع)، وبينها اليوم بس
+    let last7 = 0; try { last7 = +localStorage.getItem("fz-h7at") || 0; } catch {}
+    if (healthDaysOK() && Date.now() - last7 > (force ? 10 * 60e3 : 6 * 3600e3)) {
+      try { const r = await FH.days({ n: 7 }), list = (r && r.days) || [];
+        if (list.length) { S.healthDays = true; save();
+          for (const d of list) await api("/health/day", { method: "POST", body: JSON.stringify(Object.assign({}, d, { source: src })) });
+          try { localStorage.setItem("fz-h7at", String(Date.now())); } catch {}
+          return; } } catch {}
+    }
+    try { const d = await FH.today(); await api("/health/day", { method: "POST", body: JSON.stringify(Object.assign({}, d, { source: src })) }); } catch {}
+  }
+  // إضافة الصحة فيها «days»؟ (نسخة 1.4 وبعدها). من قائمة الأوامر اللي يعلنها التطبيق، أو لو اشتغلت مرة
+  function healthDaysOK() {
+    if (S.healthDays) return true;
+    try { return !!((CAP && CAP.PluginHeaders) || []).some(h => h.name === "FazaaHealth" && (h.methods || []).some(m => m.name === "days")); } catch { return false; }
   }
   async function healthConnect() {
     let ok = false; try { ok = (await FH.request()).ok; } catch {}
@@ -4751,7 +4766,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const full = D.days.filter(d => d.steps > 0 && d.day !== D.today);
     if (full.length >= 3) { const b = full.reduce((a, x) => x.steps > a.steps ? x : a); out.push({ ic: "🏆", c: "y", t: L(`أفضل يوم لك هذا الأسبوع: <b>${ACT_DAY[new Date(b.day + "T12:00:00").getDay()]}</b> بـ${actNum(b.steps)} خطوة.`, `Your best day this week: <b>${ACT_DAY[new Date(b.day + "T12:00:00").getDay()]}</b> with ${actNum(b.steps)} steps.`) }); }
     if (!D.days.some(d => d.sleep_min)) out.push({ ic: "🛏️", c: "n", t: L("نومك ما يوصلنا. فعّل «النوم» في تطبيق الصحة، أو البس ساعتك وقت النوم، وفزعة يقارن نومك بمعدلك.", "Your sleep isn't coming through. Turn on Sleep in the Health app, or wear your watch to bed, and Fazaa will compare it with your average.") });
-    if (D.past.length < 2) out.push({ ic: "📊", c: "n", t: L("فزعة يتعلّم معدلك من أيامك. بعد 3 أيام تصير المقارنات أدق، فافتح فزعة مرة كل يوم حتى ما يفوتنا يوم.", "Fazaa learns your average from your days. After 3 days the comparisons get sharper, so open Fazaa once a day so no day is missed.") });
+    if (D.past.length < 2) out.push({ ic: "📊", c: "n", t: healthDaysOK()
+      ? L("فزعة يتعلّم معدلك من آخر 7 أيام في تطبيق الصحة. كلما زادت الأيام المسجلة صارت المقارنات أدق.", "Fazaa learns your average from the last 7 days in the Health app. The more days recorded, the sharper the comparisons.")
+      : L("فزعة يتعلّم معدلك من أيامك. بعد 3 أيام تصير المقارنات أدق، فافتح فزعة مرة كل يوم حتى ما يفوتنا يوم.", "Fazaa learns your average from your days. After 3 days the comparisons get sharper, so open Fazaa once a day so no day is missed.") });
     return out;
   }
   const actRing = (v, goal, size, w, col) => {
@@ -4804,7 +4821,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     </div>
     <h3>${L("كيف يعمل؟", "How does it work?")}</h3>
     <ol class="ax-steps"><li>${L("تضغط «اربط نشاطك» وتوافق في نافذة أبل على البيانات التي تختارها.", "Tap “Link your activity” and approve what you want in Apple's window.")}</li>
-      <li>${L("كل ما تفتح فزعة، يقرأ مجموع يومك: رقم واحد لكل نوع.", "Each time you open Fazaa, it reads your daily totals: one number per type.")}</li>
+      <li>${healthDaysOK() ? L("يقرأ فزعة مجموع كل يوم من آخر 7 أيام: رقم واحد لكل نوع، ويحدّثها عندما تفتحه.", "Fazaa reads the daily totals of the last 7 days: one number per type, refreshed when you open it.") : L("كل ما تفتح فزعة، يقرأ مجموع يومك: رقم واحد لكل نوع.", "Each time you open Fazaa, it reads your daily totals: one number per type.")}</li>
       <li>${L("فزعة يحسب معدلك من أيامك، ويكتب لك قراءة يومك ويقترح خطوتك التالية.", "Fazaa works out your average from your days, writes your daily read and suggests your next step.")}</li></ol>
     <h3>${L("خصوصيتك", "Your privacy")}</h3>
     <ul class="ax-priv"><li>${L("نقرأ فقط، وما نغيّر شيئاً في تطبيق الصحة.", "Read only. Nothing in the Health app changes.")}</li>
@@ -4851,7 +4868,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="ax-ins">${ins.map((x, i) => `<div class="ax-in c-${x.c}"><i>${x.ic}</i><div><p>${x.t}</p>${x.act ? `<button type="button" class="ax-act" data-axr="${i}">⏰ ${x.act.lab}</button>` : ""}</div></div>`).join("")}</div>
       ${wk.length >= 2 ? `<div class="ax-wk"><div><small>${L("خطوات الأسبوع", "Steps this week")}</small><b>${actNum(tot)}</b></div><div><small>${L("معدلك باليوم", "Daily average")}</small><b>${actNum(sAvgAll)}</b></div><div><small>${L("أيام الهدف", "Goal days")}</small><b>${wk.filter(d => d.steps >= G.n).length}/${wk.length}</b></div></div>` : ""}
       <p class="sec-t">${L("آخر 7 أيام", "The last 7 days")}</p>` + c1 + c2
-      + (gaps ? `<p class="act-note">${L("اليوم الفاضي: ما فتحت فزعة ذلك اليوم، فما وصلنا رقمه.", "An empty day: Fazaa wasn't opened that day, so its number didn't arrive.")}</p>` : "")
+      + (gaps ? `<p class="act-note">${healthDaysOK() ? L("اليوم الفاضي: ما سجّل تطبيق الصحة شيئاً ذلك اليوم.", "An empty day: the Health app recorded nothing that day.") : L("اليوم الفاضي: ما فتحت فزعة ذلك اليوم، فما وصلنا رقمه.", "An empty day: Fazaa wasn't opened that day, so its number didn't arrive.")}</p>` : "")
       + (rows ? `<p class="sec-t">${L("اليوم بالتفصيل", "Today in detail")}</p><div class="act-rows">${rows}</div>` : "")
       + `<button type="button" class="ax-ask" id="ax-ask"><span>💬</span><b>${L("اسأل فزعة عن نشاطك", "Ask Fazaa about your activity")}<small>${L("مثلاً: كيف كان نومي هالأسبوع؟", "e.g. How did I sleep this week?")}</small></b></button>`
       + `<details class="ax-det"><summary>${L("ما هذا، وكيف يعمل؟", "What is this and how does it work?")}</summary>${actHowHTML()}</details>`
@@ -7707,7 +7724,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v228".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v229".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

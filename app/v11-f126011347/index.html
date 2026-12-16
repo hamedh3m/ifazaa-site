@@ -5214,10 +5214,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
        sc({ title: L("الصق رابطك من تطبيق فزعة", "Paste your link from the Fazaa app"), rows: [[L("لصق", "Paste"), ""], [L("إضافة", "Add"), ""]], hi: 1 })], "open"];
     const S = {
       ios27: [
-        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر في الأسفل: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، بعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.<br><br>تم ✅ الآن انتظر أي رسالة من البنك، ويتم تسجيلها في «مصاريفي» تلقائياً.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>.<br><br>Done ✅ Now just wait for any bank text, and it lands in “My spending” on its own."),
+        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر في الأسفل: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، بعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.<br><br>بعدها ارجع إلى فزعة واضغط <b>التالي</b>: باقي خطوة واحدة مهمة.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>.<br><br>Then come back to Fazaa and tap <b>Next</b>: one important step is left."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
            sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إعداد الاختصار", "Set Up Shortcut"), ""]], hi: 0 }),
-           sc({ title: L("تكوين هذا الاختصار", "Set up this shortcut"), rows: [[L("رابط", "Link"), L("لصق", "Paste")], [L("إضافة اختصار", "Add Shortcut"), ""]], hi: 1 })], "open"]],
+           sc({ title: L("تكوين هذا الاختصار", "Set up this shortcut"), rows: [[L("رابط", "Link"), L("لصق", "Paste")], [L("إضافة اختصار", "Add Shortcut"), ""]], hi: 1 })], "open"],
+        // حامد 16 ديسمبر: أبل تضيف التحكم التلقائي داخل الاختصار المشترك وهو مطفي، وما كنا نقول للمستخدم يفعّله
+        [L("فعّل استقبال الرسائل (أهم خطوة)", "Turn on message automations (the key step)"),
+          L("أبل تضيف الاختصار و«التحكم التلقائي» فيه <b>مطفي</b>، وبدون تفعيله لا تصلنا أي رسالة.<br><br>اضغط الزر في الأسفل ليفتح الاختصار. في أعلاه بطاقتان «عندما أستلم رسالة» بلون باهت: <b>فعّل كل واحدة</b>، ثم اضغط <b>تم</b>.<br><br>أو من تطبيق الاختصارات: <b>المكتبة ← التحكم التلقائي</b> (Library ← Automation)، وفعّل الزرين حتى يصيرا باللون الأخضر مثل الصورة.",
+            "Apple adds the shortcut with its automations switched <b>off</b>, and until you turn them on no text reaches us.<br><br>Tap the button below to open the shortcut. At the top are two greyed-out “When I get a message” cards: <b>switch each one on</b>, then tap <b>Done</b>.<br><br>Or in the Shortcuts app: <b>Library → Automation</b>, and switch both on until they are green like the picture."),
+          [sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("عندما أستلم رسالة تحتوي على «ا»", "When I get a message containing “ا”"), L("مطفي", "Off")], [L("عندما أستلم رسالة تحتوي على «a»", "When I get a message containing “a”"), L("مطفي", "Off")]], hi: 0 }),
+           sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("عندما أستلم رسالة تحتوي على «ا»", "When I get a message containing “ا”"), "✓"], [L("عندما أستلم رسالة تحتوي على «a»", "When I get a message containing “a”"), "✓"]], hi: 1 })], "open27"]],
       ios: [
         [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر في الأسفل: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، بعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
@@ -5257,6 +5263,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const btn = act === "open" ? `<button class="btn btn-red" type="button" data-sms-sc style="width:100%;margin-top:12px">${L("إضافة الاختصار ونسخ الرابط", "Add the shortcut and copy the link")}</button>`
       : act === "shortcuts" ? `<a class="btn btn-ghost" href="shortcuts://" style="width:100%;margin-top:12px;display:flex;justify-content:center">${L("فتح تطبيق الاختصارات", "Open the Shortcuts app")}</a>`
       : act === "alef" || act === "alefa" ? `<button class="btn btn-red" type="button" data-alef="${act === "alef" ? "ا" : "a"}" style="width:100%;margin-top:12px">${act === "alef" ? L("انسخ حرف «ا»", "Copy the letter “ا”") : L("انسخ حرف «a»", "Copy the letter “a”")}</button>`
+      : act === "open27" ? `<a class="btn btn-red" href="shortcuts://open-shortcut?name=${encodeURIComponent(smsScName)}" style="width:100%;margin-top:12px;display:flex;justify-content:center">${L("افتح الاختصار", "Open the shortcut")}</a><p class="note" style="max-width:none;font-size:13px;margin-top:8px">${L("لم ينفتح؟ افتح تطبيق الاختصارات، اضغط مطوّلاً على «فزعة رسائل» ثم <b>تعديل</b>.", "Didn't open? Open the Shortcuts app, long-press “فزعة رسائل”, then <b>Edit</b>.")}</p><img src="/app/img/sms/auto-2.jpg" alt="" loading="lazy" style="width:100%;max-width:300px;border-radius:14px;margin:10px auto 0;display:block">`
       : act === "native" ? `<button class="btn btn-red" type="button" id="sms-native" style="width:100%;margin-top:12px">${L("اسمح بقراءة رسائل البنك", "Allow reading bank texts")}</button>`
       : act === "copy" ? `<button class="btn btn-red" type="button" id="sms-copy2" style="width:100%;margin-top:12px">${L("نسخ الرابط", "Copy the link")}</button>` : "";
     const pv = smsPlat === "ios27" ? "ios27" : smsPlat === "ios" ? "ios26" : NATIVE_SMS() ? "android" : "";
@@ -7432,7 +7439,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v222".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v223".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

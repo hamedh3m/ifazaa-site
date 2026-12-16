@@ -1711,7 +1711,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     </div>
     <label class="field" id="ap-memo-w" style="margin-top:12px"><span id="ap-l-m">ملاحظات (اختياري)</span><textarea id="ap-memo" maxlength="1000" rows="2" placeholder="مثلاً: خذ معك الأشعة القديمة" style="resize:vertical"></textarea></label>
     <div class="ap-quick" id="ap-quick" data-vhide hidden></div>
-    <label class="chk" id="ap-call-w" style="margin-top:14px"><input type="checkbox" id="ap-call"><span id="ap-call-t">📞 مهم: فزعة يتصل بي وقت التذكير</span></label>
+    <label class="chk" id="ap-call-w" style="margin-top:14px"><input type="checkbox" id="ap-call"><span id="ap-call-t">⏰ مهم: يرن كمنبّه وقت التذكير</span></label>
     <div class="ap-cal" id="ap-cal" data-vhide></div>
     <button class="btn btn-primary" type="button" data-vhide id="ap-go" style="margin-top:18px">احفظ الموعد</button>
     <button class="btn btn-ghost" type="button" data-vhide id="ap-del" hidden style="margin-top:10px;color:#ff6b7e">احذف</button>
@@ -4563,7 +4563,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
-    $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("📞 مهم: فزعة يتصل بي وقت التذكير", "📞 Important: Fazaa calls me at reminder time"); $("#ap-call-w").hidden = PLAT === "ios" && !ALARM(); if (PLAT === "ios" && !ALARM()) $("#ap-call").checked = false;
+    $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("⏰ مهم: يرن كمنبّه وقت التذكير", "⏰ Important: rings like an alarm at reminder time"); $("#ap-call-w").hidden = PLAT === "ios" && !ALARM(); if (PLAT === "ios" && !ALARM()) $("#ap-call").checked = false;
     if (ALARM()) $("#ap-call-t").textContent = L("⏰ مهم: يرن كمنبّه بشاشة كاملة حتى والجوال صامت", "⏰ Important: rings as a full-screen alarm, even on silent");   // الآيفون: ما فيه مكالمة تذكير (أبل 2.5.4)، التذكير يوصل تنبيه عادي
     $("#ap-eta-w").hidden = !(kind === "appt" && pre.id && /https?:\/\//.test(pre.loc || "")); $("#ap-eta-r").hidden = true;
     $("#ap-eta").textContent = L("🚗 كم أحتاج حتى أصل من مكاني؟", "🚗 How long to get there from here?");
@@ -7469,7 +7469,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v235".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v236".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

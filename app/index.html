@@ -5655,7 +5655,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }
     smsUrl = r.url; $("#sms-prime").hidden = true; $("#sms-on").hidden = false;
     openSheet("s-sms"); loadSpend(); loadConn();
-    smsI = 0; smsWaitFrom = ""; smsSteps(smsDefaultPlat()); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
+    smsI = 0; smsWaitFrom = "";
+    if (r.last_hit && !NATIVE_SMS()) { smsI = 99; smsWaitFrom = "1970-01-01"; }      // وصلت منه رسالة من قبل: الربط يعمل
+    smsSteps(smsDefaultPlat()); const lk = $("#sms-link"); if (lk) lk.textContent = smsUrl;
   }
   $("#sms-guide").onclick = async () => {
     if (!smsUrl) return;
@@ -6017,7 +6019,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         return out ? `<div class="mlist" style="margin-top:10px">${out}</div></div>` : ""; })()
       + (recAll.length > 6 && !moneyAll ? `<button type="button" class="linkish" id="mo-all" style="display:block;margin:8px auto 0">${L(`عرض كل العمليات (${AR(recAll.length)})`, `Show all (${recAll.length})`)}</button>` : "");
     const bankSeen = (sp.recent || []).some(r => (r.bank || "") !== "app");
-    const wait = smsLinked && !bankSeen ? `<div style="margin:6px 0 4px;padding:14px 16px;border-radius:20px;background:rgba(224,33,59,.12);border:1px solid rgba(224,33,59,.4)"><b style="display:block;color:#ff6b7e;font-size:15px">📩 ${L("بانتظار أول رسالة من أحد البنوك", "Waiting for the first text from your bank")}</b><small style="display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px">${L("الربط جاهز. أول ما تصل رسالة شراء من البنك، نبدأ نحسب مصاريفك تلقائياً. ونحتاج نشوف طريقة صرفك لمدة شهر حتى تكون الأرقام دقيقة، إلا إذا سجلت مصاريفك بنفسك.", "You're connected. As soon as your bank texts you about a purchase, we start tracking your spending on our own. We need to see a month of your spending for accurate numbers, unless you add your expenses by hand.")}</small></div>` : "";
+    const wait = smsLinked && !bankSeen ? `<div style="margin:6px 0 4px;padding:14px 16px;border-radius:20px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.4)"><b style="display:block;color:inherit;font-size:15px">✅ ${L("الربط يعمل", "You're connected")}</b><small style="display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:4px">${L("فزعة يستلم رسائلك. عند وصول أول رسالة شراء من البنك نعرض مصاريفك هنا تلقائياً، وتصبح الأرقام أدق بعد شهر من الصرف، إلا إذا سجلت مصاريفك بنفسك.", "You're connected. As soon as your bank texts you about a purchase, we start tracking your spending on our own. We need to see a month of your spending for accurate numbers, unless you add your expenses by hand.")}</small></div>` : "";
     const paidN = v.items.filter(x => x.status === "paid").length;
     const stats = `<div class="mstat"><div><small>${L("الراتب", "Salary")}</small><b>${MONEY.budget ? SAR(MONEY.budget) : "—"}</b><span>${MONEY.budget ? (MONEY.payday ? L(`يوم ${AR(MONEY.payday)}`, `Day ${MONEY.payday}`) : L("بداية الشهر", "1st of month")) : L("ما تمت الإضافة", "Not set")}</span></div>
       <div><small>${L("الالتزامات", "Commitments")}</small><b>${SAR(v.total)}</b><span style="${v.items.length && paidN < v.items.length ? "color:#f5a524" : ""}">${v.items.length ? L(`دفعت ${AR(paidN)} من ${AR(v.items.length)}`, `Paid ${paidN} of ${v.items.length}`) : L("هذا الشهر", "This month")}</span></div>
@@ -6088,9 +6090,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · خارج صرف الشهر", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
       txH += `<div class="mz-li" data-tx="${r.id}" role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
     if (lastD) txH += "</div>";
-    const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<button type="button" class="mz-ok w" id="mo-sms3">● ${L("مربوطة، وننتظر أول رسالة من البنك · اختبر الربط ›", "Connected, waiting for the first bank text · Test it ›")}</button>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
+    const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok">● ${L("الربط يعمل ✅ · عملياتك تظهر هنا مع أول رسالة من البنك", "Connected ✅ · your purchases show here with the first bank text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
     const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`بدون فئة ${AR(uc.count)}`, `No category ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
-    const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${L("ما فيه عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروف بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
+    const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${smsLinked ? L("ما توجد عمليات هذا الشهر حتى الآن. عند وصول رسالة شراء من البنك تظهر هنا تلقائياً، وتقدر تضيف مصروفاً بنفسك.", "No purchases this month yet. When a bank purchase text arrives it shows here on its own, and you can add one yourself.") : L("ما توجد عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروفاً بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
     // تبويب الالتزامات
     // حامد 13 ديسمبر: البنك يرسل نفس الكشف أكثر من مرة: نفس اليوم ونفس المبلغ يطلع مرة وحدة، وزر حذف يحذفها كلها
@@ -7705,7 +7707,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v227".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v228".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

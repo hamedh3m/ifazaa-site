@@ -5397,12 +5397,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const newTest = () => api("/sms", { method: "POST", body: JSON.stringify({ test: true }) });
     const prep = () => newTest().then(r => { smsTestCode = r.test_code || ""; }).catch(() => {});
     const tb = $("#sms-test"); if (tb) prep();
-    if (tb) tb.onclick = async () => {
+    if (tb) tb.onclick = () => runTest(smsScName);
+    // جوال حامد 16 ديسمبر: الاختصار اسمه «فزعة رسائل 3» (أضافه أكثر من مرة) فما انلقى. نخليه يختار الاسم ونحفظه
+    const runTest = async name => {
       const out = $("#sms-test-r"); tb.disabled = true; clearInterval(smsTestT);
       let code = smsTestCode; smsTestCode = "";          // الرمز جاهز من قبل، عشان فتح الاختصار يصير مع الضغطة نفسها
       if (!code) { try { code = (await newTest()).test_code; } catch (e) { tb.disabled = false; return toast(errText(e)); } }
       out.hidden = false; out.innerHTML = L("⏳ فتحنا لك الاختصار. إذا سألك جوالك اضغط <b>السماح دائماً</b>، وبعدها ارجع إلى فزعة.", "⏳ We opened the shortcut. If your phone asks, tap <b>Always Allow</b>, then come back to Fazaa.");
-      location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("فزعة رسائل") + "&input=text&text=" + encodeURIComponent("FAZAA-TEST " + code);
+      location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(name) + "&input=text&text=" + encodeURIComponent("FAZAA-TEST " + code);
       let seen = 0;
       smsTestT = setInterval(async () => {
         if (!out.isConnected) return clearInterval(smsTestT);
@@ -5411,13 +5413,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const res = s.test && s.test.res; seen++;
         if (!res && seen < 8) return;
         clearInterval(smsTestT); tb.disabled = false; tb.textContent = L("اختبر مرة ثانية", "Test again"); prep();
+        if (res === "ok" || res === "other") { smsScName = name; try { localStorage.setItem("fz-sc-name", name); } catch {} }
         if (res === "ok") out.innerHTML = L("✅ <b>الاختصار سليم ورابطك صحيح.</b><br>باقي شيء واحد: افتح الاختصارات ← <b>التحكم التلقائي</b>، وتأكد أن «رسالة تحتوي على ا» موجود ومفعّل ومكتوب فيه <b>تشغيل مباشرة</b>. بعدها أي رسالة من البنك تتسجل تلقائياً.",
           "✅ <b>The shortcut works and your link is right.</b><br>One thing left: open Shortcuts → <b>Automation</b> and check that “Message contains ا” is there, switched on, and set to <b>Run Immediately</b>. After that every bank text is logged on its own.");
         else if (res === "other") { out.innerHTML = L("⚠️ <b>الاختصار في جوالك فيه رابط حساب قديم</b>، ورسائلك تذهب إليه وليس إلى حسابك هذا.<br>الحل: اضغط «نسخ رابطي» ← افتح الاختصارات ← اضغط مطوّلاً على «فزعة رسائل» ← <b>تعديل</b> ← امسح الرابط القديم والصق الجديد ← تم. ثم اختبر مرة ثانية.",
           "⚠️ <b>The shortcut on your phone has an old account's link</b>, so your texts go there, not to this account.<br>Fix: tap “Copy my link” → open Shortcuts → long-press “فزعة رسائل” → <b>Edit</b> → delete the old link and paste the new one → Done. Then test again.") + `<button type="button" class="btn btn-ghost" id="sms-test-cp" style="width:100%;margin-top:10px">${L("نسخ رابطي", "Copy my link")}</button>`;
           $("#sms-test-cp").onclick = () => $("#sms-copy").click(); }
         else out.innerHTML = L("❌ <b>لم يصلنا الاختبار.</b> السبب غالباً واحد من ثلاثة:<br>1. الاختصار «فزعة رسائل» غير مضاف، أو تغيّر اسمه.<br>2. لم تلصق رابطك عند إضافته.<br>3. جوالك سألك عن السماح ولم تضغط «السماح».<br>الحل: ارجع إلى الخطوة 1، احذف الاختصار وأضفه من جديد والصق الرابط، ثم اختبر مرة ثانية.",
-          "❌ <b>The test didn't reach us.</b> Usually one of three things:<br>1. The “فزعة رسائل” shortcut isn't added, or was renamed.<br>2. Your link wasn't pasted when you added it.<br>3. Your phone asked for permission and you didn't tap Allow.<br>Fix: go back to step 1, delete the shortcut, add it again and paste the link, then test again.");
+          "❌ <b>The test didn't reach us.</b> Usually one of three things:<br>1. The “فزعة رسائل” shortcut isn't added, or was renamed.<br>2. Your link wasn't pasted when you added it.<br>3. Your phone asked for permission and you didn't tap Allow.<br>Fix: go back to step 1, delete the shortcut, add it again and paste the link, then test again.")
+          + `<p style="margin-top:12px"><b>${L("ظهرت لك رسالة «تعذّر العثور على الاختصار»؟", "Did you see “Couldn't find the shortcut”?")}</b><br>${L("إذا أضفت الاختصار أكثر من مرة يصير اسمه برقم. اختر اسمه عندك:", "If you added the shortcut more than once, its name has a number. Pick its name:")}</p><div class="mz-chips">${["فزعة رسائل", "فزعة رسائل 2", "فزعة رسائل 3", "فزعة رسائل 4"].filter(n => n !== name).map(n => `<button type="button" data-scn="${n}">${n}</button>`).join("")}</div>`;
+        $$("#sms-test-r [data-scn]").forEach(b => b.onclick = () => runTest(b.dataset.scn));
       }, 2500);
     };
     const check = async () => {
@@ -5435,7 +5440,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     };
     smsPoll = setInterval(check, 5000); check();
   }
-  let smsTestT = 0, smsTestCode = "";
+  let smsTestT = 0, smsTestCode = "", smsScName = "فزعة رسائل";
+  try { smsScName = localStorage.getItem("fz-sc-name") || smsScName; } catch {}
   const SMS_SC = "https://www.icloud.com/shortcuts/7b7215e1e692400493847a49e944dcbd";
   const SMS_SC27 = "https://www.icloud.com/shortcuts/0bb997c84ed14ea78727baeab09e1f4a";   // iOS 27: التحكم التلقائي («ا» و «a») جاهز داخل الاختصار
   async function openSmsShortcut() {
@@ -7519,7 +7525,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v220".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v221".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1209,7 +1209,7 @@ html.i18n-wait body{visibility:hidden}
 .stp>p{font-size:15px;line-height:1.6;margin-bottom:12px}
 .stp>p b{color:#fff}
 .stp .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:13px;margin-inline-end:8px}
-.shot{margin:0 auto;max-width:280px;border-radius:22px;background:#f2f2f7;color:var(--on);padding:10px 10px 12px;font-family:-apple-system,system-ui,sans-serif;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+.shot{margin:0 auto;max-width:280px;border-radius:22px;background:#f2f2f7;color:#111;padding:10px 10px 12px;font-family:-apple-system,system-ui,sans-serif;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
 .shot.dark{background:#1c1c1e;color:#f2f2f7}
 .shot .tb{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;padding:2px 6px 8px;opacity:.85}
 .shot .ttl{font-size:17px;font-weight:800;padding:0 6px 8px}
@@ -5360,33 +5360,33 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
        sc({ title: L("الصق رابطك من تطبيق فزعة", "Paste your link from the Fazaa app"), rows: [[L("لصق", "Paste"), ""], [L("إضافة", "Add"), ""]], hi: 1 })], "open"];
     const S = {
       ios27: [
-        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر في الأسفل: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، بعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.<br><br>بعدها ارجع إلى فزعة واضغط <b>التالي</b>: باقي خطوة واحدة مهمة.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>.<br><br>Then come back to Fazaa and tap <b>Next</b>: one important step is left."),
+        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر في الأسفل: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، ثم اضغط مطوّلاً على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.<br><br>ثم ارجع إلى فزعة واضغط <b>التالي</b>: بقيت خطوة واحدة مهمة.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>.<br><br>Then come back to Fazaa and tap <b>Next</b>: one important step is left."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
            sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إعداد الاختصار", "Set Up Shortcut"), ""]], hi: 0 }),
            sc({ title: L("تكوين هذا الاختصار", "Set up this shortcut"), rows: [[L("رابط", "Link"), L("لصق", "Paste")], [L("إضافة اختصار", "Add Shortcut"), ""]], hi: 1 })], "open"],
         // حامد 16 ديسمبر: أبل تضيف التحكم التلقائي داخل الاختصار المشترك وهو مطفي، وما كنا نقول للمستخدم يفعّله
         [L("فعّل استقبال الرسائل (أهم خطوة)", "Turn on message automations (the key step)"),
-          L("أبل تضيف الاختصار و«التحكم التلقائي» فيه <b>مطفي</b>، وبدون تفعيله لا تصلنا أي رسالة.<br><br>اضغط الزر في الأسفل: يفتح لك صفحة «التحكم التلقائي». <b>فعّل الزرين</b> حتى يصيرا باللون الأخضر مثل الصورة، ثم ارجع إلى فزعة واضغط <b>تم</b>.",
+          L("أبل تضيف الاختصار و«التحكم التلقائي» فيه <b>متوقف</b>، وبدون تفعيله ما تصلنا أي رسالة.<br><br>اضغط الزر في الأسفل: يفتح لك صفحة «التحكم التلقائي». <b>فعّل الزرين</b> حتى يصير لونهما أخضر مثل الصورة، ثم ارجع إلى فزعة واضغط <b>تم</b>.",
             "Apple adds the shortcut with its automations switched <b>off</b>, and until you turn them on no text reaches us.<br><br>Tap the button below: it opens the “Automation” page. <b>Switch both on</b> until they are green like the picture, then come back to Fazaa and tap <b>Done</b>."),
-          [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("عند تلقي رسالة تحتوي على «ا»", "When I get a message containing “ا”"), L("مطفي", "Off")], [L("عند تلقي رسالة تحتوي على «a»", "When I get a message containing “a”"), L("مطفي", "Off")]], hi: 0 }),
+          [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("عند تلقي رسالة تحتوي على «ا»", "When I get a message containing “ا”"), L("متوقف", "Off")], [L("عند تلقي رسالة تحتوي على «a»", "When I get a message containing “a”"), L("متوقف", "Off")]], hi: 0 }),
            sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("عند تلقي رسالة تحتوي على «ا»", "When I get a message containing “ا”"), "✓"], [L("عند تلقي رسالة تحتوي على «a»", "When I get a message containing “a”"), "✓"]], hi: 1 })], "open27"]],
       ios: [
-        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر في الأسفل: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، بعدها اضغط مطوّل على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>."),
+        [L("أضِف اختصار فزعة", "Add the Fazaa shortcut"), L("اضغط الزر في الأسفل: ينسخ رابطك ويفتح الاختصار. اضغط <b>إعداد الاختصار</b>، ثم اضغط مطوّلاً على خانة الرابط ← <b>لصق</b> ← <b>إضافة اختصار</b>.", "Tap the button below: it copies your link and opens the shortcut. Tap <b>Set Up Shortcut</b>, then long-press the link box → <b>Paste</b> → <b>Add Shortcut</b>."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل الجوال", "Phone texts"), rows: [[L("إضافة الاختصار", "Add the shortcut"), ""]], hi: 0, dark: true }),
            sc({ title: L("فزعة رسائل", "Fazaa Messages"), rows: [[L("إضافة اختصار", "Add Shortcut"), ""]], hi: 0 })], "open"],
         [L("افتح «التحكم التلقائي»", "Open “Automation”"), L("اضغط <b>فتح تطبيق الاختصارات</b> أدناه، ثم اختر <b>التحكم التلقائي</b> (Automation) من الشريط السفلي.", "Tap <b>Open Shortcuts</b> below. In the Shortcuts app, on the bottom bar, tap <b>Automation</b>."),
           [sc({ title: L("الاختصارات", "Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: -1, tabs: [L("الاختصارات", "Shortcuts"), "*" + L("التحكم التلقائي", "Automation"), L("المعرض", "Gallery")] })], "shortcuts"],
         [L("أنشئ تحكماً تلقائياً جديداً", "Create a new automation"), L("اضغط <b>+</b> في الأعلى (أو <b>تحكم تلقائي جديد</b>)، ثم اختر <b>رسالة</b> (Message) من القائمة.", "Tap <b>+</b> at the top (or <b>New Automation</b>). Scroll down and pick <b>Message</b>."),
           [sc({ title: L("التحكم التلقائي", "Automation"), rows: [["+", ""]], hi: 0 }), sc({ title: L("متى", "When"), rows: [[L("البريد", "Email"), ""], [L("رسالة", "Message"), ""], ["Wi-Fi", ""]], hi: 1 })]],
-        [L("حدّد الرسائل وطريقة التشغيل", "Set the messages and how it runs"), L("اضغط الزر في الأسفل (ينسخ «ا»)، بعدها اضغط <b>اختيار</b> بجانب «الرسالة تحتوي على» ← اضغط مطوّل ← <b>لصق</b> ← <b>تم</b>. لا تكتبه بنفسك: الكيبورد يغيّره إلى «أ». بعدها اختر <b>تشغيل مباشرة</b> ← <b>التالي</b>.", "Tap the button below (it copies “ا”), then tap <b>Choose</b> by “Message Contains” → long-press → <b>Paste</b> → <b>Done</b>. Don't type it: the keyboard turns it into “أ”. Then pick <b>Run Immediately</b> → <b>Next</b>."),
+        [L("حدّد الرسائل وطريقة التشغيل", "Set the messages and how it runs"), L("اضغط الزر في الأسفل (ينسخ «ا»)، ثم اضغط <b>اختيار</b> بجانب «الرسالة تحتوي على» ← اضغط مطوّلاً ← <b>لصق</b> ← <b>تم</b>. لا تكتبه بنفسك: لوحة المفاتيح تغيّره إلى «أ». ثم اختر <b>تشغيل مباشرة</b> ← <b>التالي</b>.", "Tap the button below (it copies “ا”), then tap <b>Choose</b> by “Message Contains” → long-press → <b>Paste</b> → <b>Done</b>. Don't type it: the keyboard turns it into “أ”. Then pick <b>Run Immediately</b> → <b>Next</b>."),
           [sc({ title: L("رسالة", "Message"), rows: [[L("الرسالة تحتوي على", "Message Contains"), "ا"], [L("تشغيل مباشرة", "Run Immediately"), "✓"]], hi: 0 })], "alef"],
         [L("اختر «فزعة رسائل»", "Choose “Fazaa Messages”"), L("تظهر لك اختصاراتك: اضغط <b>فزعة رسائل</b>. انتهى، الربط يعمل.", "You'll see your shortcuts: tap <b>Fazaa Messages</b>. That's it."),
           [sc({ title: L("اختصاراتي", "My Shortcuts"), rows: [[L("فزعة رسائل", "Fazaa Messages"), ""]], hi: 0 }), sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("عندما أتلقى رسالة تحتوي على «ا»", "When I get a message containing “a”"), "✓"]], hi: 0 })]],
-        [L("رسائل البنك باللغة الإنجليزية", "Bank texts in English"), L("إذا بنكك يرسل رسائله بالإنجليزي، كرّر الخطوات من 2 إلى 5 واكتب الحرف <b>a</b> بدل <b>ا</b>. وإذا رسائله بالعربي، اضغط «تم».", "If your bank texts in English, repeat steps 2 to 5 once more with <b>a</b> instead of <b>ا</b>. Otherwise tap “Done”."),
+        [L("رسائل البنك باللغة الإنجليزية", "Bank texts in English"), L("إذا كان بنكك يرسل رسائله بالإنجليزية، كرّر الخطوات من 2 إلى 5 واكتب الحرف <b>a</b> بدل <b>ا</b>. وإذا كانت رسائله بالعربية، اضغط «تم».", "If your bank texts in English, repeat steps 2 to 5 once more with <b>a</b> instead of <b>ا</b>. Otherwise tap “Done”."),
           [sc({ title: L("التحكم التلقائي", "Automation"), rows: [[L("رسالة تحتوي على «ا»", "Message contains “a”"), "✓"], [L("رسالة تحتوي على «a»", "Message contains “ا”"), "✓"]], hi: 1 })], "alefa"]],
       and: NATIVE_SMS() ? [
         [L("اسمح لفزعة بقراءة رسائل البنك", "Let Fazaa read your bank texts"),
-          L("اضغط الزر في الأسفل، بعدها <b>سماح</b>.<br><br>تم ✅ الآن انتظر أي رسالة من البنك، ويتم تسجيلها في «مصاريفي» تلقائياً.<br><br>🔒 فزعة يقرأ رسائل البنك والفواتير فقط، وداخل جوالك نفسه. رموز التحقق والرسائل الشخصية ما تطلع من جوالك أبداً.",
+          L("اضغط الزر في الأسفل، ثم <b>سماح</b>.<br><br>تم ✅ الآن انتظر أي رسالة من البنك، ويتم تسجيلها في «مصاريفي» تلقائياً.<br><br>🔒 فزعة يقرأ رسائل البنك والفواتير فقط، وداخل جوالك نفسه. رموز التحقق والرسائل الشخصية ما تخرج من جوالك أبداً.",
             "Tap the button below, then <b>Allow</b>.<br><br>Done ✅ Now just wait for any bank text, and it lands in “My spending” on its own.<br><br>🔒 Fazaa only reads bank and bill texts, on your phone itself. Verification codes and personal texts never leave your phone. Turn it off any time."),
           [shot({ app: L("فزعة", "Fazaa"), title: L("رسائل البنك", "Bank texts"), rows: [[L("اسمح بالرسائل", "Allow texts"), ""]], hi: 0, dark: true }),
            shot({ app: "Android", rows: [[L("السماح لفزعة بإرسال الرسائل وعرضها؟", "Allow Fazaa to send and view SMS?"), ""], [L("سماح", "Allow"), ""]], hi: 1, dark: true })], "native"]] : [],
@@ -5399,7 +5399,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     clearInterval(smsSteps.t); clearInterval(smsPoll);
     if (!steps.length) {   // أندرويد ونسخة فزعة ما فيها قراءة الرسائل: ما نطلب منه تطبيق ثاني (قرار حامد)، يجيه مع التحديث
       box.innerHTML = `<div class="stp sw" style="text-align:center"><div class="sw-pulse">📩</div><p class="sw-h" style="justify-content:center">${L("ربط رسائل البنك متاح في تحديث فزعة القادم", "Bank texts arrive with the next Fazaa update")}</p>
-        <p class="sw-t">${L(NATIVE ? "فزعة راح يقرأ رسائل البنك بنفسه، بدون أي تطبيق آخر. أول ما ينزل التحديث في Google Play حدّث فزعة وارجع هنا." : "في الأندرويد فزعة يقرأ رسائل البنك بنفسه من تطبيق فزعة، بدون أي تطبيق آخر. تصلك الميزة مع تحديث التطبيق في Google Play.",
+        <p class="sw-t">${L(NATIVE ? "فزعة سيقرأ رسائل البنك بنفسه، بدون أي تطبيق آخر. عند نزول التحديث في Google Play حدّث فزعة وارجع هنا." : "في الأندرويد فزعة يقرأ رسائل البنك بنفسه من تطبيق فزعة، بدون أي تطبيق آخر. تصلك الميزة مع تحديث التطبيق في Google Play.",
           NATIVE ? "Fazaa reads bank texts itself, with no other app. As soon as the update is on Google Play, update Fazaa and come back here." : "On Android, the Fazaa app reads bank texts itself, with no other app. It comes with the app update on Google Play.")}</p>
         <p class="note" style="max-width:none;font-size:13px">${L("تقدر الآن تضيف مصاريفك بنفسك من «مصاريفي».", "Meanwhile you can add your spending yourself in “My spending”.")}</p></div>`;
       return;
@@ -5409,7 +5409,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const btn = act === "open" ? `<button class="btn btn-red" type="button" data-sms-sc style="width:100%;margin-top:12px">${L("إضافة الاختصار ونسخ الرابط", "Add the shortcut and copy the link")}</button>`
       : act === "shortcuts" ? `<a class="btn btn-ghost" href="shortcuts://" style="width:100%;margin-top:12px;display:flex;justify-content:center">${L("فتح تطبيق الاختصارات", "Open the Shortcuts app")}</a>`
       : act === "alef" || act === "alefa" ? `<button class="btn btn-red" type="button" data-alef="${act === "alef" ? "ا" : "a"}" style="width:100%;margin-top:12px">${act === "alef" ? L("انسخ حرف «ا»", "Copy the letter “ا”") : L("انسخ حرف «a»", "Copy the letter “a”")}</button>`
-      : act === "open27" ? `<a class="btn btn-red" href="shortcuts://automations" style="width:100%;margin-top:12px;display:flex;justify-content:center">${L("افتح التحكم التلقائي", "Open Automation")}</a><p class="note" style="max-width:none;font-size:13px;margin-top:8px">${L("لم ينفتح؟ افتح تطبيق الاختصارات ← <b>المكتبة</b> ← <b>التحكم التلقائي</b>.", "Didn't open? Open the Shortcuts app → <b>Library</b> → <b>Automation</b>.")}</p><img src="/app/img/sms/auto-on.jpg" alt="" loading="lazy" style="width:100%;max-width:300px;border-radius:14px;margin:10px auto 0;display:block">`
+      : act === "open27" ? `<a class="btn btn-red" href="shortcuts://automations" style="width:100%;margin-top:12px;display:flex;justify-content:center">${L("افتح التحكم التلقائي", "Open Automation")}</a><p class="note" style="max-width:none;font-size:13px;margin-top:8px">${L("ما فتحت الصفحة؟ افتح تطبيق الاختصارات ← <b>المكتبة</b> ← <b>التحكم التلقائي</b>.", "Didn't open? Open the Shortcuts app → <b>Library</b> → <b>Automation</b>.")}</p><img src="/app/img/sms/auto-on.jpg" alt="" loading="lazy" style="width:100%;max-width:300px;border-radius:14px;margin:10px auto 0;display:block">`
       : act === "native" ? `<button class="btn btn-red" type="button" id="sms-native" style="width:100%;margin-top:12px">${L("اسمح بقراءة رسائل البنك", "Allow reading bank texts")}</button>`
       : act === "copy" ? `<button class="btn btn-red" type="button" id="sms-copy2" style="width:100%;margin-top:12px">${L("نسخ الرابط", "Copy the link")}</button>` : "";
     const pv = smsPlat === "ios27" ? "ios27" : smsPlat === "ios" ? "ios26" : NATIVE_SMS() ? "android" : "";
@@ -5440,9 +5440,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const box = $("#sms-steps");
     if (!smsWaitFrom) smsWaitFrom = new Date(Date.now() - 60000).toISOString();
     box.innerHTML = `<div class="stp sw" style="text-align:center"><div class="sw-pulse">📩</div><p class="sw-h" style="justify-content:center">${L("بانتظار أول رسالة من البنك…", "Waiting for your first bank text…")}</p>
-      <p class="sw-t">${L("اشترِ أي شيء ببطاقتك، أو اطلب من أحد يحوّل لك ريال واحد. وفي أول مرة جوالك راح يسألك عن السماح لـ«فزعة رسائل»: اختر <b>السماح دائماً</b>.", "Buy anything with your card, or ask someone to send you 1 SAR. The first time, your phone will ask to allow “Fazaa Messages”: choose <b>Always Allow</b>.")}</p>
-      <p class="note" style="max-width:none;font-size:13px">${L("تقدر تقفل هذه الصفحة، ونبلّغك أول ما توصل.", "You can close this page; we'll let you know when it arrives.")}</p>
-      ${smsPlat !== "and" ? `<button type="button" class="btn btn-red" id="sms-test" style="width:100%;margin-top:14px">${L("اختبر الربط الآن", "Test the link now")}</button><p class="note" style="max-width:none;font-size:13px;margin-top:6px">${L("نشغّل الاختصار مرة ونخبرك هل هو سليم، بدون ما تنتظر رسالة من البنك.", "We run the shortcut once and tell you if it's set up right, no bank text needed.")}</p><div id="sms-test-r" hidden style="margin-top:10px;padding:14px;border-radius:16px;background:rgba(var(--wrgb),.06);font-size:15px;line-height:1.7;text-align:start"></div>` : ""}</div>
+      <p class="sw-t">${L("اشترِ أي شيء ببطاقتك، أو اطلب من أحد أن يحوّل لك ريالاً واحداً. وفي أول مرة سيسألك جوالك عن السماح لـ«فزعة رسائل»: اختر <b>السماح دائماً</b>.", "Buy anything with your card, or ask someone to send you 1 SAR. The first time, your phone will ask to allow “Fazaa Messages”: choose <b>Always Allow</b>.")}</p>
+      <p class="note" style="max-width:none;font-size:13px">${L("تقدر تغلق هذه الصفحة، ونبلّغك عند وصولها.", "You can close this page; we'll let you know when it arrives.")}</p>
+      ${smsPlat !== "and" ? `<button type="button" class="btn btn-red" id="sms-test" style="width:100%;margin-top:14px">${L("اختبر الربط الآن", "Test the link now")}</button><p class="note" style="max-width:none;font-size:13px;margin-top:6px">${L("نشغّل الاختصار مرة واحدة ونخبرك هل هو سليم، بدون انتظار رسالة من البنك.", "We run the shortcut once and tell you if it's set up right, no bank text needed.")}</p><div id="sms-test-r" hidden style="margin-top:10px;padding:14px;border-radius:16px;background:rgba(var(--wrgb),.06);font-size:15px;line-height:1.7;text-align:start"></div>` : ""}</div>
       <div class="sw-nav"><button type="button" class="btn btn-ghost" id="sw-back">${L("العودة إلى الخطوات", "Back to the steps")}</button></div>`;
     $("#sw-back").onclick = () => { smsI = Math.max(0, smsGuide(smsPlat).length - 1); smsSteps(); };
     // حامد 16 ديسمبر: «اختبر الربط». نشغّل الاختصار بنص اختبار ونشوف وين وصل: نفس الحساب، حساب قديم، أو ما وصل
@@ -5455,7 +5455,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const out = $("#sms-test-r"); tb.disabled = true; clearInterval(smsTestT);
       let code = smsTestCode; smsTestCode = "";          // الرمز جاهز من قبل، عشان فتح الاختصار يصير مع الضغطة نفسها
       if (!code) { try { code = (await newTest()).test_code; } catch (e) { tb.disabled = false; return toast(errText(e)); } }
-      out.hidden = false; out.innerHTML = L("⏳ فتحنا لك الاختصار. إذا سألك جوالك اضغط <b>السماح دائماً</b>، وبعدها ارجع إلى فزعة.", "⏳ We opened the shortcut. If your phone asks, tap <b>Always Allow</b>, then come back to Fazaa.");
+      out.hidden = false; out.innerHTML = L("⏳ فتحنا لك الاختصار. إذا سألك جوالك اضغط <b>السماح دائماً</b>، ثم ارجع إلى فزعة.", "⏳ We opened the shortcut. If your phone asks, tap <b>Always Allow</b>, then come back to Fazaa.");
       location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent(name) + "&input=text&text=" + encodeURIComponent("FAZAA-TEST " + code);
       let seen = 0;
       smsTestT = setInterval(async () => {
@@ -5464,23 +5464,23 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         let s; try { s = await api("/sms", { method: "POST", body: "{}" }); } catch { return; }
         const res = s.test && s.test.res; seen++;
         if (!res && seen < 8) return;
-        clearInterval(smsTestT); tb.disabled = false; tb.textContent = L("اختبر مرة ثانية", "Test again"); prep();
+        clearInterval(smsTestT); tb.disabled = false; tb.textContent = L("اختبر مرة أخرى", "Test again"); prep();
         if (res === "ok" || res === "other") { smsScName = name; try { localStorage.setItem("fz-sc-name", name); } catch {} }
         // حامد 16 ديسمبر: الرسالة القديمة ما كانت واضحة للمستخدم البسيط. صارت خطوتين: الاختصار ✅، ورسالة وحدة توصل ⏳ (تتحول لحالها)
-        if (res === "ok") { out.innerHTML = `<p>✅ <b>${L("1. الاختصار شغّال", "1. The shortcut works")}</b></p>
-          <p style="margin-top:8px">⏳ <b>${L("2. باقي رسالة واحدة تصلك", "2. One text left to arrive")}</b><br>${L("اطلب من أي شخص يرسل لك رسالة نصية الآن، أو انتظر أول رسالة من البنك. أول ما تصل تتحول هذه الشاشة إلى «الربط يعمل ✅» بدون أن تعمل أي شيء.", "Ask anyone to send you a text now, or wait for your next bank text. When it arrives this screen turns into “You're connected ✅” on its own.")}</p>
-          <button type="button" class="linkish" id="sms-auto-h" style="display:block;margin:12px 0 0;color:#f5a524">${L("وصلتني رسالة ولم يتغيّر شيء ›", "A text arrived and nothing changed ›")}</button>
-          <div id="sms-auto-s" hidden style="margin-top:10px"><p>${L("افتح صفحة <b>التحكم التلقائي</b> وتأكد أن الزرين بجانب «عند تلقي رسالة» <b>لونهما أخضر</b> مثل الصورة. إذا واحد منهما رمادي اضغطه.", "Open the <b>Automation</b> page and check that both switches next to “When I get a message” are <b>green</b> like the picture. If one is grey, tap it.")}</p>
+        if (res === "ok") { out.innerHTML = `<p>✅ <b>${L("1. الاختصار يعمل", "1. The shortcut works")}</b></p>
+          <p style="margin-top:8px">⏳ <b>${L("2. بقي أن تصلك رسالة واحدة", "2. One text left to arrive")}</b><br>${L("اطلب من أي شخص أن يرسل لك رسالة نصية الآن، أو انتظر أول رسالة من البنك. عند وصولها تتحول هذه الشاشة إلى «الربط يعمل ✅» تلقائياً.", "Ask anyone to send you a text now, or wait for your next bank text. When it arrives this screen turns into “You're connected ✅” on its own.")}</p>
+          <button type="button" class="linkish" id="sms-auto-h" style="display:block;margin:12px 0 0;color:inherit;font-weight:700">${L("وصلتني رسالة وما تغيّر شيء ›", "A text arrived and nothing changed ›")}</button>
+          <div id="sms-auto-s" hidden style="margin-top:10px"><p>${L("افتح صفحة <b>التحكم التلقائي</b> وتأكد أن الزرين بجانب «عند تلقي رسالة» <b>لونهما أخضر</b> مثل الصورة. إذا كان أحدهما رمادياً فاضغطه.", "Open the <b>Automation</b> page and check that both switches next to “When I get a message” are <b>green</b> like the picture. If one is grey, tap it.")}</p>
           <a class="btn btn-ghost" href="shortcuts://automations" style="width:100%;margin-top:10px;display:flex;justify-content:center">${L("افتح التحكم التلقائي", "Open Automation")}</a>
           <img src="/app/img/sms/auto-on.jpg" alt="" loading="lazy" style="width:100%;max-width:300px;border-radius:14px;margin:10px 0 6px;display:block">
-          <p>${L("لم ينفتح؟ تطبيق الاختصارات ← <b>المكتبة</b> ← <b>التحكم التلقائي</b>. ولا يوجد فيها أي سطر؟ اضغط «العودة إلى الخطوات» وأضف الاختصار من جديد.", "Didn't open? Shortcuts app → <b>Library</b> → <b>Automation</b>. No rows there at all? Tap “Back to the steps” and add the shortcut again.")}</p></div>`;
+          <p>${L("ما فتحت الصفحة؟ افتح تطبيق الاختصارات ← <b>المكتبة</b> ← <b>التحكم التلقائي</b>. وإذا ما وجدت فيها أي سطر، اضغط «العودة إلى الخطوات» وأضف الاختصار من جديد.", "Didn't open? Shortcuts app → <b>Library</b> → <b>Automation</b>. No rows there at all? Tap “Back to the steps” and add the shortcut again.")}</p></div>`;
           $("#sms-auto-h").onclick = () => { const d = $("#sms-auto-s"); d.hidden = !d.hidden; }; }
-        else if (res === "other") { out.innerHTML = L("⚠️ <b>الاختصار في جوالك فيه رابط حساب قديم</b>، ورسائلك تذهب إليه وليس إلى حسابك هذا.<br>الحل: اضغط «نسخ رابطي» ← افتح الاختصارات ← اضغط مطوّلاً على «فزعة رسائل» ← <b>تعديل</b> ← امسح الرابط القديم والصق الجديد ← تم. ثم اختبر مرة ثانية.",
+        else if (res === "other") { out.innerHTML = L("⚠️ <b>الاختصار في جوالك فيه رابط حساب قديم</b>، ورسائلك تذهب إليه وليس إلى حسابك هذا.<br>الحل: اضغط «نسخ رابطي» ← افتح الاختصارات ← اضغط مطوّلاً على «فزعة رسائل» ← <b>تعديل</b> ← امسح الرابط القديم والصق الجديد ← تم. ثم اختبر مرة أخرى.",
           "⚠️ <b>The shortcut on your phone has an old account's link</b>, so your texts go there, not to this account.<br>Fix: tap “Copy my link” → open Shortcuts → long-press “فزعة رسائل” → <b>Edit</b> → delete the old link and paste the new one → Done. Then test again.") + `<button type="button" class="btn btn-ghost" id="sms-test-cp" style="width:100%;margin-top:10px">${L("نسخ رابطي", "Copy my link")}</button>`;
           $("#sms-test-cp").onclick = () => $("#sms-copy").click(); }
-        else out.innerHTML = L("❌ <b>لم يصلنا الاختبار.</b> السبب غالباً واحد من ثلاثة:<br>1. الاختصار «فزعة رسائل» غير مضاف، أو تغيّر اسمه.<br>2. لم تلصق رابطك عند إضافته.<br>3. جوالك سألك عن السماح ولم تضغط «السماح».<br>الحل: ارجع إلى الخطوة 1، احذف الاختصار وأضفه من جديد والصق الرابط، ثم اختبر مرة ثانية.",
+        else out.innerHTML = L("❌ <b>ما وصلنا الاختبار.</b> السبب غالباً واحد من ثلاثة:<br>1. الاختصار «فزعة رسائل» غير مضاف، أو تغيّر اسمه.<br>2. ما لصقت رابطك عند إضافته.<br>3. جوالك سألك عن السماح وما ضغطت «السماح».<br>الحل: ارجع إلى الخطوة 1، احذف الاختصار وأضفه من جديد والصق الرابط، ثم اختبر مرة أخرى.",
           "❌ <b>The test didn't reach us.</b> Usually one of three things:<br>1. The “فزعة رسائل” shortcut isn't added, or was renamed.<br>2. Your link wasn't pasted when you added it.<br>3. Your phone asked for permission and you didn't tap Allow.<br>Fix: go back to step 1, delete the shortcut, add it again and paste the link, then test again.")
-          + `<p style="margin-top:12px"><b>${L("ظهرت لك رسالة «تعذّر العثور على الاختصار»؟", "Did you see “Couldn't find the shortcut”?")}</b><br>${L("إذا أضفت الاختصار أكثر من مرة يصير اسمه برقم. اختر اسمه عندك:", "If you added the shortcut more than once, its name has a number. Pick its name:")}</p><div class="mz-chips">${["فزعة رسائل", "فزعة رسائل 2", "فزعة رسائل 3", "فزعة رسائل 4"].filter(n => n !== name).map(n => `<button type="button" data-scn="${n}">${n}</button>`).join("")}</div>`;
+          + `<p style="margin-top:12px"><b>${L("ظهرت لك رسالة «تعذّر العثور على الاختصار»؟", "Did you see “Couldn't find the shortcut”?")}</b><br>${L("إذا أضفت الاختصار أكثر من مرة يصبح اسمه برقم. اختر اسمه عندك:", "If you added the shortcut more than once, its name has a number. Pick its name:")}</p><div class="mz-chips">${["فزعة رسائل", "فزعة رسائل 2", "فزعة رسائل 3", "فزعة رسائل 4"].filter(n => n !== name).map(n => `<button type="button" data-scn="${n}">${n}</button>`).join("")}</div>`;
         $$("#sms-test-r [data-scn]").forEach(b => b.onclick = () => runTest(b.dataset.scn));
       }, 2500);
     };
@@ -5491,7 +5491,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         if (r.last_hit && r.last_hit > smsWaitFrom) {
           clearInterval(smsPoll);
           box.innerHTML = `<div class="stp sw" style="text-align:center"><div class="sw-pulse ok">✅</div><p class="sw-h" style="justify-content:center">${L("وصلت أول رسالة، والربط يعمل بنجاح ✅", "First text received! You're connected")}</p>
-            <p class="sw-t">${L("من الآن نسجل مصاريفك تلقائياً في «مصاريفي»، والمواعيد والفواتير تصير تذكيرات.", "From now on your spending is logged in “My money” on its own, and appointments and bills become reminders.")}</p>
+            <p class="sw-t">${L("من الآن نسجل مصاريفك تلقائياً في «مصاريفي»، والمواعيد والفواتير تصبح تذكيرات.", "From now on your spending is logged in “My money” on its own, and appointments and bills become reminders.")}</p>
             <button type="button" class="btn btn-primary" id="sw-money" style="width:100%;margin-top:10px">${L("افتح مصاريفي", "Open My spending")}</button></div>`;
           $("#sw-money").onclick = () => { history.back(); setTimeout(openMoney, 250); };
         }
@@ -5507,8 +5507,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!smsUrl) return;
     let ok = true;
     try { await navigator.clipboard.writeText(smsUrl); } catch { ok = false; }
-    if (!ok) { prompt(L("انسخ رابطك، وبعدها الصقه في الاختصار:", "Copy your link, then paste it into the shortcut:"), smsUrl); }
-    else toast(L("تم نسخ رابطك ✅ الصقه لما يطلبه الاختصار", "Your link is copied ✅ paste it when the shortcut asks"));
+    if (!ok) { prompt(L("انسخ رابطك، ثم الصقه في الاختصار:", "Copy your link, then paste it into the shortcut:"), smsUrl); }
+    else toast(L("تم نسخ رابطك ✅ الصقه عندما يطلبه الاختصار", "Your link is copied ✅ paste it when the shortcut asks"));
     const scu = smsPlat === "ios27" ? SMS_SC27 : SMS_SC;
     setTimeout(() => { const w = open(scu, "_blank"); if (!w) location.href = scu; }, ok ? 600 : 0);
   }
@@ -5540,7 +5540,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!smsUrl) return;
     let ok = true;
     try { await navigator.clipboard.writeText(smsUrl); } catch { ok = false; }
-    if (!ok) prompt(L("انسخ رابطك، وبعدها الصقه في الاختصار:", "Copy your link, then paste it into the shortcut:"), smsUrl);
+    if (!ok) prompt(L("انسخ رابطك، ثم الصقه في الاختصار:", "Copy your link, then paste it into the shortcut:"), smsUrl);
     else toast(L("تم نسخ رابطك ✅", "Your link is copied ✅"));
     const u = "https://ifazaa.com/" + (EN ? "en/" : "") + "rasail.html";
     setTimeout(() => { const w = open(u, "_blank"); if (!w) location.href = u; }, ok ? 500 : 0);
@@ -5922,7 +5922,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const rvCard = uc.count ? `<div class="mz-rv" id="mz-rvcard"><div style="flex:1;min-width:0"><b>${L(`${AR(uc.count)} ${uc.count === 1 ? "عملية" : uc.count <= 10 ? "عمليات" : "عملية"} بدون فئة`, `${uc.count} without a category`)}</b><small>${L("رتّبها في دقيقة لتعرف أين تذهب أموالك", "Sort them in a minute and see where your money went")}</small></div><button type="button" class="mz-pill" id="mz-rv">${L("رتّبها", "Sort")}</button></div>` : "";
     // حامد 15 ديسمبر: المسترجع ما ينخصم من صرف الشهر إلا لو قال «اخصمه» (ممكن الشراء كان في شهر قبل)
     const rqCard = (sp.recent || []).filter(r => r.kind === "refund" && r.in_month == null).slice(0, 3).map(r => { const nm = esc(r.name || r.merchant || "");
-      return `<div class="mz-rv mz-rq"><div style="flex:1;min-width:0"><b>${L(`↩️ مسترجع ${SARd(r.amount)}${nm ? " من " + nm : ""}`, `↩️ Refund ${SARd(r.amount)}${nm ? " from " + nm : ""}`)}</b><small>${L("تخصمه من صرف هالشهر؟", "Take it off this month's spending?")}</small></div><button type="button" class="mz-pill" data-rfd="${r.id}" data-v="1">${L("اخصمه", "Yes")}</button><button type="button" class="mz-pill mz-pill-g" data-rfd="${r.id}" data-v="0">${L("لا", "No")}</button></div>`; }).join("");
+      return `<div class="mz-rv mz-rq"><div style="flex:1;min-width:0"><b>${L(`↩️ مسترجع ${SARd(r.amount)}${nm ? " من " + nm : ""}`, `↩️ Refund ${SARd(r.amount)}${nm ? " from " + nm : ""}`)}</b><small>${L("نخصمه من صرف هذا الشهر؟", "Take it off this month's spending?")}</small></div><button type="button" class="mz-pill" data-rfd="${r.id}" data-v="1">${L("اخصمه", "Yes")}</button><button type="button" class="mz-pill mz-pill-g" data-rfd="${r.id}" data-v="0">${L("لا", "No")}</button></div>`; }).join("");
     const income = (MONEY.budget || 0) + (d && d.extra || 0);
     const eq = `<div class="mz-st"><h3>${esc(mon)}</h3><small>${L("دخلك بعد خصم التزاماتك ومصروفاتك", "Income minus commitments and spending")}</small></div>
       <div class="mz-card mz-eq">${MONEY.budget ? `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b>${SARd(Math.round(income))}</b></div>` : `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b class="mz-add">${L("أضفه", "Add it")}</b></div>`}
@@ -5964,7 +5964,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     txRows.slice(0, moneyAll ? 300 : 40).forEach(r => { const dn = dayName(r.at), un = r.category === UNC;
       if (dn !== lastD) { txH += `${lastD ? "</div>" : ""}<div class="mz-dh"><span>${esc(dn)}</span><span class="mz-dh-r">${dayTot[dn].back ? `<span class="mz-chip in">+${SARd(Math.round(dayTot[dn].back * 100) / 100)} ${L("مسترجع", "refund")}</span>` : ""}<span class="mz-chip">${SARd(Math.round(dayTot[dn].out * 100) / 100)}</span></span></div><div class="mz-card mz-list">`; lastD = dn; }
       const nm = esc(r.name || r.merchant || catName(r.category || "أخرى"));
-      const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · ما ينخصم", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
+      const sub = [un ? `<em>${L("اختر فئة", "Pick a category")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi dir="ltr">••${esc(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · خارج صرف الشهر", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
       txH += `<div class="mz-li" data-tx="${r.id}" role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
     if (lastD) txH += "</div>";
     const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<button type="button" class="mz-ok w" id="mo-sms3">● ${L("مربوطة، وننتظر أول رسالة من البنك · اختبر الربط ›", "Connected, waiting for the first bank text · Test it ›")}</button>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
@@ -6064,9 +6064,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("#money-body [data-mzadd]").forEach(x => x.onclick = () => { billEdit = { id: 0, title: "", amount: "", day: new Date().getDate(), kind: "rent", remind: 7, months: 0, every: 12, first: "", noDate: true }; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
   }
   let mTab = "sum", moneyTxCat = "", moneyCatAll = false, mTx = 0;
-  function bindRfd(after) {        // جواب «تخصمه من صرف هالشهر؟» للمسترجع
+  function bindRfd(after) {        // جواب «نخصمه من صرف هذا الشهر؟» للمسترجع
     $$("#money-body [data-rfd]").forEach(x => x.onclick = async () => { const yes = x.dataset.v === "1"; x.disabled = true;
-      try { await moneyCall(`/expense/${x.dataset.rfd}/refund`, { deduct: yes }); after(); toast(yes ? L("تمام، خصمناه من صرف هالشهر ✅", "Done, taken off this month ✅") : L("تمام، ما راح ينخصم من صرف الشهر", "OK, it won't count this month")); }
+      try { await moneyCall(`/expense/${x.dataset.rfd}/refund`, { deduct: yes }); after(); toast(yes ? L("تمام، تم خصمه من صرف هذا الشهر ✅", "Done, taken off this month ✅") : L("تمام، يبقى خارج صرف هذا الشهر", "OK, it won't count this month")); }
       catch (e) { x.disabled = false; toast(errText(e)); } });
   }
   // ---- صفحة العملية الوحدة: فئتها، اسم المحل، حذفها ----
@@ -6078,7 +6078,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${r.merchant && r.merchant !== r.name ? `<small class="raw">${L("في رسالة البنك:", "In the bank text:")} <bdi dir="ltr">${esc(r.merchant)}</bdi></small>` : ""}
       <div class="m${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</div>
       <small class="d">${fmtDate(new Date(r.at))} · ${fmtT(r.at)}${r.orig ? " · " + L("دفعت ", "paid ") + esc(r.orig) : ""}${r.card ? ` · <bdi dir="ltr">••${esc(r.card)}</bdi>` : ""}</small></div>
-      ${r.kind === "refund" ? `<div class="mz-st"><h3>${L("تخصمه من صرف هالشهر؟", "Take it off this month's spending?")}</h3></div><div class="mz-chips"><button type="button" data-rfd="${r.id}" data-v="1" aria-pressed="${r.in_month === 1}">${L("اخصمه", "Yes")}</button><button type="button" data-rfd="${r.id}" data-v="0" aria-pressed="${r.in_month === 0}">${L("لا", "No")}</button></div>` : ""}
+      ${r.kind === "refund" ? `<div class="mz-st"><h3>${L("نخصمه من صرف هذا الشهر؟", "Take it off this month's spending?")}</h3></div><div class="mz-chips"><button type="button" data-rfd="${r.id}" data-v="1" aria-pressed="${r.in_month === 1}">${L("اخصمه", "Yes")}</button><button type="button" data-rfd="${r.id}" data-v="0" aria-pressed="${r.in_month === 0}">${L("لا", "No")}</button></div>` : ""}
       <div class="mz-st"><h3>${un ? L("ما نوعها؟", "What was it?") : L("الفئة", "Category")}</h3></div>
       <div class="mgrid">${CATS.map(k => `<button type="button" data-tcat="${k}" aria-pressed="${r.category === k}"><i>${CAT_IC[k] || "↔️"}</i>${esc(catName(k))}</button>`).join("")}</div>
       ${r.merchant && bank ? `<label class="chk" style="margin-top:14px"><input type="checkbox" id="tx-rem" checked><span>${L("كل عمليات هذا المحل تصير في نفس الفئة", "Every purchase from this place goes to the same category")}</span></label>` : ""}
@@ -7584,7 +7584,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v224".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v225".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1455,7 +1455,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .mz-list{padding:4px 18px;margin-top:8px}
 .mz-dh{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 0;font-size:15px;font-weight:700}
 .mz-dh-r{display:flex;gap:6px;align-items:center}.mz-chip.in{background:rgba(62,207,142,.14);color:#3ecf8e}
-.mz-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;scrollbar-width:none}.mz-chips::-webkit-scrollbar{display:none}
+.mz-cardoff{display:block;margin:8px 0 2px;padding:9px 14px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.12));background:transparent;color:inherit;font:inherit;font-size:13px;opacity:.85;cursor:pointer}.mz-hid{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;font-size:12px;opacity:.75}.mz-hid button{padding:4px 10px;border-radius:99px;border:1px solid var(--line,rgba(255,255,255,.12));background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.mz-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;scrollbar-width:none}.mz-chips::-webkit-scrollbar{display:none}
 .mz-chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}.mz-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mz-chips button.w{color:#f5a524;border-color:rgba(245,165,36,.45)}.mz-chips button.w[aria-pressed="true"]{background:#f5a524;color:#09090a}
 .mz-ok{display:block;font-size:13px;color:#3ecf8e;font-weight:700;padding:2px 4px}.mz-ok.w{color:#f5a524}.mz-ok.n{color:#e0213b;min-height:36px;text-align:start}
 .mz-links{margin-top:30px;display:grid;gap:10px}
@@ -6197,7 +6197,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (lastD) txH += "</div>";
     const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok">● ${L("الربط يعمل ✅ · عملياتك تظهر هنا مع أول رسالة من البنك", "Connected ✅ · your purchases show here with the first bank text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
     const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, "••" + c])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`بدون فئة ${AR(uc.count)}`, `No category ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
-    const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${txH || `<p class="mz-empty">${smsLinked ? L("ما توجد عمليات هذا الشهر حتى الآن. عند وصول رسالة شراء من البنك تظهر هنا تلقائياً، وتقدر تضيف مصروفاً بنفسك.", "No purchases this month yet. When a bank purchase text arrives it shows here on its own, and you can add one yourself.") : L("ما توجد عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروفاً بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
+    // عبدالرحمن 17 ديسمبر: بطاقة ما تنحسب (مثل بطاقة المؤسسة): العمليات اللي بعدها عليها ما تنسجل
+    const hidC = MONEY.hidden_cards || [];
+    const hideH = (moneyCard ? `<button type="button" class="mz-cardoff" data-mcardhide="${esc(moneyCard)}">🚫 ${L(`لا تحسب بطاقة <bdi dir="ltr">••${esc(moneyCard)}</bdi> في مصاريفي`, `Don't count card <bdi dir="ltr">••${esc(moneyCard)}</bdi>`)}</button>` : "")
+      + (hidC.length ? `<div class="mz-hid">${L("بطاقات ما تنحسب:", "Cards not counted:")} ${hidC.map(c => `<button type="button" data-mcardshow="${esc(c)}"><bdi dir="ltr">••${esc(c)}</bdi> ↩︎</button>`).join("")}</div>` : "");
+    const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${hideH}${txH || `<p class="mz-empty">${smsLinked ? L("ما توجد عمليات هذا الشهر حتى الآن. عند وصول رسالة شراء من البنك تظهر هنا تلقائياً، وتقدر تضيف مصروفاً بنفسك.", "No purchases this month yet. When a bank purchase text arrives it shows here on its own, and you can add one yourself.") : L("ما توجد عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروفاً بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
     // تبويب الالتزامات
     // حامد 13 ديسمبر: البنك يرسل نفس الكشف أكثر من مرة: نفس اليوم ونفس المبلغ يطلع مرة وحدة، وزر حذف يحذفها كلها
@@ -6282,6 +6286,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (k === "بدون فئة" && mTab === "sum") return openReview();
       moneyTxCat = k; moneyCard = ""; mTab = "tx"; drawMoney(); $("#v-money").scrollTop = 0; });
     $$("#money-body [data-mcard]").forEach(x => x.onclick = () => { moneyCard = x.dataset.mcard; moneyTxCat = ""; drawMoney(); });
+    $$("#money-body [data-mcardhide]").forEach(x => x.onclick = async () => { const cd = x.dataset.mcardhide;
+      try { await moneyCall("/money/card", { card: cd, hide: true }); moneyCard = ""; drawMoney();
+        toast(L(`تمام، أي عملية بعد كذا على ••${cd} ما تنسجل في مصاريفك`, `Done: new purchases on ••${cd} won't be counted`)); } catch (e) { toast(errText(e)); } });
+    $$("#money-body [data-mcardshow]").forEach(x => x.onclick = async () => { const cd = x.dataset.mcardshow;
+      try { await moneyCall("/money/card", { card: cd, hide: false }); drawMoney(); toast(L(`رجعنا نحسب ••${cd}`, `••${cd} is counted again`)); } catch (e) { toast(errText(e)); } });
     $$("#money-body [data-tx]").forEach(x => x.onclick = () => { mTx = +x.dataset.tx; moneyMode = "txd"; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
     const rvb = $("#mz-rv"); if (rvb) rvb.onclick = openReview;
     bindRfd(drawMoney);
@@ -7812,7 +7821,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v242".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v243".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

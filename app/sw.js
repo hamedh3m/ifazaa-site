@@ -1,5 +1,5 @@
 // فزعة: يخزن ملفات التطبيق عشان يفتح بسرعة وبدون نت
-const CACHE = "fazaa-app-v244";
+const CACHE = "fazaa-app-v245";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -9,6 +9,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
+  if (url.origin === location.origin && url.pathname.startsWith("/media/")) return;   // فيديوهات الحلقات: من النت مباشرة
   if (url.origin === location.origin) {
     // الصفحة: من النت أول، ولو ما فيه نت من المخزن
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; })

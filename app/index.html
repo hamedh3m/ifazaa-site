@@ -1701,6 +1701,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       </div>
       <p class="msec" id="ms-app">فزعة</p>
       <div class="menu">
+        <button type="button" id="me-eps"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🎬</span><span class="lbl"><span id="eps-l">حلقات فزعة</span><br><small id="eps-small">قصص قصيرة، كل يومين حلقة جديدة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-connect"><span class="mi" style="background:rgba(42,171,238,.15);color:#5cc3f5"><svg><use href="#i-plug"/></svg></span><span class="lbl">ربط التطبيقات<br><small>تقويم الجوال وتطبيقاتك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-sites" id="me-sites"><span class="mi" style="background:rgba(92,195,245,.14);color:#5cc3f5"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.5 3.8 5.4 3.8 8.5s-1.2 6-3.8 8.5c-2.6-2.5-3.8-5.4-3.8-8.5s1.2-6 3.8-8.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="lbl" id="sites-lbl">مواقعي على الإنترنت<br><small id="sites-small">صممها لك فزعة، وتعدّلها في أي وقت</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button data-sheet="s-care" id="me-care"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e;font-size:17px">🚑</span><span class="lbl">الطوارئ<br><small id="care-small">أقرب المراكز الصحية وجهة اتصال الطوارئ (اختياري)</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -7513,6 +7514,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   try { $("#cur-sel").onchange = async e => { const c = e.target.value; setCur(c); try { await api("/currency", { method: "POST", body: JSON.stringify({ currency: c }) }); } catch {}
     try { if (MONEY) drawMoney(); } catch {} toast(L("تم ✅ كل المبالغ صارت بـ", "Done ✅ amounts now in ") + (EN ? c : CURS[c][1])); }; } catch {}
 
+  // ---------- حلقات فزعة (حامد 18 ديسمبر): نفس حلقات الموقع من media/episodes.json، وتنفتح هنا ----------
+  (() => { const b = $("#me-eps"); if (!b) return;
+    $("#eps-l").textContent = L("حلقات فزعة", "Fazaa episodes"); $("#eps-small").textContent = L("قصص قصيرة، كل يومين حلقة جديدة", "Short stories, a new one every two days");
+    const load = () => new Promise((ok, no) => { if (window.FazaaEps) return ok(); const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "/assets/eps.css?v=3"; document.head.appendChild(c);
+      const s = document.createElement("script"); s.src = "/assets/eps.js?v=3"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    b.onclick = async () => { try { await load(); } catch { toast(L("ما قدرت أفتح الحلقات، جرّب بعد شوي", "Couldn't open the episodes, try again shortly")); return; }
+      const o = document.createElement("div"); o.className = "epsapp"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+      o.innerHTML = `<div class="epsapp-h"><b>${L("حلقات فزعة 🎬", "Fazaa episodes 🎬")}</b><button type="button" class="epsapp-x" aria-label="${L("إغلاق", "Close")}">✕</button></div><div class="eps-root" data-manual><p class="eps-meta"></p><div class="eps-row"></div></div>`;
+      document.body.appendChild(o);
+      o.querySelector(".epsapp-x").onclick = () => { o.remove(); document.querySelectorAll(".epv--app").forEach(x => x.remove()); };
+      window.FazaaEps(o.querySelector(".eps-root"), { inapp: true, en: EN }); };
+  })();
+
   // ---------- اللغة ----------
   const setLang = l => { S.lang = l; save(); location.replace("./?lang=" + l); };
   $("#onb-lang").textContent = L("English", "عربي"); $("#onb-lang").lang = L("en", "ar");
@@ -7846,7 +7860,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v244".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v245".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

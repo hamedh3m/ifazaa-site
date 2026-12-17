@@ -4723,7 +4723,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function actInsights(D) {
     const out = [], t = D.t, G = actGoal(D), goal = G.n, steps = t.steps || 0, h = actHour();
     const sAvg = D.avg("sleep_min"), hrAvg = D.avg("resting_hr");
-    const remAt = hh => ({ lab: hh >= 24 ? L("ذكّرني غداً الساعة 5 م", "Remind me tomorrow at 5 PM") : L(`ذكّرني أمشي الساعة ${hh > 12 ? hh - 12 : hh} م`, `Remind me to walk at ${hh > 12 ? hh - 12 : hh} PM`), rem: [L("مشي 15 دقيقة 🚶", "15-minute walk 🚶"), hh >= 24 ? 17 : hh, hh >= 24 ? 1 : 0] });
+    const remAt = hh => ({ lab: hh >= 24 ? L("ذكّرني بكرة الساعة 5 م", "Remind me tomorrow at 5 PM") : L(`ذكّرني أمشي الساعة ${hh > 12 ? hh - 12 : hh} م`, `Remind me to walk at ${hh > 12 ? hh - 12 : hh} PM`), rem: [L("مشي 15 دقيقة 🚶", "15-minute walk 🚶"), hh >= 24 ? 17 : hh, hh >= 24 ? 1 : 0] });
     if (steps >= goal) out.push({ ic: "🎉", c: "g", t: L(`وصلت هدفك اليوم: <b>${actNum(steps)}</b> خطوة. كل خطوة بعد الآن زيادة لك.`, `You hit today's goal: <b>${actNum(steps)}</b> steps. Every step now is a bonus.`) });
     else if (h < 10) {
       const y = D.yd;
@@ -4753,8 +4753,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (full.length >= 3) { const b = full.reduce((a, x) => x.steps > a.steps ? x : a); out.push({ ic: "🏆", c: "y", t: L(`أفضل يوم لك هذا الأسبوع: <b>${ACT_DAY[new Date(b.day + "T12:00:00").getDay()]}</b> بـ${actNum(b.steps)} خطوة.`, `Your best day this week: <b>${ACT_DAY[new Date(b.day + "T12:00:00").getDay()]}</b> with ${actNum(b.steps)} steps.`) }); }
     if (!D.days.some(d => d.sleep_min)) out.push({ ic: "🛏️", c: "n", t: L("نومك ما يوصلنا. فعّل «النوم» في تطبيق الصحة، أو البس ساعتك وقت النوم، وفزعة يقارن نومك بمعدلك.", "Your sleep isn't coming through. Turn on Sleep in the Health app, or wear your watch to bed, and Fazaa will compare it with your average.") });
     if (D.past.length < 2) out.push({ ic: "📊", c: "n", t: healthDaysOK()
-      ? L("فزعة يتعلّم معدلك من آخر 7 أيام في تطبيق الصحة. كلما زادت الأيام المسجلة صارت المقارنات أدق.", "Fazaa learns your average from the last 7 days in the Health app. The more days recorded, the sharper the comparisons.")
-      : L("فزعة يتعلّم معدلك من أيامك. بعد 3 أيام تصير المقارنات أدق، فافتح فزعة مرة كل يوم حتى ما يفوتنا يوم.", "Fazaa learns your average from your days. After 3 days the comparisons get sharper, so open Fazaa once a day so no day is missed.") });
+      ? L("فزعة يتعلّم معدلك من آخر 7 أيام في تطبيق الصحة. وكل ما زادت الأيام، صارت المقارنة أدق.", "Fazaa learns your average from the last 7 days in the Health app. The more days recorded, the sharper the comparisons.")
+      : L("فزعة يتعلّم معدلك من أيامك. بعد 3 أيام تصير المقارنات أدق، فافتح فزعة مرة كل يوم عشان ما يفوتنا يوم.", "Fazaa learns your average from your days. After 3 days the comparisons get sharper, so open Fazaa once a day so no day is missed.") });
     return out;
   }
   const actRing = (v, goal, size, w, col) => {
@@ -4771,18 +4771,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   const actMini = t => [t.sleep_min ? ["😴", actHM(t.sleep_min), L("النوم", "Sleep")] : null, t.resting_hr ? ["❤️", t.resting_hr, L("نبض الراحة", "Resting HR")] : null,
     t.exercise_min ? ["🔥", minsTxt(Math.round(t.exercise_min)), L("تمرين", "Exercise")] : null, t.distance_m >= 100 ? ["📍", (t.distance_m / 1000).toFixed(1) + L(" كم", " km"), L("مسافة", "Distance")] : null].filter(Boolean);
-  const actHowBtn = `<button type="button" class="ax-how" data-axhow>${L("ما هذا، وكيف يعمل؟", "What is this and how does it work?")}</button>`;
+  const actHowBtn = `<button type="button" class="ax-how" data-axhow>${L("وش هذا، وكيف يشتغل؟", "What is this and how does it work?")}</button>`;
   function actCard() {
     if (!actOn()) return "";
     const head = `<p class="sec-t" style="margin-top:6px">${L("نشاطك اليوم", "Your activity today")}</p>`;
     if (!S.healthOn) return head + `<div class="ax ax-off"><div class="ax-hero">${actRing(5200, 7000, 92, 10, "#3ecf8e")}<div class="ax-ring-in"><b>5,200</b><small>${L("مثال", "Example")}</small></div></div>
       <b class="ax-h">${L("فزعة يقرأ يومك ويقارنك بنفسك", "Fazaa reads your day and compares you with yourself")}</b>
-      <ul class="ax-why"><li><i>🎯</i>${L("يتوقع كم خطوة تختم بها يومك، وكم ينقصك لهدفك", "Predicts how many steps you'll end the day with, and how far your goal is")}</li>
+      <ul class="ax-why"><li><i>🎯</i>${L("يتوقع كم خطوة بتختم فيها يومك، وكم باقي لهدفك", "Predicts how many steps you'll end the day with, and how far your goal is")}</li>
         <li><i>😴</i>${L("ينبّهك إذا نومك أقل من عادتك أو نبضك أعلى من معدلك", "Tells you when you slept less than usual or your heart rate is above average")}</li>
         <li><i>⏰</i>${L("يذكّرك بالمشي في الوقت المناسب بضغطة واحدة", "Reminds you to walk at the right time, in one tap")}</li></ul>
       <button type="button" class="act-btn" id="act-link">${L("اربط نشاطك", "Link your activity")}</button>${actHowBtn}</div>`;
     const D = actData();
-    if (!D || !Object.keys(D.t).length) return head + `<div class="ax"><p class="ax-wait">${ACT ? L("ما وصلت أرقام اليوم حتى الآن. إذا ما تغيّر شيء بعد قليل، تأكد أنك سمحت لفزعة في تطبيق الصحة ← المشاركة ← التطبيقات ← فزعة.", "Today's numbers haven't arrived yet. If nothing changes soon, check Fazaa is allowed in Health → Sharing → Apps → Fazaa.") : L("نحضّر أرقام يومك…", "Getting your day…")}</p>${actHowBtn}</div>`;
+    if (!D || !Object.keys(D.t).length) return head + `<div class="ax"><p class="ax-wait">${ACT ? L("ما وصلتنا أرقام اليوم للحين. لو ما تغيّر شي بعد شوي، تأكد إنك سمحت لفزعة في تطبيق الصحة ← المشاركة ← التطبيقات ← فزعة.", "Today's numbers haven't arrived yet. If nothing changes soon, check Fazaa is allowed in Health → Sharing → Apps → Fazaa.") : L("نحضّر أرقام يومك…", "Getting your day…")}</p>${actHowBtn}</div>`;
     const t = D.t, G = actGoal(D), steps = t.steps || 0, ins = actInsights(D), pct = Math.round(Math.min(1, steps / G.n) * 100), mini = actMini(t);
     return head + `<button type="button" class="ax" id="act-open"><div class="ax-top"><div class="ax-hero">${actRing(steps, G.n, 112, 12, steps >= G.n ? "url(#ax-g)" : "#3ecf8e")}<div class="ax-ring-in"><b>${pct}%</b><small>${L("من الهدف", "of goal")}</small></div></div>
       <div class="ax-num"><small>${L("خطواتك اليوم", "Your steps today")}</small><b data-count="${steps}">${actNum(steps)}</b><span>${L(`من هدفك ${actNum(G.n)}`, `of your ${actNum(G.n)} goal`)}</span></div></div>
@@ -4794,26 +4794,26 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const ACT_WD = EN ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
   // الشرح للمستخدم: وش هذا، وش الفايدة، كيف يشتغل، وخصوصيتك
   const actHowHTML = () => `<div class="ax-guide">
-    <div class="ax-gh"><span>🫀</span><b>${L("فزعة يقرأ يومك من تطبيق الصحة", "Fazaa reads your day from the Health app")}</b><p>${L("ويحوّل الأرقام إلى كلام تفهمه، وتوقعات، وتذكير في الوقت المناسب.", "And turns the numbers into plain words, predictions and well-timed reminders.")}</p></div>
-    <h3>${L("ما هذا؟", "What is it?")}</h3>
-    <p>${L("تطبيق «صحة» في جوالك يجمع خطواتك ونومك ونبضك وتمرينك. وإذا عندك ساعة أبل أو أي ساعة أو تطبيق رياضة مربوط به، تجتمع أرقامها هناك أيضاً. فزعة يقرأ <b>مجموع يومك</b> من هناك، بعد موافقتك.", "The Health app on your phone collects your steps, sleep, heart rate and workouts. If you have an Apple Watch, another watch or a fitness app linked to it, their numbers gather there too. Fazaa reads <b>your daily totals</b> from there, with your permission.")}</p>
-    <h3>${L("ما الفائدة؟", "What do I get?")}</h3>
+    <div class="ax-gh"><span>🫀</span><b>${L("فزعة يقرأ يومك من تطبيق الصحة", "Fazaa reads your day from the Health app")}</b><p>${L("ويحوّل الأرقام لكلام واضح، وتوقعات، وتذكير بوقته.", "And turns the numbers into plain words, predictions and well-timed reminders.")}</p></div>
+    <h3>${L("وش هذا؟", "What is it?")}</h3>
+    <p>${L("تطبيق «صحة» في جوالك يجمع خطواتك ونومك ونبضك وتمرينك. ولو عندك ساعة أبل أو أي ساعة أو تطبيق رياضة مربوط فيه، أرقامها تنجمع هناك بعد. فزعة يقرأ <b>مجموع يومك</b> من هناك، بعد موافقتك.", "The Health app on your phone collects your steps, sleep, heart rate and workouts. If you have an Apple Watch, another watch or a fitness app linked to it, their numbers gather there too. Fazaa reads <b>your daily totals</b> from there, with your permission.")}</p>
+    <h3>${L("وش الفايدة؟", "What do I get?")}</h3>
     <div class="ax-gl">
-      <div><i>🎯</i><b>${L("يقارنك بنفسك", "Compares you with yourself")}</b><span>${L("وليس بأرقام عامة. يتعلّم معدلك ويقول لك هل يومك أحسن من عادتك أو أقل.", "Not with generic numbers. It learns your average and tells you if today is above or below your usual.")}</span></div>
-      <div><i>🔮</i><b>${L("يتوقع يومك", "Predicts your day")}</b><span>${L("من وتيرتك الآن يحسب كم خطوة تختم بها يومك، وكم دقيقة مشي تكفي لهدفك.", "From your pace it works out how many steps you'll end the day with, and how many minutes of walking reach your goal.")}</span></div>
-      <div><i>😴</i><b>${L("ينبّهك قبل التعب", "Flags it before you feel it")}</b><span>${L("إذا نومك أقل من عادتك أو نبض راحتك أعلى من معدلك، يقول لك ويقترح شيئاً بسيطاً.", "If you slept less than usual or your resting heart rate is above average, it tells you and suggests something simple.")}</span></div>
-      <div><i>⏰</i><b>${L("زر يتصرف", "A button that acts")}</b><span>${L("«ذكّرني أمشي الساعة 8 م» بضغطة وحدة، بدون أن تكتب شيئاً.", "“Remind me to walk at 8 PM” in one tap, nothing to type.")}</span></div>
+      <div><i>🎯</i><b>${L("يقارنك بنفسك", "Compares you with yourself")}</b><span>${L("مو بأرقام عامة. يتعلّم معدلك ويقول لك يومك أحسن من عادتك ولا أقل.", "Not with generic numbers. It learns your average and tells you if today is above or below your usual.")}</span></div>
+      <div><i>🔮</i><b>${L("يتوقع يومك", "Predicts your day")}</b><span>${L("من مشيك الحين يحسب كم خطوة بتختم فيها يومك، وكم دقيقة مشي تكفي لهدفك.", "From your pace it works out how many steps you'll end the day with, and how many minutes of walking reach your goal.")}</span></div>
+      <div><i>😴</i><b>${L("ينبّهك قبل التعب", "Flags it before you feel it")}</b><span>${L("لو نومك أقل من عادتك أو نبض راحتك أعلى من معدلك، يقول لك ويقترح شي بسيط.", "If you slept less than usual or your resting heart rate is above average, it tells you and suggests something simple.")}</span></div>
+      <div><i>⏰</i><b>${L("زر يتصرف", "A button that acts")}</b><span>${L("«ذكّرني أمشي الساعة 8 م» بضغطة وحدة، بدون ما تكتب شي.", "“Remind me to walk at 8 PM” in one tap, nothing to type.")}</span></div>
       <div><i>💬</i><b>${L("تسأله", "Ask about it")}</b><span>${L("اكتب لفزعة «كيف كان نومي هالأسبوع؟» أو «كم مشيت أمس؟» ويرد عليك من أرقامك.", "Ask Fazaa “How did I sleep this week?” or “How much did I walk yesterday?” and it answers from your numbers.")}</span></div>
     </div>
     <h3>${L("كيف يعمل؟", "How does it work?")}</h3>
-    <ol class="ax-steps"><li>${L("تضغط «اربط نشاطك» وتوافق في نافذة أبل على البيانات التي تختارها.", "Tap “Link your activity” and approve what you want in Apple's window.")}</li>
-      <li>${healthDaysOK() ? L("يقرأ فزعة مجموع كل يوم من آخر 7 أيام: رقم واحد لكل نوع، ويحدّثها عندما تفتحه.", "Fazaa reads the daily totals of the last 7 days: one number per type, refreshed when you open it.") : L("كل ما تفتح فزعة، يقرأ مجموع يومك: رقم واحد لكل نوع.", "Each time you open Fazaa, it reads your daily totals: one number per type.")}</li>
-      <li>${L("فزعة يحسب معدلك من أيامك، ويكتب لك قراءة يومك ويقترح خطوتك التالية.", "Fazaa works out your average from your days, writes your daily read and suggests your next step.")}</li></ol>
+    <ol class="ax-steps"><li>${L("تضغط «اربط نشاطك» وتوافق في نافذة أبل على البيانات اللي تختارها.", "Tap “Link your activity” and approve what you want in Apple's window.")}</li>
+      <li>${healthDaysOK() ? L("فزعة يقرأ مجموع كل يوم من آخر 7 أيام: رقم واحد لكل نوع، ويحدّثها كل ما تفتحه.", "Fazaa reads the daily totals of the last 7 days: one number per type, refreshed when you open it.") : L("كل ما تفتح فزعة، يقرأ مجموع يومك: رقم واحد لكل نوع.", "Each time you open Fazaa, it reads your daily totals: one number per type.")}</li>
+      <li>${L("فزعة يحسب معدلك من أيامك، ويكتب لك قراءة يومك ويقترح عليك الخطوة الجاية.", "Fazaa works out your average from your days, writes your daily read and suggests your next step.")}</li></ol>
     <h3>${L("خصوصيتك", "Your privacy")}</h3>
-    <ul class="ax-priv"><li>${L("نقرأ فقط، وما نغيّر شيئاً في تطبيق الصحة.", "Read only. Nothing in the Health app changes.")}</li>
-      <li>${L("نحفظ مجموع اليوم فقط، بدون أوقات ولا تفاصيل، لمدة 12 شهراً حتى تقارن شهراً بشهر. وتقدر تحذفها متى ما تريد.", "We keep daily totals only, no times or details, for 12 months so you can compare month to month. You can delete them any time.")}</li>
+    <ul class="ax-priv"><li>${L("نقرأ بس، وما نغيّر أي شي في تطبيق الصحة.", "Read only. Nothing in the Health app changes.")}</li>
+      <li>${L("نحفظ مجموع اليوم بس، بدون أوقات ولا تفاصيل، لمدة 12 شهر عشان تقارن كل شهر باللي قبله. وتقدر تحذفها وقت ما تبي.", "We keep daily totals only, no times or details, for 12 months so you can compare month to month. You can delete them any time.")}</li>
       <li>${L("ما نشاركها مع أحد، وتقدر توقف القراءة في أي وقت: تطبيق الصحة ← المشاركة ← التطبيقات ← فزعة.", "We share it with no one, and you can stop it any time: Health → Sharing → Apps → Fazaa.")}</li>
-      <li>${L("فزعة ما يشخّص ولا يعطي رأياً طبياً. إذا لاحظت شيئاً يقلقك، راجع طبيبك.", "Fazaa doesn't diagnose or give medical advice. If something worries you, see your doctor.")}</li></ul>
+      <li>${L("فزعة ما يشخّص ولا يعطي رأي طبي. لو لاحظت شي يقلقك، راجع طبيبك.", "Fazaa doesn't diagnose or give medical advice. If something worries you, see your doctor.")}</li></ul>
     ${S.healthOn ? `<button type="button" class="act-mg ax-del" data-axdel>${L("احذف بيانات صحتي من فزعة", "Delete my health data from Fazaa")}</button>` : ""}
   </div>`;
   // «هذا الشهر مقابل الشهر الماضي» (حامد 16 ديسمبر): آخر 30 يوماً مقابل الـ30 قبلها، من أيامه هو
@@ -4827,7 +4827,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (a == null) return "";
       if (p == null) return `<div class="ax-mo-i"><i>${ic}</i><div><small>${lab}</small><b>${fmt(a)}</b></div></div>`;
       const d = unitDiff ? Math.round((a - p) * 10) / 10 : pc(a, p), up = d > 0, good = d === 0 || goodUp == null ? 0 : (up === goodUp ? 1 : -1);
-      const txt = d === 0 ? L("مثل الشهر الماضي", "Same as last month") : (up ? "▲ " : "▼ ") + Math.abs(d) + (unitDiff ? L(" كجم", " kg") : "%") + L(" عن الشهر الماضي", " vs last month");
+      const txt = d === 0 ? L("مثل الشهر اللي فات", "Same as last month") : (up ? "▲ " : "▼ ") + Math.abs(d) + (unitDiff ? L(" كجم", " kg") : "%") + L(" عن الشهر اللي فات", " vs last month");
       return `<div class="ax-mo-i"><i>${ic}</i><div><small>${lab}</small><b>${fmt(a)}</b><em class="${good > 0 ? "up" : good < 0 ? "dn" : ""}">${txt}</em></div></div>`;
     };
     const sA = av(cur, "steps");
@@ -4837,12 +4837,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + item("❤️", L("نبض الراحة", "Resting heart rate"), av(cur, "resting_hr") && Math.round(av(cur, "resting_hr")), av(prev, "resting_hr"), x => Math.round(x), false)
       + item("⚖️", L("الوزن", "Weight"), last(cur, "weight_kg"), last(prev, "weight_kg"), x => x + L(" كجم", " kg"), null, true);
     const hasPrev = av(prev, "steps") != null || av(prev, "sleep_min") != null;
-    return `<p class="sec-t">${L("هذا الشهر مقابل الشهر الماضي", "This month vs last month")}</p><div class="ax-mo">${body}</div>`
-      + (hasPrev ? "" : `<p class="act-note">${L("تظهر المقارنة بالشهر الماضي بعد أن تجتمع أرقام شهر كامل.", "The comparison with last month appears once a full month of numbers is in.")}</p>`);
+    return `<p class="sec-t">${L("هالشهر مقابل الشهر اللي فات", "This month vs last month")}</p><div class="ax-mo">${body}</div>`
+      + (hasPrev ? "" : `<p class="act-note">${L("المقارنة بالشهر اللي فات تطلع بعد ما تنجمع أرقام شهر كامل.", "The comparison with last month appears once a full month of numbers is in.")}</p>`);
   }
   function drawAct() {
     const body = $("#act-body");
-    if (actMode === "how") { $("#act-h").textContent = L("نشاطك: كيف يعمل", "Activity: how it works"); body.innerHTML = actHowHTML()
+    if (actMode === "how") { $("#act-h").textContent = L("نشاطك: كيف يشتغل", "Activity: how it works"); body.innerHTML = actHowHTML()
       + (actOn() && !S.healthOn ? `<button type="button" class="act-btn" id="act-link2">${L("اربط نشاطك", "Link your activity")}</button>` : ""); const k = $("#act-link2"); if (k) k.onclick = async () => { if (await healthConnect()) { actMode = ""; loadAct(drawAct); drawAct(); } }; return; }
     const D = actData(); $("#act-h").textContent = L("نشاطك", "Your activity");
     if (!D) { body.innerHTML = `<p class="sub">${L("نحضّر أرقامك…", "Getting your numbers…")}</p>`; return; }
@@ -4883,8 +4883,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + (rows ? `<p class="sec-t">${L("اليوم بالتفصيل", "Today in detail")}</p><div class="act-rows">${rows}</div>` : "")
       + actMonthHTML(D)
       + `<button type="button" class="ax-ask" id="ax-ask"><span>💬</span><b>${L("اسأل فزعة عن نشاطك", "Ask Fazaa about your activity")}<small>${L("مثلاً: كيف كان نومي هالأسبوع؟", "e.g. How did I sleep this week?")}</small></b></button>`
-      + `<details class="ax-det"><summary>${L("ما هذا، وكيف يعمل؟", "What is this and how does it work?")}</summary>${actHowHTML()}</details>`
-      + `<div class="act-disc">${L("نقارنك بأرقامك أنت فقط، وليس بأرقام طبية. إذا لاحظت شيئاً يقلقك، راجع طبيبك.", "We only compare you with your own numbers, not medical ranges. If something worries you, see your doctor.")}</div>`
+      + `<details class="ax-det"><summary>${L("وش هذا، وكيف يشتغل؟", "What is this and how does it work?")}</summary>${actHowHTML()}</details>`
+      + `<div class="act-disc">${L("نقارنك بأرقامك أنت بس، مو بأرقام طبية. لو لاحظت شي يقلقك، راجع طبيبك.", "We only compare you with your own numbers, not medical ranges. If something worries you, see your doctor.")}</div>`
       + `<button type="button" class="act-mg" id="act-mg">${L("إدارة الربط", "Manage link")}</button>`;
     $("#act-mg").onclick = () => toast(L("مربوط ✅ تقدر تعدّل الصلاحيات من تطبيق الصحة ← المشاركة ← التطبيقات ← فزعة", "Linked ✅ change permissions in Health → Sharing → Apps → Fazaa"));
     $$("#act-body [data-axg]").forEach(b => b.onclick = () => { try { const n = +b.dataset.axg; if (n) localStorage.setItem("fz-step-goal", n); else localStorage.removeItem("fz-step-goal"); } catch {} drawAct(); actRefreshCard(); });
@@ -5825,7 +5825,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { v: 230, key: "v:tasks", s: "#rm-health", t: L("جديد في صحتي: «نشاطك» 🏃", "New in My health: Your activity 🏃"), b: L("فزعة يقرأ خطواتك ونومك من تطبيق الصحة، ويقارنك بنفسك، ويتوقع يومك. افتح «صحتي» وجرّبه.", "Fazaa reads your steps and sleep from the Health app, compares you with yourself and predicts your day. Open My health and try it.") },
     { v: 230, key: "s-remopts", s: "#act-open|.ax-off", t: L("«نشاطك»: فزعة يقرأ يومك ✦", "Your activity: Fazaa reads your day ✦"), b: L("الحلقة تبيّن خطواتك مقابل هدفك، و«قراءة فزعة» تتوقع آخر يومك وتقترح خطوتك التالية. اضغط عليها لكل التفاصيل.", "The ring shows your steps against your goal, and Fazaa's read predicts your day and suggests your next step. Tap it for all the details.") },
     { v: 230, key: "s-act", s: ".ax-ins .ax-act|.ax-ins", t: L("زر يتصرف ⏰", "A button that acts ⏰"), b: L("اضغط «ذكّرني» ويتسجل التذكير مباشرة، بدون كتابة.", "Tap Remind me and the reminder is saved at once, nothing to type.") },
-    { v: 231, key: "s-act", s: ".ax-mo|.ax-det", t: L("قارن شهراً بشهر 📈", "Compare month to month 📈"), b: L("نحفظ أرقامك 12 شهراً، فيقارن فزعة هذا الشهر بالشهر الماضي: الخطوات والنوم والنبض والوزن. وتقدر تحذفها متى ما تريد من «ما هذا، وكيف يعمل؟».", "We keep your numbers for 12 months, so Fazaa compares this month with last month: steps, sleep, heart rate and weight. Delete them any time from What is this and how does it work?") },
+    { v: 231, key: "s-act", s: ".ax-mo|.ax-det", t: L("قارن شهراً بشهر 📈", "Compare month to month 📈"), b: L("نحفظ أرقامك 12 شهراً، فيقارن فزعة هذا الشهر بالشهر الماضي: الخطوات والنوم والنبض والوزن. وتقدر تحذفها متى ما تريد من «وش هذا، وكيف يشتغل؟».", "We keep your numbers for 12 months, so Fazaa compares this month with last month: steps, sleep, heart rate and weight. Delete them any time from What is this and how does it work?") },
     { v: 230, key: "s-act", s: ".ax-goals", t: L("هدفك أنت تختاره 🎯", "You pick your goal 🎯"), b: L("«تلقائي» يتعلّم من معدلك، أو اختر رقماً يناسبك.", "Auto learns from your average, or pick a number that suits you.") }] : []),
     { v: 211, key: "v:me", s: "#me-games", t: L("الألعاب في مكان واحد 🎮", "All games in one place 🎮"), b: L("لودو ولمّح صاروا تحت «الألعاب». العب مع أصحابك بكود أو رابط، أو مع أي أحد.", "Ludo and Lammah now live under «Games». Play with friends using a code or link, or with anyone.") },
     { v: 209, key: "v:me", s: "#me-games", t: L("جديد: لمّح 🎯", "New: Lammah 🎯"), b: L("لعبة كلمات مع أصحابك: فريقين من 4 إلى 8، أو تعاون لاعبين اثنين. القائد يلمّح بكلمة ورقم، والفريق يخمّن.", "A word game with friends: two teams of 4–8, or co-op for two. The spymaster hints with one word and a number, the team guesses.") },

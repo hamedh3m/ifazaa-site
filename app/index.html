@@ -4796,7 +4796,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const actHowHTML = () => `<div class="ax-guide">
     <div class="ax-gh"><span>🫀</span><b>${L("فزعة يقرأ يومك من تطبيق الصحة", "Fazaa reads your day from the Health app")}</b><p>${L("ويحوّل الأرقام لكلام واضح، وتوقعات، وتذكير بوقته.", "And turns the numbers into plain words, predictions and well-timed reminders.")}</p></div>
     <h3>${L("وش هذا؟", "What is it?")}</h3>
-    <p>${L("تطبيق «صحة» في جوالك يجمع خطواتك ونومك ونبضك وتمرينك. ولو عندك ساعة أبل أو أي ساعة أو تطبيق رياضة مربوط فيه، أرقامها تنجمع هناك بعد. فزعة يقرأ <b>مجموع يومك</b> من هناك، بعد موافقتك.", "The Health app on your phone collects your steps, sleep, heart rate and workouts. If you have an Apple Watch, another watch or a fitness app linked to it, their numbers gather there too. Fazaa reads <b>your daily totals</b> from there, with your permission.")}</p>
+    <p>${L("تطبيق «صحة» في جوالك يجمع خطواتك ونومك ونبضك وتمرينك. ولو عندك ساعة أبل أو أي ساعة أو تطبيق رياضة مربوط فيه، أرقامها توصل هناك بعد. فزعة يقرأ <b>مجموع يومك</b> من هناك، بعد موافقتك.", "The Health app on your phone collects your steps, sleep, heart rate and workouts. If you have an Apple Watch, another watch or a fitness app linked to it, their numbers gather there too. Fazaa reads <b>your daily totals</b> from there, with your permission.")}</p>
     <h3>${L("وش الفايدة؟", "What do I get?")}</h3>
     <div class="ax-gl">
       <div><i>🎯</i><b>${L("يقارنك بنفسك", "Compares you with yourself")}</b><span>${L("مو بأرقام عامة. يتعلّم معدلك ويقول لك يومك أحسن من عادتك ولا أقل.", "Not with generic numbers. It learns your average and tells you if today is above or below your usual.")}</span></div>
@@ -4838,7 +4838,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + item("⚖️", L("الوزن", "Weight"), last(cur, "weight_kg"), last(prev, "weight_kg"), x => x + L(" كجم", " kg"), null, true);
     const hasPrev = av(prev, "steps") != null || av(prev, "sleep_min") != null;
     return `<p class="sec-t">${L("هالشهر مقابل الشهر اللي فات", "This month vs last month")}</p><div class="ax-mo">${body}</div>`
-      + (hasPrev ? "" : `<p class="act-note">${L("المقارنة بالشهر اللي فات تطلع بعد ما تنجمع أرقام شهر كامل.", "The comparison with last month appears once a full month of numbers is in.")}</p>`);
+      + (hasPrev ? "" : `<p class="act-note">${L("المقارنة بالشهر اللي فات تطلع بعد ما يكمل لك شهر كامل.", "The comparison with last month appears once a full month of numbers is in.")}</p>`);
   }
   function drawAct() {
     const body = $("#act-body");
@@ -7768,7 +7768,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v241".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v242".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

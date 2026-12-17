@@ -5,7 +5,7 @@
 // ونحذف مفاتيح نطاقنا وحدها — ولو انتسخ المجلد مرة ثانية ينعزل من نفسه.
 const SCOPE = new URL("./", self.location).pathname;            // "/app/" أو "/app/test/" ...
 const PREFIX = "fz" + SCOPE;                                    // "fz/app/" أو "fz/app/test/"
-const CACHE = PREFIX + "v244";
+const CACHE = PREFIX + "v245";
 const MINE = new RegExp("^" + PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "v\\d+$");
 const OLD = /^fazaa-app-v\d+$/;                                 // الأسماء القديمة المشتركة: تُنظّف مرة
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
@@ -19,6 +19,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
+  if (url.origin === location.origin && url.pathname.startsWith("/media/")) return;   // فيديوهات الحلقات: من النت مباشرة (التخزين يخرب التقديم والتأخير)
   if (url.origin === location.origin) {
     // الصفحة: من النت أول، ولو ما فيه نت من المخزن
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; })

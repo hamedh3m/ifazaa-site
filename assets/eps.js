@@ -1,14 +1,16 @@
 /* حلقات فزعة: تقرا media/episodes.json وتعرض اللي نزل، والحلقة الجاية بعدّاد */
 (function(){
-  var root=document.getElementById('eps');if(!root)return;
-  var EN=(document.documentElement.lang||'ar').slice(0,2)==='en';
+function init(root,opt){
+  opt=opt||{};if(!root||root.__eps)return;root.__eps=1;
+  var APP=!!opt.inapp;
+  var EN=opt.en!=null?!!opt.en:(document.documentElement.lang||'ar').slice(0,2)==='en';
   var T=EN?{ep:'Episode',next:'Next episode in',soon:'Coming soon',new:'New',seen:'Watched',
       count:function(a,b){return a?'You watched '+a+' of '+b:'Start with episode 1 and watch them in order 🍿'},all:'You watched every episode 👏',
-      nextIn:'The next one drops in',get:'Get Fazaa',prev:'Previous',nxt:'Next',close:'Close',share:'Share',
+      nextIn:'The next one drops in',get:'Get Fazaa',back:'Back',prev:'Previous',nxt:'Next',close:'Close',share:'Share',
       day:function(d){return d+(d==1?' day ':' days ')},none:'Episode 1 drops in'}
     :{ep:'الحلقة',next:'الحلقة الجاية بعد',soon:'قريباً',new:'جديد',seen:'شفتها',
       count:function(a,b){return a?'شفت '+a+' من '+b:'ابدأ من الحلقة 1 وتابعها بالترتيب 🍿'},all:'شفت كل الحلقات 👏',
-      nextIn:'الحلقة الجاية تنزل بعد',get:'نزّل فزعة',prev:'السابقة',nxt:'التالية',close:'إغلاق',share:'شارك',
+      nextIn:'الحلقة الجاية تنزل بعد',get:'نزّل فزعة',back:'رجوع',prev:'السابقة',nxt:'التالية',close:'إغلاق',share:'شارك',
       day:function(d){return d==1?'يوم و ':d==2?'يومين و ':d+' أيام و '},none:'الحلقة 1 تنزل بعد'};
   var q=location.search.match(/[?&]epsnow=([^&]+)/);
   var off=q?(Date.parse(decodeURIComponent(q[1]))-Date.now()):0;
@@ -62,7 +64,7 @@
   /* المشغّل */
   var box=null,cur=0;
   function build(){
-    box=document.createElement('div');box.className='epv';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+    box=document.createElement('div');box.className='epv'+(APP?' epv--app':'');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
     box.innerHTML='<div class="epv-bars"></div><button class="epv-x" type="button" aria-label="'+T.close+'">✕</button>'+
       '<div class="epv-stage"><video playsinline preload="auto"></video><div class="epv-end"></div></div>'+
       '<div class="epv-cap"><b></b><span></span></div>'+
@@ -87,10 +89,10 @@
     if(i>=out.length){
       cur=out.length;v.pause();v.removeAttribute('src');v.load();v.style.visibility='hidden';
       end.innerHTML='<p>'+T.all+'</p>'+(up?'<p class="epv-up">'+T.nextIn+'<br><span data-cd2>'+left(Date.parse(up.at)-now())+'</span></p>':'')+
-        '<a class="epv-get" href="'+(EN?'/en/#app':'/#app')+'">'+T.get+'</a>';
+        (APP?'<a class="epv-get" href="#">'+T.back+'</a>':'<a class="epv-get" href="'+(EN?'/en/#app':'/#app')+'">'+T.get+'</a>');
       end.style.display='flex';box.querySelector('.epv-cap b').textContent='';box.querySelector('.epv-cap span').textContent='';
       box.querySelector('.epv-n').disabled=true;box.querySelector('.epv-p').disabled=!out.length;
-      box.querySelector('.epv-end a').onclick=closeV;
+      box.querySelector('.epv-end a').onclick=function(ev){if(APP)ev.preventDefault();closeV()};
       return;
     }
     cur=Math.max(0,i);var e=out[cur];end.style.display='none';v.style.visibility='';
@@ -100,11 +102,11 @@
     box.querySelector('.epv-cap b').textContent=T.ep+' '+e.n+' · '+who(e);
     box.querySelector('.epv-cap span').textContent=title(e);
     box.querySelector('.epv-p').disabled=cur===0;box.querySelector('.epv-n').disabled=false;
-    try{history.replaceState(null,'','#ep-'+e.n)}catch(x){}
+    if(!APP)try{history.replaceState(null,'','#ep-'+e.n)}catch(x){}
     if(window.goatcounter&&goatcounter.count)try{goatcounter.count({path:'ep-'+e.n,title:'episode',event:true})}catch(x){}
   }
   function closeV(){if(!box)return;var v=box.querySelector('video');v.pause();box.classList.remove('on');
-    document.documentElement.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search+'#eps')}catch(x){}render()}
+    document.documentElement.style.overflow='';if(!APP)try{history.replaceState(null,'',location.pathname+location.search+'#eps')}catch(x){}render()}
   function share(){var e=out[cur];if(!e)return;var url=location.origin+(EN?'/en/':'/')+'#ep-'+e.n;
     if(navigator.share)navigator.share({title:title(e),url:url}).catch(function(){});
     else if(navigator.clipboard)navigator.clipboard.writeText(url)}
@@ -112,7 +114,11 @@
     var n=+b.getAttribute('data-n');for(var k=0;k<out.length;k++)if(out[k].n===n){openAt(k);return}});
   fetch('/media/episodes.json?v='+Math.floor(Date.now()/600000)).then(function(r){return r.json()}).then(function(d){
     all=d||[];render();
-    var m=location.hash.match(/^#ep-(\d+)$/);
+    var m=!APP&&location.hash.match(/^#ep-(\d+)$/);
     if(m){for(var k=0;k<out.length;k++)if(out[k].n===+m[1]){root.scrollIntoView();openAt(k);break}}
   }).catch(function(){root.style.display='none'});
+  return{unseen:function(){return out.filter(function(e){return !seen[e.n]}).length}};
+}
+window.FazaaEps=init;
+var r=document.getElementById('eps');if(r&&!r.hasAttribute('data-manual'))init(r);
 })();

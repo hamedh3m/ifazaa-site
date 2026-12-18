@@ -213,6 +213,7 @@ body.kb .tabs,body.kb .demo-note{display:none}body.kb .sheet .body,body.kb .view
 .t-sand{background:radial-gradient(120% 90% at 85% 0%,#6f6250,#211c15 70%)}
 .t-green{background:radial-gradient(120% 90% at 85% 0%,#22634a,#0c1f17 70%)}
 .t-blue{background:radial-gradient(120% 90% at 85% 0%,#264a7c,#0c1424 70%)}
+.t-violet{background:radial-gradient(120% 90% at 85% 0%,#4b3b8f,#140f28 70%)}
 .sess{padding:14px 2px 2px;margin-top:4px;border-top:1px solid var(--line)}
 .sess .hi{font-size:20px}
 .sugg{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
@@ -1647,11 +1648,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="sub" id="rm-sub">مواعيدك وتذكيراتك في مكان واحد.</p>
       <div class="rm-pick">
         <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">رحلة، سيارتك، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
+        <button type="button" class="t-violet" id="rm-act-b" style="grid-column:1/-1;min-height:104px"><i>🏃</i><b id="rm-act-t">نشاطي</b><span id="rm-act-s">اربط الصحة والخطوات، وفزعة يقرأ يومك</span></button>
         <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">صحتي</b><span id="rm-health-s">أدويتك ومواعيدك الصحية</span></button>
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
       <button type="button" class="past-btn" id="fcal-open" style="margin:14px 0 4px"><span>🗓</span><b id="fcal-t">التقويم<small>مواعيدك السابقة والقادمة، ومتى تنتهي مستنداتك</small></b><svg class="chev"><use href="#i-chev"/></svg></button>
-      <div id="rm-act" style="margin-top:18px"></div>
       <div id="task-list"></div>
       <div id="task-ideas" hidden></div>
       <button type="button" class="past-btn" id="past-btn" hidden><span>🕘</span><b id="past-t">المواعيد السابقة</b><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -5034,7 +5035,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       b.textContent = L(`✅ أذكّرك ${fmtWhen(d)}`, `✅ I'll remind you ${fmtWhen(d)}`); remRefresh(); }
     catch (e) { b.disabled = false; toast(e.message === "limit" ? L("وصلت حد التذكيرات الجديدة في الباقة المجانية هذا الشهر", "You've reached this month's free limit of new reminders") : errText(e)); }
   }
-  function rmAct(load) { const ra = $("#rm-act"); if (!ra) return; try { ra.innerHTML = actCard(); actBind(ra, () => rmAct()); } catch {} if (load) loadAct(() => rmAct()); }
+  function rmAct(load) { const s = $("#rm-act-s"); if (!s) return; const on = actOn() && S.healthOn;
+    try { const D = on ? actData() : null;
+      if (D && D.t && D.t.steps) { const G = actGoal(D); s.textContent = L(`${actNum(D.t.steps)} خطوة اليوم من هدفك ${actNum(G.n)}`, `${actNum(D.t.steps)} steps today of your ${actNum(G.n)} goal`); }
+      else s.textContent = on ? L("خطواتك ونومك ونبضك اليوم، وفزعة يقرأ يومك", "Your steps, sleep and heart rate today, read by Fazaa") : L("اربط الصحة والخطوات، وفزعة يقرأ يومك", "Link Health & steps, and Fazaa reads your day"); } catch {}
+    if (load && on) loadAct(() => rmAct()); }
   function actRefreshCard() { try { rmAct(); } catch {} try { if (optsMode === "health" && $("#s-remopts").classList.contains("on")) openOpts("health"); } catch {} }
   async function loadAct(after) {
     if (!actOn() || !S.healthOn) return;
@@ -5128,12 +5133,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   papFrom = false;      // دخل «مستنداتي» من صفحة «تذكيراتي»؟ الرجوع يرجّعه لها
   $("#rm-appt").onclick = () => { if (!needSignin()) openOpts("appt", true); };
   $("#rm-health").onclick = () => { if (!needSignin()) openOpts("health", true); };
+  // «نشاطي»: المربوط يشوف تفاصيله، وغير المربوط نطلب منه يربط ونوديه «ربط التطبيقات» في حسابي
+  $("#rm-act-b").onclick = async () => { if (needSignin()) return;
+    if (actOn() && S.healthOn) { actMode = ""; openSheet("s-act"); drawAct(); loadAct(() => { if ($("#s-act").classList.contains("on")) drawAct(); rmAct(); }); return; }
+    const t = L("اربط نشاطك", "Link your activity");
+    if (FH) { if (await ask(t, L("عشان فزعة يقرأ خطواتك ونومك ونبضك، اربط «الصحة والخطوات». تقدر تربطها في أي وقت من حسابي ← ربط التطبيقات.", "So Fazaa can read your steps, sleep and heart rate, link «Health & steps». You can do it any time from Account → Connect apps."), L("ودّني للربط", "Take me there"))) openSheet("s-connect"); return; }
+    ask(t, L("الربط من تطبيق فزعة على جوالك: من حسابي ← ربط التطبيقات ← الصحة والخطوات.", "Link from the Fazaa app on your phone: Account → Connect apps → Health & steps."), L("تمام", "OK")); };
+  try { rmAct(); } catch {}
   $("#rm-docs").onclick = () => { if (!needSignin()) openOpts("docs", true); };
   $("#ag-runall").onclick = async () => { const b = $("#ag-runall"); b.disabled = true; try { await crewRunAll(); } finally { b.disabled = false; } };
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { if (papRet) return papBack(); const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
-    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
+    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
      ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
@@ -7954,7 +7966,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v251".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v252".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

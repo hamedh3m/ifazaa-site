@@ -1690,7 +1690,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <section class="view" id="v-me" aria-label="حسابي">
       <div class="me-card"><button type="button" class="avatar" id="av" aria-label="صورتك وملفك الشخصي">ف</button><div class="me-who"><button type="button" class="me-nm" id="me-nm"><b id="me-name">ضيف</b><svg class="chev"><use href="#i-chev"/></svg></button><span id="me-plan">الباقة المجانية · 10 مواعيد وتذكيرات بالشهر</span><button type="button" class="me-fill" id="me-fill" hidden>أكمل ملفك الشخصي</button></div></div>
       <div class="qs3" id="qs3">
-        <div class="qs" id="theme-row"><span class="qh"><span aria-hidden="true">🌓</span><span id="theme-l">المظهر</span></span><select id="theme-sel" aria-label="المظهر"></select><div class="plat" role="group" aria-label="المظهر" hidden><button type="button" data-theme="dark">داكن</button><button type="button" data-theme="light">فاتح</button><button type="button" data-theme="auto">مثل الجوال</button></div></div>
+        <div class="qs" id="theme-row"><span class="qh"><span aria-hidden="true">🌓</span><span id="theme-l">المظهر</span></span><select id="theme-sel" aria-label="المظهر"></select><div class="plat" role="group" aria-label="المظهر" hidden><button type="button" data-theme="auto">افتراضي</button><button type="button" data-theme="dark">داكن</button><button type="button" data-theme="light">فاتح</button></div></div>
         <div class="qs"><span class="qh"><span aria-hidden="true">🌐</span><span id="lang-l">اللغة</span></span><select id="lang-sel" aria-label="اللغة"></select><div class="plat" role="group" aria-label="اللغة" hidden><button type="button" data-setlang="ar" lang="ar">عربي</button><button type="button" data-setlang="en" lang="en">English</button></div></div>
         <div class="qs" id="cur-row"><span class="qh"><span aria-hidden="true">💱</span><span id="cur-l">العملة</span></span><select id="cur-sel" class="cur-sel" aria-label="العملة"></select></div>
       </div>
@@ -1724,7 +1724,6 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <button id="delacct"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e"><svg><use href="#i-trash"/></svg></span><span class="lbl" style="color:#ff6b7e">حذف الحساب</span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="note" style="text-align:center" id="madein">فزعة · صُنع في السعودية</p>
-      <p class="note" style="text-align:center;margin-top:-6px;font-size:12px">فزعة علامة تجارية لشركة نابيكس لتقنية المعلومات، الرقم الوطني الموحد 7055611177</p>
     </section>
   </main>
 
@@ -7550,7 +7549,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const applyTheme = () => { const t = themeOf(), l = t === "light" || (t === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
     document.documentElement.classList.toggle("light", l); const m = $('meta[name="theme-color"]'); if (m) m.content = l ? "#f4f4f1" : "#09090a";
     $("#theme-l").textContent = L("المظهر", "Appearance");
-    $$("[data-theme]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.theme === t); b.textContent = { dark: L("داكن", "Dark"), light: L("فاتح", "Light"), auto: L("مثل الجوال", "Like phone") }[b.dataset.theme]; }); };
+    $$("[data-theme]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.theme === t); b.textContent = { dark: L("داكن", "Dark"), light: L("فاتح", "Light"), auto: L("افتراضي", "Default") }[b.dataset.theme]; }); };
   $$("[data-theme]").forEach(b => b.onclick = () => { try { localStorage.setItem("fz-theme", b.dataset.theme); } catch {} applyTheme(); });
   try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTheme); } catch {}
   applyTheme();
@@ -7874,7 +7873,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v246".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v247".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

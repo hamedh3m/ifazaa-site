@@ -3124,12 +3124,27 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   let rec = null, recChunks = [], recT0 = 0, recTimer = null, recConv = null;
   const recNothing = () => toast(L("ما سمعت كلام، فما تم إرسال شيء وما انحسب عليك", "I didn't hear anything, so nothing was sent or counted"));
   const recShort = () => toast(L("التسجيل قصير، فما تم إرسال شيء وما انحسب عليك", "That was too short, so nothing was sent or counted"));
+  // حامد 18 ديسمبر: الميكروفون. نعيد المحاولة مرة، ونفرّق بين «ما فيه صلاحية» و«مشغول»، ونعطيه زر يفتح الإعدادات
+  async function getMic(c) {
+    try { return await navigator.mediaDevices.getUserMedia(c); }
+    catch (e) { await new Promise(r => setTimeout(r, 500)); return await navigator.mediaDevices.getUserMedia(c); }
+  }
+  function openAppSettings() {
+    try { if (PLAT === "android" && CAP && CAP.Plugins && CAP.Plugins.FazaaSms && CAP.Plugins.FazaaSms.battery) { CAP.Plugins.FazaaSms.battery(); return; } } catch {}
+    try { location.href = "app-settings:"; } catch {}
+  }
+  async function micFail(e) {
+    const nm = (e && e.name) || "", code = nm ? ` (${nm})` : "";
+    if (nm && !/NotAllowed|Security|Permission/i.test(nm)) { toast(L("الميكروفون مشغول الحين (مكالمة أو تطبيق ثاني). جرّب بعد شوي", "The mic is busy right now (a call or another app). Try again shortly") + code); return; }
+    if (!NATIVE) { toast(errText(new Error("mic"))); return; }
+    if (await ask(L("فعّل الميكروفون لفزعة", "Turn on the mic for Fazaa"), L("عشان ترسل رسالة صوتية أو تكلّم فزعة. اضغط «افتح الإعدادات» وتنفتح لك صفحة فزعة في الإعدادات، وفعّل «الميكروفون» منها.", "To send a voice message or talk to Fazaa. Tap Open Settings and Fazaa's settings page opens, then turn on Microphone there.") + code, L("افتح الإعدادات", "Open Settings"))) openAppSettings();
+  }
   async function startRec() {
     if (busy || rec || recConv) return;
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast(L("جوالك لا يدعم التسجيل هنا", "Recording isn't supported here")); return; }
     if (!(await aiOk())) return;
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast(errText(new Error("mic"))); return; }
+    try { stream = await getMic({ audio: true }); } catch (e) { micFail(e); return; }
     if (rec || recConv) { stream.getTracks().forEach(t => t.stop()); return; }
     const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
     rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined); recChunks = [];
@@ -3654,8 +3669,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (!navigator.mediaDevices || !window.MediaRecorder || !(window.AudioContext || window.webkitAudioContext)) { toast(L("جوالك لا يدعم المكالمة هنا", "Calls aren't supported here")); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     CALL.ctx = new AC(); try { CALL.ctx.resume(); } catch {}          // لازم ينفتح الصوت داخل الضغطة نفسها (الآيفون)
-    try { CALL.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch { try { CALL.ctx.close(); } catch {} toast(errText(new Error("mic"))); return; }
+    try { CALL.stream = await getMic({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { try { CALL.ctx.close(); } catch {} micFail(e); return; }
     const src = CALL.ctx.createMediaStreamSource(CALL.stream); CALL.an = CALL.ctx.createAnalyser(); CALL.an.fftSize = 1024; src.connect(CALL.an);
     CALL.on = true; CALL.muted = false; CALL.t0 = Date.now();
     $("#call").hidden = false; $("#c-name").textContent = L("فزعة", "Fazaa"); $("#c-line").textContent = ""; $("#c-mute").classList.remove("off");
@@ -8042,7 +8057,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v259".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v260".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

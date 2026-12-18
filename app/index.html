@@ -4215,6 +4215,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + `?adultsv2=${ad}${ch ? "&childrenv2=" + encodeURIComponent(ch) : ""}&cabinclass=${cab}&rtn=${r ? 1 : 0}${c.stops === "nonstop" ? "&preferdirects=true" : ""}&currency=SAR`;
     const q = `Flights from ${f} to ${t} on ${d}${r ? " through " + r : " one way"}${ad > 1 ? ` for ${ad} adults` : ""}${kids ? ` ${kids} children` : ""}${cab !== "economy" ? " " + cab + " class" : ""}${c.stops === "nonstop" ? " nonstop" : ""}`;
     const gf = `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&curr=SAR&hl=${EN ? "en" : "ar"}`;
+    if (!a.last_text) return `<div class="agv"><p class="agd">${L("لسه ما لقى سعر يستاهل يرسله لك. أول ما يلقى، يطلع هنا ويوصلك تنبيه.", "No price worth sending you yet. As soon as it finds one, it shows up here and you get a notification.")}</p>${L("وتقدر تشيّك الأسعار بنفسك الحين:", "You can check prices yourself now:")}<br><a href="${esc(gf)}" target="_blank" rel="noopener">Google Flights</a><a href="${esc(sky)}" target="_blank" rel="noopener">Skyscanner</a></div>`;
     return `<div class="agv"><p class="agd">${L("الأسعار مبدئية وممكن تتغير وقت الحجز، وشركات الطيران ممكن تضيف رسوم على خدمات مثل الشنط واختيار المقعد والوجبات.", "Prices are indicative and may change at booking, and airlines may charge extra for services like bags, seat selection and meals.")}</p>${L("تأكد من السعر بنفس رحلتك:", "Check the price for your exact trip:")}<br><a href="${esc(gf)}" target="_blank" rel="noopener">Google Flights</a><a href="${esc(sky)}" target="_blank" rel="noopener">Skyscanner</a></div>`;
   }
   const agWhen = a => { const [h, m] = String(a.at || "09:00").split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0);
@@ -4226,7 +4227,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const r = await api(`/agents/${id}/log`);
       $("#agl-list").innerHTML = r.log.length ? r.log.map(x => { const sp = srcRich(x.text), d = new Date(x.at);
         return `<div class="agl"><time>${fmtWhen ? fmtWhen(d) : d.toLocaleString()}</time><p>${sp.html}</p>${sp.links.length ? `<div class="srcs">${sp.links.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">🔗 ${esc(hostOf(u))}</a>`).join("")}</div>` : ""}</div>`; }).join("")
-        : `<p class="note">${L("ما لقى شيء حتى الآن. أول ما يلقى شيء مهم، تلقاه هنا ويصلك تنبيه.", "Nothing yet. As soon as it finds something worth sharing, it shows up here and you get a notification.")}</p>`;
+        : (agVerify(a) || `<p class="note">${L("ما لقى شيء حتى الآن. أول ما يلقى شيء مهم، تلقاه هنا ويصلك تنبيه.", "Nothing yet. As soon as it finds something worth sharing, it shows up here and you get a notification.")}</p>`);
     } catch (e) { $("#agl-list").innerHTML = `<p class="note">${esc(errText(e))}</p>`; }
   }
   // ---------- الجرس: تنبيهات النظام والتحديثات ----------
@@ -4290,7 +4291,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } };
     });
     if (oa) {
-      pop.onclick = e => { if (e.target.closest(".ag.pop") && e.target.closest("button, a, summary, details, input, select, textarea, label")) return; e.stopPropagation(); agCollapse(); };
+      pop.onclick = e => { const card = e.target.closest(".ag.pop"); if (card && e.target.closest("button, a, summary, details, input, select, textarea, label")) return; e.stopPropagation();
+        if (card) { const id = +card.dataset.agid; agMarkSeen(id); agCollapse(); openAgLog(id); return; } agCollapse(); };   // عبدالرحمن 19 ديسمبر: الضغط على البطاقة نفسها يفتح التفاصيل
       agMarkSeen(oa.id);
     }
     $$("[data-agpin]").forEach(b => b.onclick = () => agPin(+b.dataset.agpin));
@@ -5139,7 +5141,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (mode === "health") { const re = () => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); }; actBind($("#remopts"), re); if (load) loadAct(re); }
     $$("#remopts [data-cpap]").forEach(b => b.onclick = () => papView(+b.dataset.cpap));
     swipeRows($("#remopts"), swDel, swEdit);
-    $$("#remopts [data-cedit]").forEach(b => b.onclick = () => { const x = (reminders || []).find(r => String(r.id) === b.dataset.cedit); if (x) editRem(x); });
+    $$("#remopts [data-cedit]").forEach(b => b.onclick = e => { if (e.target.closest("a")) return; const x = (reminders || []).find(r => String(r.id) === b.dataset.cedit); if (x) editRem(x); });
     if (load) Promise.all([api("/reminders").then(r => { reminders = r.reminders || []; }).catch(() => {}), api("/papers").then(r => { papers = r.papers || papers; }).catch(() => {}),
       mode === "health" ? api("/meds").then(r => { MEDS = r; }).catch(() => {}) : null,
       mode === "health" && VAX_ON ? api("/vax").then(r => { VAX = r; }).catch(() => {}) : null]).then(() => { if (optsMode === mode && $("#s-remopts").classList.contains("on")) openOpts(mode); });
@@ -7049,9 +7051,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (q("#vx-cert-d")) q("#vx-cert-d").onclick = async () => { if (!(await ask(L("تحذف صورة الشهادة؟", "Delete the certificate photo?"), "", L("احذف", "Delete")))) return; delete vaxImg[k.id]; go2(`/vax/kid/${k.id}/cert`, { data: "" }); };
   }
   function secList(onPage) {
-    const now = Date.now(), row = (attr, color, title, sub) => `<button type="button" class="cal-it cal-ed" ${attr}><em style="background:${color}"></em><div><b>${esc(title)}</b><small>${sub}</small></div><svg class="chev"><use href="#i-chev"/></svg></button>`;
+    const now = Date.now(), row = (attr, color, title, sub, ex = "") => `<div role="button" tabindex="0" class="cal-it cal-ed" ${attr}><em style="background:${color}"></em><div><b>${esc(title)}</b><small>${sub}</small>${ex}</div><svg class="chev"><use href="#i-chev"/></svg></div>`;
     const up = (reminders || []).filter(x => !x.paper && !isBill(x.title) && !isMedRem(x.title) && new Date(x.at).getTime() > now && calScope !== "health").sort((a, b) => new Date(a.at) - new Date(b.at))
-      .map(x => { const t = new Date(x.at); return row(`data-swipe data-cedit="${x.id}"`, CAL_C.up, x.title, esc(fmtDate(t)) + " · " + esc(fmtTime(t))); }).join("");
+      .map(x => { const t = new Date(x.at); return row(`data-swipe data-cedit="${x.id}"`, CAL_C.up, x.title, esc(fmtDate(t)) + " · " + esc(fmtTime(t)), placeHtml(x.note)); }).join("");
     if (calScope === "docs") {
       const ps = (papers || []).slice().sort((a, b) => (a.expires || "").localeCompare(b.expires || ""));
       return `<p class="sec-t" style="margin-top:22px">${L("مستنداتي", "My documents")}</p>` + (ps.length ? ps.map(p => row(`data-swipe data-cpap="${p.id}"`, CAL_C.doc, p.label,
@@ -7072,7 +7074,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // الموعد القادم في التقويم: الضغط عليه يفتح صفحة التعديل (وبعد الحفظ يرجع للتقويم)
   function calEditBind() {
-    $$("#fcal-box [data-cedit]").forEach(b => b.onclick = () => { const x = (reminders || []).find(r => String(r.id) === b.dataset.cedit); if (x) editRem(x); else toast(L("ما لقيت الموعد، حدّث الصفحة", "Couldn't find it, refresh")); });
+    $$("#fcal-box [data-cedit]").forEach(b => b.onclick = e => { if (e.target.closest("a")) return; const x = (reminders || []).find(r => String(r.id) === b.dataset.cedit); if (x) editRem(x); else toast(L("ما لقيت الموعد، حدّث الصفحة", "Couldn't find it, refresh")); });
   }
   // أول ما يعدّي وقت موعد (والشاشة مفتوحة): ينشال من القادمة ويطلع في السابقة على طول
   let remTick = Date.now();
@@ -8013,7 +8015,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v262".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v263".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

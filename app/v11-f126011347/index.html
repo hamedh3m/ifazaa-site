@@ -5882,7 +5882,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const uc = sp.uncat || { count: 0, total: 0 };
     const fcLine = fc && fc.days_done >= 3 && fc.avg_day > 0 ? (fc.reach
       ? L(`إذا واصلت الصرف بهذا المعدل، تصل إلى ${d.payday ? "يوم راتبك" : "نهاية الشهر"} ويبقى معك <b style="color:#3ecf8e">${SARd(Math.round(fc.left_at_payday))}</b>.`, `Keep this pace and you reach ${d.payday ? "payday" : "month end"} with <b style="color:#3ecf8e">${SARd(Math.round(fc.left_at_payday))}</b> left`)
-      : L(`بهذا المعدل فلوسك راح تخلص تقريباً <b style="color:#f5a524">${fmtDate(new Date(fc.run_out + "T12:00"))}</b>، قبل ${d.payday ? "يوم راتبك" : "نهاية الشهر"}. خفّف صرفك شوي حتى توصل إلى ${d.payday ? "راتبك" : "نهاية الشهر"} وما زال معك مال.`, `At this pace your money runs out around <b style="color:#f5a524">${fmtDate(new Date(fc.run_out + "T12:00"))}</b>, before ${d.payday ? "payday" : "month end"}. Spend a little less to reach ${d.payday ? "payday" : "month end"} with money left.`)) : "";
+      : (() => { const ro = new Date(fc.run_out + "T12:00"), t0 = new Date(); t0.setHours(12, 0, 0, 0); const dd = Math.round((ro - t0) / 864e5);
+        const to = d.payday ? L("لراتبك", "payday") : L("لنهاية الشهر", "month end"), bf = d.payday ? L("يوم راتبك", "payday") : L("نهاية الشهر", "month end");
+        if (dd <= 0) return L(`بهذا المعدل فلوسك خلصت أو قربت تخلص، ولسا باقي أيام ${d.payday ? "على راتبك" : "على نهاية الشهر"}. خفّف صرفك هالأيام قد ما تقدر.`, `At this pace your money is gone or nearly gone, with days still left before ${bf}. Spend as little as you can these days.`);
+        const when = dd === 1 ? L("بكرة", "tomorrow") : fmtDate(ro);
+        return L(`بهذا المعدل فلوسك بتخلص تقريباً <b style="color:#f5a524">${when}</b>، قبل ${bf}. خفّف صرفك شوي عشان توصل ${to} ومعك فلوس.`, `At this pace your money runs out around <b style="color:#f5a524">${when}</b>, before ${bf}. Spend a little less to reach ${to} with money left.`); })()) : "";
     const hero = d ? `<section class="mz-card mz-hero"><div class="mz-hl">${over ? L("تجاوزت حدّك اليوم بمبلغ", "Over today's limit by") : L("تقدر تصرف اليوم", "You can spend today")}</div>
       <div class="mz-big"><b>${AR(Math.round(over ? d.spent_today - d.today : d.left_today).toLocaleString("en"))}</b><span>${SYM}</span></div>
       <div class="mz-exp">${over ? L("خفّف صرفك غداً شوي حتى ترجع لخطتك.", "Go a little easier tomorrow and you're back on track") : d.payday ? L(`ويبقى معك ما يكفيك حتى راتبك بعد ${nDays(d.days_left)}`, `and still have enough until payday in ${nDays(d.days_left)}`) : L("ويبقى معك ما يكفيك حتى نهاية الشهر", "and still have enough until month end")}</div>
@@ -7567,7 +7571,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v252".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v253".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1531,6 +1531,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <symbol id="a-cal" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#fff"/><path fill="#4285f4" d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3Z"/><text x="12" y="18" text-anchor="middle" font-family="Arial" font-weight="700" font-size="9" fill="#1a73e8">31</text></symbol>
   <symbol id="a-outlook" viewBox="0 0 24 24"><rect x="9" y="5" width="13" height="14" rx="2" fill="#28a8ea"/><rect x="2" y="7" width="11" height="10" rx="2" fill="#0a64ad"/><ellipse cx="7.5" cy="12" rx="2.4" ry="2.9" fill="none" stroke="#fff" stroke-width="1.5"/></symbol>
   <symbol id="a-drive" viewBox="0 0 24 24"><path fill="#0f9d58" d="M8.3 3h7.4l6.3 11h-7.4Z"/><path fill="#ffcd40" d="M22 14l-3.7 6.5H5.7L9.4 14Z"/><path fill="#4285f4" d="M2 14 8.3 3l3.7 6.5L5.7 20.5Z"/></symbol>
+  <symbol id="a-mstodo" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2564cf"/><path d="m7 12.5 3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-todoist" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#e44332"/><path d="M6 9.5 12 13l6-3.5M6 13l6 3.5 6-3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-asana" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4" fill="#f06a6a"/><circle cx="6.5" cy="15.5" r="4" fill="#f06a6a"/><circle cx="17.5" cy="15.5" r="4" fill="#f06a6a"/></symbol>
+  <symbol id="a-clickup" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#7b68ee"/><path d="m7 14 5-4.5 5 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="a-salla" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#004d5a"/><path d="M7 9h10l-1 8H8Z" fill="none" stroke="#baf3e6" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0" fill="none" stroke="#baf3e6" stroke-width="1.8"/></symbol>
+  <symbol id="a-zid" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#5f3dc4"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui">زد</text></symbol>
   <symbol id="a-tasks" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#4285f4"/><path d="m8 12.3 2.7 2.7L16.2 9.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="a-notion" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#fff"/><path d="M8 7.5v9M8 7.5l8 9M16 7.5v9" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="a-slack" viewBox="0 0 24 24"><rect x="10" y="2" width="4" height="9" rx="2" fill="#36c5f0"/><rect x="13" y="10" width="9" height="4" rx="2" fill="#2eb67d"/><rect x="10" y="13" width="4" height="9" rx="2" fill="#ecb22e"/><rect x="2" y="10" width="9" height="4" rx="2" fill="#e01e5a"/></symbol>
@@ -5250,8 +5256,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#set-brief").addEventListener("change", e => { if (briefOn && e.target.value) saveBrief(e.target.value); });
   syncBrief("");
   const soon = L("قريباً", "Soon");
-  const apps = [...(FH ? [["a-health",L("الصحة والخطوات","Health & steps"),S.healthOn ? L("مربوط","Linked") : L("اربط","Link"),"health"]] : []),["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-gmail",L("إرسال Gmail","Gmail sending"),soon,"o:gmail_send"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
-  $("#apps").innerHTML = apps.map(([i, n, s, act]) => `<button class="app-t${act && !act.startsWith("o:") ? " live" : ""}"${act ? ` data-act="${act}"` : ""} type="button"><span class="ai"><svg><use href="#${i}"/></svg></span><b>${n}</b><small>${s}</small></button>`).join("");
+  const apps = [...(FH ? [["a-health",L("الصحة والخطوات","Health & steps"),S.healthOn ? L("مربوط","Linked") : L("اربط","Link"),"health"]] : []),["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-gmail",L("إرسال Gmail","Gmail sending"),soon,"o:gmail_send"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-mstodo","Microsoft To Do",soon,"o:mstodo",1],["a-todoist","Todoist",soon,"o:todoist",1],["a-asana","Asana",soon,"o:asana",1],["a-clickup","ClickUp",soon,"o:clickup",1],["a-salla",L("سلة","Salla"),soon,"o:salla",1],["a-zid",L("زد","Zid"),soon,"o:zid",1],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
+  $("#apps").innerHTML = apps.map(([i, n, s, act, beta]) => `<button class="app-t${act && !act.startsWith("o:") ? " live" : ""}"${act ? ` data-act="${act}"` : ""}${beta ? " data-beta hidden" : ""} type="button"><span class="ai"><svg><use href="#${i}"/></svg></span><b>${n}</b><small>${s}</small></button>`).join("");
   $$("#apps .app-t").forEach(b => b.onclick = () => b.dataset.act === "health" ? (S.healthOn ? toast(L("مربوط ✅ تقدر تعدّل الصلاحيات من تطبيق الصحة", "Linked ✅ change permissions in the health app")) : healthConnect().then(ok => { if (ok) b.querySelector("small").textContent = L("مربوط", "Linked"); })) : b.dataset.act === "cal" ? openCal() : b.dataset.act === "sms" ? openSms() : (b.dataset.act || "").startsWith("o:") && b.classList.contains("live") ? oauthTap(b.dataset.act.slice(2)) : toast(L("هذا الربط قريب", "This connection is coming soon")));
   // ---------- تقويم الجوال (رابط اشتراك) ----------
   let calUrls = null;
@@ -6305,7 +6311,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const svcOf = s => s;   // 11 ديسمبر: الإرسال من Gmail له مربع لحاله (مشروع قوقل الأساسي)، والقراءة من Fazaa Mail
   function syncSoon() {   // اللي مو متاح ما ينعرض كمربع «قريباً»: سطر واحد تحت
     const names = [];
-    $$("#apps .app-t").forEach(b => { const sm = b.querySelector("small"), soon = sm && /^(قريباً|Soon)$/.test(sm.textContent.trim()); b.hidden = soon; if (soon) names.push(b.querySelector("b").textContent.trim()); });
+    $$("#apps .app-t").forEach(b => { if (b.hasAttribute("data-beta")) { const sv = (b.dataset.act || "").slice(2); b.hidden = !(conn[sv] || (conn.available || []).includes(sv)); return; } const sm = b.querySelector("small"), soon = sm && /^(قريباً|Soon)$/.test(sm.textContent.trim()); b.hidden = soon; if (soon) names.push(b.querySelector("b").textContent.trim()); });
     const n = $("#apps-soon"); n.hidden = !names.length; n.textContent = L("قادم قريباً: ", "Coming soon: ") + names.join(L("، ", ", "));
   }
   function syncApps() {
@@ -6320,7 +6326,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function oauthTap(base) {
     const s = svcOf(base), name = $(`#apps .app-t[data-act="o:${base}"] b`).textContent;
     if (conn[s]) {
-      const acct = (conn.accounts || {})[{ notion: "notion", outlook: "microsoft", slack: "slack", gmail: "googlemail" }[s] || "google"] || "";
+      const acct = (conn.accounts || {})[{ notion: "notion", outlook: "microsoft", mstodo: "microsoft", slack: "slack", gmail: "googlemail", todoist: "todoist", asana: "asana", clickup: "clickup", salla: "salla", zid: "zid" }[s] || "google"] || "";
       if (!(await ask(L("إلغاء ربط ", "Disconnect ") + name + L("؟", "?"), (acct ? acct + " · " : "") + L("فزعة ما راح يقدر يوصل له، ونحذف مفاتيح الربط عندنا.", "Fazaa will stop accessing it, and we delete the connection keys."), L("إلغاء الربط", "Disconnect")))) return;
       try { await api("/disconnect/" + s, { method: "POST" }); toast(L("تم إلغاء الربط", "Disconnected")); } catch (e) { toast(errText(e)); }
       return loadConn();
@@ -7571,7 +7577,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v256".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v257".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

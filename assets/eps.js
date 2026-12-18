@@ -36,13 +36,13 @@ function init(root,opt){
   function render(){
     split();var h='';
     if(up){
-      h+='<div class="ep ep--lock"><div class="ep-pic"><img src="/media/eps/'+up.slug+'.jpg" alt="" loading="lazy"><span class="ep-lockic">🔒</span>'+
+      h+='<div class="ep ep--lock"><div class="ep-pic"><img src="/media/eps/'+up.slug+'.jpg?v=2" alt="" loading="lazy"><span class="ep-lockic">🔒</span>'+
         '<span class="ep-n">'+T.ep+' '+up.n+'</span></div><div class="ep-t">'+T.soon+'</div>'+
         '<div class="ep-cd" data-cd="'+up.at+'">'+left(Date.parse(up.at)-now())+'</div></div>';
     }
     out.slice().reverse().forEach(function(e,i){
       var isNew=!seen[e.n]&&now()-Date.parse(e.at)<172800000;
-      h+='<button class="ep" type="button" data-n="'+e.n+'"><div class="ep-pic"><img src="/media/eps/'+e.slug+'.jpg" alt="" loading="lazy">'+
+      h+='<button class="ep" type="button" data-n="'+e.n+'"><div class="ep-pic"><img src="/media/eps/'+e.slug+'.jpg?v=2" alt="" loading="lazy">'+
         '<span class="ep-play"></span><span class="ep-n">'+T.ep+' '+e.n+'</span>'+
         (isNew?'<span class="ep-new">'+T.new+'</span>':seen[e.n]?'<span class="ep-seen">✓ '+T.seen+'</span>':'')+
         '</div><div class="ep-t">'+esc(title(e))+'</div><div class="ep-w">'+esc(who(e))+'</div></button>';
@@ -96,7 +96,7 @@ function init(root,opt){
       return;
     }
     cur=Math.max(0,i);var e=out[cur];end.style.display='none';v.style.visibility='';
-    v.poster='/media/eps/'+e.slug+'.jpg';v.src='/media/'+e.slug+'.mp4';
+    v.poster='/media/eps/'+e.slug+'.jpg?v=2';v.src='/media/'+e.slug+'.mp4?v=2';
     var p=v.play();if(p&&p.catch)p.catch(function(){});
     mark(e.n);
     box.querySelector('.epv-cap b').textContent=T.ep+' '+e.n+' · '+who(e);

@@ -46,3 +46,12 @@
 .epsapp .eps-row{justify-content:flex-start;margin-top:22px}
 .epsapp .ep{flex-basis:46%}
 .epv .epv-stage video{background:#000}
+
+/* v4: زر الإغلاق تحت شريط الحالة + مقاسات التطبيق */
+.epv-x{top:max(14px,calc(env(safe-area-inset-top) + 8px));z-index:2;display:grid;place-items:center;padding:0}
+.epv--app{justify-content:flex-start;gap:10px;padding-top:calc(env(safe-area-inset-top) + 62px);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.epv--app .epv-x{width:44px;height:44px;font-size:19px;background:rgba(255,255,255,.16)}
+.epv--app .epv-bars{width:min(560px,94vw)}
+.epv--app .epv-stage{height:min(calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 214px),calc(94vw * 16 / 9));height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 214px),calc(94vw * 16 / 9));max-height:none;border-radius:18px}
+.epv--app .epv-cap span{font-size:17px}
+.epv--app .epv-nav button{padding:10px 20px;font-size:15px;min-width:84px}

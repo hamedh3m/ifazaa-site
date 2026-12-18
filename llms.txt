@@ -4,7 +4,7 @@
 
 ## Plans
 - Free forever, no card: 50 messages and 10 appointments and reminders a month, 3 AI images, 70 voice-call replies, 2 crew members, 1 website, document expiry tracking and a medicine log.
-- Prime: SAR 279.99 a year or SAR 29.99 a month. 300 messages a month, unlimited reminders, 20 AI images a month (creation and editing, with correct Arabic text), 4 crew members, 2 designed websites for your business, saved places, emergency tools (nearest hospital and a contact), and Gmail reading.
+- Prime: SAR 279.99 a year or SAR 29.99 a month. 300 messages a month, unlimited reminders, 20 AI images a month (creation and editing, with correct Arabic text), 4 crew members, 2 designed websites for your business, saved places and emergency tools (nearest hospital and a contact).
 - Elite: SAR 499.99 a year or SAR 59.99 a month. Everything in Prime, plus 600 messages a month shared with one family member on the same plan, 40 AI images a month, 8 crew members (helpers that work in the background; split 4 and 4 when shared with the family member), and 4 websites.
 
 ## Privacy

@@ -6301,7 +6301,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // ---------- ربط البرامج (قوقل، Notion، أوت لوك) ----------
   let conn = { available: [] };
-  const PRIME_SVC = ["gmail"];      // قراءة Gmail: ميزة Prime
+  const PRIME_SVC = [];      // قراءة Gmail صارت للكل (حامد 18 ديسمبر)
   const svcOf = s => s;   // 11 ديسمبر: الإرسال من Gmail له مربع لحاله (مشروع قوقل الأساسي)، والقراءة من Fazaa Mail
   function syncSoon() {   // اللي مو متاح ما ينعرض كمربع «قريباً»: سطر واحد تحت
     const names = [];
@@ -6976,7 +6976,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["crew", L("طاقم من 8 موظفين", "A crew of 8"), L("وإذا معك أحد من عائلتك: 4 لك و4 له", "With a family member: 4 for you and 4 for them")],
         ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
         ["web", L("4 مواقع لمشروعك", "4 websites for your business"), ""],
-        ["star", L("وكل ما في برايم", "And everything in Prime"), L("تذكيرات بلا حد، وقراءة Gmail، وغيرها", "Unlimited reminders, Gmail and more")]],
+        ["star", L("وكل ما في برايم", "And everything in Prime"), L("تذكيرات بلا حد، ومواقع لمشروعك، وغيرها", "Unlimited reminders, websites and more")]],
     };
     cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`
       + (planPick === "elite" ? `<p class="pw-note">${L("إذا شاركت أحد أفراد عائلتك، تصير كل الحدود في الأعلى مشتركة بينكم.", "If you share with a family member, all the limits above are shared between you.")}</p>` : "");
@@ -6997,7 +6997,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`;
       const R = [[L("الرسائل بالشهر", "Messages a month"), "50", "300", L("600 مشتركة", "600 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
         [L("المكالمات الصوتية", "Voice calls"), L("محدودة", "Limited"), Y, Y], [L("الصور بالشهر", "Images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), "2", "4", "8"],
-        [L("المواقع", "Websites"), "1", "2", "4"], [L("قراءة Gmail", "Gmail reading"), N, Y, Y], [L("فرد من العائلة", "A family member"), N, N, Y],
+        [L("المواقع", "Websites"), "1", "2", "4"], [L("فرد من العائلة", "A family member"), N, N, Y],
         [L("الكتابة والبحث وحساب السعرات", "Writing, search and calories"), Y, Y, Y], [L("ربط التقويم والإيميل والتطبيقات", "Calendar, email and apps"), Y, Y, Y],
         [L("المستندات والأدوية", "Documents and medicines"), Y, Y, Y], [L("الأماكن المحفوظة والطوارئ", "Saved places and emergency"), Y, Y, Y]];
       const ci = { free: 1, prime: 2, elite: 3 }[mine];
@@ -7571,7 +7571,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v255".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v256".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -65,7 +65,7 @@ svg{display:block}
 .icon-btn{width:42px;height:42px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;transition:transform 140ms var(--ease)}
 .icon-btn:active{transform:scale(.94)}
 .icon-btn svg{width:20px;height:20px}
-.plan-chip{cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(37,211,102,.12);color:#6fe6a5;border:1px solid rgba(37,211,102,.25)}
+.plan-chip.gold{background:linear-gradient(135deg,rgba(232,193,90,.22),rgba(166,124,0,.18));color:#f0cd6a;border-color:rgba(232,193,90,.55)}html.light .plan-chip.gold{color:#8a6500;background:rgba(212,175,55,.18);border-color:rgba(166,124,0,.45)}.plan-chip{cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(37,211,102,.12);color:#6fe6a5;border:1px solid rgba(37,211,102,.25)}
 
 /* views */
 .views{flex:1;position:relative;overflow:hidden}
@@ -5028,8 +5028,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (S.paid !== !!paid) { S.paid = !!paid; save(); }
       myTier = m.tier || (paid ? "prime" : "free");
       if (myTier === "prime" && planPick === "prime") planPick = "elite";
-      const tName = myTier === "elite" || myTier === "family" ? L("إيليت", "Elite") : paid ? L("برايم", "Prime") : L("مجاني", "Free");
-      $("#plan-chip").textContent = tName;
+      // حامد 18 ديسمبر: فريق فزعة يطلع لهم «شريك» بالذهبي بدل اسم الباقة
+      const tName = m.staff ? L("شريك", "Partner") : myTier === "elite" || myTier === "family" ? L("إيليت", "Elite") : paid ? L("برايم", "Prime") : L("مجاني", "Free");
+      $("#plan-chip").textContent = tName; $("#plan-chip").classList.toggle("gold", !!m.staff);
       $("#fam-buy").textContent = myTier === "prime" ? L("انتقل لإيليت", "Switch to Elite") : L("اشترك في إيليت", "Get Elite");
       $("#me-invite").hidden = myTier === "elite" || myTier === "family";
       $("#lim-plans-t").textContent = paid ? L("غيّر باقتك", "Change plan") : L("اشترك في برايم أو إيليت", "Get Prime or Elite");
@@ -7632,7 +7633,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v258".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v259".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

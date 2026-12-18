@@ -1717,7 +1717,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button type="button" class="btn btn-ghost ap-more" id="ap-more" data-vhide hidden>📍 أضف مكان الموعد (اختياري)</button>
     <div class="row2">
     <label class="field" id="ap-place-w"><span id="ap-l-p">اسم المكان</span><input id="ap-place" maxlength="120" placeholder="مثلاً: العيادة" autocomplete="off"></label>
-    <label class="field" id="ap-loc-w"><span id="ap-l-loc">رابط الخريطة</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="الصقه من خرائط قوقل" autocomplete="off"></label>
+    <label class="field" id="ap-loc-w"><span id="ap-l-loc">رابط الخريطة</span><input id="ap-loc" maxlength="400" inputmode="url" dir="ltr" placeholder="الصقه من خرائط قوقل" autocomplete="off"></label><a id="ap-locgo" class="rm-map" target="_blank" rel="noopener" hidden style="margin:-4px 0 12px;width:max-content">📍 افتح الموقع</a>
     </div>
     <div id="ap-eta-w" hidden><button type="button" class="btn btn-ghost" id="ap-eta" style="margin-top:12px">🚗 كم أحتاج حتى أصل من مكاني؟</button><p class="note" id="ap-eta-r" hidden style="max-width:none"></p></div>
     <div class="row2">
@@ -4750,7 +4750,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-del").hidden = !apEdit; $("#ap-del").textContent = kind === "appt" ? L("احذف الموعد", "Delete appointment") : L("احذف التذكير", "Delete reminder");
     $("#ap-go").textContent = apEdit ? L("احفظ التعديل", "Save changes") : kind === "appt" ? L("احفظ", "Save") : L("احفظ التذكير", "Save reminder");
     const t = new Date(Date.now() + 3600e3);        // الساعة الجاية، ولو عدّت نص الليل صار بكرة
-    $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
+    $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; apLocSync(); $("#ap-loc").oninput = apLocSync; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
     $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("نوع التنبيه", "Alert type");
@@ -5206,6 +5206,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const DAYN = EN ? { sun: "Sun", mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat" } : { sun: "الأحد", mon: "الاثنين", tue: "الثلاثاء", wed: "الأربعاء", thu: "الخميس", fri: "الجمعة", sat: "السبت" };
   const repTxt = r => REP[r] || everyTxt(r) || (String(r || "").startsWith("days:") ? r.slice(5).split(",").map(d => DAYN[d.trim().slice(0, 3).toLowerCase()] || "").filter(Boolean).join(EN ? ", " : "، ") : "");
   const REP = EN ? { daily: "Daily", weekdays: "Sun–Thu", weekends: "Fri & Sat", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" } : { daily: "يومياً", weekdays: "الأحد للخميس", weekends: "الجمعة والسبت", weekly: "كل أسبوع", monthly: "كل شهر", yearly: "كل سنة" };
+  // داخل نموذج الموعد: زر «افتح الموقع» تحت خانة الرابط (عبدالرحمن 19 ديسمبر: كان لازم ينسخ الرابط ويلصقه في الخرائط)
+  function apLocSync() { const a = $("#ap-locgo"); if (!a) return; const u = ($("#ap-loc").value.match(/https?:\/\/\S+/) || [""])[0];
+    a.hidden = !u; if (u) { a.href = u; a.textContent = "📍 " + L("افتح الموقع", "Open map"); } }
   // مكان الموعد: اسم، أو رابط خريطة (يطلع زر «افتح الموقع»)، أو الثنين
   // المكان محفوظ «📍 الاسم الرابط»: نفصلهم. زر الخريطة يطلع بس لو حط لوكيشن
   const splitPlace = note => { if (!/^📍 /.test(note || "")) return { name: "", url: "" };
@@ -6353,7 +6356,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const hidC = MONEY.hidden_cards || [];
     const hideH = (moneyCard ? `<div class="mz-cacts"><button type="button" class="mz-cardoff" data-mcardname="${esc(moneyCard)}">✏️ ${L("سمّها", "Name it")}</button><button type="button" class="mz-cardoff" data-mcardhide="${esc(moneyCard)}">🚫 ${L("لا تحسبها", "Don't count")}</button><button type="button" class="mz-cardoff del" data-mcarddel="${esc(moneyCard)}">🗑 ${L("احذفها نهائياً", "Delete for good")}</button></div>` : "")
       + (hidC.length ? `<div class="mz-hid">${L("بطاقات ما تنحسب:", "Cards not counted:")} ${hidC.map(c => `<button type="button" data-mcardshow="${esc(c)}"><bdi dir="ltr">••${esc(c)}</bdi> ↩︎</button>`).join("")}</div>` : "");
-    const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${hideH}${txH || `<p class="mz-empty">${smsLinked ? L("ما توجد عمليات هذا الشهر حتى الآن. عند وصول رسالة شراء من البنك تظهر هنا تلقائياً، وتقدر تضيف مصروفاً بنفسك.", "No purchases this month yet. When a bank purchase text arrives it shows here on its own, and you can add one yourself.") : L("ما توجد عمليات هذا الشهر. اربط رسائل البنك أو أضف مصروفاً بنفسك.", "No purchases this month. Connect bank texts or add one yourself.")}</p>`}
+    const TX = `${rqCard}${rvCard}${bankLine}${chipsTx}${hideH}${txH || `<p class="mz-empty">${moneyCard ? L("ما فيه عمليات على هذي البطاقة هالشهر.<br>أول ما توصلك رسالة شراء منها، تطلع هنا لحالها.", "No purchases on this card this month.<br>When a purchase text for it arrives, it shows up here on its own.")
+      : smsLinked ? L("ما فيه عمليات هالشهر للحين.<br>أول ما توصلك رسالة شراء من البنك، تطلع هنا لحالها. وتقدر تضيف مصروف بنفسك من زر +", "No purchases this month yet.<br>When a bank purchase text arrives, it shows up here on its own. You can also add one yourself with the + button.")
+      : L("ما فيه عمليات هالشهر.<br>اربط رسائل البنك عشان تنضاف لحالها، أو أضف مصروف بنفسك من زر +", "No purchases this month.<br>Connect your bank texts so they're added on their own, or add one yourself with the + button.")}</p>`}
       ${txRows.length > 40 && !moneyAll ? `<button type="button" class="mz-more" id="mo-all">${L(`عرض الكل (${AR(txRows.length)})`, `Show all (${txRows.length})`)}</button>` : ""}`;
     // تبويب الالتزامات
     // حامد 13 ديسمبر: البنك يرسل نفس الكشف أكثر من مرة: نفس اليوم ونفس المبلغ يطلع مرة وحدة، وزر حذف يحذفها كلها
@@ -8015,7 +8020,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v263".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v264".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -721,7 +721,8 @@ html{touch-action:manipulation}
 .pay .devtag span{color:inherit;font-size:inherit;opacity:1}
 .devtag{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:12px;font-weight:800;color:#f5b14c;background:rgba(245,177,76,.14);border:1px solid rgba(245,177,76,.35);padding:3px 9px;border-radius:999px;margin-bottom:6px}
 .qs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.qs3 .qs{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}.qs3 .qh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qs3 select,.qs3 .cur-sel{width:100%;max-width:100%;min-width:0;height:34px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:13px;font-weight:700}.qs3 .plat[hidden]{display:none!important}
-#v-me{padding-bottom:6px}#v-me>.note:last-child{margin-bottom:0}.lang-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin-top:12px}
+#v-me{padding-bottom:6px}#v-me>.note:last-child{margin-bottom:0}.bar .icon-btn[data-close]{width:46px;height:46px}.bar .icon-btn[data-close] svg{width:24px;height:24px}.bar>span[style*="width:42px"]{width:46px!important}.backlink{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;font-weight:700;min-height:44px;margin:0 0 8px;padding:6px 0}.backlink svg{width:22px;height:22px}.fv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.94);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px);color:#fff}.fv[hidden]{display:none}.fv-hd{display:flex;align-items:center;gap:10px}.fv-hd b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-hd small{color:#aaa;font-size:13px}.fv-hd .icon-btn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}.fv-st{flex:1;min-height:0;margin:12px 0;display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pinch-zoom pan-x pan-y}.fv-st img,.fv-st video{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}.fv-st iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff}.fv-st pre{align-self:stretch;width:100%;margin:0;white-space:pre-wrap;word-break:break-word;background:#141416;color:#eee;padding:14px;border-radius:12px;font-size:13px;direction:ltr;text-align:left;overflow:auto}.fv-doc{text-align:center;max-width:320px}.fv-doc span{font-size:64px;display:block}.fv-doc b{display:block;font-size:17px;margin-top:8px;word-break:break-word}.fv-doc small{display:block;color:#aaa;font-size:14px;margin-top:6px;line-height:1.6}.fv-acts{display:flex;gap:10px}.fv-acts .btn{flex:1;min-height:52px;font-size:16px}.fv-acts .fv-no{background:rgba(255,255,255,.12);color:#fff;border-color:transparent}.attbar .ab-im{cursor:zoom-in}#task-list .row[data-swipe]{position:relative;touch-action:pan-y;transition:transform .22s var(--ease)}#task-list .row[data-swipe].drag{transition:none}#task-list .swdel{position:absolute;top:0;bottom:0;inset-inline-end:-96px;width:86px;border-radius:20px;background:#e5534b;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;border:0}#task-list{overflow-x:hidden}#ag-main>.h2{font-size:inherit}
+.lang-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin-top:12px}
 .lang-row .mi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:17px}.lang-row .lbl{font-weight:700;flex:1}
 .cur-sel{flex:none;max-width:52%;height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:14px;font-weight:700}.lang-row .plat{margin:0;flex:none;gap:6px}.lang-row .plat button{flex:none;padding:7px 14px;font-size:13px}
 .pf-uh{font-size:17px;font-weight:800;margin:26px 0 4px}
@@ -1664,7 +1665,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="sec-t" id="ag-add-t" style="margin-top:22px">أضف موظف لطاقمك</p>
       <div class="agt" id="ag-tpl"></div>
     </div>
-    <div class="agf" id="ag-form" hidden>
+    <div class="agf" id="ag-form" hidden><button type="button" class="backlink" id="agf-top"><svg><use href="#i-back"/></svg><span id="agf-top-t">رجوع</span></button>
       <h2 class="h2" id="agf-title"></h2>
       <p class="sub" id="agf-sub"></p>
       <div id="agf-fields"></div>
@@ -1677,13 +1678,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <label class="chk" id="agf-health-w" hidden><input type="checkbox" id="agf-health"><span id="agf-health-t">👟 اربط خطواتك من تطبيق الصحة</span></label>
       </div>
       <label class="field" id="agf-day-w" hidden><span id="agf-day-l">أي يوم؟</span><select id="agf-day"></select></label>
-      <div class="acts" data-vhide><button class="btn btn-ghost" type="button" id="agf-back">رجوع</button><button class="btn btn-primary" type="button" id="agf-go">أضفه إلى الطاقم</button></div>
+      <div class="acts" data-vhide><button class="btn btn-primary" type="button" id="agf-go">أضفه إلى الطاقم</button></div>
     </div>
     </section>
 
     <!-- account -->
     <section class="view" id="v-money" aria-label="مصاريفي">
-      <button type="button" class="linkish" id="money-back" hidden style="align-items:center;gap:6px;margin:4px 0 6px;color:var(--muted);text-decoration:none"><svg style="width:18px;height:18px"><use href="#i-back"/></svg><span id="money-back-t">رجوع</span></button>
+      <button type="button" class="backlink" id="money-back" hidden><svg><use href="#i-back"/></svg><span id="money-back-t">رجوع</span></button>
       <div id="money-body"></div>
     </section>
 
@@ -2243,10 +2244,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // عرض قبل التعديل (حامد 12 ديسمبر): الشي المحفوظ (موعد، مستند، موظف) ينفتح للقراءة بس، و«تعديل» تحت يفتح الخانات، عشان ما يغيّر شي بالغلط
   const viewLock = (box, on, o = {}) => { if (!box) return; box.classList.toggle("viewing", on);
     let bar = box.querySelector(".vbar");
-    if (!bar) { bar = document.createElement("div"); bar.className = "vbar"; bar.innerHTML = '<button type="button" class="btn btn-ghost vb-back"></button><button type="button" class="btn btn-primary vb-edit"></button>'; box.appendChild(bar); }
-    bar.querySelector(".vb-back").textContent = L("رجوع", "Back"); bar.querySelector(".vb-edit").textContent = L("تعديل", "Edit"); bar.hidden = !on;
-    bar.querySelector(".vb-edit").onclick = () => { viewLock(box, false, o); if (o.onEdit) o.onEdit(); };
-    bar.querySelector(".vb-back").onclick = () => o.onBack ? o.onBack() : history.back(); };
+    if (!bar) { bar = document.createElement("div"); bar.className = "vbar"; bar.innerHTML = '<button type="button" class="btn btn-primary vb-edit"></button>'; box.appendChild(bar); }
+    bar.querySelector(".vb-edit").textContent = L("تعديل", "Edit"); bar.hidden = !on;
+    bar.querySelector(".vb-edit").onclick = () => { viewLock(box, false, o); if (o.onEdit) o.onEdit(); }; };
   const closeSheets = () => { SHS.length = 0; $$(".sheet.on").forEach(s => s.classList.remove("on")); };
   $$("[data-sheet]").forEach(b => b.addEventListener("click", () => openSheet(b.dataset.sheet)));
   $$("[data-close]").forEach(b => b.addEventListener("click", () => history.back()));
@@ -2921,6 +2921,62 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     }
     busy = false; msgs.scrollTop = msgs.scrollHeight;
   }
+
+  // ---------- معاينة المرفق قبل ما يعتمده (حامد 18 ديسمبر) ----------
+  const fvEl = (() => { const d = document.createElement("div"); d.className = "fv"; d.hidden = true; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); document.body.appendChild(d); return d; })();
+  const fvSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  function openViewer(items, start, o = {}) {
+    if (!items || !items.length) return;
+    let i = Math.max(0, Math.min(start || 0, items.length - 1)), tmp = [];
+    const free = () => { tmp.forEach(u => URL.revokeObjectURL(u)); tmp = []; };
+    const close = () => { free(); fvEl.hidden = true; fvEl.innerHTML = ""; document.removeEventListener("keydown", key); };
+    const key = e => { if (e.key === "Escape") { close(); if (o.onCancel) o.onCancel(); } };
+    const draw = () => {
+      free(); const x = items[i]; if (!x) { close(); return; }
+      const nm = x.name || "", ext = (nm.split(".").pop() || "").toLowerCase(), b = x.blob;
+      let st = "";
+      if (x.kind === "image") { const u = x.url || (tmp[tmp.length] = URL.createObjectURL(b)); st = `<img src="${u}" alt="">`; }
+      else if (x.kind === "video" && b) { const u = tmp[tmp.length] = URL.createObjectURL(b); st = `<video src="${u}" controls playsinline autoplay muted></video>`; }
+      else if (b && (b.type === "application/pdf" || ext === "pdf")) { const u = tmp[tmp.length] = URL.createObjectURL(b); st = `<iframe src="${u}#toolbar=0" title="${esc(nm)}"></iframe>`; }
+      else if (b && /^(txt|csv|md|json)$/.test(ext)) st = `<pre>…</pre>`;
+      else st = `<div class="fv-doc"><span>📄</span><b>${esc(nm)}</b><small>${b ? fvSize(b.size) + " · " : ""}${L("ما نقدر نعرض هذا النوع هنا، لكن فزعة يقدر يقراه بعد ما ترسله.", "This type can't be shown here, but Fazaa can read it once you send it.")}</small></div>`;
+      const many = items.length > 1;
+      fvEl.innerHTML = `<div class="fv-hd"><button type="button" class="icon-btn fv-x" aria-label="${L("إغلاق", "Close")}"><svg><use href="#i-x"/></svg></button>
+        <b>${esc(nm || L("مرفق", "Attachment"))}</b>${many ? `<small>${L(`${AR(i + 1)} من ${AR(items.length)}`, `${i + 1} of ${items.length}`)}</small>` : ""}</div>
+        <div class="fv-st">${st}</div>
+        ${many ? `<div class="fv-acts" style="margin-bottom:10px"><button type="button" class="btn btn-ghost fv-no fv-prev"${i ? "" : " disabled"}>${L("السابق", "Previous")}</button><button type="button" class="btn btn-ghost fv-no fv-next"${i < items.length - 1 ? "" : " disabled"}>${L("التالي", "Next")}</button></div>` : ""}
+        <div class="fv-acts"><button type="button" class="btn btn-ghost fv-no fv-rm">${esc(o.no || L("شيله", "Remove"))}</button><button type="button" class="btn btn-primary fv-ok">${esc(o.ok || L("أرفقه", "Attach"))}</button></div>`;
+      if (b && /^(txt|csv|md|json)$/.test(ext) && b.text) b.text().then(t => { const p = fvEl.querySelector("pre"); if (p) p.textContent = t.slice(0, 20000); }).catch(() => {});
+      fvEl.querySelector(".fv-x").onclick = () => { close(); if (o.onCancel) o.onCancel(); };
+      fvEl.querySelector(".fv-ok").onclick = () => { close(); if (o.onOk) o.onOk(); };
+      fvEl.querySelector(".fv-rm").onclick = () => { const k = i; if (o.onRemove) { o.onRemove(k); items = items.filter((_, j) => j !== k); if (!items.length) { close(); return; } i = Math.min(k, items.length - 1); draw(); } else { close(); if (o.onCancel) o.onCancel(); } };
+      const pv = fvEl.querySelector(".fv-prev"), nx = fvEl.querySelector(".fv-next");
+      if (pv) pv.onclick = () => { i = Math.max(0, i - 1); draw(); };
+      if (nx) nx.onclick = () => { i = Math.min(items.length - 1, i + 1); draw(); };
+    };
+    draw(); fvEl.hidden = false; document.addEventListener("keydown", key);
+  }
+
+  // ---------- سحب التذكير أو المستند للحذف (حامد 18 ديسمبر): بالعربي تسحبه يمين، وبالإنجليزي يسار ----------
+  function swipeRows(box, onDel) {
+    const sign = document.documentElement.dir === "rtl" ? 1 : -1, OPEN = 96;
+    let open = null;
+    const shut = r => { if (!r) return; r.style.transform = ""; if (open === r) open = null; };
+    box.querySelectorAll(".row[data-swipe]").forEach(r => {
+      if (!r.querySelector(".swdel")) { const d = document.createElement("button"); d.type = "button"; d.className = "swdel"; d.textContent = L("حذف", "Delete"); r.appendChild(d);
+        d.addEventListener("click", async e => { e.stopPropagation(); e.preventDefault(); shut(r); await onDel(r); }); }
+      let x0 = 0, y0 = 0, dx = 0, mode = "", moved = false, base = 0;
+      r.addEventListener("pointerdown", e => { if (e.button > 0 || e.target.closest(".swdel")) return; x0 = e.clientX; y0 = e.clientY; dx = 0; mode = ""; moved = false; base = open === r ? OPEN : 0; if (open && open !== r) shut(open); });
+      r.addEventListener("pointermove", e => {
+        if (!x0) return; const ddx = e.clientX - x0, ddy = e.clientY - y0;
+        if (!mode) { if (Math.abs(ddx) > 10 && Math.abs(ddx) > Math.abs(ddy) * 1.3) { mode = "h"; r.classList.add("drag"); try { r.setPointerCapture(e.pointerId); } catch {} } else if (Math.abs(ddy) > 10) { mode = "v"; } }
+        if (mode !== "h") return; moved = true; dx = Math.max(0, Math.min(OPEN + 30, base + sign * ddx)); r.style.transform = `translateX(${sign * dx}px)`;
+      });
+      const end = () => { if (mode === "h") { r.classList.remove("drag"); if (dx > OPEN / 2) { r.style.transform = `translateX(${sign * OPEN}px)`; open = r; } else shut(r); } x0 = 0; mode = ""; };
+      r.addEventListener("pointerup", end); r.addEventListener("pointercancel", end);
+      r.addEventListener("click", e => { if (moved || (open === r && !e.target.closest(".swdel"))) { e.stopImmediatePropagation(); e.preventDefault(); if (!moved) shut(r); moved = false; } }, true);
+    });
+  }
   const fileIn = $("#file");
   // المرفق ما ينرسل على طول: يطلع فوق خانة الكتابة، ويكتب معه طلبه لو يبي، وبعدين يضغط إرسال
   var pend = null;
@@ -2959,9 +3015,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       + `<button type="button" class="ab-x" aria-label="${L("احذف المرفقات", "Remove attachments")}"><svg><use href="#i-x"/></svg></button>`;
     bar.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const k = +b.dataset.rm; setPend({ items: pend.items.filter((_, i) => i !== k) }); });
     const ad = bar.querySelector(".ab-add"); if (ad) ad.onclick = () => fileIn.click();
+    bar.querySelectorAll(".ab-im").forEach((el, k) => el.onclick = e => { if (e.target.closest("[data-rm]")) return; pendView(k); });
     bar.querySelector(".ab-x").onclick = () => setPend(null);
     bar.hidden = false; syncSend(); setTimeout(() => inp.focus(), 50);
   }
+  function pendView(k) { if (!pend || !pend.items) return;
+    openViewer(pend.items.slice(), k, { onRemove: j => setPend({ items: pend.items.filter((_, i) => i !== j) }) }); }
   async function sendAtt(items) {
     if (busy) return;
     if (!(await aiOk())) return;
@@ -3017,7 +3076,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       else if (f.type === "application/pdf" || /\.pdf$/i.test(f.name) || OFFICE.test(f.name)) add.push({ kind: "file", blob: f, name: f.name });
       else toast(L("أستطيع قراءة الصور والفيديو وملفات PDF ووورد وإكسل وباوربوينت والنصوص", "I can read photos, videos, PDF, Word, Excel, PowerPoint and text files"));
     }
-    if (add.length) setPend({ items: have.concat(add) });
+    if (add.length) { setPend({ items: have.concat(add) }); pendView(have.length); }
   });
   // ---------- الفويس من خانة الكتابة: يتحول كتابة، وتراجعه وتعدّل عليه قبل ما ترسله ----------
   // الصوت ما يروح لفزعة: السيرفر يحوّله كتابة بس. القصير والصامت ما يطلع من الجوال أصلاً، والفاضي ما ينحسب عليك.
@@ -4490,7 +4549,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const f = $('#agf-fields input:not([type="hidden"])'); if (f && !ag) setTimeout(() => f.focus(), 120);
   }
   const agBack = () => { agEdit = null; $("#ag-form").hidden = true; $("#ag-main").hidden = false; };
-  $("#agf-back").onclick = agBack;
+  $("#agf-top").onclick = agBack;
   $("#agf-go").onclick = async () => {
     const cfg = {}; let missing = false;
     AGF[agKind].forEach(([k, , , req]) => { const el = $(`[data-agf="${k}"]`); const v = !el ? "" : el.type === "checkbox" ? (el.checked ? "3" : "") : el.value.trim(); if (v) cfg[k] = v; else if (req) missing = true; });
@@ -4523,7 +4582,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#th-agents").onclick = () => { closeThreads(); go("crew"); };
   if (EN) {
     [["#tab-crew", "Crew"], ["#ag-h2", "Working for you while you rest"], ["#ag-sub", "They keep watch and only message you when something matters."], ["#ag-ex", "For example: “Tell me if the iPhone 17 price drops”"], ["#ag-pl", "Free: 2 · Prime: 4 crew members · Elite: 8"], ["#ag-add-t", "Add to your crew"],
-     ["#agf-every-l", "How often should it check?"], ["#agf-at-l", "Starting at"], ["#agf-day-l", "Which day?"], ["#agf-back", "Back"], ["#agf-go", "Add to crew"], ["#th-ag-t", "Your crew"]].forEach(([q, t]) => { $(q).textContent = t; });
+     ["#agf-every-l", "How often should it check?"], ["#agf-at-l", "Starting at"], ["#agf-day-l", "Which day?"], ["#agf-top-t", "Back"], ["#agf-go", "Add to crew"], ["#th-ag-t", "Your crew"]].forEach(([q, t]) => { $(q).textContent = t; });
   }
 
 
@@ -5063,7 +5122,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#rm-docs").onclick = () => { if (!needSignin()) openOpts("docs", true); };
   $("#ag-runall").onclick = async () => { const b = $("#ag-runall"); b.disabled = true; try { await crewRunAll(); } finally { b.disabled = false; } };
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
-  $("#pap-back").onclick = () => { const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
+  $("#pap-back").onclick = () => { if (papRet) return papBack(); const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
     [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
      ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
@@ -5195,12 +5254,22 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#task-list").innerHTML = rows.length ? rows.map((x, i) => dayHead(x, i) + (x.med ? (() => { const pl = (MEDS.plans || []).find(q => q.name === x.med);
         return `<button type="button" class="row mrow" data-medp="${pl ? pl.id : ""}"><div><p>${pl && pl.kind === "course" ? "⏳" : "💊"} ${esc(x.med)}</p><span class="tag">${L("الجرعة القادمة ", "Next dose ")}${fmtWhen(new Date(x.at))}</span>${pl && pl.kind === "course" ? `<small class="rm-place">${pl.day_n ? L(`اليوم ${AR(pl.day_n)} من ${AR(pl.days)}`, `Day ${pl.day_n} of ${pl.days}`) : L("يبدأ غداً", "Starts tomorrow")}</small>` : ""}</div><svg class="chev mgo"><use href="#i-chev"/></svg></button>`; })() : x.grp ? `
       <div class="row tap" role="button" tabindex="0" data-pap="${x.paper}"><div><p>${esc(x.head)}</p><span class="tag">${x.ex ? L("الانتهاء: ", "Expires ") + fmtDay(x.ex) : ""}</span><small class="rm-place">${L("التذكير القادم ", "Next reminder ")}${fmtWhen(new Date(x.at))}</small></div><svg class="chev"><use href="#i-chev"/></svg></div>` : `
-      <div class="row tap" role="button" tabindex="0" data-ed="${x.id}"><div><p>${esc(x.title)}</p><span class="tag">${dayOf(x) < 2 ? fmtTime(new Date(x.at)) : fmtWhen(new Date(x.at))}${repTxt(x.repeat) ? " · " + repTxt(x.repeat) : ""}</span>${CLASH.has(x.id) ? `<span class="tag clash">${L("يتعارض مع موعد آخر", "Clashes with another")}</span>` : ""}${placeHtml(x.note)}</div><svg class="chev"><use href="#i-chev"/></svg></div>`)).join("")
+      <div class="row tap" role="button" tabindex="0" data-swipe data-ed="${x.id}"><div><p>${esc(x.title)}</p><span class="tag">${dayOf(x) < 2 ? fmtTime(new Date(x.at)) : fmtWhen(new Date(x.at))}${repTxt(x.repeat) ? " · " + repTxt(x.repeat) : ""}</span>${CLASH.has(x.id) ? `<span class="tag clash">${L("يتعارض مع موعد آخر", "Clashes with another")}</span>` : ""}${placeHtml(x.note)}</div><svg class="chev"><use href="#i-chev"/></svg></div>`)).join("")
       : (papers.length ? "" : `<div class="empty-tasks"><div class="clock"><svg><use href="#i-clock"/></svg></div><h3>${L("ما عندك شيء للحين", "Nothing coming up yet")}</h3><p class="sub">${L("اختر «موعد» أو «تذكير» في الأعلى، أو اطلبه من فزعة في المحادثة.", "Pick “Appointment” or “Reminder” above, or just tell Fazaa in the chat.")}</p></div>`);
     // المستندات المحفوظة (لو عنده)، الأقرب انتهاء أول
     if (papers.length) $("#task-list").insertAdjacentHTML("beforeend", `<p class="rm-day">${L("مستنداتك", "Your documents")}</p>` +
-      [...papers].sort((a, b) => a.days - b.days).map(p => `<div class="row tap" role="button" tabindex="0" data-pap="${p.id}"><div><p>${esc(p.label)}</p><span class="tag${p.days <= 30 ? " soon" : ""}">${p.days < 0 ? L("منتهي", "Expired") : p.days === 0 ? L("آخر يوم اليوم", "Expires today") : L("باقي ", "") + (EN ? p.days + " days left" : arDays(p.days))} · ${L("الانتهاء: ", "Expires ")}${fmtDay(new Date(p.expires + "T12:00:00"))}</span>${nextOf[p.id] ? `<small class="rm-place">${L("التذكير القادم ", "Next reminder ")}${fmtWhen(new Date(nextOf[p.id]))}</small>` : ""}${p.mine === false ? `<small class="rm-place">${L("للشخص اللي معك", "Your family member's")}</small>` : ""}</div>
+      [...papers].sort((a, b) => a.days - b.days).map(p => `<div class="row tap" role="button" tabindex="0" data-swipe data-pap="${p.id}"><div><p>${esc(p.label)}</p><span class="tag${p.days <= 30 ? " soon" : ""}">${p.days < 0 ? L("منتهي", "Expired") : p.days === 0 ? L("آخر يوم اليوم", "Expires today") : L("باقي ", "") + (EN ? p.days + " days left" : arDays(p.days))} · ${L("الانتهاء: ", "Expires ")}${fmtDay(new Date(p.expires + "T12:00:00"))}</span>${nextOf[p.id] ? `<small class="rm-place">${L("التذكير القادم ", "Next reminder ")}${fmtWhen(new Date(nextOf[p.id]))}</small>` : ""}${p.mine === false ? `<small class="rm-place">${L("للشخص اللي معك", "Your family member's")}</small>` : ""}</div>
       <svg class="chev"><use href="#i-chev"/></svg></div>`).join(""));
+    swipeRows($("#task-list"), async r => {
+      const isPap = !!r.dataset.pap, id = r.dataset.pap || r.dataset.ed;
+      if (!(await ask(isPap ? L("تحذف المستند؟", "Delete this document?") : L("تحذف التذكير؟", "Delete this reminder?"), L("ما تقدر ترجعه بعد الحذف.", "This can't be undone."), L("احذف", "Delete")))) return;
+      try {
+        if (isPap) { const q = await api("/papers/delete", { method: "POST", body: JSON.stringify({ id: +id }) }); if (q && q.ok === false) throw new Error(L("ما قدرت أحذفه، جرّب مرة ثانية", "Couldn't delete it, try again"));
+          papers = papers.filter(p => String(p.id) !== id); reminders = reminders.filter(x => String(x.paper) !== id); }
+        else { await api("/reminders/" + id, { method: "DELETE" }); reminders = reminders.filter(x => String(x.id) !== id); }
+        drawTasks(); drawHome(); syncRadar(); toast(L("تم الحذف", "Deleted"));
+      } catch (e) { toast(errText(e)); }
+    });
     $$("#task-list [data-ed]").forEach(b => b.onclick = e => { if (e.target.closest("a")) return; editRem(reminders.find(x => String(x.id) === b.dataset.ed)); });
     $$("#task-list .row.tap").forEach(b => b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } });
     $$("#task-list [data-medp]").forEach(b => b.onclick = () => { if (b.dataset.medp) openMed(+b.dataset.medp); else { openSheet("s-meds"); drawMeds(); loadMeds(); } });
@@ -5654,7 +5723,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${vid ? `<video src="${vid}" autoplay muted loop playsinline style="width:100%;max-width:280px;display:block;margin:0 auto;border-radius:22px"></video>`
             : `<div class="demo sw-v" aria-label="${L("مقطع توضيحي", "Short demo")}">${frames.map((f, i) => `<div class="fr${i ? "" : " on"}">${f}</div>`).join("")}</div>`}
       <p class="sw-t">${txt}</p>${btn}</div>
-      <div class="sw-nav"><button type="button" class="btn btn-ghost" id="sw-back"${smsI ? "" : " disabled"}>${L("السابق", "Back")}</button><button type="button" class="btn btn-primary" id="sw-next">${smsI === steps.length - 1 ? L("تم ✅", "Done ✅") : L("التالي", "Next")}</button></div>`;
+      <div class="sw-nav"><button type="button" class="btn btn-primary" id="sw-next">${smsI === steps.length - 1 ? L("تم ✅", "Done ✅") : L("التالي", "Next")}</button></div>`;
     $$("[data-sms-sc]").forEach(b => b.onclick = openSmsShortcut);
     const c2 = $("#sms-copy2"); if (c2) c2.onclick = () => $("#sms-copy").click();
     $$("[data-alef]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.alef); toast(L("تم النسخ ✅ الصقه في «الرسالة تحتوي على»", "Copied ✅ paste it into “Message Contains”")); } catch { prompt(L("انسخ الحرف:", "Copy the letter:"), b.dataset.alef); } });
@@ -5665,7 +5734,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         smsI = steps.length; smsSteps();
       } catch (e) { toast(errText(e)); }
     };
-    $("#sw-back").onclick = () => { smsI = Math.max(0, smsI - 1); smsSteps(); };
     $("#sw-next").onclick = () => { smsI++; smsSteps(); box.scrollIntoView({ block: "start", behavior: "smooth" }); };
     const fr = $$("#sms-steps .fr");
     requestAnimationFrame(() => { const d = $("#sms-steps .demo"); if (d) d.style.height = Math.max(...fr.map(f => (f.firstElementChild || f).offsetHeight + 16), 120) + "px"; });
@@ -5677,9 +5745,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     box.innerHTML = `<div class="stp sw" style="text-align:center"><div class="sw-pulse">📩</div><p class="sw-h" style="justify-content:center">${L("بانتظار أول رسالة من البنك…", "Waiting for your first bank text…")}</p>
       <p class="sw-t">${L("اشترِ أي شيء ببطاقتك، أو اطلب من أحد أن يحوّل لك ريالاً واحداً. وفي أول مرة سيسألك جوالك عن السماح لـ«فزعة رسائل»: اختر <b>السماح دائماً</b>.", "Buy anything with your card, or ask someone to send you 1 SAR. The first time, your phone will ask to allow “Fazaa Messages”: choose <b>Always Allow</b>.")}</p>
       <p class="note" style="max-width:none;font-size:13px">${L("تقدر تغلق هذه الصفحة، ونبلّغك عند وصولها.", "You can close this page; we'll let you know when it arrives.")}</p>
-      ${smsPlat !== "and" ? `<button type="button" class="btn btn-red" id="sms-test" style="width:100%;margin-top:14px">${L("اختبر الربط الآن", "Test the link now")}</button><p class="note" style="max-width:none;font-size:13px;margin-top:6px">${L("نشغّل الاختصار مرة واحدة ونخبرك هل هو سليم، بدون انتظار رسالة من البنك.", "We run the shortcut once and tell you if it's set up right, no bank text needed.")}</p><div id="sms-test-r" hidden style="margin-top:10px;padding:14px;border-radius:16px;background:rgba(var(--wrgb),.06);font-size:15px;line-height:1.7;text-align:start"></div>` : ""}</div>
-      <div class="sw-nav"><button type="button" class="btn btn-ghost" id="sw-back">${L("العودة إلى الخطوات", "Back to the steps")}</button></div>`;
-    $("#sw-back").onclick = () => { smsI = Math.max(0, smsGuide(smsPlat).length - 1); smsSteps(); };
+      ${smsPlat !== "and" ? `<button type="button" class="btn btn-red" id="sms-test" style="width:100%;margin-top:14px">${L("اختبر الربط الآن", "Test the link now")}</button><p class="note" style="max-width:none;font-size:13px;margin-top:6px">${L("نشغّل الاختصار مرة واحدة ونخبرك هل هو سليم، بدون انتظار رسالة من البنك.", "We run the shortcut once and tell you if it's set up right, no bank text needed.")}</p><div id="sms-test-r" hidden style="margin-top:10px;padding:14px;border-radius:16px;background:rgba(var(--wrgb),.06);font-size:15px;line-height:1.7;text-align:start"></div>` : ""}</div>`;
     // حامد 16 ديسمبر: «اختبر الربط». نشغّل الاختصار بنص اختبار ونشوف وين وصل: نفس الحساب، حساب قديم، أو ما وصل
     const newTest = () => api("/sms", { method: "POST", body: JSON.stringify({ test: true }) });
     const prep = () => newTest().then(r => { smsTestCode = r.test_code || ""; }).catch(() => {});
@@ -5747,6 +5813,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const scu = smsPlat === "ios27" ? SMS_SC27 : SMS_SC;
     setTimeout(() => { const w = open(scu, "_blank"); if (!w) location.href = scu; }, ok ? 600 : 0);
   }
+  $("#s-sms [data-close]").addEventListener("click", e => {     // رجوع فوق: خطوة لورا قبل ما تقفل الصفحة
+    const n = smsGuide(smsPlat).length, box = $("#sms-steps");
+    if (smsI > 0 && smsI < n) { e.stopImmediatePropagation(); smsI--; smsSteps(); }
+    else if (smsI >= n && smsWaitFrom !== "1970-01-01" && box && box.querySelector(".sw-pulse")) { e.stopImmediatePropagation(); smsI = n - 1; smsSteps(); }
+  }, true);
   $$("[data-smsplat]").forEach(b => b.onclick = () => { smsI = 0; if (b.dataset.smsplat !== "and") try { localStorage.setItem("fz-iosv", b.dataset.smsplat); } catch {} smsSteps(b.dataset.smsplat); });
   $$("[data-smsplat]").forEach(b => { if ((SMS_IOS && b.dataset.smsplat === "and") || (SMS_AND && b.dataset.smsplat !== "and")) b.remove(); });
   if (SMS_AND) { const g = $("[data-smsplat]") && $("[data-smsplat]").parentElement; if (g) g.hidden = true; }   // خيار واحد بس: ما نحتاج الأزرار
@@ -5954,26 +6025,24 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 تقدر الآن تسجلها تذكير شهري", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; go("money"); drawMoney(); loadMoney(); }
   let smsLinked = null;
   async function checkSmsLinked() { try { const r = await api("/sms", { method: "POST", body: "{}" }); smsLinked = !!r.last_hit; } catch { smsLinked = false; } if ($("#v-money").classList.contains("on") && !moneyMode && !billEdit) drawMoney(); }
-  let moneyWhy = false;
+  let moneyWhy = false, mBackFn = null;      // mBackFn: رجوع خطوة داخل صفحة (مثل خطوات البداية)
   function drawMoneyIntro(why) {
-    const b = $("#money-body"); moneyWhy = !!why; $("#money-back").hidden = !why;
+    const b = $("#money-body"); moneyWhy = !!why; mBackFn = null; $("#money-back").hidden = !why;
     const ex = [["☕", L("قهوة 22 ريال · باقي لك اليوم 86", "Coffee 22 SAR · 86 left today")], ["🍔", L("صرفت على المطاعم هذا الأسبوع 340 ريالاً، أكثر من الأسبوع السابق", "You spent 340 SAR on restaurants this week, more than last week")], ["🏠", L("الإيجار بعد يومين: 3,000 ريال", "Rent is due in two days: 3,000 SAR")], ["📊", L("تقرير الشهر: صرفت أقل من الشهر الماضي بـ 8٪", "Month report: you spent 8% less than last month")]];
     const exH = ex.map(([i, t]) => `<div class="medl"><div class="mt"><b>${i} ${t}</b><small>${L("فزعة", "Fazaa")}</small></div></div>`).join("");
     b.innerHTML = why ? `<h2 class="h2">${L("إيش يقدّم لك؟", "What it does for you")}</h2>
       <p class="sub">${L("كل عملية شراء نسجلها تلقائياً، بدون ما تكتب شيء.", "Every purchase logs itself. You type nothing.")}</p>
       <p class="sec-t" style="margin-top:18px">${L("أمثلة لما يصلك", "Examples of what you'll get")}</p>${exH}
       <div class="gbox" style="margin-top:20px"><b>🔒 ${L("ليش تحتاج تربط الاختصار؟", "Why the shortcut?")}</b><p>${L("أبل لا تسمح لأي تطبيق بقراءة رسائلك بنفسه، فالاختصار هو الذي يوصلها إلى فزعة.", "Apple doesn't let any app read your texts itself, so the shortcut passes them to Fazaa.")}</p></div>
-      <button type="button" class="btn btn-red" id="mi-setup" style="width:100%;margin-top:16px">${L("اربطها الآن (دقيقتان)", "Set it up now (2 minutes)")}</button>
-      <button type="button" class="btn btn-ghost" id="mi-back" style="width:100%;margin-top:10px">${L("رجوع", "Back")}</button>`
+      <button type="button" class="btn btn-red" id="mi-setup" style="width:100%;margin-top:16px">${L("اربطها الآن (دقيقتان)", "Set it up now (2 minutes)")}</button>`
     : `<div class="mill" aria-hidden="true"><div class="sms"><small><span>${L("البنك", "Bank")}</span><span>${L("الآن", "now")}</span></small>${L("شراء 22.00 ريال من بارنز، مدى ••4417", "Purchase 22.00 SAR at Barns, mada ••4417")}</div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0213b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg><div class="fz"><i>ف</i><div><b>${L("قهوة 22 ريال", "Coffee 22 SAR")}</b><small>${L("الباقي لك اليوم 86", "86 left today")}</small></div></div></div>
-      <h2 class="h2" style="font-size:32px;margin-top:22px">${L(`كل عملية شراء نسجلها <span style="color:#3ecf8e">تلقائياً</span>`, `Every purchase is logged <span style="color:#3ecf8e">automatically</span>`)}</h2>
+      <h2 class="h2" style="margin-top:22px">${L(`كل عملية شراء نسجلها <span style="color:#3ecf8e">تلقائياً</span>`, `Every purchase is logged <span style="color:#3ecf8e">automatically</span>`)}</h2>
       <p class="sub">${L("بدون ما تكتب شيء.", "Without typing a thing.")}</p>
       <div class="mfeat"><div><span>⏱</span>${L("كم تقدر تصرف اليوم", "What you can spend today")}</div><div><span>📈</span>${L("هل يكفيك للراتب", "Whether you'll make it to payday")}</div><div><span>🔔</span>${L("ينبّهك قبل ما تتجاوز", "A heads-up before you overspend")}</div></div>
-      <button type="button" class="btn btn-red" id="mi-setup" style="width:100%;margin-top:26px;height:56px;font-size:17px">${L("اربطها في دقيقتين", "Set it up in 2 minutes")}</button>
+      <button type="button" class="btn btn-red" id="mi-setup" style="width:100%;margin-top:26px">${L("اربطها في دقيقتين", "Set it up in 2 minutes")}</button>
       <div style="display:flex;justify-content:space-between;margin-top:14px"><button type="button" class="linkish" id="mi-why">${L("ليش نحتاج اختصار؟", "Why a shortcut?")}</button><button type="button" class="linkish" id="mi-skip" style="color:var(--muted)">${L("أسجّل بنفسي", "I'll log by hand")}</button></div>`;
     const st = $("#mi-setup"); if (st) st.onclick = () => openSms();
     const w = $("#mi-why"); if (w) w.onclick = () => drawMoneyIntro(true);
-    const bk = $("#mi-back"); if (bk) bk.onclick = () => drawMoneyIntro(false);
     const sk = $("#mi-skip"); if (sk) sk.onclick = () => { S.moneySkip = 1; save(); drawMoney(); };
   }
   // ---------- خطوات البداية في «مصاريفي»: كل خطوة معلومة نحتاجها، ويقدر يتخطاها ----------
@@ -5981,13 +6050,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const SU_EV = [[1, L("شهري", "Monthly")], [3, L("كل 3 أشهر", "Every 3 months")], [6, L("كل 6 أشهر", "Every 6 months")], [12, L("سنوي", "Yearly")]];
   const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function drawSetup() {
-    const b = $("#money-body"); $("#money-back").hidden = true;
+    const b = $("#money-body"); mBackFn = null; $("#money-back").hidden = true;
     if (!msu) msu = { step: 1, sal: MONEY.budget ? Math.round(MONEY.budget) : "", pday: MONEY.payday || 0, kind: "rent", ev: 12, bn: "", ba: "", bdt: "", added: [] };
     const N = 4, s = msu.step;
     const top = `<div class="msu-dots" aria-hidden="true">${Array.from({ length: N }, (_, i) => `<i class="${i < s ? "on" : ""}"></i>`).join("")}</div>
       <small style="color:var(--muted);font-size:13px">${L(`الخطوة ${AR(s)} من ${AR(N)}`, `Step ${s} of ${N}`)}</small>`;
-    const nav = (next, skip) => `<button type="button" class="btn btn-primary" id="su-next" style="width:100%;margin-top:22px;height:54px;font-size:17px">${next}</button>
-      <div style="display:flex;justify-content:space-between;margin-top:14px">${s > 1 ? `<button type="button" class="linkish" id="su-back" style="color:var(--muted)">${L("رجوع", "Back")}</button>` : "<span></span>"}${skip ? `<button type="button" class="linkish" id="su-skip" style="color:var(--muted)">${L("تخطّ هذه الخطوة", "Skip this step")}</button>` : ""}</div>`;
+    const nav = (next, skip) => `<button type="button" class="btn btn-primary" id="su-next" style="width:100%;margin-top:22px">${next}</button>
+      <div style="display:flex;justify-content:space-between;margin-top:14px"><span></span>${skip ? `<button type="button" class="linkish" id="su-skip" style="color:var(--muted)">${L("تخطّ هذه الخطوة", "Skip this step")}</button>` : ""}</div>`;
     const days = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${msu.pday === i + 1 ? " selected" : ""}>${L("يوم ", "Day ")}${AR(i + 1)}</option>`).join("");
     if (s === 1) b.innerHTML = `${top}
       <h2 class="h2" style="margin-top:18px">${L("كم راتبك، أو ما تصرف منه كل شهر؟", "What's your salary, or what you live on each month?")}</h2>
@@ -6014,11 +6083,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <p class="sub">${L("اختر الطريقة، وتقدر تغيّرها لاحقاً.", "Pick one. You can change it later.")}</p>
       ${smsLinked ? `<div class="mopt" style="cursor:default"><span>✅</span><div><b>${L("رسائل البنك مربوطة", "Bank texts are connected")}</b><small>${L("كل عملية شراء تصلك رسالتها نسجلها هنا تلقائياً.", "Every purchase text you get is logged here on its own.")}</small></div></div>`
         : `<button type="button" class="mopt" id="su-sms"><span>📩</span><div><b>${L("اربط رسائل البنك (تلقائي)", "Connect bank texts (automatic)")}</b><small>${L("مرة وحدة خلال دقيقتين، وبعدها نسجل كل عملية شراء بدون ما تكتب شيء.", "Once, in two minutes. After that every purchase logs itself.")}</small></div></button>`}
-      <button type="button" class="mopt" id="su-hand"><span>✍️</span><div><b>${smsLinked ? L("ابدأ", "Start") : L("أسجّلها بنفسي", "I'll log them myself")}</b><small>${L("هنا في الصفحة، أو قل لفزعة: «صرفت 40 ريال قهوة».", "Here on the page, or tell Fazaa: “I spent 40 SAR on coffee”.")}</small></div></button>
-      <div style="margin-top:14px"><button type="button" class="linkish" id="su-back" style="color:var(--muted)">${L("رجوع", "Back")}</button></div>`;
+      <button type="button" class="mopt" id="su-hand"><span>✍️</span><div><b>${smsLinked ? L("ابدأ", "Start") : L("أسجّلها بنفسي", "I'll log them myself")}</b><small>${L("هنا في الصفحة، أو قل لفزعة: «صرفت 40 ريال قهوة».", "Here on the page, or tell Fazaa: “I spent 40 SAR on coffee”.")}</small></div></button>`;
     const finish = async () => { try { await moneyCall("/money/setup", { done: true }); } catch (e) { toast(errText(e)); return false; } msu = null; S.moneySkip = 1; save(); return true; };
     const to = n => { msu.step = n; drawSetup(); $("#v-money").scrollTop = 0; };
-    const bk = $("#su-back"); if (bk) bk.onclick = () => to(s === 3 && !msu.sal ? 1 : s - 1);
+    if (s > 1) { mBackFn = () => to(s === 3 && !msu.sal ? 1 : s - 1); $("#money-back").hidden = false; }
     const sk = $("#su-skip");
     if (s === 1) {
       setTimeout(() => $("#su-sal") && $("#su-sal").focus(), 60);
@@ -6069,7 +6137,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   let incEdit = null;
   function drawIncForm() {
-    const b = $("#money-body"), x = incEdit, isNew = !x.id; $("#money-back").hidden = false;
+    const b = $("#money-body"), x = incEdit, isNew = !x.id; mBackFn = null; $("#money-back").hidden = false;
     if (!x._cv) { x._cv = 1; if (+x.amount) x.amount = +toCur(x.amount).toFixed(2); }
     b.innerHTML = `<h2 class="h2">${isNew ? L("دخل إضافي", "Extra income") : L("عدّل الدخل", "Edit income")}</h2>
       <p class="sub">${L("المبلغ فقط مطلوب. والباقي اختياري.", "Only the amount is required. The rest is optional.")}</p>
@@ -6091,7 +6159,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const dl = $("#inc-del"); if (dl) dl.onclick = async () => { try { await moneyCall(`/incomes/${x.id}/delete`); incEdit = null; drawMoney(); toast(L("تم الحذف", "Deleted")); } catch (e) { toast(errText(e)); } };
   }
   function drawMoney() {
-    const b = $("#money-body"); if (!b) return; b.classList.remove("viewing"); moneyWhy = false; $("#money-back").hidden = !(billEdit || moneyMode);
+    const b = $("#money-body"); if (!b) return; b.classList.remove("viewing"); moneyWhy = false; mBackFn = null; $("#money-back").hidden = !(billEdit || moneyMode);
     if (!MONEY) { b.innerHTML = `<p class="note" style="margin-top:30px;text-align:center">${L("لحظة…", "One moment…")}</p>`; return; }
     if (billEdit) return drawBillForm();
     if (incEdit) return drawIncForm();
@@ -6363,7 +6431,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!rvQ) { b.innerHTML = '<div class="mspin"></div>'; return; }
     const g = rvQ[rvI];
     if (!g) {
-      b.innerHTML = `<div class="mz-done"><b>${L("كل عملياتك مرتبة 👏", "All sorted 👏")}</b><p>${L("الآن يعرض لك «أين تذهب أموالك» الصورة الصحيحة.", "Now “Where your money went” shows the real picture.")}</p><button type="button" class="btn btn-primary" id="rv-back" style="width:100%">${L("العودة إلى مصاريفي", "Back to My spending")}</button></div>`;
+      b.innerHTML = `<div class="mz-done"><b>${L("كل عملياتك مرتبة 👏", "All sorted 👏")}</b><p>${L("الآن يعرض لك «أين تذهب أموالك» الصورة الصحيحة.", "Now “Where your money went” shows the real picture.")}</p><button type="button" class="btn btn-primary" id="rv-back" style="width:100%">${L("تم 👍", "Done 👍")}</button></div>`;
       $("#rv-back").onclick = () => { moneyMode = ""; mTab = "sum"; loadMoney(); drawMoney(); }; return;
     }
     b.innerHTML = `<div class="mz-rvtop"><b>${L("رتّب عملياتك", "Sort your purchases")}</b><span>${L(`${AR(rvI + 1)} من ${AR(rvQ.length)}`, `${rvI + 1} of ${rvQ.length}`)}</span></div>
@@ -6384,7 +6452,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#rv-skip").onclick = () => { rvI++; drawReview(); $("#v-money").scrollTop = 0; };
   }
   let moneyCard = "", moneyAll = false, moneyRep = null; let savFocus = false; let salEdit = false;
-  $("#money-back").onclick = () => { if (moneyWhy) drawMoneyIntro(false); else { if (incEdit) incEdit = null; else { billEdit = null; moneyMode = ""; } drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
+  $("#money-back").onclick = () => { if (mBackFn) { mBackFn(); $("#v-money").scrollTop = 0; return; } if (moneyWhy) drawMoneyIntro(false); else { if (incEdit) incEdit = null; else { billEdit = null; moneyMode = ""; } drawMoney(); } $("#v-money").scrollTop = 0; };   // «رجوع» داخل مصاريفي: صفحة وحدة لورا
   if (EN) $("#money-back-t").textContent = "Back";
   // «لودو فزعة»: code = رمز غرفة من دعوة صديق (fazaa://race?r=CODE أو رابط الدعوة) يدخله الغرفة مباشرة
   async function openRace(code) {
@@ -6504,9 +6572,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${rows ? `<div class="mcats mrep">${rows}</div>` : `<p class="note" style="max-width:none">${L("ما فيه مصاريف هذا الشهر للحين.", "No spending this month yet.")}</p>`}
       <div class="msec"><h3>${L("التقارير الشهرية", "Monthly reports")}</h3></div>
       <div id="rep-list">${repRows()}</div>
-      <button type="button" class="btn btn-ghost" id="rep-make" style="width:100%;margin-top:6px">${L("استخرج تقرير الشهر الماضي الآن", "Make last month's report now")}</button>
-      <button type="button" class="btn btn-ghost" id="rep-back" style="width:100%;margin-top:14px">${L("رجوع", "Back")}</button></div>`;
-    $("#rep-back").onclick = () => { moneyMode = ""; drawMoney(); };
+      <button type="button" class="btn btn-ghost" id="rep-make" style="width:100%;margin-top:6px">${L("استخرج تقرير الشهر الماضي الآن", "Make last month's report now")}</button></div>`;
     const relist = () => { const el = $("#rep-list"); if (!el) return; el.innerHTML = repRows(); bindRepRows(relist); const mk = $("#rep-make"); if (mk) mk.hidden = (repList || []).some(x => x.month === (() => { const n = new Date(); const p = new Date(n.getFullYear(), n.getMonth() - 1, 1); return `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, "0")}`; })()); };
     try { repList = (await api("/money/reports")).reports || []; } catch { repList = []; }
     relist();
@@ -6762,10 +6828,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const its = (papers || []).filter(p => p.expires && p.days >= 0 && p.days <= 90).sort((a, b) => a.days - b.days);
       rows = its.map(p => `<div class="cal-it"><em style="background:${CAL_C.doc}"></em><div><b>${esc(p.label)}</b><small>${L("الانتهاء: ", "Expires ")}${esc(fmtDate(new Date(p.expires + "T12:00")))} · ${p.days === 0 ? L("اليوم", "Today") : L(`بعد ${nDays(p.days)}`, `in ${nDays(p.days)}`)}</small></div></div>`).join("");
     }
-    box.innerHTML = `<button type="button" class="linkish" id="fcal-back" style="color:var(--muted);text-decoration:none;margin:2px 0 8px">${L("العودة إلى التقويم", "Back to calendar")}</button>
+    box.innerHTML = `
       <h2 class="h2" style="margin-bottom:12px">${up ? L("المواعيد القادمة", "Upcoming appointments") : L("مستندات تنتهي قريباً", "Documents expiring soon")}</h2>
       ${rows || `<p class="sub" style="text-align:center;padding:24px 0">${up ? L("لا توجد مواعيد قادمة.", "No upcoming appointments.") : L("ما فيه مستندات تنتهي خلال 3 أشهر.", "No documents expire in the next 3 months.")}</p>`}`;
-    $("#fcal-back").onclick = () => { calList = ""; drawCal(); };
     calEditBind();
   }
   function drawCal() {
@@ -7084,10 +7149,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const rows = [["📄", L("النوع", "Type"), esc(kn)], p.label && ["🏷️", L("الاسم", "Name"), esc(p.label)], ["📅", L("ينتهي", "Expires"), esc(fmtDate(ex))],
       ["⏳", L("الباقي", "Left"), `<span style="color:${days < 0 ? "#ff5a6e" : days <= 30 ? "#f5a524" : "#3ecf8e"}">${left}</span>`],
       ["🔔", L("التذكير", "Reminders"), L("قبله بشهر، وبأسبوع، ويوم انتهائه", "A month and a week before, and on the day")]].filter(Boolean);
-    d.innerHTML = `<h2 style="margin:6px 0 12px;font-size:22px">${esc(p.label || kn)}</h2><div class="care-box minfo">${rows.map(([i, k, v]) => `<div><span>${i}</span><small>${k}</small><b>${v}</b></div>`).join("")}</div>
-      <div class="acts" style="margin-top:16px"><button type="button" class="btn btn-ghost" id="pd-back">${L("رجوع", "Back")}</button><button type="button" class="btn btn-primary" id="pd-edit">${L("تعديل", "Edit")}</button></div>`;
+    d.innerHTML = `<h2 class="h2" style="margin-bottom:12px">${esc(p.label || kn)}</h2><div class="care-box minfo">${rows.map(([i, k, v]) => `<div><span>${i}</span><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+      <div class="acts" style="margin-top:16px"><button type="button" class="btn btn-primary" id="pd-edit">${L("تعديل", "Edit")}</button></div>`;
     d.hidden = false;
-    $("#pd-back").onclick = () => { d.hidden = true; papBack(); };
     $("#pd-edit").onclick = () => { papForm(true, p); };
   }
   // من صفحة «مستنداتي»: مستند جديد بنوع جاهز، أو فتح مستند محفوظ للعرض (وتحته «تعديل»)
@@ -7112,8 +7176,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       URL.revokeObjectURL(u); ok(cv.toDataURL("image/jpeg", q).split(",")[1]); };
     im.onerror = () => { URL.revokeObjectURL(u); no(new Error("img")); }; im.src = u; });
   $("#pap-photo").onclick = () => { const f = $("#pap-file"); f.value = ""; f.click(); };
-  $("#pap-file").onchange = async () => {
-    const f = $("#pap-file").files[0], b = $("#pap-photo"), err = $("#pap-err"); if (!f) return;
+  $("#pap-file").onchange = () => { const f = $("#pap-file").files[0]; if (!f) return;
+    const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+    openViewer([{ kind: pdf ? "file" : "image", blob: f, name: f.name }], 0, { ok: L("اعتمده واقرأه", "Use it"), no: L("اختر غيره", "Pick another"),
+      onOk: () => papScan(f), onRemove: () => { const fi = $("#pap-file"); fi.value = ""; fi.click(); } }); };
+  async function papScan(f) {
+    const b = $("#pap-photo"), err = $("#pap-err");
     const was = b.textContent; b.disabled = true; b.textContent = L("فزعة يقرأ المستند…", "Reading the document…"); err.hidden = true;
     const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");      // حامد 12 ديسمبر: PDF كمان
     if (pdf && f.size > 5000000) { b.disabled = false; b.textContent = was; toast(L("الملف كبير، الحد الأقصى 5 ميغابايت", "The file is too big (5 MB max)")); return; }
@@ -7874,7 +7942,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v248".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v249".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

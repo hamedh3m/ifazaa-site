@@ -6431,7 +6431,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <label class="chk" style="margin-top:16px"><input type="checkbox" id="mo-perbuy"${MONEY.per_buy !== false ? " checked" : ""}><span>${L("نبّهني بعد كل عملية شراء", "Notify me after every purchase")}<br><small class="note">${L("مثل: «قهوة 22 ريال · باقي لك اليوم 86» (من رسائل البنك)", "e.g. “Coffee 22 SAR · 86 left today” (from bank texts)")}</small></span></label>
       ${smsLinked ? `<button type="button" class="linkish" id="mo-smsoff" style="display:block;margin:22px auto 0;color:var(--muted)">${L("إيقاف ربط رسائل البنك", "Disconnect bank texts")}</button>` : `<div class="gbox" style="margin-top:22px"><b>📩 ${L("دع رسائل البنك تسجل مصاريفك تلقائياً", "Let bank texts log your spending automatically")}</b><p>${L("تربطها مرة وحدة من تطبيق الاختصارات خلال دقيقتين، وبعدها يتم تسجيل كل عملية شراء تصلك رسالتها هنا.", "Set it up once in the Shortcuts app in two minutes, then every purchase text gets logged here.")}</p><button type="button" class="btn btn-red" id="mo-sms2">${L("أرِني الطريقة", "Show me how")}</button></div>`}
       <button type="button" class="linkish" id="mo-reset" style="display:block;margin:30px auto 8px;color:#ff5a6e">${L("امسح معلومات مصاريفي وابدأ من جديد", "Clear my spending info and start over")}</button></div>`;
+    const chipX = (b.querySelector(".mz-chips") || {}).scrollLeft;   // عبدالرحمن 19 ديسمبر: شريط البطاقات كان يرجع لأوله بعد الاختيار
     b.innerHTML = moneyMode === "settings" ? SETT : MAIN;
+    { const ch = b.querySelector(".mz-chips"); if (ch) { if (chipX != null) ch.scrollLeft = chipX; const on = ch.querySelector('[aria-pressed="true"]');
+      if (on) { const r = on.getBoundingClientRect(), cr = ch.getBoundingClientRect(); if (r.left < cr.left || r.right > cr.right) ch.scrollLeft += (r.left + r.width / 2) - (cr.left + cr.width / 2); } } }
     $$("#money-body [data-bill]").forEach(x => x.onclick = () => { const it = MONEY.bills.items.find(i => i.id === +x.dataset.bill) || (MONEY.bills.upcoming || []).find(i => i.id === +x.dataset.bill); billEdit = it ? { ...it, every: it.every || 1, first: (it.due || "").slice(0, 7) } : null; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
     $$("#money-body [data-bpay]").forEach(x => x.onclick = async () => {
       const on = x.getAttribute("aria-pressed") !== "true"; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on);
@@ -8064,7 +8067,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v265".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v266".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

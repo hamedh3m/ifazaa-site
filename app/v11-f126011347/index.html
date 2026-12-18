@@ -2195,7 +2195,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // عرض قبل التعديل (حامد 12 ديسمبر): الشي المحفوظ (موعد، مستند، موظف) ينفتح للقراءة بس، و«تعديل» تحت يفتح الخانات، عشان ما يغيّر شي بالغلط
   const viewLock = (box, on, o = {}) => { if (!box) return; box.classList.toggle("viewing", on);
     let bar = box.querySelector(".vbar");
-    if (!bar) { bar = document.createElement("div"); bar.className = "vbar"; bar.innerHTML = '<button type="button" class="btn btn-primary vb-edit"></button>'; box.appendChild(bar); }
+    if (!bar) { bar = document.createElement("div"); bar.className = "vbar"; bar.innerHTML = '<button type="button" class="btn btn-primary vb-edit" style="touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"></button>'; box.appendChild(bar); }
     bar.querySelector(".vb-edit").textContent = L("تعديل", "Edit"); bar.hidden = !on;
     bar.querySelector(".vb-edit").onclick = () => { viewLock(box, false, o); if (o.onEdit) o.onEdit(); }; };
   const closeSheets = () => { SHS.length = 0; $$(".sheet.on").forEach(s => s.classList.remove("on")); };
@@ -2729,10 +2729,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     return new Promise(done => {
       if (!document.getElementById("fzd-css")) {
         const st = document.createElement("style"); st.id = "fzd-css";
-        st.textContent = ".fzd{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}.fzd-c{width:100%;max-width:440px;background:var(--s1,#151517);color:var(--ink,#f5f5f2);border:1px solid var(--line,#2a2a2e);border-radius:22px;padding:20px 18px 16px}.fzd-c h2{font-size:18px;margin:0 0 10px}.fzd-c p{font-size:15px;line-height:1.7;margin:0 0 10px;color:var(--muted,#b9b9bf)}.fzd-c a{color:inherit;text-decoration:underline}.fzd-b{display:grid;gap:8px;margin-top:14px}.fzd-b button{font:inherit;font-weight:700;font-size:16px;padding:13px;border-radius:14px;border:1px solid var(--line,#2a2a2e);background:var(--s2,#1f1f22);color:inherit;cursor:pointer}.fzd-b button.pri{background:var(--red,#e0213b);border-color:transparent;color:#fff}";
+        st.textContent = ".fzd{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}.fzd-c{width:100%;max-width:440px;background:var(--s1,#151517);color:var(--ink,#f5f5f2);border:1px solid var(--line,#2a2a2e);border-radius:22px;padding:20px 18px 16px}.fzd-c h2{font-size:18px;margin:0 0 10px}.fzd-c p{font-size:15px;line-height:1.7;margin:0 0 10px;color:var(--muted,#b9b9bf)}.fzd-c a{color:inherit;text-decoration:underline}.fzd-b{display:grid;gap:8px;margin-top:14px}.fzd-b button{font:inherit;font-weight:700;font-size:16px;padding:13px;border-radius:14px;border:1px solid var(--line,#2a2a2e);background:var(--s2,#1f1f22);color:inherit;cursor:pointer}.fzd-b button.pri{background:var(--red,#e0213b);border-color:transparent;color:#fff}.fzd.top{place-items:start center;padding-top:calc(env(safe-area-inset-top,0px) + 64px)}";
         document.head.appendChild(st);
       }
-      const w = document.createElement("div"); w.className = "fzd"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+      const w = document.createElement("div"); w.className = /<input|<textarea/.test(html) ? "fzd top" : "fzd"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
       w.innerHTML = `<div class="fzd-c"><h2>${esc(title)}</h2>${html}<div class="fzd-b">${btns.map((b, i) => `<button type="button" data-i="${i}"${b.pri ? ' class="pri"' : ""}>${esc(b.t)}</button>`).join("")}</div></div>`;
       const end = v => { w.remove(); done(v); };
       w.querySelectorAll("[data-i]").forEach(b => b.onclick = () => end(btns[+b.dataset.i].v));
@@ -4709,7 +4709,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     apQuick(); apCal();
     if (calLinked === null && canUse()) api("/connections").then(r => { calLinked = !!r.calendar; apCal(); }).catch(() => {});
     if (apEdit) $("#ap-h").textContent = kind === "appt" ? L("الموعد", "Appointment") : L("التذكير", "Reminder");
-    viewLock($("#s-appt .body"), !!apEdit, { onEdit: () => { $("#ap-h").textContent = kind === "appt" ? L("عدّل الموعد", "Edit appointment") : L("عدّل التذكير", "Edit reminder"); } });
+    viewLock($("#s-appt .body"), !!apEdit && !(pre && pre.direct), { onEdit: () => { $("#ap-h").textContent = kind === "appt" ? L("عدّل الموعد", "Edit appointment") : L("عدّل التذكير", "Edit reminder"); } });
     openSheet("s-appt");
     if (!pre.title && !apEdit) setTimeout(() => $("#ap-title").focus(), 350);
     else if (!apEdit) setTimeout(() => { const i = $("#ap-title"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350);
@@ -4964,7 +4964,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function swEdit(r) {
     const pap = r.dataset.pap || r.dataset.cpap;
     if (pap) { if (r.dataset.pap) { papPending = +pap; openSheet("s-papers"); } else papView(+pap); return; }
-    const id = r.dataset.ed || r.dataset.cedit, x = (reminders || []).find(q => String(q.id) === String(id)); if (x) editRem(x);
+    const id = r.dataset.ed || r.dataset.cedit, x = (reminders || []).find(q => String(q.id) === String(id)); if (x) editRem(x, true);
   }
   // حذف بالسحب (تذكير أو مستند) من أي قائمة، بعد التأكيد
   async function swDel(r) {
@@ -5028,10 +5028,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       catch (e) { toast(errText(e)); }
     });
   }
-  function editRem(x) {
+  function editRem(x, direct) {
     if (!x) return;
     const d = new Date(x.at), bf = x.befores && x.befores.length ? x.befores : [0], sp = splitPlace(x.note);
-    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { id: x.id, call: !!x.call, title: x.title, memo: x.memo || "", place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
+    openAppt(x.dur || sp.name || sp.url || Math.max(...bf) > 0 ? "appt" : "rem", { direct: !!direct, id: x.id, call: !!x.call, title: x.title, memo: x.memo || "", place: sp.name, loc: sp.url, date: ymd(d), time: pad2(d.getHours()) + ":" + pad2(d.getMinutes()), end: x.dur ? (e => pad2(e.getHours()) + ":" + pad2(e.getMinutes()))(new Date(d.getTime() + x.dur * 60000)) : "", befores: bf, repeat: x.repeat && x.repeat !== "none" ? x.repeat : "none" });
   }
   async function renderTasks() {
     drawTasks();
@@ -7655,7 +7655,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v264".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v265".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

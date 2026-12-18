@@ -727,6 +727,7 @@ html{touch-action:manipulation}
 .devtag{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:12px;font-weight:800;color:#f5b14c;background:rgba(245,177,76,.14);border:1px solid rgba(245,177,76,.35);padding:3px 9px;border-radius:999px;margin-bottom:6px}
 #v-me{padding-bottom:6px}#v-me>.note:last-child{margin-bottom:0}.bar .icon-btn[data-close]{width:46px;height:46px}.bar .icon-btn[data-close] svg{width:24px;height:24px}.bar>span[style*="width:42px"]{width:46px!important}.backlink{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;font-weight:700;min-height:44px;margin:0 0 8px;padding:6px 0}.backlink svg{width:22px;height:22px}.fv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.94);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px);color:#fff}.fv[hidden]{display:none}.fv-hd{display:flex;align-items:center;gap:10px}.fv-hd b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-hd small{color:#aaa;font-size:13px}.fv-hd .icon-btn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}.fv-st{flex:1;min-height:0;margin:12px 0;display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pinch-zoom pan-x pan-y}.fv-st img,.fv-st video{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}.fv-st iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff}.fv-st pre{align-self:stretch;width:100%;margin:0;white-space:pre-wrap;word-break:break-word;background:#141416;color:#eee;padding:14px;border-radius:12px;font-size:13px;direction:ltr;text-align:left;overflow:auto}.fv-doc{text-align:center;max-width:320px}.fv-doc span{font-size:64px;display:block}.fv-doc b{display:block;font-size:17px;margin-top:8px;word-break:break-word}.fv-doc small{display:block;color:#aaa;font-size:14px;margin-top:6px;line-height:1.6}.fv-acts{display:flex;gap:10px}.fv-acts .btn{flex:1;min-height:52px;font-size:16px}.fv-acts .fv-no{background:rgba(255,255,255,.12);color:#fff;border-color:transparent}.attbar .ab-im{cursor:zoom-in}[data-swipe]{position:relative;touch-action:pan-y;transition:transform .22s var(--ease)}[data-swipe].drag{transition:none}.swdel{position:absolute;z-index:1;top:0;bottom:0;inset-inline-end:-96px;width:86px;border-radius:20px;background:#e5534b;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;border:0}#task-list,#remopts{overflow-x:hidden}#v-tasks #task-list{display:none}#ag-main>.h2{font-size:inherit}
 .ro-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}.ro-chip{display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 12px;border-radius:16px;background:var(--s1);border:1px solid var(--line);text-align:start;font-size:14px;font-weight:700;line-height:1.3;transition:transform 140ms var(--ease)}.ro-chip:active{transform:scale(.97)}.ro-chip i{font-style:normal;font-size:20px;flex:none}.ro-chip span{min-width:0}
+.ap-alarm{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:18px;background:var(--s1);border:1px solid var(--line);cursor:pointer}.ap-alarm[hidden]{display:none}.ap-alarm .aa-t{flex:1;min-width:0}.ap-alarm b{display:block;font-size:15px;font-weight:800}.ap-alarm small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}input.sw{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:999px;background:rgba(var(--wrgb),.2);position:relative;flex:none;margin:0;transition:background .2s;cursor:pointer}input.sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}input.sw:checked{background:#34c759}[dir=rtl] input.sw:checked::after{transform:translateX(-20px)}[dir=ltr] input.sw:checked::after{transform:translateX(20px)}.ap-alarm:has(input:checked){border-color:rgba(52,199,89,.5)}
 .lang-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin-top:12px}
 .lang-row .mi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:17px}.lang-row .lbl{font-weight:700;flex:1}
 .lang-row .plat{margin:0;flex:none;gap:6px}.lang-row .plat button{flex:none;padding:7px 14px;font-size:13px}
@@ -1607,6 +1608,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
       <button type="button" class="past-btn" id="fcal-open" style="margin:14px 0 4px"><span>🗓</span><b id="fcal-t">التقويم<small>مواعيدك السابقة والقادمة، ومتى تنتهي مستنداتك</small></b><svg class="chev"><use href="#i-chev"/></svg></button>
+      <div id="rm-act" style="margin-top:18px"></div>
       <div id="task-list"></div>
       <div id="task-ideas" hidden></div>
       <button type="button" class="past-btn" id="past-btn" hidden><span>🕘</span><b id="past-t">المواعيد السابقة</b><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -1711,9 +1713,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="field"><span id="ap-l-b">ذكّرني</span><button type="button" class="tbtn sum" id="ap-before-b">قبله بساعة</button></div>
       <div class="field" id="ap-rep-w"><span id="ap-l-r">يتكرر</span><button type="button" class="tbtn sum" id="ap-repeat-b">لا يتكرر</button><select id="ap-repeat" hidden aria-hidden="true" tabindex="-1"></select></div>
     </div>
+    <label class="ap-alarm" id="ap-call-w"><span class="aa-t"><b id="ap-call-t">⏰ منبّه قوي</b><small id="ap-call-s">يرن كمنبّه وقت التذكير</small></span><input type="checkbox" id="ap-call" class="sw" role="switch"></label>
     <label class="field" id="ap-memo-w" style="margin-top:12px"><span id="ap-l-m">ملاحظات (اختياري)</span><textarea id="ap-memo" maxlength="1000" rows="2" placeholder="مثلاً: خذ معك الأشعة القديمة" style="resize:vertical"></textarea></label>
     <div class="ap-quick" id="ap-quick" data-vhide hidden></div>
-    <label class="chk" id="ap-call-w" style="margin-top:14px"><input type="checkbox" id="ap-call"><span id="ap-call-t">⏰ مهم: يرن كمنبّه وقت التذكير</span></label>
     <div class="ap-cal" id="ap-cal" data-vhide></div>
     <button class="btn btn-primary" type="button" data-vhide id="ap-go" style="margin-top:18px">احفظ الموعد</button>
     <button class="btn btn-ghost" type="button" data-vhide id="ap-del" hidden style="margin-top:10px;color:#ff6b7e">احذف</button>
@@ -2170,7 +2172,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (v === "today") startStories();
     if (v === "papers") loadPapers();
     $("#today-btn").classList.toggle("on", v === "today");
-    if (v === "tasks") renderTasks();
+    if (v === "tasks") { renderTasks(); try { rmAct(true); } catch {} }
     if (v === "me") { renderMe(); loadLimits(); }
     if (v === "crew") { agBack(); loadAgents(); }
     if (v !== "money") tourMaybe("v:" + v, v === "crew" ? 900 : 450);   // المصاريف: الجولة بعد ما ترسم اللوحة
@@ -4624,13 +4626,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-l-t").textContent = kind === "appt" ? L("ما الموعد؟", "What's the appointment?") : L("وش أذكّرك فيه؟", "What should I remind you about?");
     $("#ap-title").placeholder = kind === "appt" ? L("مثلاً: موعد الأسنان", "e.g. Dentist appointment") : L("مثلاً: أدفع الإيجار", "e.g. Pay the rent");
     $("#ap-del").hidden = !apEdit; $("#ap-del").textContent = kind === "appt" ? L("احذف الموعد", "Delete appointment") : L("احذف التذكير", "Delete reminder");
-    $("#ap-go").textContent = apEdit ? L("احفظ التعديل", "Save changes") : kind === "appt" ? L("احفظ الموعد", "Save appointment") : L("احفظ التذكير", "Save reminder");
+    $("#ap-go").textContent = apEdit ? L("احفظ التعديل", "Save changes") : kind === "appt" ? L("احفظ", "Save") : L("احفظ التذكير", "Save reminder");
     const t = new Date(Date.now() + 3600e3);        // الساعة الجاية، ولو عدّت نص الليل صار بكرة
     $("#ap-title").value = pre.title || ""; $("#ap-memo").value = pre.memo || ""; $("#ap-place").value = pre.place || ""; $("#ap-loc").value = pre.loc || ""; const apMore = kind === "appt" && !(pre.place || pre.loc);    // المكان واللوكيشن اختياريين: مخفيين تحت زر عشان النموذج يبان قصير
     $("#ap-place-w").hidden = $("#ap-loc-w").hidden = kind !== "appt" || apMore; $("#ap-more").hidden = !apMore;
     $("#ap-more").textContent = L("📍 أضف مكان الموعد (اختياري)", "📍 Add the place (optional)");
-    $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("⏰ مهم: يرن كمنبّه وقت التذكير", "⏰ Important: rings like an alarm at reminder time"); $("#ap-call-w").hidden = PLAT === "ios" && !ALARM(); if (PLAT === "ios" && !ALARM()) $("#ap-call").checked = false;
-    if (ALARM()) $("#ap-call-t").textContent = L("⏰ مهم: يرن كمنبّه بشاشة كاملة حتى والجوال صامت", "⏰ Important: rings as a full-screen alarm, even on silent");   // الآيفون: ما فيه مكالمة تذكير (أبل 2.5.4)، التذكير يوصل تنبيه عادي
+    $("#ap-call").checked = !!pre.call; $("#ap-call-t").textContent = L("⏰ منبّه قوي", "⏰ Loud alarm"); $("#ap-call-s").textContent = L("يرن كمنبّه وقت التذكير، للأشياء المهمة", "Rings like an alarm at reminder time, for important things"); $("#ap-call-w").hidden = PLAT === "ios" && !ALARM(); if (PLAT === "ios" && !ALARM()) $("#ap-call").checked = false;
+    if (ALARM()) $("#ap-call-s").textContent = L("يرن بشاشة كاملة وقت التذكير، حتى والجوال صامت", "Rings full-screen at reminder time, even on silent");   // الآيفون: ما فيه مكالمة تذكير (أبل 2.5.4)، التذكير يوصل تنبيه عادي
     $("#ap-eta-w").hidden = !(kind === "appt" && pre.id && /https?:\/\//.test(pre.loc || "")); $("#ap-eta-r").hidden = true;
     $("#ap-eta").textContent = L("🚗 كم أحتاج حتى أصل من مكاني؟", "🚗 How long to get there from here?");
     $("#ap-more").onclick = () => { $("#ap-place-w").hidden = $("#ap-loc-w").hidden = false; $("#ap-more").hidden = true; $("#ap-place").focus(); }; $("#ap-date").value = pre.date || ymd(t); $("#ap-date").min = ymd(new Date());
@@ -7565,7 +7567,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v250".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v251".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

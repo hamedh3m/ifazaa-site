@@ -6355,7 +6355,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     txRows.slice(0, moneyAll ? 300 : 40).forEach(r => { const dn = dayName(r.at), un = r.category === UNC;
       if (dn !== lastD) { txH += `${lastD ? "</div>" : ""}<div class="mz-dh"><span>${esc(dn)}</span><span class="mz-dh-r">${dayTot[dn].back ? `<span class="mz-chip in">+${SARd(Math.round(dayTot[dn].back * 100) / 100)} ${L("مسترجع", "refund")}</span>` : ""}<span class="mz-chip">${SARd(Math.round(dayTot[dn].out * 100) / 100)}</span></span></div><div class="mz-card mz-list">`; lastD = dn; }
       const nm = esc(r.name || r.merchant || catName(r.category || "أخرى"));
-      const sub = [un ? `<em>${L("وش نوعها؟", "What was it?")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi>${cardNm(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · خارج صرف الشهر", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
+      const sub = [un ? `<em>${L("حدّد نوعها", "Set its type")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi>${cardNm(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · خارج صرف الشهر", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
       txH += `<div class="mz-li" data-tx="${r.id}" data-swipe role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
     if (lastD) txH += "</div>";
     const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok">● ${L("الربط يعمل ✅ · عملياتك تظهر هنا مع أول رسالة من البنك", "Connected ✅ · your purchases show here with the first bank text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
@@ -8046,7 +8046,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v271".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v272".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

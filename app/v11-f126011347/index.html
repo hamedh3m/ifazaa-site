@@ -1409,7 +1409,7 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .mz-more{display:block;margin:10px auto 2px;font-size:15px;font-weight:700;color:var(--muted);min-height:40px}
 .mz-li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.mz-li:first-child{border-top:0}.mz-sent+.mz-li{border-top:1px solid var(--line)}
 .mz-li .t{flex:1;min-width:0}.mz-li .t b{display:block;font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.mz-li .t small{display:block;font-size:13px;color:var(--muted);margin-top:2px}.mz-li .t small em{font-style:normal;color:#f5a524;font-weight:700}
-.mz-li .a{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.mz-li .a.in{color:#3ecf8e}
+.mz-li .a{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.mz-li .a.in{color:#3ecf8e}#money-body .mz-list{overflow:hidden}#money-body [data-swipe]:not(.drag):not([style*="translate"]) :is(.swdel,.swedit){visibility:hidden}
 .mz-li .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}.mz-li .ic svg{width:20px;height:20px}
 .mz-q{background:rgba(245,165,36,.14);color:#f5a524;font-weight:800;font-size:18px}
 .mz-chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(var(--wrgb),.07);color:var(--muted);white-space:nowrap}.mz-chip.soon{background:rgba(245,165,36,.14);color:#f5a524}.mz-chip.late{background:rgba(224,33,59,.14);color:#ff5a6e}
@@ -2921,7 +2921,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
           else if (onEdit && dx < -OPEN / 2) { r.style.transform = `translateX(${-sign * OPEN}px)`; r._side = -1; open = r; }
           else shut(r); } x0 = 0; mode = ""; };
       r.addEventListener("pointerup", end); r.addEventListener("pointercancel", end);
-      r.addEventListener("click", e => { if (moved || (open === r && !act(e.target))) { e.stopImmediatePropagation(); e.preventDefault(); if (!moved) shut(r); moved = false; } }, true);
+      r.addEventListener("click", e => { if (act(e.target)) { moved = false; return; } if (moved || (open === r && !act(e.target))) { e.stopImmediatePropagation(); e.preventDefault(); if (!moved) shut(r); moved = false; } }, true);
     });
   }
   const fileIn = $("#file");
@@ -4963,12 +4963,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // تعديل بالسحب لليسار (تذكير أو مستند)
   function swEdit(r) {
+    if (r.dataset.medsw) { openMed(+r.dataset.medsw).then(() => { const b = $("#med1-edit"); if (b) b.click(); }); return; }   // حامد 19 ديسمبر: الأدوية تنسحب بعد
     const pap = r.dataset.pap || r.dataset.cpap;
     if (pap) { window.fzPapDirect = true; if (r.dataset.pap) { papPending = +pap; openSheet("s-papers"); } else papView(+pap); return; }
     const id = r.dataset.ed || r.dataset.cedit, x = (reminders || []).find(q => String(q.id) === String(id)); if (x) editRem(x, true);
   }
   // حذف بالسحب (تذكير أو مستند) من أي قائمة، بعد التأكيد
   async function swDel(r) {
+    if (r.dataset.medsw) {
+      const id = +r.dataset.medsw, p = ((MEDS && MEDS.plans) || []).find(x => x.id === id);
+      if (!(await ask(L("تحذف الدواء؟", "Delete this medicine?"), (p ? p.name + ". " : "") + L("يتم حذف تذكيراته، ويبقى سجل ما أخذته.", "Its reminders are removed; your past log stays."), L("احذف", "Delete")))) return;
+      try { const res = await api(`/meds/plan/${id}/delete`, { method: "POST" }); if (res && res.plans) MEDS.plans = res.plans; drawMeds(); drawHome(); remRefresh(); toast(L("تم حذف الدواء", "Medicine deleted")); } catch (e) { toast(errText(e)); }
+      return;
+    }
     const isPap = !!(r.dataset.pap || r.dataset.cpap), id = r.dataset.pap || r.dataset.cpap || r.dataset.ed || r.dataset.cedit;
     if (!id || !(await ask(isPap ? L("تحذف المستند؟", "Delete this document?") : L("تحذف التذكير؟", "Delete this reminder?"), L("ما تقدر ترجعه بعد الحذف.", "This can't be undone."), L("احذف", "Delete")))) return;
     try {
@@ -6002,7 +6009,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const payRemsU = (reminders || []).filter(x => isBill(x.title) && Date.parse(x.at) > Date.now()).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
     const unpaid = v.items.filter(x => x.status !== "paid"), soon2 = unpaid.slice().sort((a, b) => (a.in_days ?? 99) - (b.in_days ?? 99)).slice(0, 2);
     const bRow = x => { const [, txt] = billStatus(x), tone = x.status === "overdue" ? "late" : (x.status === "today" || x.status === "soon") ? "soon" : "";
-      return `<div class="mz-li" data-bill="${x.id}" role="button" tabindex="0"><div class="t"><b>${esc(x.title)}</b><small>${x.of ? L(`قسط ${AR(x.n)} من ${AR(x.of)}`, `${x.n} of ${x.of}`) : fmtDate(new Date(x.due + "T12:00"))}</small></div><span class="mz-chip ${tone}">${txt.split(" · ")[0]}</span><span class="a">${SARd(x.amount)}</span></div>`; };
+      return `<div class="mz-li" data-bill="${x.id}" data-swipe role="button" tabindex="0"><div class="t"><b>${esc(x.title)}</b><small>${x.of ? L(`قسط ${AR(x.n)} من ${AR(x.of)}`, `${x.n} of ${x.of}`) : fmtDate(new Date(x.due + "T12:00"))}</small></div><span class="mz-chip ${tone}">${txt.split(" · ")[0]}</span><span class="a">${SARd(x.amount)}</span></div>`; };
     const upcoming = `<div class="mz-st"><h3>${L("القادم قريباً", "Coming up")}</h3>${v.items.length ? `<button type="button" data-mztab="bills">${L("الكل ›", "All ›")}</button>` : ""}</div>` + (unpaid.length
       ? `<div class="mz-card" style="padding:12px 20px"><p class="mz-sent" style="font-size:15px;margin:4px 0 6px">${L(`الباقي عليك <b>${AR(unpaid.length)} ${unpaid.length === 1 ? "التزام" : unpaid.length === 2 ? "التزامين" : unpaid.length <= 10 ? "التزامات" : "التزام"}</b> هذا الشهر بمبلغ <b>${SARd(Math.round(v.left))}</b>`, `<b>${unpaid.length}</b> commitment${unpaid.length === 1 ? "" : "s"} left this month: <b>${SARd(Math.round(v.left))}</b>`)}</p>${soon2.map(bRow).join("")}</div>`
       : v.items.length ? `<p class="mz-empty">${L("دفعت كل التزاماتك هذا الشهر 👏", "All commitments paid this month 👏")}</p>`
@@ -6022,7 +6029,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (dn !== lastD) { txH += `${lastD ? "</div>" : ""}<div class="mz-dh"><span>${esc(dn)}</span><span class="mz-dh-r">${dayTot[dn].back ? `<span class="mz-chip in">+${SARd(Math.round(dayTot[dn].back * 100) / 100)} ${L("مسترجع", "refund")}</span>` : ""}<span class="mz-chip">${SARd(Math.round(dayTot[dn].out * 100) / 100)}</span></span></div><div class="mz-card mz-list">`; lastD = dn; }
       const nm = esc(r.name || r.merchant || catName(r.category || "أخرى"));
       const sub = [un ? `<em>${L("وش نوعها؟", "What was it?")}</em>` : esc(catName(r.category || "أخرى")), r.orig ? L(`دفعت ${esc(r.orig)}`, `paid ${esc(r.orig)}`) : fmtT(r.at), r.card && cards.length > 1 ? `<bdi>${cardNm(r.card)}</bdi>` : "", r.kind === "refund" ? (r.in_month === 1 ? L("مسترجع · من صرف الشهر", "refund · off this month") : r.in_month === 0 ? L("مسترجع · خارج صرف الشهر", "refund · not counted") : L("مسترجع", "refund")) : ""].filter(Boolean).join(" · ");
-      txH += `<div class="mz-li" data-tx="${r.id}" role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
+      txH += `<div class="mz-li" data-tx="${r.id}" data-swipe role="button" tabindex="0">${un ? `<span class="ic mz-q" aria-hidden="true">؟</span>` : catIc(r.category || "أخرى")}<div class="t"><b>${nm}</b><small>${sub}</small></div><span class="a${r.kind === "refund" ? " in" : ""}">${r.kind === "refund" ? "+" : ""}${SARd(r.amount)}</span></div>`; });
     if (lastD) txH += "</div>";
     const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok">● ${L("الربط يعمل ✅ · عملياتك تظهر هنا مع أول رسالة من البنك", "Connected ✅ · your purchases show here with the first bank text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
     const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, cardNm(c)])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`حدّد نوعها ${AR(uc.count)}`, `Needs a type ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
@@ -6117,6 +6124,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       moneyTxCat = k; moneyCard = ""; mTab = "tx"; drawMoney(); $("#v-money").scrollTop = 0; });
     $$("#money-body [data-mcard]").forEach(x => x.onclick = () => { moneyCard = x.dataset.mcard; moneyTxCat = ""; drawMoney(); });
     $$("#money-body [data-tx]").forEach(x => x.onclick = () => { mTx = +x.dataset.tx; moneyMode = "txd"; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
+    // حامد 19 ديسمبر: في مصاريفي نفس السحب: يمين حذف، يسار تعديل (العمليات والالتزامات)
+    swipeRows($("#money-body"), async r => {
+      const nm = (r.querySelector(".t b") || {}).textContent || "", am = (r.querySelector(".a") || {}).textContent || "", bill = r.dataset.bill;
+      if (!(await ask(bill ? L("تحذف هذا الالتزام؟", "Delete this commitment?") : L("تحذف هذه العملية؟", "Delete this purchase?"),
+        `${nm}${am ? " · " + am : ""}. ${bill ? L("يتم حذف تذكيراته معه.", "Its reminders are removed too.") : L("راح يتم حذفها من مصاريف الشهر.", "It'll be removed from this month's spending.")}`, L("احذف", "Delete")))) return;
+      try { await moneyCall(bill ? `/bills/${bill}/delete` : `/expense/${r.dataset.tx}/delete`); drawMoney(); toast(L("تم الحذف", "Deleted")); } catch (e) { toast(errText(e)); }
+    }, r => { if (r.onclick) r.onclick(); });
     const rvb = $("#mz-rv"); if (rvb) rvb.onclick = openReview;
     bindRfd(drawMoney);
     const vm = $("#v-money"); if (vm && !vm._mzs) { vm._mzs = 1; let ly = 0;      // الزر الأحمر يختفي وهو ينزل (ما يغطي المبالغ) ويرجع لما يطلع
@@ -6631,7 +6645,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const tip = dueT ? `<div class="bl-tip due">👆 ${L(`حان وقت جرعة ${esc(fmtTime(hm(dueT)))}. اضغط على حبّتها لما تاخذها حتى تتأكد أنك أخذت دواءك`, `It's time for the ${esc(fmtTime(hm(dueT)))} dose. Tap its pill once you take it to confirm`)}</div>`
       : `<div class="bl-tip">👆 ${L("اضغط على الحبة لما تاخذها حتى تتأكد أنك أخذت دواءك، واضغطها مرة ثانية إذا غلطت", "Tap a pill when you take it to confirm, and tap again if you made a mistake")}</div>`;
     const sub = [p.dose, ({ before: L("قبل الأكل", "Before food"), with: L("مع الأكل", "With food"), after: L("بعد الأكل", "After food") })[p.meal] || "", ts.map(t => fmtTime(hm(t))).join(L(" و ", " & "))].filter(Boolean).join(" · ");
-    return `<div class="bl"><button type="button" class="bl-h" data-cmed="${p.id}"><span class="ic">💊</span><span style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span><span class="bl-bd">${L(`اليوم ${AR(tdy)} من ${AR(ts.length)}`, `Today ${tdy} of ${ts.length}`)}</span></button>
+    return `<div class="bl" data-swipe data-medsw="${p.id}"><button type="button" class="bl-h" data-cmed="${p.id}"><span class="ic">💊</span><span style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span><span class="bl-bd">${L(`اليوم ${AR(tdy)} من ${AR(ts.length)}`, `Today ${tdy} of ${ts.length}`)}</span></button>
       ${tip}<div class="bl-f"><div class="bl-g">${h}</div></div><div class="bl-bar"><i style="width:${due ? Math.round(done / due * 100) : 0}%"></i></div>
       <div class="bl-ft"><span>${L(`آخر 7 أيام: ${AR(done)} من ${AR(due)}`, `Last 7 days: ${done} of ${due}`)}</span><span>${p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${arDays(p.stock.days_left)}`, `📦 lasts ${p.stock.days_left} days`) : p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : ""}</span></div></div>`;
   }
@@ -6729,7 +6743,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const dz = ms.flatMap(p => (p.doses || []).map(d => ({ ...d, name: p.name }))), tk = dz.filter(d => d.status === "taken").length;
       const nx = dz.filter(d => d.status !== "taken").sort((x, y) => x.time.localeCompare(y.time))[0];
       const sumH = dz.length ? `<div class="msum" style="margin-top:8px"><div class="mring" style="--p:${tk / dz.length}"><b>${AR(tk)}/${AR(dz.length)}</b></div><div><b>${tk === dz.length ? L("أنهيت جرعات اليوم 👏", "All of today's doses done 👏") : L("جرعات اليوم", "Today's doses")}</b><small>${nx ? L("القادمة: ", "Next: ") + esc(nx.name) + " · " + fmtTime(hm(nx.time)) : L("ما بقي شيء اليوم", "Nothing left today")}</small></div></div>` : "";
-      const medRows = sumH + ms.map(p => blister(p) || row(`data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
+      const medRows = sumH + ms.map(p => blister(p) || row(`data-swipe data-medsw="${p.id}" data-cmed="${p.id}"`, "#3fbf7f", p.name, [p.kind === "course" ? L(`كورس · اليوم ${AR(p.day_n)} من ${AR(p.days)}`, `Course · day ${p.day_n} of ${p.days}`) : L("دواء مستمر", "Ongoing"),
         p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${arDays(p.stock.days_left)}`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
       return `<p class="sec-t" style="margin-top:22px">${L("أدويتي", "My medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية حتى الآن.", "No medicines yet.")}</p>`}${onPage ? `<p class="mdn">${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. للحالات الطارئة اتصل على 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. For emergencies, call 997.")}</p>` : ""}`;
     }
@@ -7667,7 +7681,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v269".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v270".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

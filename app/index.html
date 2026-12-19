@@ -742,7 +742,7 @@ html{touch-action:manipulation}
 .pf-u .pf-bar i{transform-origin:right;transition:width .7s cubic-bezier(.23,1,.32,1)}
 .past-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:16px;padding:14px 16px;border-radius:18px;background:var(--s1);border:1px solid var(--line);color:var(--ink);font-size:15px;text-align:start}.cal-h{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.cal-h b{font-size:18px}.cal-h button{width:40px;height:40px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center}.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal-g .wd{font-size:11px;color:var(--muted);padding:4px 0}.cal-d{height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:15px;color:var(--ink);background:transparent;border:0;font-family:inherit}.cal-d.out{visibility:hidden}.cal-d.tdy{box-shadow:inset 0 0 0 1.5px var(--ink)}.cal-d[aria-pressed="true"]{background:var(--ink);color:var(--on)}.cal-d i{display:flex;gap:3px;height:5px}.cal-d i b{width:5px;height:5px;border-radius:50%}.cal-leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:12px 0 14px}.cal-leg span{display:flex;align-items:center;gap:5px}.cal-leg b{width:8px;height:8px;border-radius:50%}.cal-it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}button.cal-it{width:100%;text-align:start;color:inherit;font:inherit;cursor:pointer}.cal-it>div{flex:1;min-width:0}.cal-pen{flex:none;font-size:13px;font-weight:700;color:#4c8dff;padding:6px 10px;border-radius:999px;background:rgba(76,141,255,.12)}.cal-it>em{width:4px;align-self:stretch;border-radius:4px;flex:none}.cal-it>div{flex:1;min-width:0}.cal-it b{display:block;font-size:15px}.cal-it small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.past-btn b small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.past-btn b{flex:1}.past-btn b{flex:1;font-weight:600}.past-btn .chev{width:16px;height:16px;color:var(--muted)}
 .past-m{margin:18px 2px 8px;color:var(--muted);font-size:13px;font-weight:700}
-.past-i{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}.past-i>div{flex:1;min-width:0}.past-x{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:rgba(var(--wrgb),.06);font-size:16px}.past-i b{display:block;font-size:15px}.past-i span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.past-i{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}.past-i>div{flex:1;min-width:0}.past-re{flex:none;height:36px;padding:0 12px;border-radius:12px;background:rgba(127,127,127,.14);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}.past-x{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:rgba(var(--wrgb),.06);font-size:16px}.past-i b{display:block;font-size:15px}.past-i span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 .ws-sum{padding:16px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin:4px 0 14px}.ws-sum b{font-size:17px}.ws-sum p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
 .ws-card{padding:16px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin-bottom:12px}.ws-card b{display:block;font-size:15px}
 .ws-card .u{display:block;margin-top:4px;color:var(--muted);font-size:13px;word-break:break-all;text-align:start}.ws-card .d{display:block;margin-top:2px;color:var(--muted);font-size:12px}
@@ -6867,14 +6867,22 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   const loadFam = () => api("/family").then(r => { fam = r; syncFam(); }).catch(() => {});
   // «المواعيد السابقة»: سجل كل موعد وتذكير عدّى وقته (ينحفظ في السيرفر، حتى لو حُذف الموعد بعدين)
-  let pastNext = "";
+  let pastNext = "", pastMap = {};
+  // «إعادة استخدام»: يفتح موعد جديد بنفس العنوان والمكان والساعة والمدة والتكرار، على أقرب يوم جاي بنفس الساعة
+  function reusePast(x) {
+    if (!x) return;
+    const d = new Date(x.at || x.t), sp = splitPlace(x.note || ""), dur = +x.dur || 0, rp = x.repeat || x.rp || "none";
+    const n = new Date(); n.setHours(d.getHours(), d.getMinutes(), 0, 0); if (n <= new Date()) n.setDate(n.getDate() + 1);
+    const hm = t => pad2(t.getHours()) + ":" + pad2(t.getMinutes());
+    openAppt(dur || sp.name || sp.url ? "appt" : "rem", { title: x.title, place: sp.name, loc: sp.url, date: ymd(n), time: hm(n), end: dur ? hm(new Date(n.getTime() + dur * 60000)) : "", repeat: rp });
+  }
   async function drawPast(more) {
     const box = $("#past-box"); if (!box) return;
     $("#past-h").textContent = L("المواعيد السابقة", "Past appointments");
     $("#past-sub").textContent = L("كل موعد وتذكير مضى وقته محفوظ لك هنا.", "Every appointment and reminder that has passed, kept here for you.");
     if (!more) { pastNext = ""; box.innerHTML = '<div class="skel" style="height:64px;border-radius:16px"></div>'; }
     let r; try { r = await api("/reminders/history" + (more && pastNext ? "?before=" + encodeURIComponent(pastNext) : "")); } catch (e) { box.innerHTML = `<p class="sub">${esc(errText(e))}</p>`; return; }
-    const items = r.items || [];
+    const items = r.items || []; items.forEach(x => pastMap[x.id] = x);
     if (!more) box.innerHTML = "";
     $("#past-more") && $("#past-more").remove();
     if (!items.length && !more) { $("#past-clear") && $("#past-clear").remove(); box.innerHTML = `<p class="sub" style="text-align:center;padding:24px 0">${L("ما فيه مواعيد سابقة للحين.", "No past appointments yet.")}</p>`; return; }
@@ -6884,9 +6892,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const d = new Date(x.at), m = MN(d), sp = splitPlace(x.note || "");
       const end = x.dur ? fmtTime(new Date(d.getTime() + x.dur * 60000)) : "";
       const head = m !== lastM ? `<p class="past-m">${esc(m)}</p>` : ""; lastM = m;
-      return head + `<div class="past-i" data-hid="${x.id}"><div><b>${esc(x.title)}</b><span>${esc(fmtDate(d))} · ${esc(fmtTime(d))}${end ? " – " + esc(end) : ""}${sp.name ? " · 📍 " + esc(sp.name) : ""}${x.repeat && x.repeat !== "none" ? " · 🔁" : ""}</span></div><button type="button" class="past-x" data-pdel="${x.id}" aria-label="${L("امسح", "Delete")} ${esc(x.title)}">🗑</button></div>`;
+      return head + `<div class="past-i" data-hid="${x.id}"><div><b>${esc(x.title)}</b><span>${esc(fmtDate(d))} · ${esc(fmtTime(d))}${end ? " – " + esc(end) : ""}${sp.name ? " · 📍 " + esc(sp.name) : ""}${x.repeat && x.repeat !== "none" ? " · 🔁" : ""}</span></div><button type="button" class="past-re" data-preuse="${x.id}">${L("إعادة استخدام", "Reuse")}</button><button type="button" class="past-x" data-pdel="${x.id}" aria-label="${L("امسح", "Delete")} ${esc(x.title)}">🗑</button></div>`;
     }).join(""));
     box.dataset.m = lastM;
+    $$("#past-box [data-preuse]").forEach(bt => bt.onclick = () => reusePast(pastMap[bt.dataset.preuse]));
     $$("#past-box [data-pdel]").forEach(bt => bt.onclick = async () => {
       const row = bt.closest(".past-i"), t = row.querySelector("b").textContent;
       if (!(await ask(L("تمسح هذا الموعد من السجل؟", "Delete this from your history?"), t + ". " + L("ينمسح من المواعيد السابقة نهائياً.", "It'll be removed from past appointments for good."), L("امسح", "Delete")))) return;
@@ -6993,7 +7002,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     box.innerHTML = secTop + `<div class="cal-h"><button type="button" id="fcal-prev" aria-label="${L("الشهر السابق", "Previous month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m9 6 6 6-6 6"/></svg></button><b>${EN ? first.toLocaleString("en", { month: "long", year: "numeric" }) : `${MONS[m]} ${AR(y)}`}</b><button type="button" id="fcal-next" aria-label="${L("الشهر القادم", "Next month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m15 6-6 6 6 6"/></svg></button></div>
       <div class="cal-g">${WD.map(w => `<span class="wd">${w}</span>`).join("")}${cells.join("")}</div>
       <div class="cal-leg"><span><b style="background:${CAL_C.up}"></b>${L("قادمة", "Upcoming")}</span><span><b style="background:${CAL_C.past}"></b>${L("سابقة", "Past")}</span><span><b style="background:${CAL_C.doc}"></b>${calScope === "health" ? L("ينفد دواء", "Medicine runs out") : L("انتهاء مستند", "Document expiry")}</span></div>
-      ${selD ? `<p class="sec-t" style="margin-top:4px">${esc(fmtDate(selD))}</p>${sel.length ? sel.map(x => `<${x.k === "up" ? `button type="button" class="cal-it cal-ed" data-cedit="${x.id}"` : `div class="cal-it"`}><em style="background:${CAL_C[x.k]}"></em><div><b>${esc(x.title)}</b><small>${tag[x.k]}${x.t ? " · " + esc(fmtTime(x.t)) : ""}${x.rp && x.rp !== "none" ? " · 🔁" : ""}</small></div>${x.k === "up" ? `<span class="cal-pen">${L("تعديل", "Edit")}</span>` : ""}${x.k === "past" ? `<button type="button" class="past-x" data-cdel="${x.id}" aria-label="${L("امسح", "Delete")} ${esc(x.title)}">🗑</button>` : ""}</${x.k === "up" ? "button" : "div"}>`).join("") : `<p class="sub" style="padding:6px 0">${L("ما فيه شيء في هذا اليوم.", "Nothing on this day.")}</p>`}` : ""}
+      ${selD ? `<p class="sec-t" style="margin-top:4px">${esc(fmtDate(selD))}</p>${sel.length ? sel.map(x => `<${x.k === "up" ? `button type="button" class="cal-it cal-ed" data-cedit="${x.id}"` : `div class="cal-it"`}><em style="background:${CAL_C[x.k]}"></em><div><b>${esc(x.title)}</b><small>${tag[x.k]}${x.t ? " · " + esc(fmtTime(x.t)) : ""}${x.rp && x.rp !== "none" ? " · 🔁" : ""}</small></div>${x.k === "up" ? `<span class="cal-pen">${L("تعديل", "Edit")}</span>` : ""}${x.k === "past" ? `<button type="button" class="past-re" data-creuse="${x.id}">${L("إعادة استخدام", "Reuse")}</button><button type="button" class="past-x" data-cdel="${x.id}" aria-label="${L("امسح", "Delete")} ${esc(x.title)}">🗑</button>` : ""}</${x.k === "up" ? "button" : "div"}>`).join("") : `<p class="sub" style="padding:6px 0">${L("ما فيه شيء في هذا اليوم.", "Nothing on this day.")}</p>`}` : ""}
       ${calScope === "all" ? "" : secList()}
       <div style="margin-top:18px"${calScope === "all" ? "" : " hidden"}>
         <button type="button" class="past-btn" id="fcal-up" style="margin-top:8px"><span>📅</span><b>${L("المواعيد القادمة", "Upcoming appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -7005,6 +7014,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#fcal-prev").onclick = () => { calM = new Date(y, m - 1, 1); calSel = ""; drawCal(); loadCalPast(); };
     $("#fcal-next").onclick = () => { calM = new Date(y, m + 1, 1); calSel = ""; drawCal(); loadCalPast(); };
     $$("#fcal-box [data-cday]").forEach(b => b.onclick = () => { calSel = b.dataset.cday; drawCal(); });
+    $$("#fcal-box [data-creuse]").forEach(b => b.onclick = () => { let h = null; Object.values(calPast).forEach(a => (a || []).forEach(x => { if (String(x.id) === b.dataset.creuse) h = x; })); reusePast(h); });
     $$("#fcal-box [data-cdel]").forEach(b => b.onclick = async () => {
       if (!(await ask(L("تمسح هذا الموعد من السجل؟", "Delete this from your history?"), L("ينمسح من المواعيد السابقة نهائياً.", "It'll be removed from past appointments for good."), L("امسح", "Delete")))) return;
       try { await api(`/reminders/history/${b.dataset.cdel}/delete`, { method: "POST", body: "{}" }); Object.keys(calPast).forEach(k => calPast[k] = calPast[k].filter(x => String(x.id) !== b.dataset.cdel)); drawCal(); toast(L("تم المسح", "Deleted")); } catch (e) { toast(errText(e)); }
@@ -8090,7 +8100,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v272".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v273".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

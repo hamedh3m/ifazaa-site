@@ -5703,7 +5703,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { v: 258, key: "s-remopts", s: "#remopts [data-swipe]", t: L("اسحب للحذف أو التعديل 👆", "Swipe to delete or edit 👆"), b: L("اسحب التذكير أو المستند لليمين وتطلع «حذف»، ولليسار وتطلع «تعديل».", "Swipe a reminder or document right for Delete, or left for Edit.") },
     { v: 258, key: "threads", s: "#th-list [data-th]", t: L("اسحب المحادثة 👆", "Swipe a chat 👆"), b: L("لليمين تحذفها، ولليسار تغيّر اسمها.", "Right to delete it, left to rename it.") },
     { v: 258, key: "s-appt", s: "#ap-call-w", t: L("نوع التنبيه 🔔", "Alert type 🔔"), b: L("اختر «إشعار» يطلع على الشاشة، أو «منبّه» يرن وقت التذكير للأشياء المهمة.", "Pick Notification to show on screen, or Alarm to ring at reminder time for important things.") },
-    { v: 258, key: "v:money", s: "#money-body [data-mcard]:not([data-mcard=''])", t: L("بطاقاتك 💳", "Your cards 💳"), b: L("اضغط على البطاقة: تقدر تسمّيها، أو تخليها ما تنحسب، أو تحذفها نهائياً.", "Tap a card to name it, stop counting it, or delete it for good.") },
+    { v: 258, key: "v:money", s: "#money-body [data-mcard]:not([data-mcard=''])", t: L("بطاقاتك 💳", "Your cards 💳"), b: L("اضغط على البطاقة: تقدر تغيّر اسمها، أو تخليها ما تنحسب، أو تحذفها نهائياً.", "Tap a card to rename it, stop counting it, or delete it for good.") },
     { v: 211, key: "v:me", s: "#me-games", t: L("الألعاب في مكان واحد 🎮", "All games in one place 🎮"), b: L("لودو ولمّح صاروا تحت «الألعاب». العب مع أصحابك بكود أو رابط، أو مع أي أحد.", "Ludo and Lammah now live under «Games». Play with friends using a code or link, or with anyone.") },
     { v: 209, key: "v:me", s: "#me-games", t: L("جديد: لمّح 🎯", "New: Lammah 🎯"), b: L("لعبة كلمات مع أصحابك: فريقين من 4 إلى 8، أو تعاون لاعبين اثنين. القائد يلمّح بكلمة ورقم، والفريق يخمّن.", "A word game with friends: two teams of 4–8, or co-op for two. The spymaster hints with one word and a number, the team guesses.") },
     { v: 203, key: "v:none", s: "#me-baloot", t: L("جديد: بلوت فزعة 🃏", "New: Fazaa Baloot 🃏"), b: L("العب بلوت أنت وفزعة ضد لاعبين كمبيوتر، بنفس القواعد اللي تعرفها: حكم وصن وأشكل ودبل ومشاريع.", "Play Baloot with Fazaa as your partner against computer players: Hokm, Sun, Ashkal, Double and projects.") },
@@ -7681,7 +7681,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v270".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v271".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -3958,7 +3958,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       b.querySelectorAll("[data-meal]").forEach(x => x.onclick = () => { n.meal = x.dataset.meal; redraw(); });
       b.querySelectorAll("[data-mrefill]").forEach(x => x.onclick = () => { n.mrefill = +x.dataset.mrefill; redraw(); });
       const num = v => parseFloat(String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c))) || 0;
-      [["#mn-pack", "pack_size"], ["#mn-packs", "packs"], ["#mn-per", "per_dose"]].forEach(([q, k]) => { const el = b.querySelector(q); if (el) el.oninput = el.onchange = () => { n[k] = num(el.value); }; });
+      [["#mn-pack", "pack_size"], ["#mn-packs", "packs"], ["#mn-per", "per_dose"]].forEach(([q, k]) => { const el = b.querySelector(q); if (el) el.oninput = el.onchange = () => { n[k] = num(el.value); if (k === "per_dose") n._pd = true; }; });
       const dd = b.querySelector("#mn-days"); if (dd) dd.onchange = () => { n.days = Math.max(0, Math.min(90, parseInt(String(dd.value).replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)), 10) || 0)); redraw(); };
       b.querySelector("#mn-save").onclick = async () => {
         if (!n.name.trim()) { nm.closest(".field").classList.add("bad"); toast(L("اكتب اسم الدواء", "Type the medicine name")); nm.focus(); return; }
@@ -3968,7 +3968,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const body = { name: n.name.trim(), times: n.times, dose: n.dose.trim(), meal: n.meal, days: course ? n.days : 0,
                        start_in: course ? n.mstart : 0, weekdays: !course && n.mwd ? n.weekdays : [] };
         if (!course) { if (n.mrefill && !(n.pack_size && n.packs)) { toast(L("اكتب عدد الحبات في العبوة وكم عبوة عندك، أو اختر «لا تذكّرني»", "Add pills per pack and packs, or choose «Don't remind me»")); return; }
-          body.dose = (PER_DOSE.find(([v]) => v === (n.per_dose || 1)) || PER_DOSE[2])[1];      // المزمن: الجرعة من «كم حبة كل مرة»
+          if (!n.id || !n.dose || n._pd || PER_DOSE.some(([, t]) => t === n.dose)) body.dose = (PER_DOSE.find(([v]) => v === (n.per_dose || 1)) || PER_DOSE[2])[1];      // المزمن: الجرعة من «كم حبة كل مرة» (حامد 19 ديسمبر: التعديل كان يمسح الجرعة المكتوبة)
           Object.assign(body, { pack_size: Math.round(n.pack_size || 0), packs: Math.round(n.packs || 0), per_dose: n.per_dose || 1, refill_days: n.mrefill || 0 }); }
         await save(body);
       };
@@ -4087,7 +4087,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const n = { id: p.id, type: course ? "course" : "chronic", name: p.name, dose: p.dose || "", times: p.times.slice(), days: p.days || 7, mstart: 0,
                   mwd: p.weekdays && p.weekdays.length ? 1 : 0, weekdays: (p.weekdays || []).slice(), meal: p.meal || "",
                   pack_size: (p.stock || {}).pack_size || 0, packs: (p.stock || {}).packs || 0, per_dose: (p.stock || {}).per_dose || 1, mrefill: (p.stock || {}).refill_days || 0 };
-      const redraw = () => { b.innerHTML = medFormHTML(n, MEAL); wireMedForm(b, n, redraw, () => drawMed(d), async body => {
+      $("#med1-h").textContent = L("عدّل الدواء", "Edit medicine") + " · " + p.name;
+      const redraw = () => { b.innerHTML = medFormHTML(n, MEAL); wireMedForm(b, n, redraw, () => { drawMed(d); }, async body => {
         try { const r = await api(`/meds/plan/${p.id}/edit`, { method: "POST", body: JSON.stringify(body) }); if (r.plans) MEDS.plans = r.plans; drawMeds(); drawHome(); remRefresh(); if (r.detail) drawMed(r.detail); else openMed(p.id); toast(L("تم تعديل الدواء ✅", "Medicine updated ✅")); }
         catch (e) { toast(errText(e)); } }); b.parentElement.scrollTop = 0; };
       redraw();
@@ -4814,7 +4815,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ap-end-w").hidden = kind !== "appt"; $("#ap-rep-w").classList.toggle("wide", kind === "appt"); $("#ap-end").value = pre.end || ""; syncApEnd();
     apQuick(); apCal();
     if (calLinked === null && canUse()) api("/connections").then(r => { calLinked = !!r.calendar; apCal(); }).catch(() => {});
-    if (apEdit) $("#ap-h").textContent = kind === "appt" ? L("الموعد", "Appointment") : L("التذكير", "Reminder");
+    if (apEdit && !(pre && pre.direct)) $("#ap-h").textContent = kind === "appt" ? L("الموعد", "Appointment") : L("التذكير", "Reminder");
     viewLock($("#s-appt .body"), !!apEdit && !(pre && pre.direct), { onEdit: () => { $("#ap-h").textContent = kind === "appt" ? L("عدّل الموعد", "Edit appointment") : L("عدّل التذكير", "Edit reminder"); } });
     openSheet("s-appt");
     if (!pre.title && !apEdit) setTimeout(() => $("#ap-title").focus(), 350);
@@ -8075,7 +8076,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v268".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v269".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

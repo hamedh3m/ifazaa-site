@@ -5280,7 +5280,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // تعديل بالسحب لليسار (تذكير أو مستند)
   function swEdit(r) {
     const pap = r.dataset.pap || r.dataset.cpap;
-    if (pap) { if (r.dataset.pap) { papPending = +pap; openSheet("s-papers"); } else papView(+pap); return; }
+    if (pap) { window.fzPapDirect = true; if (r.dataset.pap) { papPending = +pap; openSheet("s-papers"); } else papView(+pap); return; }
     const id = r.dataset.ed || r.dataset.cedit, x = (reminders || []).find(q => String(q.id) === String(id)); if (x) editRem(x, true);
   }
   // حذف بالسحب (تذكير أو مستند) من أي قائمة، بعد التأكيد
@@ -7195,7 +7195,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("[data-edpap]").forEach(b => b.onclick = () => papOpenEdit(+b.dataset.edpap));
     // صفحة المستند للإضافة والتعديل بس: القائمة صارت في «تذكيراتي»
     $("#pap-list").hidden = true;
-    if (papPending) { const id = papPending; papPending = 0; papOpenEdit(id); } else if ($("#pap-form").hidden) papForm(true);
+    if (papPending) { const id = papPending; papPending = 0; papOpenEdit(id); } else if ($("#pap-form").hidden && !($("#pap-det") && !$("#pap-det").hidden)) papForm(true);   // حامد 19 ديسمبر: كان يفتح نموذج فاضي فوق المستند اللي اختاره
     $$("[data-delpap]").forEach(b => b.onclick = async () => {
       if (!(await ask(L("متأكد؟", "Are you sure?"), "", L("احذف", "Delete")))) return;
       try { const r = await api("/papers/delete", { method: "POST", body: JSON.stringify({ id: +b.dataset.delpap }) });
@@ -7227,7 +7227,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ✏️ يفتح نموذج نفس المستند معبّى، مو صفحة ثانية
   dateBtn($("#pap-exp"), $("#pap-exp-b"));
   // حامد 12 ديسمبر: الضغط على المستند يفتح تفاصيله للعرض، وتحتها «تعديل»
-  const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (p) papDetail(p); };
+  // // السحب لليسار «تعديل»: يفتح التعديل على طول بدون العرض
+  const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (!p) return; if (window.fzPapDirect) { window.fzPapDirect = false; papDetail(p); papForm(true, p); } else papDetail(p); };
   function papDetail(p) {
     papForm(false); $("#pap-add").hidden = true; papChrome(true, "");
     let d = $("#pap-det"); if (!d) { d = document.createElement("div"); d.id = "pap-det"; $("#pap-form").before(d); }
@@ -8030,7 +8031,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v267".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v268".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

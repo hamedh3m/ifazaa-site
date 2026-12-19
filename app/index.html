@@ -7255,7 +7255,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (other) setTimeout(() => i.focus(), 50);
   }
   $("#pap-kind").addEventListener("change", papKind);
-  const papForm = (on, p) => { const pdt = $("#pap-det"); if (pdt) pdt.hidden = true; viewLock($("#pap-form"), false); $("#pap-form").hidden = !on; $("#pap-add").hidden = on; $("#pap-err").hidden = true; papEdit = on && p ? p.id : 0;
+  // حامد 19 ديسمبر: عرض/تعديل مستند محفوظ بدون مقدمة «إدارة مستنداتك…»، وعنوان واضح، وزر الرجوع يقول وين يرجع
+  const papChrome = (existing, title) => { $$("#v-papers > .h2, #v-papers > .sub, #v-papers > .safe").forEach(e => { e.hidden = !!existing; });
+    let h = $("#pap-fh"); if (!h) { h = document.createElement("h2"); h.id = "pap-fh"; h.className = "h2"; h.style.marginBottom = "12px"; $("#pap-form").prepend(h); }
+    h.hidden = !title; h.textContent = title || "";
+    $("#pap-back-t").textContent = papRet === "docs" ? L("مستنداتي", "My documents") : L("تذكيراتي", "My reminders"); };
+  const papForm = (on, p) => { const pdt = $("#pap-det"); if (pdt) pdt.hidden = true; papChrome(!!p, on && p ? L("عدّل المستند", "Edit document") : "");
+    { let n = $("#pap-remnote"); if (!n) { n = document.createElement("p"); n.id = "pap-remnote"; n.className = "note"; n.style.margin = "4px 0 0"; $("#pap-exp-b").closest(".field").after(n); }
+      n.hidden = !on; n.textContent = "🔔 " + L("يذكّرك قبله بشهر، وبأسبوع، ويوم انتهائه.", "Reminds you a month and a week before, and on the day."); } viewLock($("#pap-form"), false); $("#pap-form").hidden = !on; $("#pap-add").hidden = on; $("#pap-err").hidden = true; papEdit = on && p ? p.id : 0;
     $("#pap-save").textContent = papEdit ? L("احفظ التعديل", "Save changes") : L("احفظ", "Save"); $("#pap-photo").hidden = !!papEdit; $("#pap-del").hidden = !papEdit;
     if (on) { $("#pap-exp").min = p ? "" : new Date().toISOString().slice(0, 10);
       if (p && p.kind && [...$("#pap-kind").options].some(o => o.value === p.kind)) $("#pap-kind").value = p.kind;
@@ -7266,7 +7273,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // حامد 12 ديسمبر: الضغط على المستند يفتح تفاصيله للعرض، وتحتها «تعديل»
   const papOpenEdit = id => { const p = papList.find(x => x.id === id); if (p) papDetail(p); };
   function papDetail(p) {
-    papForm(false); $("#pap-add").hidden = true;
+    papForm(false); $("#pap-add").hidden = true; papChrome(true, "");
     let d = $("#pap-det"); if (!d) { d = document.createElement("div"); d.id = "pap-det"; $("#pap-form").before(d); }
     const opt = [...$("#pap-kind").options].find(o => o.value === p.kind), kn = opt ? opt.textContent : L("مستند", "Document");
     const ex = new Date(p.expires + "T12:00"), days = Math.round((ex - new Date(new Date().toDateString() + " 12:00")) / 864e5);
@@ -8067,7 +8074,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v266".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v267".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

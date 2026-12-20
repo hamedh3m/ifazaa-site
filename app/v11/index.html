@@ -784,6 +784,7 @@ html{touch-action:manipulation}
 #pr-box .pr-set{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 #pr-box .pr-set label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 #pr-box .pr-set select{width:100%;height:46px;border-radius:14px;background:var(--s1);border:1px solid var(--line);color:var(--ink);padding:0 12px;font:inherit}
+#prwg-box .wg-s .wg-n span{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:108px}#prwg-box .wg-l>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wgc{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 10px;color:var(--ink)}
 .wgc b{display:block;font-size:15px}.wgc small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .wg-mini.rem{justify-content:flex-start}.wg-mini.rem small{color:#ff5c6e!important;font-size:9px!important;font-weight:700;margin:0!important}.wg-mini.rem b{font-size:18px!important;font-weight:500;line-height:1.1}.wg-mini.rem i{color:#ff5c6e;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
@@ -8366,7 +8367,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v283".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v284".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

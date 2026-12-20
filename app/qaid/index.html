@@ -167,8 +167,9 @@ function draw() {
   const a = tot("a"), b = tot("b");
   $("#nA").textContent = G.a; $("#nB").textContent = G.b; $("#fAn").textContent = G.a; $("#fBn").textContent = G.b;
   $("#sA").textContent = a; $("#sB").textContent = b;
-  $("#lA").textContent = a >= WIN ? L("فاز 🎉", "Won 🎉") : L(`باقي ${WIN - a}`, `${WIN - a} to go`);
-  $("#lB").textContent = b >= WIN ? L("فاز 🎉", "Won 🎉") : L(`باقي ${WIN - b}`, `${WIN - b} to go`);
+  const tie = a >= WIN && a === b;
+  $("#lA").textContent = tie ? L("تعادل · نشرة زيادة", "Tie · extra round") : a >= WIN ? L("فاز 🎉", "Won 🎉") : L(`باقي ${WIN - a}`, `${WIN - a} to go`);
+  $("#lB").textContent = tie ? L("تعادل · نشرة زيادة", "Tie · extra round") : b >= WIN ? L("فاز 🎉", "Won 🎉") : L(`باقي ${WIN - b}`, `${WIN - b} to go`);
   $("#tA").classList.toggle("lead", a > b); $("#tB").classList.toggle("lead", b > a);
   $("#arr").style.transform = `rotate(${-90 * G.dealer}deg)`;
   $("#dlt").textContent = L(`الموزّع ${(G.dealer % 4) + 1}`, `Dealer ${(G.dealer % 4) + 1}`);
@@ -205,6 +206,7 @@ function commit() {
   const a = tot("a"), b = tot("b");
   if ((a >= WIN || b >= WIN) && a !== b) { G.done = { w: a > b ? "a" : "b", at: Date.now() }; finish(); }
   save(); draw(); sayScore();
+  if (!G.done && a >= WIN && a === b) setTimeout(() => toast(L("تعادل! العبوا نشرة زيادة، واللي يجيب أعلى يفوز", "Tie! Play one more round; the higher score wins")), 300);
   if (G.done) setTimeout(winSheet, 400);
 }
 function finish() {

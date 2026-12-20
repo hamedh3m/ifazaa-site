@@ -76,6 +76,12 @@ svg{display:block}
 
 /* tab bar */
 body.kb .tabs,body.kb .demo-note{display:none}body.kb .sheet .body,body.kb .view:not(#v-chat){padding-bottom:calc(var(--kb,320px) + 40px)!important}
+#netbar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:14px;font-weight:700;color:#fff;animation:nbIn .25s var(--ease)}
+#netbar.off{background:#2a2a2e}#netbar.on{background:#1f9d55}
+#netbar i{flex:none;width:8px;height:8px;border-radius:50%;background:#9d9da4}#netbar.on i{background:#fff}
+#netbar small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:1px}
+html.light #netbar.off{background:#3d3d44}
+@keyframes nbIn{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 .tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:4px 4px max(10px, calc(var(--bot) * .55));border-top:1px solid var(--line);background:rgba(9,9,10,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
 .tab svg{width:24px;height:24px}
@@ -1751,6 +1757,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     </section>
   </main>
 
+  <div id="netbar" hidden role="status" aria-live="polite"></div>
   <nav class="tabs" aria-label="التنقل">
     <button class="tab" data-v="chat" aria-current="page"><svg><use href="#i-chat"/></svg>فزعة<i class="tab-dot"></i></button>
     <button class="tab" data-v="tasks"><svg><use href="#i-clock"/></svg><span id="tab-rm">تذكيراتي</span><i class="tab-dot"></i></button>
@@ -2395,7 +2402,83 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   if (NATIVE) document.documentElement.classList.add("native");
   // منطقة الجوال الزمنية: المستخدم برا السعودية تنحسب مواعيده على توقيته
   const TZN = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
+  // ---------- بدون نت (حامد 20 ديسمبر): التطبيق يفتح ويتصفح ويضيف مواعيد، ويتزامن أول ما يرجع النت ----------
+  const NC_RX = /^\/(reminders|reminders\/history|meds|meds\/plan\/\d+|papers|me|prayer|money(\/[\w-]+)*|agents|threads|sites|connections|activity(\/[\w-]+)*)(\?.*)?$/;
+  const ncKey = p => "fzc:" + (S.email || S.token || "").slice(0, 40) + ":" + p;
+  const ncGet = p => { try { const v = localStorage.getItem(ncKey(p)); return v ? JSON.parse(v) : null; } catch { return null; } };
+  const ncPut = (p, j) => { try { const v = JSON.stringify(j); if (v.length < 400000) localStorage.setItem(ncKey(p), v); } catch {} };
+  const OUTK = () => "fz-outbox:" + (S.email || S.token || "").slice(0, 40);
+  const outbox = () => { try { return JSON.parse(localStorage.getItem(OUTK()) || "[]"); } catch { return []; } };
+  const outSave = a => { try { localStorage.setItem(OUTK(), JSON.stringify(a)); } catch {} };
+  let NET = navigator.onLine !== false, netSynced = 0, netT = 0;
+  function offlineWrite(path, m, body) {       // المواعيد بس: إضافة وتعديل وحذف، تنحفظ في الجوال وتنرسل بعدين
+    let b = {}; try { b = body ? JSON.parse(body) : {}; } catch {}
+    const c = ncGet("/reminders") || { reminders: [] }, list = c.reminders || (c.reminders = []);
+    const mk = (id, x) => ({ ...(list.find(r => r.id === id) || {}), id, title: x.title, at: new Date(x.when).toISOString(), repeat: x.repeat || "none", note: x.place || "", memo: x.memo || "",
+      befores: x.befores || [x.before || 0], call: !!x.call, pending: true });
+    let q = outbox();
+    const mid = path.match(/^\/reminders\/(-?\d+)$/);
+    if (path === "/reminders" && m === "POST" && b.title && b.when) {
+      const id = -Date.now(); q.push({ path, method: m, body, tmp: id }); list.push(mk(id, b));
+    } else if (mid && (m === "PATCH" || m === "PUT") && b.title && b.when) {
+      const id = +mid[1], i = list.findIndex(r => r.id === id); if (i >= 0) list[i] = mk(id, b);
+      const own = q.find(o => o.tmp === id); if (own) own.body = body; else q.push({ path, method: m, body });
+    } else if (mid && m === "DELETE") {
+      const id = +mid[1]; c.reminders = list.filter(r => r.id !== id);
+      if (q.some(o => o.tmp === id)) q = q.filter(o => o.tmp !== id); else q.push({ path, method: m });
+    } else return null;
+    ncPut("/reminders", c); outSave(q); netBar();
+    return { ok: true, offline: true };
+  }
+  function netBar(flash) {
+    let el = $("#netbar"); if (!el) return;
+    const n = outbox().length;
+    clearTimeout(netT);
+    if (!NET) {
+      el.className = "off"; el.hidden = false;
+      el.innerHTML = `<i></i><span>${L("غير متصل", "No connection")}<small>${n ? L(`${n} ${n === 1 ? "موعد ما تزامن" : n === 2 ? "موعدين ما تزامنت" : "مواعيد ما تزامنت"}، تنرسل أول ما يرجع النت`, `${n} not synced yet, will send when you're back online`) : L("تقدر تتصفح وتضيف مواعيدك، وتتزامن أول ما يرجع النت", "You can browse and add appointments; they'll sync when you're back online")}</small></span>`;
+    } else if (flash) {
+      el.className = "on"; el.hidden = false;
+      el.innerHTML = `<i></i><span>${L("رجع الاتصال", "Back online")}${netSynced ? `<small>${L("تزامنت مواعيدك ✅", "Your appointments are synced ✅")}</small>` : ""}</span>`;
+      netT = setTimeout(() => { el.hidden = true; netSynced = 0; }, 3000);
+    } else el.hidden = true;
+  }
+  function setNet(on) {
+    if (on === NET) { if (on && outbox().length) outFlush(); return; }
+    NET = on; netBar(on);
+    if (on) outFlush();
+  }
+  let flushing = false;
+  async function outFlush() {
+    if (flushing || !S.token || !outbox().length) return; flushing = true; let done = 0;
+    try {
+      while (outbox().length) {
+        const it = outbox()[0];
+        try { await apiRaw(it.path, { method: it.method, ...(it.body ? { body: it.body } : {}) }); done++; }
+        catch (e) { if (e.message === "offline") break; }      // السيرفر رفضه (مثلاً حد المجاني): ما نعلّق القائمة عليه
+        outSave(outbox().slice(1));
+      }
+    } finally { flushing = false; }
+    if (done) { netSynced = done; try { reminders = (await api("/reminders")).reminders || []; drawTasks(); drawHome(); syncRadar(); } catch {} netBar(true); }
+  }
+  addEventListener("offline", () => setNet(false));
+  addEventListener("online", () => { if (S.token) apiRaw("/me").then(() => setNet(true)).catch(() => {}); else setNet(true); });
   async function api(path, opt = {}) {
+    const m = (opt.method || "GET").toUpperCase();
+    try {
+      const j = await apiRaw(path, opt);
+      setNet(true);
+      if (m === "GET" && NC_RX.test(path)) ncPut(path, j);
+      return j;
+    } catch (e) {
+      if (e.message !== "offline") throw e;
+      setNet(false);
+      if (m === "GET") { const c = ncGet(path); if (c) return c; throw e; }
+      const q = offlineWrite(path, m, opt.body); if (q) return q;
+      throw e;
+    }
+  }
+  async function apiRaw(path, opt = {}) {
     let r;
     try {
       r = await fetch(API + path, { ...opt, headers: { "Authorization": "Bearer " + S.token, ...(TZN ? { "X-Fazaa-TZ": TZN } : {}), "X-Fazaa-V": "1.1", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
@@ -4889,7 +4972,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const leave = apKind === "appt" && befSel.includes(-1), here = leave && loc ? await hereNow() : {};   // «وقت الطلعة»: الطريق من مكانه الحين
       const r = await api(apEdit ? "/reminders/" + apEdit : "/reminders", { method: apEdit ? "PATCH" : "POST", body: JSON.stringify({ title, when: d + "T" + tm, before: Math.max(...befSel), befores: [...befSel].sort((x, y) => y - x), repeat: rep, place, memo: $("#ap-memo").value.trim(), kind: apKind, call: $("#ap-call").checked, ...(end ? { end } : {}), ...here }) });
       const n = SHS.length; closeSheets(); if (n) history.go(-n);
-      toast(r && r.leave_min ? L(`تم الحفظ ✅ أذكّرك وقت الخروج: قبله بـ${minsT(r.leave_min)} (الطريق + 10 دقائق احتياط)`, `Saved ✅ I'll remind you when to leave: ${minsT(r.leave_min)} before (route + 10 min spare)`)
+      toast(r && r.offline ? L("انحفظ في جوالك ✅ ويتزامن أول ما يرجع النت", "Saved on your phone ✅ it'll sync when you're back online") : r && r.leave_min ? L(`تم الحفظ ✅ أذكّرك وقت الخروج: قبله بـ${minsT(r.leave_min)} (الطريق + 10 دقائق احتياط)`, `Saved ✅ I'll remind you when to leave: ${minsT(r.leave_min)} before (route + 10 min spare)`)
         : r && r.leave_fallback ? L("تم الحفظ ✅ ما قدرت أحسب الطريق، فأذكّرك قبله بساعة", "Saved ✅ I couldn't check the route, so I'll remind you an hour before")
         : apEdit ? L(`تم التعديل ✅ ${fmtWhen(when)}`, `Updated ✅ ${fmtWhen(when)}`) : L(`تم الحفظ ✅ ${fmtWhen(when)}`, `Saved ✅ ${fmtWhen(when)}`));
       try { reminders = (await api("/reminders")).reminders || []; } catch {}
@@ -8245,6 +8328,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } catch {}
   }
   if (NATIVE) { freshCheck(); document.addEventListener("visibilitychange", () => { if (!document.hidden) freshCheck(); }); }
+  setTimeout(() => { if (navigator.onLine === false) setNet(false); else if (outbox().length) outFlush(); netBar(); }, 1500);
   if (!NATIVE && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   // نسخة جديدة نزلت؟ نشيّك كل ما رجع للتطبيق، ونحدّث الصفحة لحالها (لو مو في نص كتابة أو نافذة مفتوحة)
   if (!NATIVE) {

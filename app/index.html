@@ -8319,7 +8319,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v277".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v278".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();
@@ -8329,7 +8329,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   if (NATIVE) { freshCheck(); document.addEventListener("visibilitychange", () => { if (!document.hidden) freshCheck(); }); }
   setTimeout(() => { if (navigator.onLine === false) setNet(false); else if (outbox().length) outFlush(); netBar(); }, 1500);
-  if (!NATIVE && "serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // التطبيق نفسه (1.5 في الآيفون، والأندرويد): عامل الخدمة على /app/ عشان يفتح بدون نت
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register(NATIVE ? "/app/sw.js" : "sw.js", NATIVE ? { scope: "/app/" } : undefined).catch(() => {}));
   // نسخة جديدة نزلت؟ نشيّك كل ما رجع للتطبيق، ونحدّث الصفحة لحالها (لو مو في نص كتابة أو نافذة مفتوحة)
   if (!NATIVE) {
     const sig = t => { let h = 0; for (let i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ":" + h; };

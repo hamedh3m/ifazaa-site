@@ -5,10 +5,10 @@
 // ونحذف مفاتيح نطاقنا وحدها — ولو انتسخ المجلد مرة ثانية ينعزل من نفسه.
 const SCOPE = new URL("./", self.location).pathname;            // "/app/" أو "/app/test/" ...
 const PREFIX = "fz" + SCOPE;                                    // "fz/app/" أو "fz/app/test/"
-const CACHE = PREFIX + "v291";
+const CACHE = PREFIX + "v292";
 const MINE = new RegExp("^" + PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "v\\d+$");
 const OLD = /^fazaa-app-v\d+$/;                                 // الأسماء القديمة المشتركة: تُنظّف مرة
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./qaid/"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(

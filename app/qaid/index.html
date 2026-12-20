@@ -149,12 +149,37 @@ function unlock() { if (unlocked) return; unlocked = true; try { player.src = SI
 function stopSay() { sayN++; try { player.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} $("#say").hidden = true; }
 function deviceSay(t) { try { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(t); u.lang = "ar-SA"; u.onend = () => $("#say").hidden = true; speechSynthesis.speak(u); } catch {} }
 // المقاطع الجاهزة في الموقع (v/<الصوت>/a26.mp3): ببلاش وتشتغل بدون نت. لو ناقصة: السيرفر، وبعده صوت الجوال
-function playSeq(urls, n) {
-  return urls.reduce((p, u) => p.then(() => new Promise((res, rej) => {
-    if (n !== sayN) return rej("stop");
-    player.onended = res; player.onerror = () => rej("err"); player.src = u;
-    const pr = player.play(); pr && pr.catch(rej);
-  })), Promise.resolve());
+// بدون نت: كل مقاطع الصوت المختار تنحفظ في الجوال أول ما تنفتح اللعبة وفيه نت (مخزن لحاله ما ينمسح مع تحديثات التطبيق)
+const VCACHE = "fz-qaid-voice", CLIPV = "2";
+const clipNames = () => { const o = []; for (let i = 0; i <= 400; i++) o.push("a" + i, "b" + i); return o.concat(["wa", "wb", "tie"]); };
+const abs = u => new URL(u, location.href).href;
+let warming = "";
+async function warm(v) {
+  if (v === "off" || warming === v || !("caches" in window) || !navigator.onLine) return;
+  warming = v;
+  try {
+    const c = await caches.open(VCACHE), mark = abs(`v/${v}/ready-${CLIPV}`);
+    if (await c.match(mark)) return;
+    const todo = clipNames().map(n => abs(`v/${v}/${n}.mp3`));
+    let ok = true;
+    for (let i = 0; i < todo.length; i += 8) {
+      if (voice() !== v) { ok = false; break; }
+      await Promise.all(todo.slice(i, i + 8).map(async u => { if (await c.match(u)) return; try { const r = await fetch(u); if (r.ok) await c.put(u, r); else ok = false; } catch { ok = false; } }));
+    }
+    if (ok) await c.put(mark, new Response("1"));
+  } catch {} finally { warming = ""; }
+}
+async function clipUrl(u) {
+  try { if ("caches" in window) { const r = await (await caches.open(VCACHE)).match(abs(u)); if (r) return URL.createObjectURL(await r.blob()); } } catch {}
+  return u;
+}
+async function playSeq(urls, n) {
+  for (const u of urls) {
+    if (n !== sayN) throw "stop";
+    const src = await clipUrl(u);
+    await new Promise((res, rej) => { player.onended = res; player.onerror = () => rej("err"); player.src = src; const pr = player.play(); pr && pr.catch(rej); });
+    if (src.startsWith("blob:")) URL.revokeObjectURL(src);
+  }
 }
 function sayScore() {
   const v = voice(); if (v === "off") return;
@@ -184,6 +209,7 @@ $("#sayx").onclick = stopSay;
 const VN = { fahd: L("فهد", "Fahd"), noura: L("نورة", "Noura"), off: L("بدون صوت", "No voice") };
 function drawVoice() { const v = voice(), b = $("#vbtn"); b.textContent = (v === "off" ? "🔇 " : "🔊 ") + VN[v]; b.classList.toggle("off", v === "off"); }
 $("#vbtn").onclick = () => { const order = ["fahd", "noura", "off"], v = order[(order.indexOf(voice()) + 1) % 3]; try { localStorage.setItem(VK, v); } catch {} vib(); unlock(); stopSay(); drawVoice();
+  warm(v);
   toast(v === "off" ? L("ما راح يقول النتيجة", "Score won't be read") : L(`${VN[v]} يقول النتيجة بعد كل قيد`, `${VN[v]} reads the score after every round`)); };
 // ---------- الرسم ----------
 function draw() {
@@ -317,6 +343,7 @@ $("#dealer").onclick = () => { G.dealer = (G.dealer + 1) % 4; save(); vib(); dra
 $("#close").onclick = () => { stopSay(); try { if (parent !== window) { parent.postMessage({ fazaa: "qaid-close" }, location.origin); return; } } catch {} history.back(); };
 if (EN) { $("#ttl").textContent = "Baloot score"; $("#qd").textContent = "Log"; $("#sayx").textContent = "Stop"; }
 load(); draw(); if (G.done) setTimeout(winSheet, 300);
+setTimeout(() => warm(voice()), 1500); addEventListener("online", () => warm(voice()));
 </script>
 </body>
 </html>

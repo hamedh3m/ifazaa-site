@@ -721,10 +721,10 @@ html{touch-action:manipulation}
 .pf-date{width:100%;height:52px;padding:0 16px;border-radius:16px;background:var(--s1);border:1px solid var(--line);font-size:16px;text-align:start;color:var(--ink)}.pf-date.empty{color:var(--muted)}
 .req{color:#ff6b7e;font-weight:700}
 .pf-edit{display:inline-flex;align-items:center;gap:6px;margin-top:18px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink)}
-#s-profile.view .field input,#s-profile.view .pf-date{background:transparent;border-color:transparent;padding-inline:2px;pointer-events:none}
-#s-profile.view .plat button{pointer-events:none}#s-profile.view .plat button[aria-pressed="false"]{display:none}#s-profile.view .plat button[aria-pressed="true"]{flex:none;padding:8px 18px}
-#s-profile.view .req{display:none}
-[dir="rtl"] #s-profile.view .field input[dir="ltr"]{text-align:right}
+#s-profile.pfview .field input,#s-profile.pfview .pf-date{background:transparent;border-color:transparent;padding-inline:2px;pointer-events:none}
+#s-profile.pfview .plat button{pointer-events:none}#s-profile.pfview .plat button[aria-pressed="false"]{display:none}#s-profile.pfview .plat button[aria-pressed="true"]{flex:none;padding:8px 18px}
+#s-profile.pfview .req{display:none}
+[dir="rtl"] #s-profile.pfview .field input[dir="ltr"]{text-align:right}
 [dir="rtl"] #ap-loc:placeholder-shown{direction:rtl;text-align:right}
 #s-profile input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--s1) inset;-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}
 .bday{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:bdIn .35s ease-out}
@@ -5258,7 +5258,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const pfGender = () => $$("[data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === PF.gender ? "true" : "false"));
   // بعد ما يحفظ: الخانات تصير عرض بس، وزر صغير «تعديل» بدل «احفظ»
   function pfMode(view) {
-    $("#s-profile").classList.toggle("view", view);
+    $("#s-profile").classList.toggle("pfview", view);   // كان «view» ويتعارض مع صفحات التطبيق .view (الملف ينضغط عمود ضيق في الشاشة العريضة)
     $("#pf-save").hidden = view; $("#pf-edit").hidden = !view;
     ["#pf-name", "#pf-phone", "#pf-email"].forEach(q => { $(q).readOnly = view; $(q).tabIndex = view ? -1 : 0; });
     $("#pf-birth").disabled = view;
@@ -8022,7 +8022,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v292".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v293".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

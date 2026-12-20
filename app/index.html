@@ -16,7 +16,7 @@
 <title>فزعة</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-(function(){var q=null,l=null,K="fazaa-app-v1",d=document.documentElement;
+(function(){var q=null,l=null,K="fazaa-app-v2",d=document.documentElement;
 try{q=new URLSearchParams(location.search).get("lang")}catch(e){}
 if(q!=="en"&&q!=="ar")q=null;
 try{var s=JSON.parse(localStorage.getItem(K))||{};if(q&&s.lang!==q){s.lang=q;localStorage.setItem(K,JSON.stringify(s))}l=q||s.lang}catch(e){l=q}
@@ -2301,7 +2301,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const WA = "https://wa.me/966530004565?text=";
 
   // ---------- storage (safe) ----------
-  const KEY = "fazaa-app-v1";
+  const KEY = "fazaa-app-v2";
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   let S = Object.assign({ thread: 0, name: "", msgs: [], onb: false, hideInstall: false, brief: "07:00", token: "", email: "", lang: "" }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} try { window.__fzSync && window.__fzSync(); } catch {} };
@@ -3455,7 +3455,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   function conflicts() {   // موعدين بينهم أقل من ساعة، في الأسبوع الجاي
     // حامد 12 ديسمبر: تعارض حقيقي بس: مواعيد (مو أدوية ولا سداد ولا مستندات)، والثاني يبدأ قبل ما يخلص الأول (أو خلال 30 دقيقة لو ما له مدة)
     const now = Date.now(), up = reminders.filter(x => !x.paper && !isMedRem(x.title) && !isBill(x.title)).map(x => ({ ...x, t: Date.parse(x.at) })).filter(x => x.t > now && x.t < now + 7 * DAY).sort((a, b) => a.t - b.t), out = [];
-    for (let i = 1; i < up.length; i++) if (up[i].t - up[i - 1].t < Math.max(30, +up[i - 1].dur || 0) * 60e3) out.push([up[i - 1], up[i]]);
+    // حامد 20 ديسمبر: نفس الموعد مكرر (نفس العنوان ونفس الوقت، مثلاً من رسالة ناجز ومن تقويم الجوال) مو تعارض
+    for (let i = 1; i < up.length; i++) if (up[i].t - up[i - 1].t < Math.max(30, +up[i - 1].dur || 0) * 60e3 && !(up[i].t === up[i - 1].t && String(up[i].title).trim() === String(up[i - 1].title).trim())) out.push([up[i - 1], up[i]]);
     return out;
   }
   const arPills = n => n === 1 ? "حبة واحدة" : n === 2 ? "حبتين" : n >= 3 && n <= 10 ? `${AR(n)} حبات` : `${AR(n)} حبة`;

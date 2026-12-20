@@ -1538,7 +1538,8 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .vx-st.on .vx-ck{background:#3ecf8e;border-color:#3ecf8e;color:#0b0b0b}.vx-st b{display:block;font-size:15px}.vx-st small{display:block;font-size:12px;color:var(--muted);line-height:1.5}.vx-st .due{font-size:12px;color:#f5a524;white-space:nowrap}
 .vx-att{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--muted);font:inherit;font-size:14px;text-align:start}
 .vx-img{width:100%;border-radius:14px;margin-top:10px;display:block}
-.fz-dot{position:absolute;top:3px;inset-inline-end:3px;width:10px;height:10px;border-radius:50%;background:#e0213b;pointer-events:none;z-index:3;animation:fzping 1.6s ease-out infinite}
+.fz-dot.in{position:relative;display:inline-block;top:-1px;inset:auto;margin-inline-start:8px;vertical-align:middle}.fz-dot.corner{top:10px;inset-inline-end:10px}.fz-dot.tab{top:2px;inset-inline-end:calc(50% - 20px)}
+.fz-dot{position:absolute;top:3px;inset-inline-end:3px;width:9px;height:9px;flex:none;border-radius:50%;background:#e0213b;pointer-events:none;z-index:3;animation:fzping 1.6s ease-out infinite}
 @keyframes fzping{0%{box-shadow:0 0 0 0 rgba(224,33,59,.7)}70%{box-shadow:0 0 0 9px rgba(224,33,59,0)}100%{box-shadow:0 0 0 0 rgba(224,33,59,0)}}
 .fztip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);max-width:520px;margin:0 auto;background:var(--s1);color:var(--ink);border:1px solid rgba(245,177,76,.55);border-radius:18px;padding:14px 16px 14px 44px;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:fztipin .25s ease-out}
 [dir=ltr] .fztip{padding:14px 44px 14px 16px}
@@ -1755,7 +1756,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       </div>
       <p class="msec" id="ms-fun">ترفيه</p>
       <div class="menu">
-        <button type="button" data-sheet="s-games" id="me-games"><span class="mi" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(224,33,59,.2));font-size:18px">🎮</span><span class="lbl" id="me-games-t">الألعاب<br><small>قيد البلوت ولودو ولمّح: العب مع أصحابك أو مع ناس</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" data-sheet="s-games" id="me-games"><span class="mi" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(224,33,59,.2));font-size:18px">🎮</span><span class="lbl" id="me-games-t">الألعاب<br><small>لودو ولمّح: العب مع أصحابك أو مع ناس</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="msec" id="ms-help">المساعدة</p>
       <div class="menu">
@@ -1924,7 +1925,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="games-h">الألعاب</h1><span style="width:42px"></span></header>
   <div class="body"><p class="mu" id="games-sub" style="margin:4px 4px 14px;font-size:14px">العب مع أصحابك بكود أو رابط، أو مع أي أحد.</p><div class="menu">
         <button type="button" id="me-baloot" hidden><span class="mi" style="background:linear-gradient(135deg,rgba(62,207,142,.16),rgba(245,177,76,.16))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(-16 16 26)"><rect x="6" y="6" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M12.5 11.5c-1.6-2.2-4.3-.6-3 1.6l3 3.4 3-3.4c1.3-2.2-1.4-3.8-3-1.6z" fill="#e0213b"/></g><g transform="rotate(14 16 26)"><rect x="13" y="5" width="13" height="19" rx="2.6" fill="#fbfbf8" stroke="#c9c9c2" stroke-width=".8"/><path d="M19.5 9.6l-3.4 4.6c-.9 1.3.3 2.8 1.8 2.3l1.1-.4-.5 2.1h2l-.5-2.1 1.1.4c1.5.5 2.7-1 1.8-2.3z" fill="#16161a"/></g><path d="M27.4 3.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#f5b14c"/></svg></span><span class="lbl" id="me-baloot-t">بلوت فزعة<br><small>أنت وفزعة ضد لاعبين كمبيوتر</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
-        <button type="button" id="me-qaid"><span class="mi" style="background:linear-gradient(135deg,rgba(224,33,59,.2),rgba(245,177,76,.18));font-size:20px">🃏</span><span class="lbl" id="me-qaid-t">قيد البلوت<br><small>سجّل النشرات، وفزعة يقول النتيجة بصوت فهد أو نورة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button type="button" id="me-qaid" hidden><span class="mi" style="background:linear-gradient(135deg,rgba(224,33,59,.2),rgba(245,177,76,.18));font-size:20px">🃏</span><span class="lbl" id="me-qaid-t">قيد البلوت<br><small>سجّل النشرات، وفزعة يقول النتيجة بصوت فهد أو نورة</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" id="me-lammah"><span class="mi" style="background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(239,68,68,.2))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><rect x="3" y="5" width="12" height="10" rx="2.5" fill="#3b82f6"/><rect x="17" y="5" width="12" height="10" rx="2.5" fill="#ef4444"/><rect x="3" y="17" width="12" height="10" rx="2.5" fill="#ef4444"/><rect x="17" y="17" width="12" height="10" rx="2.5" fill="#000" stroke="#71717a" stroke-width="1.4"/><path d="M23 19.5v3.6M23 25v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="lbl" id="me-lammah-t">لمّح<br><small>لعبة كلمات للفريقين، القائد يلمّح والباقي يخمّنون</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button type="button" id="me-race"><span class="mi" style="background:linear-gradient(135deg,rgba(224,33,59,.16),rgba(245,177,76,.18))"><svg viewBox="0 0 32 32" style="width:26px;height:26px" aria-hidden="true"><g transform="rotate(16 21 11)"><rect x="14" y="4" width="14" height="14" rx="3.6" fill="#f5b14c"/><circle cx="18" cy="8" r="1.5" fill="#3a2a10"/><circle cx="24" cy="14" r="1.5" fill="#3a2a10"/><circle cx="21" cy="11" r="1.5" fill="#3a2a10"/></g><g transform="rotate(-12 11 21)"><rect x="3" y="13" width="17" height="17" rx="4.2" fill="#e0213b"/><circle cx="7.6" cy="17.6" r="1.7" fill="#fff"/><circle cx="15.4" cy="17.6" r="1.7" fill="#fff"/><circle cx="11.5" cy="21.5" r="1.7" fill="#fff"/><circle cx="7.6" cy="25.4" r="1.7" fill="#fff"/><circle cx="15.4" cy="25.4" r="1.7" fill="#fff"/></g><path d="M27 21.5l1.2 2.4 2.4 1.2-2.4 1.2-1.2 2.4-1.2-2.4-2.4-1.2 2.4-1.2z" fill="#ffd36b"/></svg></span><span class="lbl" id="me-race-t">لودو فزعة<br><small>العب مع أصدقائك</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div></div>
@@ -6190,8 +6191,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
-    { v: 288, key: "v:me", s: "#me-games", t: L("جديد: قيد البلوت 🃏", "New: Baloot score 🃏"), b: L("في «الألعاب»: سجّل نشرات البلوت، وبعد كل نشرة يقول فزعة النتيجة بصوت فهد أو نورة.", "In Games: log Baloot rounds, and after each one Fazaa reads the score as Fahd or Noura.") },
-    { v: 288, key: "s-games", s: "#me-qaid", t: L("قيد البلوت 🃏", "Baloot score 🃏"), b: L("بدل الورقة والقلم: اكتب «لنا» و«لهم» واضغط «سجّل»، واختر فهد أو نورة أو بدون صوت.", "Instead of pen and paper: enter Us and Them, tap Save, and pick Fahd, Noura or no voice.") },
+    { v: 288, key: "v:none", s: "#me-games", t: L("جديد: قيد البلوت 🃏", "New: Baloot score 🃏"), b: L("في «الألعاب»: سجّل نشرات البلوت، وبعد كل نشرة يقول فزعة النتيجة بصوت فهد أو نورة.", "In Games: log Baloot rounds, and after each one Fazaa reads the score as Fahd or Noura.") },
+    { v: 288, key: "v:none", s: "#me-qaid", t: L("قيد البلوت 🃏", "Baloot score 🃏"), b: L("بدل الورقة والقلم: اكتب «لنا» و«لهم» واضغط «سجّل»، واختر فهد أو نورة أو بدون صوت.", "Instead of pen and paper: enter Us and Them, tap Save, and pick Fahd, Noura or no voice.") },
     { v: 283, key: "s-remopts", s: "[data-remwg]", t: L("مواعيدك على شاشتك الرئيسية 📱", "Your appointments on your Home Screen 📱"), b: L("اضغط هنا لترى طريقة إضافة ويدجت مواعيدك القادمة إلى شاشتك الرئيسية.", "Tap here to see how to add your upcoming appointments widget to your Home Screen.") },
     // حامد 20 ديسمبر (v281): شرح لكل اللي نزل اليوم. أول شي من الشاشة الرئيسية يدلّه على المكان، وبعدها داخل كل صفحة
     { v: 281, key: "v:chat", s: '.tabs [data-v="tasks"]', t: L("جديد في تذكيراتي ✨", "New in Reminders ✨"), b: L("التاريخ الهجري تحت كل يوم، و«إعادة استخدام» للمواعيد السابقة، وتقدر تضيف مواعيدك حتى بدون نت.", "Hijri dates under every day, Reuse for past appointments, and you can add appointments even offline.") },
@@ -6228,9 +6229,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // حامد 20 ديسمبر 15:46: شرح «الجديد» كان يفتح لحاله فوق الشاشة ويعلّق التطبيق. صار نقطة حمراء تومض على الشي الجديد،
   // ولما يضغطه تطلع بطاقة صغيرة تشرحه (ما تغطي الشاشة ولا توقف شي)
   const NEWMAP = new Map();
+  let freshKey = "", nwFresh = new Set();          // جديد الصفحة المفتوحة الحين: انحسب «انشاف» بس نقطته تبان في هالزيارة
+  function newsSeen(key) {
+    freshKey = key; nwFresh = new Set();
+    try { NEWS.forEach(n => { if (n.key === key && !localStorage.getItem(newId(n))) { localStorage.setItem(newId(n), "1"); nwFresh.add(n); } }); } catch {}
+  }
   function newsDots() {
     let unseen = [];
-    try { unseen = NEWS.filter(n => n.key !== "v:none" && !localStorage.getItem(newId(n))); } catch { return; }
+    const onKey = k => k.startsWith("v:") ? (document.getElementById("v-" + k.slice(2)) || {}).classList?.contains("on") : SHS[SHS.length - 1] === k;
+    try { unseen = NEWS.filter(n => n.key !== "v:none" && (!localStorage.getItem(newId(n)) || (nwFresh.has(n) && n.key === freshKey && onKey(n.key)))); } catch { return; }
     document.querySelectorAll(".fz-dot").forEach(d => d.remove());
     document.querySelectorAll(".has-fz-new").forEach(e => e.classList.remove("has-fz-new"));
     NEWMAP.clear();
@@ -6239,7 +6246,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (!el.classList.contains("has-fz-new")) {
         el.classList.add("has-fz-new");
         if (getComputedStyle(el).position === "static") el.style.position = "relative";
-        const d = document.createElement("i"); d.className = "fz-dot"; d.setAttribute("aria-hidden", "true"); el.appendChild(d);
+        const d = document.createElement("i"); d.setAttribute("aria-hidden", "true");
+        const lbl = el.querySelector(":scope > .lbl, :scope .mt b, :scope h3, :scope b");
+        if (el.closest(".tabs")) { d.className = "fz-dot tab"; el.appendChild(d); }
+        else if (lbl && lbl.firstChild) { d.className = "fz-dot in"; const br = lbl.querySelector("br"); br ? lbl.insertBefore(d, br) : lbl.appendChild(d); }
+        else { d.className = "fz-dot corner"; el.appendChild(d); }
       }
       if (n) { const l = NEWMAP.get(el) || []; if (!l.includes(n)) l.push(n); NEWMAP.set(el, l); }
     };
@@ -6247,11 +6258,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       let hit = false;
       for (const q of String(n.s || "").split("|")) { const els = [...document.querySelectorAll(q.trim())]; if (els.length) { els.slice(0, 3).forEach(el => mark(el, n)); hit = true; break; } }
       // الجديد داخل صفحة: نقطة على زر الصفحة تحت عشان يعرف إن فيه شي هناك
-      if (n.key.startsWith("v:") && n.key !== "v:chat") document.querySelectorAll(`.tabs [data-v="${n.key.slice(2)}"]`).forEach(el => mark(el, null));
+      if (n.key.startsWith("v:") && n.key !== "v:chat" && !nwFresh.has(n)) document.querySelectorAll(`.tabs [data-v="${n.key.slice(2)}"]`).forEach(el => mark(el, null));
       void hit;
     }
   }
   function newsTip(list) {
+    if (!list || !list.length) return;
     document.querySelectorAll(".fztip").forEach(x => x.remove());
     const w = document.createElement("div"); w.className = "fztip"; w.setAttribute("role", "status");
     const t = document.createElement("b"), b = document.createElement("p"), x = document.createElement("button");
@@ -6263,10 +6275,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const el = e.target && e.target.closest && e.target.closest(".has-fz-new"); if (!el) return;
     const list = NEWMAP.get(el); if (!list || !list.length) return;
     try { list.forEach(n => localStorage.setItem(newId(n), "1")); } catch {}
-    setTimeout(() => { newsTip(list); newsDots(); }, 350);
+    list.forEach(n => nwFresh.delete(n));
+    const row = el.matches("[data-swipe], [data-swipe] *, [data-medsw], [data-th]");
+    setTimeout(() => { if (!row) newsTip(list.filter(n => n.key === "v:chat" || /^(BUTTON|A)$/.test(el.tagName))); newsDots(); }, 350);
   }, true);
   function tourMaybe(key, delay = 450, tries = 5) {
-    setTimeout(newsDots, delay + 300); setTimeout(newsDots, delay + 1800);
+    newsSeen(key); setTimeout(newsDots, delay + 300); setTimeout(newsDots, delay + 1800);
     if (tourOn) return;
     let baseSeen, news = [];
     try { baseSeen = !!localStorage.getItem("fz-tour-" + key); } catch { return; }
@@ -6812,9 +6826,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   });
   // حامد 13 ديسمبر: البلوت مخفي عن المستخدمين حتى نعيد بناءه. يطلع لحامد لو ضغط «صُنع في السعودية» تحت 5 مرات
   { const beta = () => { try { return localStorage.getItem("fz-beta") === "1"; } catch { return false; } };
-    $("#me-baloot").hidden = !beta(); let n = 0, tm = 0;
+    $("#me-baloot").hidden = !beta(); $("#me-qaid").hidden = !beta(); let n = 0, tm = 0;
     $("#madein").addEventListener("click", () => { clearTimeout(tm); tm = setTimeout(() => n = 0, 1500); if (++n < 5) return; n = 0;
-      try { localStorage.setItem("fz-beta", beta() ? "0" : "1"); } catch {} $("#me-baloot").hidden = !beta(); toast(beta() ? L("فتحت الألعاب التجريبية", "Beta games on") : L("قفلت الألعاب التجريبية", "Beta games off")); }); }
+      try { localStorage.setItem("fz-beta", beta() ? "0" : "1"); } catch {} $("#me-baloot").hidden = !beta(); $("#me-qaid").hidden = !beta(); toast(beta() ? L("فتحت الألعاب التجريبية", "Beta games on") : L("قفلت الألعاب التجريبية", "Beta games off")); }); }
   if (EN) { $("#me-baloot-t").innerHTML = "Fazaa Baloot<br><small>You and Fazaa vs computer players</small>"; $("#s-baloot").setAttribute("aria-label", "Fazaa Baloot"); }
   if (EN) { $("#me-games-t").innerHTML = "Games<br><small>Ludo and Lammah: play with friends or anyone</small>"; $("#s-games").setAttribute("aria-label", "Games"); }
   if (EN) { $("#me-qaid-t").innerHTML = "Baloot score<br><small>Log rounds; Fazaa reads the score as Fahd or Noura</small>"; $("#s-qaid").setAttribute("aria-label", "Baloot score"); }
@@ -8439,7 +8453,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v295".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v296".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

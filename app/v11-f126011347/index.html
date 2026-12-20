@@ -6718,7 +6718,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const n = list[0], nt = new Date(n.at), hj = fmtHj(now);
     const rows = list.map((x, i) => { const t = new Date(x.at); return `<div${i === 0 ? ' class="c"' : ""}>${esc(x.title)}<br><span style="opacity:.7">${esc(fmtTime(t))}${t.toDateString() !== now.toDateString() ? " · " + esc(DAYS[t.getDay()]) : ""}</span></div>`; }).join("");
     $("#prwg-box").innerHTML = `
-      <p class="sub" style="margin:0 0 12px">${L("ويدجت «تذكيراتك القادمة» يعرض أقرب مواعيدك وتذكيراتك على شاشتك الرئيسية، دون أن تفتح فزعة. وله ثلاثة أحجام:", "The “Upcoming reminders” widget shows your nearest appointments and reminders on your Home Screen, without opening Fazaa. It comes in three sizes:")}</p>
+      <p class="sub" style="margin:0 0 12px">${L("ويدجت «مواعيدك القادمة» يعرض أقرب مواعيدك وتذكيراتك على شاشتك الرئيسية، دون أن تفتح فزعة. وله ثلاثة أحجام:", "The “Upcoming reminders” widget shows your nearest appointments and reminders on your Home Screen, without opening Fazaa. It comes in three sizes:")}</p>
       <div class="wg-prev">
         <div class="wg-s"><div class="wg-h" style="color:#ff5c6e;font-weight:700">${esc(DAYS[now.getDay()])}</div><div style="font-size:11px;color:rgba(255,255,255,.6)">${esc(hj)}</div><div style="font-size:34px;line-height:1.1">${now.getDate()}</div><div class="wg-n"><span style="color:#ff5c6e;font-weight:700;display:block">${esc(n.title)}</span><span>${esc(fmtTime(nt))}</span></div></div>
         <div class="wg-m"><div style="display:flex;flex-direction:column;flex:none;width:58px"><div class="wg-h" style="color:#ff5c6e;font-weight:700">${esc(DAYS[now.getDay()])}</div><div style="font-size:30px;line-height:1.1">${now.getDate()}</div></div><div class="wg-l">${rows}</div></div>
@@ -6727,7 +6727,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <ol>
         <li><span>${L("اذهب إلى الشاشة الرئيسية في جوالك، واضغط مطولاً على مكان فارغ حتى تهتز الأيقونات.", "Go to your Home Screen and press and hold an empty spot until the icons jiggle.")}</span></li>
         <li><span>${L("اضغط «تعديل» في الأعلى، ثم «إضافة ويدجت».", "Tap “Edit” at the top, then “Add Widget”.")}<small>${L("في بعض الإصدارات يظهر زر «+» بدلاً من «تعديل».", "On some versions you'll see a “+” button instead of “Edit”.")}</small></span></li>
-        <li><span>${L("اكتب «فزعة» في البحث، واختر «تذكيراتك الجاية».", "Search for “Fazaa” and choose “Upcoming reminders”.")}</span></li>
+        <li><span>${L("اكتب «فزعة» في البحث، واختر «مواعيدك القادمة».", "Search for “Fazaa” and choose “Upcoming appointments”.")}</span></li>
         <li><span>${L("اختر الحجم (صغير أو متوسط أو كبير)، ثم اضغط «إضافة ويدجت»، ثم «تم».", "Pick a size (small, medium or large), tap “Add Widget”, then “Done”.")}</span></li>
       </ol>
       <p class="note">${L("يتحدّث الويدجت تلقائياً كل نصف ساعة تقريباً، والضغط عليه يفتح فزعة.", "The widget updates on its own about every half hour, and tapping it opens Fazaa.")}</p>`;
@@ -6767,7 +6767,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const settings = `<div class="pr-set"><div><label for="pr-city">${L("المدينة", "City")}</label><select id="pr-city">${d.place ? `<option value="" selected>📍 ${esc(d.place)}</option>` : d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>
       <div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>
       <button type="button" class="pr-loc" id="pr-here">📍 ${L("استخدم موقعي الحالي", "Use my current location")}</button>`;
-    const wgCard = PLAT === "ios" ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : L("الظهر", "Dhuhr"))}</b>${esc(d.next ? d.next.hm : "12:21")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : L("27 دقيقة", "27 min")}</i></span><span><b>${L("أضف الصلاة القادمة إلى شاشتك الرئيسية", "Add the next prayer to your Home Screen")}</b><small>${prWgOK() ? L("يعرض الصلاة القادمة والوقت المتبقي لها. اضغط لترى طريقة الإضافة.", "Shows the next prayer and the time left. Tap to see how to add it.") : L("متاح في تحديث فزعة القادم. اضغط لترى طريقة الإضافة.", "Available in the next Fazaa update. Tap to see how to add it.")}</small></span></button>` : "";
+    const wgCard = PLAT === "ios" && prWgOK() ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : L("الظهر", "Dhuhr"))}</b>${esc(d.next ? d.next.hm : "12:21")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : L("27 دقيقة", "27 min")}</i></span><span><b>${L("أضف الصلاة القادمة إلى شاشتك الرئيسية", "Add the next prayer to your Home Screen")}</b><small>${prWgOK() ? L("يعرض الصلاة القادمة والوقت المتبقي لها. اضغط لترى طريقة الإضافة.", "Shows the next prayer and the time left. Tap to see how to add it.") : L("متاح في تحديث فزعة القادم. اضغط لترى طريقة الإضافة.", "Available in the next Fazaa update. Tap to see how to add it.")}</small></span></button>` : "";
     if (!d.set) {
       box.innerHTML = `<p class="pr-sub">${L("اختر مدينتك وفزعة يعطيك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Pick your city and Fazaa shows prayer times (Umm al-Qura) and alerts you before the adhan.")}</p>${settings}${wgCard}`;
     } else if (d.error) {
@@ -7067,7 +7067,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${arDays(p.stock.days_left)}`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
       return `<p class="sec-t" style="margin-top:22px">${L("أدويتي", "My medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية حتى الآن.", "No medicines yet.")}</p>`}${onPage ? `<p class="mdn">${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. للحالات الطارئة اتصل على 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. For emergencies, call 997.")}</p>` : ""}`;
     }
-    const remWg = PLAT === "ios" && calScope !== "health" && calScope !== "docs" ? remWgCard() : "";
+    const remWg = PLAT === "ios" && prWgOK() && calScope !== "health" && calScope !== "docs" ? remWgCard() : "";   // حامد 20 ديسمبر: الويدجتات تطلع مع 1.5 بس
     return `<p class="sec-t" style="margin-top:22px">${L("مواعيدي وتذكيراتي القادمة", "My upcoming appointments and reminders")}</p>${remWg}${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
       ${onPage ? "" : `<button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`}`;
   }
@@ -8002,7 +8002,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v284".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v285".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

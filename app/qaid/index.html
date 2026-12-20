@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>قيد البلوت · فزعة</title>
+<script>
+(function(){try{var t=localStorage.getItem("fz-theme")||"dark",l=t==="light"||(t==="auto"&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.classList.add("light")}catch(e){}
+var q=new URLSearchParams(location.search);if(q.get("lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}
+document.documentElement.style.setProperty("--sat",(+q.get("sat")||0)+"px");document.documentElement.style.setProperty("--sab",(+q.get("sab")||0)+"px")})();
+</script>
+<style>
+:root{--bg:#09090a;--s1:#131315;--s2:#1c1c1f;--s3:#26262a;--ink:#f5f5f2;--muted:#9d9da4;--line:rgba(245,245,242,.09);--red:#c8102e;--red2:#e0213b;--soft:#ff5c6e;--gold:#f5b14c;--grn:#3ecf8e}
+html.light{--bg:#f4f4f1;--s1:#fff;--s2:#ececef;--s3:#e0e0e5;--ink:#141416;--muted:#66666e;--line:rgba(20,20,22,.11);--soft:#c8102e;--gold:#8a5a00;--grn:#0b7a45}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","SF Pro Text","Segoe UI",Roboto,"Noto Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--sat) + 6px) 14px calc(var(--sab) + 10px);max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:18px}
+.top h1{font-size:18px;font-weight:800}
+.sc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0 6px;flex:none}
+.tm{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:10px 8px 12px;text-align:center;position:relative}
+.tm.act{box-shadow:inset 0 0 0 2px var(--red2)}
+.tm .nm{font-size:15px;font-weight:700;color:var(--muted);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm .tt{font-size:56px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.tm .lf{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tm.lead .tt{color:var(--soft)}
+.dl{width:62px;height:62px;border-radius:50%;background:var(--s2);position:relative;display:grid;place-items:center}
+.dl i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.dl i:nth-child(1){top:5px}.dl i:nth-child(2){right:5px}.dl i:nth-child(3){bottom:5px}.dl i:nth-child(4){left:5px}
+.dl b{font-size:24px;color:var(--red2);transition:transform .35s cubic-bezier(.23,1,.32,1);display:block;line-height:1}
+.dl small{position:absolute;bottom:-17px;font-size:10px;color:var(--muted);white-space:nowrap}
+.rows{flex:1;min-height:0;overflow:auto;margin:14px 0 8px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.rows .hd,.rows .r{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;text-align:center;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rows .hd{font-size:12px;color:var(--muted);position:sticky;top:0;background:var(--s1);z-index:1}
+.rows .r{font-size:19px;font-weight:700}
+.rows .r small{font-size:11px;color:var(--muted);font-weight:500;display:block}
+.rows .r .n{font-size:11px;color:var(--muted);font-weight:500}
+.rows .r.last{background:rgba(224,33,59,.06)}
+.rows .emp{padding:22px 14px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+.pad{flex:none;background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:10px}
+.seg{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:44px;height:34px;border-radius:12px;background:var(--s2);font-size:13px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg.mul button[aria-pressed="true"]{background:var(--red2);color:#fff}
+.in{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.in button{height:56px;border-radius:16px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.in button small{font-size:11px;color:var(--muted)}
+.in button b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.in button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--red2);background:var(--s3)}
+.in button .pj{font-size:10px;color:var(--gold);font-weight:700}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kp button{height:46px;border-radius:14px;background:var(--s2);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kp button.x{font-size:14px;color:var(--muted)}
+.kp button.go{grid-row:span 2;height:auto;background:var(--red2);color:#fff;font-size:17px;font-weight:800}
+.kp button.mic{font-size:20px}
+.kp button.mic.rec{background:var(--red2);color:#fff;animation:pl 1s infinite}
+.kp button.pjb{font-size:13px;color:var(--gold)}
+@keyframes pl{50%{opacity:.6}}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sh{width:100%;max-width:560px;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px calc(var(--sab) + 18px);max-height:86vh;overflow:auto}
+.sh h2{font-size:19px;font-weight:800;margin-bottom:4px}
+.sh p.mu{color:var(--muted);font-size:14px;margin-bottom:12px;line-height:1.6}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px;font-size:16px}
+.opt small{display:block;color:var(--muted);font-size:13px}
+.opt.dn{color:var(--soft)}
+.fld{width:100%;height:48px;border-radius:14px;background:var(--s1);border:1px solid var(--line);color:var(--ink);padding:0 14px;font:inherit;font-size:16px;margin-bottom:10px;user-select:text;-webkit-user-select:text}
+.btn{width:100%;height:52px;border-radius:16px;background:var(--red2);color:#fff;font-size:17px;font-weight:800;margin-top:6px}
+.btn.gh{background:var(--s2);color:var(--ink)}
+.win{text-align:center;padding:8px 0 4px}
+.win .em{font-size:54px}
+.win h2{font-size:26px;margin:6px 0}
+.win .fs{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 12px}
+.hist .g{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px;font-size:15px}
+.hist .g small{display:block;color:var(--muted);font-size:12px}
+.hist .g b{font-variant-numeric:tabular-nums}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat div{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:28px;font-weight:800}
+.stat small{color:var(--muted);font-size:12px}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:700;z-index:30;max-width:88%;text-align:center}
+.toast[hidden]{display:none}
+@media (max-height:700px){.tm .tt{font-size:44px}.kp button{height:40px}.in button{height:48px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="ib" id="close" aria-label="رجوع">✕</button>
+    <h1 id="ttl">قيد البلوت</h1>
+    <button class="ib" id="menu" aria-label="القائمة">⋯</button>
+  </div>
+  <div class="sc">
+    <div class="tm" id="tA" role="button" tabindex="0"><span class="nm" id="nA">لنا</span><div class="tt" id="sA">0</div><div class="lf" id="lA"></div></div>
+    <button class="dl" id="dealer" aria-label="الموزّع"><i></i><i></i><i></i><i></i><b id="arr">⬆</b><small id="dlt">الموزّع</small></button>
+    <div class="tm" id="tB" role="button" tabindex="0"><span class="nm" id="nB">لهم</span><div class="tt" id="sB">0</div><div class="lf" id="lB"></div></div>
+  </div>
+  <div class="rows" id="rows"></div>
+  <div class="pad">
+    <div class="seg" id="typ"><button data-t="h" aria-pressed="true">حكم</button><button data-t="s" aria-pressed="false">صن</button><button data-t="m" aria-pressed="false" id="t-free">يدوي</button></div>
+    <div class="seg mul" id="mul"></div>
+    <div class="in"><button id="fA" aria-pressed="true"><small id="fAn">لنا</small><b id="vA">—</b><span class="pj" id="pA"></span></button><button id="fB" aria-pressed="false"><small id="fBn">لهم</small><b id="vB">—</b><span class="pj" id="pB"></span></button></div>
+    <div class="kp" id="kp"></div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="sh" id="shb"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+"use strict";
+const EN = document.documentElement.lang === "en";
+const L = (a, b) => EN ? b : a;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const WIN = 152;
+// قيم البلوت: الحكم مجموعه 16 والصن 26. المشاريع: [الاسم، الحكم، الصن]. «بلوت» للحكم بس وما يتضاعف
+const PJ = [["sira", L("سرا", "Sira"), 2, 4], ["50", L("خمسين", "Fifty"), 5, 10], ["100", L("مية", "Hundred"), 10, 20], ["400", L("أربعمية", "400"), 0, 40], ["blt", L("بلوت", "Baloot"), 2, 0]];
+const MUL = { h: [[1, L("عادي", "Normal")], [2, L("دبل", "Double")], [3, "×3"], [4, "×4"], ["q", L("قهوة", "Gahwa")]], s: [[1, L("عادي", "Normal")], [2, L("دبل", "Double")]] };
+const KAB = { h: 25, s: 44 };
+let G, ui = { t: "h", m: 1, f: "A", v: { A: "", B: "" }, pj: { A: [], B: [] }, auto: true };
+function blank() { return { a: L("لنا", "Us"), b: L("لهم", "Them"), rounds: [], dealer: 0, start: Date.now(), done: null }; }
+function load() { try { G = JSON.parse(localStorage.getItem("fz-qaid") || "null"); } catch {} if (!G || !Array.isArray(G.rounds)) G = blank(); }
+function save() { try { localStorage.setItem("fz-qaid", JSON.stringify(G)); } catch {} }
+const hist = () => { try { return JSON.parse(localStorage.getItem("fz-qaid-hist") || "[]"); } catch { return []; } };
+const tot = k => G.rounds.reduce((s, r) => s + (r[k] || 0), 0);
+function toast(t) { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2200); }
+function vib() { try { navigator.vibrate && navigator.vibrate(8); } catch {} try { parent.postMessage({ fazaa: "qaid-tick" }, location.origin); } catch {} }
+function speak(t) {
+  try { if (!("speechSynthesis" in window) || localStorage.getItem("fz-qaid-mute") === "1") return; speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.lang = EN ? "en-US" : "ar-SA"; const vs = speechSynthesis.getVoices(); const v = vs.find(x => x.lang && x.lang.startsWith(EN ? "en" : "ar")); if (v) u.voice = v; u.rate = 1; speechSynthesis.speak(u); } catch {}
+}
+// ---------- الرسم ----------
+function pjSum(team) { const t = ui.t === "s" ? 3 : 2; return ui.pj[team].reduce((s, k) => { const p = PJ.find(x => x[0] === k); return s + (p ? p[t] : 0); }, 0); }
+function mulN() { return ui.m === "q" ? 1 : ui.m; }
+function base() { return ui.t === "s" ? 26 : 16; }
+function draw() {
+  const a = tot("a"), b = tot("b");
+  $("#nA").textContent = G.a; $("#nB").textContent = G.b; $("#fAn").textContent = G.a; $("#fBn").textContent = G.b;
+  $("#sA").textContent = a; $("#sB").textContent = b;
+  $("#lA").textContent = a >= WIN ? L("فاز 🎉", "Won 🎉") : L(`باقي ${WIN - a}`, `${WIN - a} to go`);
+  $("#lB").textContent = b >= WIN ? L("فاز 🎉", "Won 🎉") : L(`باقي ${WIN - b}`, `${WIN - b} to go`);
+  $("#tA").classList.toggle("lead", a > b); $("#tB").classList.toggle("lead", b > a);
+  $("#arr").style.transform = `rotate(${-90 * G.dealer}deg)`;
+  $("#dlt").textContent = L(`الموزّع ${(G.dealer % 4) + 1}`, `Dealer ${(G.dealer % 4) + 1}`);
+  const rows = $("#rows");
+  if (!G.rounds.length) rows.innerHTML = `<div class="emp">${L("سجّل نشرة: اختر حكم أو صن، واكتب نقاط فريق واحد ويكمل الثاني لحاله.<br>أو اضغط 🎤 وقل «لنا 26 ولهم صفر».", "Log a round: pick Hokm or Sun, enter one team's points and the other fills in.<br>Or tap 🎤 and say “us 26, them zero”.")}</div>`;
+  else {
+    let ra = 0, rb = 0;
+    const html = G.rounds.map((r, i) => { ra += r.a; rb += r.b; const tg = r.t === "s" ? L("صن", "Sun") : r.t === "h" ? L("حكم", "Hokm") : ""; const ml = r.m && r.m !== 1 ? (r.m === "q" ? L(" · قهوة", " · Gahwa") : ` ×${r.m}`) : "";
+      return `<div class="r${i === G.rounds.length - 1 ? " last" : ""}" data-i="${i}"><div>${r.a}<small>${ra}</small></div><div class="n">${i + 1}<br>${tg}${ml}</div><div>${r.b}<small>${rb}</small></div></div>`; }).join("");
+    rows.innerHTML = `<div class="hd"><span>${esc(G.a)}</span><span>#</span><span>${esc(G.b)}</span></div>` + html;
+    rows.scrollTop = rows.scrollHeight;
+    $$("#rows .r").forEach(e => e.onclick = () => rowMenu(+e.dataset.i));
+  }
+  drawPad();
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function drawPad() {
+  $$("#typ button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === ui.t)));
+  const ms = ui.t === "m" ? [] : MUL[ui.t];
+  if (!ms.some(x => x[0] === ui.m)) ui.m = 1;
+  $("#mul").innerHTML = ms.map(([k, n]) => `<button data-m="${k}" aria-pressed="${k === ui.m}">${n}</button>`).join("");
+  $("#mul").hidden = ui.t === "m";
+  $$("#mul button").forEach(b => b.onclick = () => { ui.m = b.dataset.m === "q" ? "q" : +b.dataset.m; fill(); vib(); drawPad(); });
+  for (const k of ["A", "B"]) {
+    $("#f" + k).setAttribute("aria-pressed", String(ui.f === k));
+    const v = ui.v[k];
+    $("#v" + k).textContent = v === "" ? "—" : v;
+    const ps = pjSum(k);
+    $("#p" + k).textContent = ps ? "+" + ps + " " + L("مشاريع", "projects") : "";
+  }
+  const t = ui.t;
+  $("#kp").innerHTML = ["1", "2", "3", "go", "4", "5", "6", "7", "8", "9", "pj", "mic", "0", "⌫", "kab"].map(k =>
+    k === "go" ? `<button class="go" data-k="go">${L("سجّل", "Save")}</button>`
+    : k === "pj" ? `<button class="pjb" data-k="pj">${L("مشاريع", "Projects")}</button>`
+    : k === "mic" ? `<button class="mic" data-k="mic" aria-label="${L("قيد بالصوت", "Voice")}">🎤</button>`
+    : k === "kab" ? `<button class="x" data-k="kab"${t === "m" ? " disabled" : ""}>${L("كبوت", "Kaboot")}</button>`
+    : k === "⌫" ? `<button class="x" data-k="del">⌫</button>` : `<button data-k="${k}">${k}</button>`).join("");
+  $$("#kp button").forEach(b => b.onclick = () => key(b.dataset.k));
+}
+// الفريق الثاني يكمل لحاله: الحكم 16 والصن 26 (× الدبل)، والمشاريع لكل فريق لحاله
+function fill() {
+  if (!ui.auto || ui.t === "m") return;
+  const o = ui.f === "A" ? "B" : "A", v = ui.v[ui.f];
+  if (v === "") { ui.v[o] = ""; return; }
+  const n = +v, tot = base() * mulN();
+  if (n <= tot) ui.v[o] = String(tot - n);
+}
+function key(k) {
+  vib();
+  if (k === "go") return commit();
+  if (k === "mic") return mic();
+  if (k === "pj") return pjMenu();
+  if (k === "kab") { const o = ui.f === "A" ? "B" : "A"; ui.v[ui.f] = String(KAB[ui.t] * mulN()); ui.v[o] = "0"; ui.kab = ui.f; drawPad(); return; }
+  if (k === "del") { ui.v[ui.f] = ui.v[ui.f].slice(0, -1); ui.auto = true; fill(); drawPad(); return; }
+  if (ui.v[ui.f].length >= 3) return;
+  ui.v[ui.f] = (ui.v[ui.f] === "0" ? "" : ui.v[ui.f]) + k; ui.auto = true; fill(); drawPad();
+}
+function commit() {
+  if (G.done) { winSheet(); return; }
+  const a0 = ui.v.A === "" ? null : +ui.v.A, b0 = ui.v.B === "" ? null : +ui.v.B;
+  if (a0 === null && b0 === null && !ui.pj.A.length && !ui.pj.B.length) { toast(L("اكتب النقاط أول", "Enter the points first")); return; }
+  const mm = mulN();
+  const pa = ui.pj.A.reduce((s, k) => { const p = PJ.find(x => x[0] === k), v = p ? p[ui.t === "s" ? 3 : 2] : 0; return s + (k === "blt" ? v : v * mm); }, 0);
+  const pb = ui.pj.B.reduce((s, k) => { const p = PJ.find(x => x[0] === k), v = p ? p[ui.t === "s" ? 3 : 2] : 0; return s + (k === "blt" ? v : v * mm); }, 0);
+  const r = { a: (a0 || 0) + (ui.t === "m" ? 0 : pa), b: (b0 || 0) + (ui.t === "m" ? 0 : pb), t: ui.t, m: ui.m, at: Date.now() };
+  if (ui.m === "q") {      // قهوة: اللي ياخذها يفوز بالصكة على طول
+    const w = r.a >= r.b ? "a" : "b"; const need = Math.max(0, WIN - tot(w)); r[w] = Math.max(r[w], need); }
+  G.rounds.push(r); G.dealer = (G.dealer + 1) % 4;
+  ui.v = { A: "", B: "" }; ui.pj = { A: [], B: [] }; ui.m = 1; ui.f = "A"; ui.kab = null;
+  const a = tot("a"), b = tot("b");
+  if ((a >= WIN || b >= WIN) && a !== b) { G.done = { w: a > b ? "a" : "b", at: Date.now() }; finish(); }
+  save(); draw();
+  speak(G.done ? L(`مبروك ${G.done.w === "a" ? G.a : G.b}، فاز ${a > b ? a : b} مقابل ${a > b ? b : a}`, `${G.done.w === "a" ? G.a : G.b} won, ${Math.max(a, b)} to ${Math.min(a, b)}`)
+    : L(`${G.a} ${a}، ${G.b} ${b}`, `${G.a} ${a}, ${G.b} ${b}`));
+  if (G.done) setTimeout(winSheet, 400);
+}
+function finish() {
+  const h = hist(); h.unshift({ a: G.a, b: G.b, sa: tot("a"), sb: tot("b"), w: G.done.w, n: G.rounds.length, start: G.start, end: G.done.at });
+  try { localStorage.setItem("fz-qaid-hist", JSON.stringify(h.slice(0, 200))); } catch {}
+}
+// ---------- النوافذ ----------
+function sheet(html, after) { $("#shb").innerHTML = html; $("#sheet").hidden = false; after && after(); }
+function closeSheet() { $("#sheet").hidden = true; }
+$("#sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
+function pjMenu() {
+  const t = ui.t === "s" ? 3 : 2, k = ui.f, nm = k === "A" ? G.a : G.b;
+  const list = PJ.filter(p => p[t] > 0);
+  sheet(`<h2>${L("مشاريع", "Projects")} · ${esc(nm)}</h2><p class="mu">${ui.t === "s" ? L("في الصن: سرا 4، خمسين 10، مية 20، أربعمية 40.", "Sun: Sira 4, Fifty 10, Hundred 20, 400 is 40.") : L("في الحكم: سرا 2، خمسين 5، مية 10، بلوت 2 (البلوت ما يتضاعف).", "Hokm: Sira 2, Fifty 5, Hundred 10, Baloot 2 (Baloot isn't doubled).")} ${L("اضغط مرة ثانية لو تبي تشيله، وتقدر تكرر نفس المشروع.", "Tap again to remove; you can add the same project twice.")}</p>
+    ${list.map(p => `<button class="opt" data-p="${p[0]}"><span style="font-size:20px">＋</span><span>${p[1]}<small>${p[t]} ${L("نقاط", "points")}</small></span></button>`).join("")}
+    <p class="mu" id="pjnow" style="margin-top:6px"></p><button class="btn" id="pjok">${L("تم", "Done")}</button><button class="btn gh" id="pjclr">${L("امسح مشاريع هالفريق", "Clear this team's projects")}</button>`, () => {
+    const now = () => { $("#pjnow").textContent = ui.pj[k].length ? L("المضاف: ", "Added: ") + ui.pj[k].map(x => PJ.find(p => p[0] === x)[1]).join("، ") : ""; };
+    now();
+    $$("#shb [data-p]").forEach(b => b.onclick = () => { if (b.dataset.p === "400" || b.dataset.p === "blt") { const i = ui.pj[k].indexOf(b.dataset.p); if (i >= 0) ui.pj[k].splice(i, 1); else ui.pj[k].push(b.dataset.p); } else ui.pj[k].push(b.dataset.p); vib(); now(); });
+    $("#pjok").onclick = () => { closeSheet(); drawPad(); };
+    $("#pjclr").onclick = () => { ui.pj[k] = []; now(); drawPad(); };
+  });
+}
+function rowMenu(i) {
+  const r = G.rounds[i];
+  sheet(`<h2>${L("النشرة", "Round")} ${i + 1}</h2><p class="mu">${esc(G.a)} ${r.a} · ${esc(G.b)} ${r.b}</p>
+    <button class="opt" id="rEdit"><span>✏️</span><span>${L("عدّلها", "Edit it")}<small>${L("ترجع أرقامها للوحة وتسجّلها من جديد", "Its numbers go back to the pad to save again")}</small></span></button>
+    <button class="opt dn" id="rDel"><span>🗑</span><span>${L("احذفها", "Delete it")}</span></button>`, () => {
+    $("#rDel").onclick = () => { G.rounds.splice(i, 1); if (G.done && Math.max(tot("a"), tot("b")) < WIN) G.done = null; save(); closeSheet(); draw(); toast(L("انحذفت", "Deleted")); };
+    $("#rEdit").onclick = () => { G.rounds.splice(i, 1); if (G.done) G.done = null; ui.v = { A: String(r.a), B: String(r.b) }; ui.t = "m"; ui.auto = false; save(); closeSheet(); draw(); toast(L("عدّل الأرقام واضغط سجّل", "Edit the numbers and tap Save")); };
+  });
+}
+function nameSheet(k) {
+  sheet(`<h2>${L("اسم الفريق", "Team name")}</h2><input class="fld" id="nmf" maxlength="16" value="${esc(k === "A" ? G.a : G.b)}"><button class="btn" id="nmok">${L("حفظ", "Save")}</button>`, () => {
+    const f = $("#nmf"); setTimeout(() => { f.focus(); f.select(); }, 50);
+    $("#nmok").onclick = () => { const v = f.value.trim() || (k === "A" ? L("لنا", "Us") : L("لهم", "Them")); if (k === "A") G.a = v; else G.b = v; save(); closeSheet(); draw(); };
+  });
+}
+function winSheet() {
+  const a = tot("a"), b = tot("b"), w = G.done.w === "a" ? G.a : G.b;
+  sheet(`<div class="win"><div class="em">🏆</div><h2>${L("مبروك", "Congrats")} ${esc(w)}</h2><div class="fs">${Math.max(a, b)} – ${Math.min(a, b)}</div></div>
+    <button class="btn" id="wShare">${L("شارك النتيجة", "Share the result")}</button><button class="btn gh" id="wNew">${L("صكة جديدة", "New game")}</button>`, () => {
+    $("#wShare").onclick = share; $("#wNew").onclick = () => { newGame(true); closeSheet(); };
+  });
+}
+function newGame(keep) { const a = G.a, b = G.b, d = G.dealer; G = blank(); if (keep) { G.a = a; G.b = b; G.dealer = d; } save(); draw(); }
+function histSheet() {
+  const h = hist(), a = G.a, b = G.b;
+  const wa = h.filter(x => (x.w === "a" ? x.a : x.b) === a).length, wb = h.filter(x => (x.w === "a" ? x.a : x.b) === b).length;
+  const mon = h.filter(x => new Date(x.end).getMonth() === new Date().getMonth() && new Date(x.end).getFullYear() === new Date().getFullYear()).length;
+  sheet(`<h2>${L("سجل الصكات", "Game history")}</h2><p class="mu">${L(`لعبتوا ${mon} صكة هالشهر.`, `${mon} games this month.`)}</p>
+    <div class="stat"><div><b>${wa}</b><small>${L("فوز", "wins")} · ${esc(a)}</small></div><div><b>${wb}</b><small>${L("فوز", "wins")} · ${esc(b)}</small></div></div>
+    <div class="hist">${h.slice(0, 50).map(x => { const d = new Date(x.end); return `<div class="g"><span>${esc(x.w === "a" ? x.a : x.b)} 🏆<small>${d.getDate()}/${d.getMonth() + 1} · ${x.n} ${L("نشرة", "rounds")}</small></span><b>${Math.max(x.sa, x.sb)} – ${Math.min(x.sa, x.sb)}</b></div>`; }).join("") || `<p class="mu">${L("لسه ما خلصتوا صكة.", "No finished games yet.")}</p>`}</div>
+    <button class="btn gh" id="hx">${L("إغلاق", "Close")}</button>`, () => { $("#hx").onclick = closeSheet; });
+}
+$("#menu").onclick = () => {
+  const mute = (() => { try { return localStorage.getItem("fz-qaid-mute") === "1"; } catch { return false; } })();
+  sheet(`<h2>${L("قيد البلوت", "Baloot score")}</h2>
+    <button class="opt" id="mNew"><span>🆕</span><span>${L("صكة جديدة", "New game")}<small>${L("نفس أسماء الفريقين", "Same team names")}</small></span></button>
+    <button class="opt" id="mHist"><span>📊</span><span>${L("سجل الصكات والإحصائيات", "History and stats")}</span></button>
+    <button class="opt" id="mShare"><span>📤</span><span>${L("شارك النتيجة", "Share the result")}</span></button>
+    <button class="opt" id="mMute"><span>${mute ? "🔇" : "🔊"}</span><span>${mute ? L("شغّل قراءة النتيجة", "Turn on reading the score") : L("وقّف قراءة النتيجة", "Stop reading the score")}</span></button>
+    <button class="opt" id="mUndo"><span>↩️</span><span>${L("تراجع عن آخر نشرة", "Undo last round")}</span></button>`, () => {
+    $("#mNew").onclick = () => { if (G.rounds.length && !G.done && !confirm(L("تبدأ صكة جديدة؟ الحالية ما خلصت.", "Start a new game? This one isn't finished."))) return; newGame(true); closeSheet(); };
+    $("#mHist").onclick = histSheet; $("#mShare").onclick = share;
+    $("#mMute").onclick = () => { try { localStorage.setItem("fz-qaid-mute", mute ? "0" : "1"); } catch {} closeSheet(); toast(mute ? L("بيقرا النتيجة بعد كل نشرة", "Score will be read after each round") : L("وقفت القراءة", "Reading off")); };
+    $("#mUndo").onclick = () => { if (!G.rounds.length) { closeSheet(); return; } G.rounds.pop(); G.dealer = (G.dealer + 3) % 4; if (G.done && Math.max(tot("a"), tot("b")) < WIN) G.done = null; save(); closeSheet(); draw(); };
+  });
+};
+// ---------- المشاركة: صورة مرتبة ----------
+async function share() {
+  const a = tot("a"), b = tot("b"), c = document.createElement("canvas"); c.width = 1080; c.height = 1080; const x = c.getContext("2d");
+  const g = x.createLinearGradient(1080, 0, 0, 1080); g.addColorStop(0, "#6b0d1c"); g.addColorStop(.55, "#1a0a0d"); g.addColorStop(1, "#09090a"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+  x.direction = "rtl"; x.textAlign = "center"; x.fillStyle = "#f5f5f2";
+  const F = (w, s) => `${w} ${s}px -apple-system, "SF Arabic", "Noto Sans Arabic", sans-serif`;
+  x.font = F(800, 64); x.fillText(L("قيد البلوت", "Baloot score"), 540, 180);
+  x.font = F(600, 56); x.fillStyle = "#c9c9cf"; x.fillText(G.a, 780, 400); x.fillText(G.b, 300, 400);
+  x.font = F(800, 200); x.fillStyle = a >= b ? "#ff5c6e" : "#f5f5f2"; x.fillText(String(a), 780, 620); x.fillStyle = b > a ? "#ff5c6e" : "#f5f5f2"; x.fillText(String(b), 300, 620);
+  x.font = F(500, 40); x.fillStyle = "#c9c9cf"; x.fillText(G.done ? L(`🏆 ${G.done.w === "a" ? G.a : G.b}`, `🏆 ${G.done.w === "a" ? G.a : G.b}`) : L(`${G.rounds.length} نشرة`, `${G.rounds.length} rounds`), 540, 760);
+  x.fillStyle = "#e0213b"; x.beginPath(); x.roundRect ? x.roundRect(470, 880, 140, 140, 36) : x.rect(470, 880, 140, 140); x.fill();
+  x.fillStyle = "#fff"; x.font = F(900, 90); x.fillText(L("ف", "F"), 540, 985);
+  x.font = F(500, 34); x.fillStyle = "#9d9da4"; x.fillText("ifazaa.com", 540, 860);
+  const txt = L(`قيد البلوت: ${G.a} ${a} – ${G.b} ${b}${G.done ? " 🏆" : ""}\nسجّلناها في فزعة: ifazaa.com`, `Baloot: ${G.a} ${a} – ${G.b} ${b}\nScored in Fazaa: ifazaa.com`);
+  try {
+    const blob = await new Promise(r => c.toBlob(r, "image/png")); const file = new File([blob], "baloot.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: txt }); return; }
+    if (navigator.share) { await navigator.share({ text: txt }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try { location.href = "https://wa.me/?text=" + encodeURIComponent(txt); } catch {}
+}
+// ---------- قيد بالصوت: نسجل في الصفحة، وفزعة يحوّل الكلام لنص، ونقرأ الأرقام ----------
+let rec = null, chunks = [];
+const AR_N = { "صفر": 0, "واحد": 1, "اثنين": 2, "ثنين": 2, "اثنان": 2, "ثلاث": 3, "ثلاثة": 3, "اربع": 4, "أربع": 4, "اربعة": 4, "أربعة": 4, "خمس": 5, "خمسة": 5, "ست": 6, "ستة": 6, "سبع": 7, "سبعة": 7, "ثمان": 8, "ثمانية": 8, "تسع": 9, "تسعة": 9, "عشر": 10, "عشرة": 10, "احدعش": 11, "اطنعش": 12, "ثلطعش": 13, "اربعطعش": 14, "خمسطعش": 15, "ستطعش": 16, "سبعطعش": 17, "ثمنطعش": 18, "تسعطعش": 19, "عشرين": 20, "ثلاثين": 30, "اربعين": 40, "أربعين": 40, "خمسين": 50, "ستين": 60 };
+function parseVoice(t) {
+  let s = " " + String(t).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[،,.؟?]/g, " ") + " ";
+  s = s.replace(/(\S+)\s+و\s*(\S+)/g, (m, x, y) => (AR_N[x] != null && AR_N[y] != null && AR_N[y] >= 20) ? " " + (AR_N[x] + AR_N[y]) + " " : m);
+  for (const [w, n] of Object.entries(AR_N)) s = s.replace(new RegExp("(^|\\s|و)" + w + "(?=\\s)", "g"), "$1" + n);
+  const us = s.match(/(?:لنا|احنا|إحنا|حنا|us|we)\D{0,6}(\d{1,3})/i), them = s.match(/(?:لهم|هم|them|they)\D{0,6}(\d{1,3})/i);
+  const typ = /صن|sun/i.test(s) ? "s" : /حكم|hokm/i.test(s) ? "h" : null;
+  const nums = (s.match(/\d{1,3}/g) || []).map(Number);
+  return { a: us ? +us[1] : (them ? null : nums[0]), b: them ? +them[1] : (us ? null : nums[1]), typ };
+}
+async function mic() {
+  const btn = $('[data-k="mic"]');
+  if (rec && rec.state === "recording") { rec.stop(); return; }
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast(L("اسمح لفزعة بالميكروفون من الإعدادات", "Allow Fazaa to use the microphone in Settings")); return; }
+  chunks = []; try { rec = new MediaRecorder(st); } catch { st.getTracks().forEach(t => t.stop()); toast(L("التسجيل مو مدعوم هنا", "Recording isn't supported here")); return; }
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = async () => {
+    st.getTracks().forEach(t => t.stop()); btn && btn.classList.remove("rec");
+    const blob = new Blob(chunks, { type: rec.mimeType || "audio/mp4" }); if (blob.size < 1500) { toast(L("ما سمعت شي، جرّب مرة ثانية", "Didn't catch that, try again")); return; }
+    toast(L("أسمعك…", "Listening…"));
+    const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1] || ""); fr.readAsDataURL(blob); });
+    const id = Math.random().toString(36).slice(2);
+    const text = await new Promise(res => { const on = e => { if (e.origin === location.origin && e.data && e.data.fazaa === "qaid-stt-r" && e.data.id === id) { removeEventListener("message", on); res(e.data.text || ""); } };
+      addEventListener("message", on); setTimeout(() => { removeEventListener("message", on); res(null); }, 25000);
+      try { parent.postMessage({ fazaa: "qaid-stt", id, audio: b64, type: blob.type }, location.origin); } catch { res(null); } });
+    if (text === null) { toast(L("ما قدرت أفهم الصوت الحين، اكتبها", "Couldn't process the voice now, type it")); return; }
+    const p = parseVoice(text);
+    if (p.typ && ui.t !== "m") ui.t = p.typ;
+    if (p.a == null && p.b == null) { toast(L(`سمعت: «${text}» وما لقيت أرقام`, `Heard “${text}” but no numbers`)); return; }
+    ui.auto = !(p.a != null && p.b != null);
+    if (p.a != null) { ui.f = "A"; ui.v.A = String(p.a); fill(); }
+    if (p.b != null) { ui.v.B = String(p.b); if (p.a == null) { ui.f = "B"; fill(); } }
+    drawPad(); commit();
+  };
+  rec.start(); btn && btn.classList.add("rec"); toast(L("قل مثلاً: لنا 26 ولهم صفر، واضغط 🎤 لما تخلص", "Say e.g. “us 26 them 0”, tap 🎤 when done"));
+  setTimeout(() => { if (rec && rec.state === "recording") rec.stop(); }, 8000);
+}
+// ---------- الأحداث ----------
+$("#fA").onclick = () => { ui.f = "A"; vib(); drawPad(); };
+$("#fB").onclick = () => { ui.f = "B"; vib(); drawPad(); };
+$$("#typ button").forEach(b => b.onclick = () => { ui.t = b.dataset.t; ui.auto = ui.t !== "m"; fill(); vib(); drawPad(); });
+$("#tA").onclick = () => nameSheet("A"); $("#tB").onclick = () => nameSheet("B");
+$("#dealer").onclick = () => { G.dealer = (G.dealer + 1) % 4; save(); vib(); draw(); };
+$("#close").onclick = () => { try { if (parent !== window) { parent.postMessage({ fazaa: "qaid-close" }, location.origin); return; } } catch {} history.back(); };
+if (EN) { $("#ttl").textContent = "Baloot score"; $("#t-free").textContent = "Manual"; $$("#typ button")[0].textContent = "Hokm"; $$("#typ button")[1].textContent = "Sun"; }
+try { speechSynthesis && speechSynthesis.getVoices(); } catch {}
+load(); draw(); if (G.done) setTimeout(winSheet, 300);
+</script>
+</body>
+</html>

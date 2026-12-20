@@ -107,7 +107,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="top">
     <button class="ib" id="close" aria-label="رجوع">✕</button>
     <h1 id="ttl">قيد البلوت</h1>
-    <div style="display:flex;gap:8px"><button class="vchip" id="vbtn" aria-label="صوت فزعة">🔊 فهد</button><button class="ib" id="menu" aria-label="القائمة">⋯</button></div>
+    <div style="display:flex;gap:8px"><button class="vchip" id="vbtn" aria-label="صوت فزعة">🔊 ناصر</button><button class="ib" id="menu" aria-label="القائمة">⋯</button></div>
   </div>
   <div class="sc">
     <div class="tm" id="tA" role="button" tabindex="0"><span class="nm" id="nA">لنا</span><div class="tt" id="sA">0</div><div class="lf" id="lA"></div></div>
@@ -150,7 +150,7 @@ function stopSay() { sayN++; try { player.pause(); } catch {} try { speechSynthe
 function deviceSay(t) { try { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(t); u.lang = "ar-SA"; u.onend = () => $("#say").hidden = true; speechSynthesis.speak(u); } catch {} }
 // المقاطع الجاهزة في الموقع (v/<الصوت>/a26.mp3): ببلاش وتشتغل بدون نت. لو ناقصة: السيرفر، وبعده صوت الجوال
 // بدون نت: كل مقاطع الصوت المختار تنحفظ في الجوال أول ما تنفتح اللعبة وفيه نت (مخزن لحاله ما ينمسح مع تحديثات التطبيق)
-const VCACHE = "fz-qaid-voice", CLIPV = { fahd: "2", noura: "2" };   // يتغير رقم الصوت لما تتولد مقاطعه من جديد
+const VCACHE = "fz-qaid-voice", CLIPV = { fahd: "3", noura: "2" };   // يتغير رقم الصوت لما تتولد مقاطعه من جديد
 const clipNames = () => { const o = []; for (let i = 0; i <= 400; i++) o.push("a" + i, "b" + i); return o.concat(["wa", "wb", "tie"]); };
 const abs = u => new URL(u, location.href).href;
 let warming = "";
@@ -208,7 +208,7 @@ function serverSay(n, v, a, b, win, plain) {
   catch { removeEventListener("message", on); got = true; deviceSay(plain); }
 }
 $("#sayx").onclick = stopSay;
-const VN = { fahd: L("فهد", "Fahd"), noura: L("نورة", "Noura"), off: L("بدون صوت", "No voice") };
+const VN = { fahd: L("ناصر", "Nasser"), noura: L("نورة", "Noura"), off: L("بدون صوت", "No voice") };
 function drawVoice() { const v = voice(), b = $("#vbtn"); b.textContent = (v === "off" ? "🔇 " : "🔊 ") + VN[v]; b.classList.toggle("off", v === "off"); }
 $("#vbtn").onclick = () => { const order = ["fahd", "noura", "off"], v = order[(order.indexOf(voice()) + 1) % 3]; try { localStorage.setItem(VK, v); } catch {} vib(); unlock(); stopSay(); drawVoice();
   warm(v);

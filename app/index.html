@@ -1595,6 +1595,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 /* حامد 16:05: اسم الشهر الهجري (محرم) ينقص من تحت: السطر كان بارتفاع الحرف بالضبط */
 .cal-d .hj,button[data-cd] small{line-height:1.45!important;overflow:visible!important;padding-bottom:1px}
 .cal-h #fcal-ttl{cursor:pointer;padding:6px 10px;border-radius:12px}
+#fcal-box{overflow-x:hidden}#fcal-box .cal-g{will-change:transform;touch-action:pan-y}
 .cal-my{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:10px;margin:0 0 12px}
 .cal-my .cm-y{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.cal-my .cm-y::-webkit-scrollbar{display:none}
 .cal-my button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--s2);border:0;border-radius:12px;padding:9px 6px}
@@ -7311,7 +7312,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ---------- التقويم: المواعيد السابقة والقادمة وانتهاء المستندات في شهر واحد ----------
   const CAL_C = { up: "#4c8dff", past: "#8a8a92", doc: "#e0213b" };
   const dk = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  let calM = null, calSel = "", calPast = {}, calBusy = false, calList = "";
+  let calM = null, calSel = "", calPast = {}, calBusy = false, calList = ""; let calSlideIn = 0;
   // أول يوم من شهر هجري: نقرّب بالأيام وبعدين نعدّل (أم القرى من الجوال)
   function hjStart(y, m) {
     const d = new Date(); d.setHours(12, 0, 0, 0); const h0 = hjOf(d); if (!h0) return null;
@@ -7470,12 +7471,26 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       openAppt("appt", { date: calSel, time: same ? pad2(n.getHours()) + ":00" : "09:00" }); }; }
     // العنوان: يختار الشهر والسنة (10 سنين قدام)
     { const tt = $("#fcal-ttl"); if (tt) tt.onclick = () => calMY(); }
-    // السحب يمين ويسار يقلب الشهر
-    if (!box.dataset.swipe) { box.dataset.swipe = "1"; let sx = 0, sy = 0, on = false;
-      box.addEventListener("touchstart", e => { const g = e.target.closest && e.target.closest(".cal-g"); on = !!g; if (!on) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-      box.addEventListener("touchend", e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-        if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
-        const nx = (dx > 0) === !EN; const b = $(nx ? "#fcal-next" : "#fcal-prev"); if (b) { try { tick.fire(); } catch {} b.click(); } }, { passive: true }); }
+    // السحب: الشهر يمشي مع الإصبع، ولو تعدّى الحد يطلع ويدخل الشهر الثاني من الجهة الثانية (حامد 20 ديسمبر)
+    { const g = box.querySelector(".cal-g");
+      if (g && calSlideIn) { const W = g.offsetWidth || 320, f = calSlideIn; calSlideIn = 0;
+        g.style.transition = "none"; g.style.transform = `translateX(${f * W * 0.5}px)`; g.style.opacity = "0";
+        requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = "transform .26s cubic-bezier(.2,.8,.2,1), opacity .2s"; g.style.transform = ""; g.style.opacity = ""; })); }
+      const pv = $("#fcal-prev"), nx = $("#fcal-next"), dir = isNext => (isNext === !EN ? 1 : -1);
+      if (pv) pv.addEventListener("pointerdown", () => { calSlideIn = -dir(false); });
+      if (nx) nx.addEventListener("pointerdown", () => { calSlideIn = -dir(true); }); }
+    if (!box.dataset.swipe) { box.dataset.swipe = "1"; let sx = 0, sy = 0, on = false, horiz = null;
+      const grid = () => box.querySelector(".cal-g");
+      box.addEventListener("touchstart", e => { on = !!(e.target.closest && e.target.closest(".cal-g")); horiz = null; if (!on) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; const g = grid(); if (g) g.style.transition = "none"; }, { passive: true });
+      box.addEventListener("touchmove", e => { if (!on) return; const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+        if (horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) horiz = Math.abs(dx) > Math.abs(dy);
+        if (!horiz) return; const g = grid(); if (g) { g.style.transform = `translateX(${dx}px)`; g.style.opacity = String(Math.max(0.35, 1 - Math.abs(dx) / 500)); } }, { passive: true });
+      box.addEventListener("touchend", e => { if (!on) return; on = false; const g = grid(); if (!g) return;
+        const dx = e.changedTouches[0].clientX - sx, W = g.offsetWidth || 320;
+        if (!horiz || Math.abs(dx) < Math.min(80, W * 0.22)) { g.style.transition = "transform .22s ease-out, opacity .22s"; g.style.transform = ""; g.style.opacity = ""; return; }
+        const sgn = dx > 0 ? 1 : -1, isNext = (dx > 0) === !EN;
+        g.style.transition = "transform .18s ease-in, opacity .18s"; g.style.transform = `translateX(${sgn * W}px)`; g.style.opacity = "0";
+        setTimeout(() => { calSlideIn = -sgn; try { tick.fire(); } catch {} const b = $(isNext ? "#fcal-next" : "#fcal-prev"); if (b) b.click(); }, 170); }, { passive: true }); }
     $$("#fcal-box [data-creuse]").forEach(b => b.onclick = () => { let h = null; Object.values(calPast).forEach(a => (a || []).forEach(x => { if (String(x.id) === b.dataset.creuse) h = x; })); reusePast(h); });
     $$("#fcal-box [data-cdel]").forEach(b => b.onclick = async () => {
       if (!(await ask(L("تمسح هذا الموعد من السجل؟", "Delete this from your history?"), L("ينمسح من المواعيد السابقة نهائياً.", "It'll be removed from past appointments for good."), L("امسح", "Delete")))) return;
@@ -8563,7 +8578,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v302".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v303".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

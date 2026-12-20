@@ -2359,9 +2359,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const MONS = EN ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   // الهجري (حامد 20 ديسمبر): تقويم أم القرى من الجوال نفسه، يطلع جنب كل تاريخ في التطبيق. HJP = الهجري هو الأساس (من زر «ميلادي / هجري» في التقويم)
   const HMONS = EN ? ["Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"]
+    : ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
   // اسم الشهر المختصر في مربع اليوم (حامد 20 ديسمبر): «ذو» لحالها ما تفرّق بين ذو القعدة وذو الحجة
   const hmShort = m => (EN ? { 2: "Rabi I", 3: "Rabi II", 4: "Jum I", 5: "Jum II", 10: "Dhu Q", 11: "Dhu H" } : { 2: "ربيع 1", 3: "ربيع 2", 4: "جمادى 1", 5: "جمادى 2", 10: "ذو ق", 11: "ذو ح" })[m - 1] || HMONS[m - 1].split(" ")[0];
-    : ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
   const HJF = (() => { try { return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }); } catch { return null; } })();
   const hjOf = d => { if (!HJF || !d || isNaN(d)) return null; try { const p = {}; HJF.formatToParts(d).forEach(x => p[x.type] = x.value); const r = { d: +p.day, m: +p.month, y: parseInt(p.year, 10) }; return r.d && r.m && r.y ? r : null; } catch { return null; } };
   const fmtHj = (d, yr, suf = true) => { const h = hjOf(d); return h ? `${h.d} ${HMONS[h.m - 1]}` + (yr ? ` ${h.y}` + (suf ? (EN ? " AH" : " هـ") : "") : "") : ""; };
@@ -8501,7 +8501,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v298".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v299".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

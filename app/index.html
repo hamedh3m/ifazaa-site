@@ -7431,7 +7431,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { const g = box.querySelector(".cal-g");
       if (g && calSlideIn) { const W = g.offsetWidth || 320, f = calSlideIn; calSlideIn = 0;
         g.style.transition = "none"; g.style.transform = `translateX(${f * W * 0.5}px)`; g.style.opacity = "0";
-        requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = "transform .2s cubic-bezier(.2,.8,.2,1), opacity .16s"; g.style.transform = ""; g.style.opacity = ""; })); }
+        requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = "transform .08s cubic-bezier(.2,.8,.2,1), opacity .08s"; g.style.transform = ""; g.style.opacity = ""; })); }
       const pv = $("#fcal-prev"), nx = $("#fcal-next"), dir = isNext => (isNext === !EN ? 1 : -1);
       if (pv) pv.addEventListener("pointerdown", () => { calSlideIn = -dir(false); });
       if (nx) nx.addEventListener("pointerdown", () => { calSlideIn = -dir(true); }); }
@@ -7443,10 +7443,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         if (!horiz) return; const g = grid(); if (g) { g.style.transform = `translateX(${dx}px)`; g.style.opacity = String(Math.max(0.35, 1 - Math.abs(dx) / 500)); } }, { passive: true });
       box.addEventListener("touchend", e => { if (!on) return; on = false; const g = grid(); if (!g) return;
         const dx = e.changedTouches[0].clientX - sx, W = g.offsetWidth || 320;
-        if (!horiz || Math.abs(dx) < Math.min(80, W * 0.22)) { g.style.transition = "transform .18s ease-out, opacity .18s"; g.style.transform = ""; g.style.opacity = ""; return; }
+        if (!horiz || Math.abs(dx) < Math.min(80, W * 0.22)) { g.style.transition = "transform .08s ease-out, opacity .08s"; g.style.transform = ""; g.style.opacity = ""; return; }
         const sgn = dx > 0 ? 1 : -1, isNext = (dx > 0) === !EN;
-        g.style.transition = "transform .14s ease-in, opacity .14s"; g.style.transform = `translateX(${sgn * W}px)`; g.style.opacity = "0";
-        setTimeout(() => { calSlideIn = -sgn; try { tick.fire(); } catch {} const b = $(isNext ? "#fcal-next" : "#fcal-prev"); if (b) b.click(); }, 130); }, { passive: true }); }
+        g.style.transition = "transform .08s ease-in, opacity .08s"; g.style.transform = `translateX(${sgn * W}px)`; g.style.opacity = "0";
+        setTimeout(() => { calSlideIn = -sgn; try { tick.fire(); } catch {} const b = $(isNext ? "#fcal-next" : "#fcal-prev"); if (b) b.click(); }, 75); }, { passive: true }); }
     $$("#fcal-box [data-creuse]").forEach(b => b.onclick = () => { let h = null; Object.values(calPast).forEach(a => (a || []).forEach(x => { if (String(x.id) === b.dataset.creuse) h = x; })); reusePast(h); });
     $$("#fcal-box [data-cdel]").forEach(b => b.onclick = async () => {
       if (!(await ask(L("تمسح هذا الموعد من السجل؟", "Delete this from your history?"), L("ينمسح من المواعيد السابقة نهائياً.", "It'll be removed from past appointments for good."), L("امسح", "Delete")))) return;
@@ -8534,7 +8534,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v305".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v306".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1603,6 +1603,13 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .cal-my .cm-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cal-my button[aria-pressed="true"]{background:var(--ink);color:var(--on)}
 .cal-add{display:block;width:100%;margin:2px 0 10px;padding:13px 14px;border-radius:16px;border:1.5px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
+.pr-qb{display:flex;align-items:center;gap:16px;background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.qb-dial{position:relative;flex:none;width:150px;height:150px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,var(--s2) 0 60%,transparent 61%);transition:transform .12s linear,border-color .2s}
+.qb-dial.hit{border-color:#3ecf8e;box-shadow:0 0 0 4px rgba(62,207,142,.18)}
+.qb-n{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--red2)}
+.qb-nd{position:absolute;left:50%;top:50%;width:26px;height:78px;margin:-39px 0 0 -13px;transform-origin:50% 50%}
+.qb-k{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:18px;line-height:24px;text-align:center}
+.qb-t{flex:1;min-width:0}.qb-t b{display:block;font-size:17px}.qb-t small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}.qb-t .pr-loc{margin-top:10px}
 </style>
 </head>
 <body>
@@ -1746,7 +1753,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
       <button type="button" class="past-btn" id="fcal-open" style="margin:14px 0 4px"><span>🗓</span><b id="fcal-t">التقويم<small>مواعيدك السابقة والقادمة، ومتى تنتهي مستنداتك</small></b><svg class="chev"><use href="#i-chev"/></svg></button>
-      <button type="button" class="past-btn" id="pr-open" hidden style="margin:8px 0 4px"><span>🕌</span><b id="pr-t">مواقيت الصلاة<small id="pr-s"></small></b><svg class="chev"><use href="#i-chev"/></svg></button>
+      <button type="button" class="past-btn" id="pr-open" hidden style="margin:8px 0 4px"><span>🕌</span><b id="pr-t">مواقيت الصلاة والقبلة<small id="pr-s"></small></b><svg class="chev"><use href="#i-chev"/></svg></button>
       <div id="task-list"></div>
       <div id="task-ideas" hidden></div>
       <button type="button" class="past-btn" id="past-btn" hidden><span>🕘</span><b id="past-t">المواعيد السابقة</b><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -2073,8 +2080,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="prwg-h">أضف الويدجت</h1><span style="width:42px"></span></header>
   <div class="body"><div id="prwg-box"></div></div>
 </section>
-<section class="sheet" id="s-prayer" aria-label="مواقيت الصلاة">
-  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="prh">مواقيت الصلاة</h1><span style="width:42px"></span></header>
+<section class="sheet" id="s-prayer" aria-label="مواقيت الصلاة والقبلة">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="prh">مواقيت الصلاة والقبلة</h1><span style="width:42px"></span></header>
   <div class="body"><div id="pr-box"></div></div>
 </section>
 <section class="sheet" id="s-past" aria-label="المواعيد السابقة">
@@ -6260,6 +6267,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
+    { v: 307, key: "v:tasks", s: "#pr-open", t: L("جديد: القبلة 🕋", "New: Qibla 🕋"), b: L("في «مواقيت الصلاة والقبلة»: اتجاه القبلة من مكانك، وشغّل البوصلة ويقول لك متى أنت متجه لها.", "In Prayer times & Qibla: the Qibla direction from where you are; turn on the compass and it tells you when you're facing it.") },
     { v: 302, key: "v:tasks", s: "#fcal-open", t: L("جديد في التقويم 📅", "New in the calendar 📅"), b: L("اسحب يمين ويسار تنتقل بين الشهور، واضغط اسم الشهر تختار أي شهر وسنة، واختر يوماً وأضف موعدك منه مباشرة.", "Swipe left and right between months, tap the month name to pick any month and year, and add an appointment straight from a day.") },
     { v: 288, key: "v:none", s: "#me-games", t: L("جديد: قيد البلوت 🃏", "New: Baloot score 🃏"), b: L("في «الألعاب»: سجّل نشرات البلوت، وبعد كل نشرة يقول فزعة النتيجة بصوت ناصر أو نورة.", "In Games: log Baloot rounds, and after each one Fazaa reads the score as Nasser or Noura.") },
     { v: 288, key: "v:none", s: "#me-qaid", t: L("قيد البلوت 🃏", "Baloot score 🃏"), b: L("بدل الورقة والقلم: اكتب «لنا» و«لهم» واضغط «سجّل»، واختر ناصر أو نورة أو بدون صوت.", "Instead of pen and paper: enter Us and Them, tap Save, and pick Nasser, Noura or no voice.") },
@@ -7199,8 +7207,34 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function prRow() {
     const b = $("#pr-open"); if (!b || !prData) return;
     b.hidden = false;
-    $("#pr-t").firstChild.textContent = L("مواقيت الصلاة", "Prayer times");
+    $("#pr-t").firstChild.textContent = L("مواقيت الصلاة والقبلة", "Prayer times & Qibla");
     $("#pr-s").textContent = prData.next ? `${L("القادمة", "Next")}: ${prData.next.name} ${prData.next.hm} · ${prLeft(prData.next.at)}` : L("اختر مدينتك وتطلع لك أوقات الصلاة", "Pick your city to see prayer times");
+  }
+  // القبلة (حامد 20 ديسمبر): السهم على الاتجاه من الشمال، والبوصلة تدوّر القرص مع الجوال
+  let qbOn = false, qbHit = false, qbFn = null;
+  async function qbStart() {
+    const st = $("#qb-st"), deg = prData && prData.qibla ? prData.qibla.deg : null; if (deg === null) return;
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const r = await DeviceOrientationEvent.requestPermission(); if (r !== "granted") { if (st) st.textContent = L("ما انسمح للبوصلة. تقدر تسمح لها من إعدادات الجوال.", "Compass not allowed. You can allow it in Settings."); return; } } } catch {}
+    if (qbFn) { removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); }
+    let got = false;
+    qbFn = e => {
+      if (!$("#s-prayer").classList.contains("on")) { removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); qbOn = false; return; }
+      let h = null;
+      if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+      else if (e.absolute && typeof e.alpha === "number") h = (360 - e.alpha) % 360;
+      if (h === null) return; got = true; qbOn = true;
+      const dial = $("#qb-dial"), nd = $("#qb-nd"), k = $("#qb-k"), s2 = $("#qb-st"); if (!dial) return;
+      dial.style.transform = `rotate(${-h}deg)`;
+      const off = ((deg - h) % 360 + 540) % 360 - 180, near = Math.abs(off) < 5;
+      dial.classList.toggle("hit", near);
+      if (s2) s2.textContent = near ? L("✅ أنت متجه للقبلة", "✅ You're facing the Qibla") : off > 0 ? L(`لف يمين ${Math.round(off)}°`, `Turn right ${Math.round(off)}°`) : L(`لف يسار ${Math.round(-off)}°`, `Turn left ${Math.round(-off)}°`);
+      if (near && !qbHit) { try { navigator.vibrate && navigator.vibrate(30); } catch {} try { tick.fire(); } catch {} } qbHit = near;
+      void nd; void k;
+    };
+    addEventListener("deviceorientationabsolute", qbFn); addEventListener("deviceorientation", qbFn);
+    if (st) st.textContent = L("حط الجوال مسطّح على يدك…", "Hold your phone flat…");
+    setTimeout(() => { if (!got && st) st.textContent = L("هذا الجهاز ما فيه بوصلة. استخدم الدرجات: القبلة " + Math.round(deg) + "° من الشمال.", "This device has no compass. Use the angle: Qibla is " + Math.round(deg) + "° from north."); }, 2500);
   }
   // ويدجت الصلاة (1.5): أبل ما تسمح لأي تطبيق يضيف ويدجت لحاله، فنوري المستخدم الخطوات
   const prWgOK = () => { try { return ((CAP && CAP.PluginHeaders) || []).some(h => h.name === "FazaaAlarm" && (h.methods || []).some(m => m.name === "island15")); } catch { return false; } };
@@ -7262,7 +7296,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   function drawPrayer() {
     const box = $("#pr-box"); if (!box || !prData) return;
-    $("#prh").textContent = L("مواقيت الصلاة", "Prayer times");
+    $("#prh").textContent = L("مواقيت الصلاة والقبلة", "Prayer times & Qibla");
     const d = prData, cityOpts = d.cities.map(c => `<option value="${esc(c.ar)}"${c.ar === d.city ? " selected" : ""}>${esc(EN ? c.en : c.ar)}</option>`).join("");
     const preOpts = d.pre_choices.map(m => `<option value="${m}"${m === d.pre ? " selected" : ""}>${m ? (EN ? `${m} min before` : `قبل الأذان بـ ${m} دقايق`) : L("وقت الأذان", "At adhan time")}</option>`).join("");
     const settings = `<div class="pr-set"><div><label for="pr-city">${L("المدينة", "City")}</label><select id="pr-city">${d.place ? `<option value="" selected>📍 ${esc(d.place)}</option>` : d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>
@@ -7282,6 +7316,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       box.innerHTML = `<p class="pr-sub">${esc(where)}${esc(hjTxt)}</p>
         ${d.next ? `<div class="pr-hero t-blue"><i>${PR_ICON[d.next.k] || "🕌"}</i><small>${L("الصلاة القادمة", "Next prayer")}</small><b>${esc(d.next.name)} ${esc(d.next.hm)}</b><span class="cd" id="pr-cd">${prLeft(d.next.at)}</span></div>` : ""}
         <p class="sec-t">${L("صلوات اليوم", "Today's prayers")}</p><div class="pr-list">${rows}</div>${tip}
+        ${d.qibla ? `<p class="sec-t">${L("القبلة", "Qibla")}</p><div class="pr-qb"><div class="qb-dial" id="qb-dial"><span class="qb-n">${L("ش", "N")}</span><svg class="qb-nd" id="qb-nd" viewBox="0 0 40 120" style="transform:rotate(${d.qibla.deg}deg)"><path d="M20 4 L30 58 L20 52 L10 58 Z" fill="var(--red2)"/><path d="M20 116 L27 62 L20 66 L13 62 Z" fill="var(--muted)" opacity=".5"/><circle cx="20" cy="60" r="4" fill="var(--ink)"/></svg><span class="qb-k" id="qb-k" style="transform:rotate(${d.qibla.deg}deg) translateY(-62px) rotate(-${d.qibla.deg}deg)">🕋</span></div>
+          <div class="qb-t"><b>${AR(Math.round(d.qibla.deg))}° ${L("من الشمال", "from north")}</b><small>${L(`مكة على بعد ${AR(d.qibla.km)} كم`, `Makkah is ${d.qibla.km} km away`)}</small><small id="qb-st">${L("السهم الأحمر يأشر على القبلة لما يكون «ش» جهة الشمال.", "The red arrow points to the Qibla when N faces north.")}</small><button type="button" class="pr-loc" id="qb-go">🧭 ${L("شغّل البوصلة", "Turn on the compass")}</button></div></div>` : ""}
         ${wgCard}
         <p class="sec-t">${L("الإعدادات", "Settings")}</p>${settings}`;
       $$("#pr-box [data-prk]").forEach(bt => bt.onclick = () => {
@@ -7291,6 +7327,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       });
     }
     { const wb = $("#pr-wg"); if (wb) wb.onclick = prWgGuide; }
+    { const qg = $("#qb-go"); if (qg) qg.onclick = qbStart; if (qbOn) qbStart(); }
     $("#pr-city").onchange = e => { if (e.target.value) prSave({ city: e.target.value }); };
     $("#pr-pre").onchange = e => prSave({ pre: +e.target.value });
     $("#pr-here").onclick = () => {
@@ -8578,7 +8615,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v306".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v307".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

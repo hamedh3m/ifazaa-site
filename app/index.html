@@ -125,6 +125,18 @@ body.kb .tabs,body.kb .demo-note{display:none}body.kb .sheet .body,body.kb .view
 .cp-wd,.cp-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.cp-wd span{font-size:12px;color:var(--muted);padding:6px 0}
 .cp-days button{height:44px;margin:2px auto;width:44px;border-radius:50%;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
 .cp-days button.today{box-shadow:inset 0 0 0 1.5px var(--muted)}.cp-days button.on{background:var(--red);color:#fff;font-weight:800;box-shadow:none}
+.cp-days button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.cp-days button small{font-size:9.5px;color:var(--muted);font-weight:500;max-width:44px;overflow:hidden;white-space:nowrap}
+.cp-days button small.h1{color:var(--red2);font-weight:700}
+.cp-days button.on small{color:#fff;opacity:.8}
+.cp-title:has(.cp-hj)::after{content:none}.cp-title .cp-ch{font-size:14px;color:var(--muted)}.cp-title small.cp-hj{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.cal-d .hj{font-size:10px;line-height:1;color:var(--muted);font-weight:500;margin-top:-3px;max-width:100%;overflow:hidden;white-space:nowrap}
+.cal-d .hj.h1{color:var(--red2);font-weight:700}
+.cal-d[aria-pressed="true"] .hj{color:var(--on);opacity:.75}
+.cal-sub{display:block;text-align:center;font-size:12px;color:var(--muted);margin:-6px 0 8px}
+.cal-tg{display:flex;justify-content:center;margin:0 0 8px}.cal-tg div{display:flex;background:var(--s2);border-radius:999px;padding:3px}
+.cal-tg button{font-size:13px;font-weight:700;color:var(--muted);padding:6px 16px;border-radius:999px}
+.cal-tg button[aria-pressed="true"]{background:var(--s1);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .cp-days button:disabled{opacity:.25}
 .tbtn.wsel{position:relative;padding-inline-end:38px}.tbtn.wsel::after{content:"";position:absolute;inset-inline-end:16px;top:50%;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
 .field.city{position:relative}.cty{position:absolute;inset-inline:0;top:100%;margin-top:6px;z-index:20;background:var(--s2);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45)}
@@ -2316,7 +2328,15 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const fmtTime = d => { let h = d.getHours(), m = d.getMinutes(); const p = h < 12 ? L("ص", "AM") : L("م", "PM"); h = h % 12 || 12; return AR(h) + (m ? ":" + AR(String(m).padStart(2, "0")) : "") + " " + p; };
   // التاريخ بنفس الشكل في كل التطبيق: «21 نوفمبر» (والسنة لو مو هالسنة)، والوقت «9:30 م»
   const MONS = EN ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-  const fmtDate = d => (EN ? `${d.getDate()} ${MONS[d.getMonth()]}` : `${AR(d.getDate())} ${MONS[d.getMonth()]}`) + (d.getFullYear() !== new Date().getFullYear() ? " " + AR(d.getFullYear()) : "");
+  // الهجري (حامد 20 ديسمبر): تقويم أم القرى من الجوال نفسه، يطلع جنب كل تاريخ في التطبيق. HJP = الهجري هو الأساس (من زر «ميلادي / هجري» في التقويم)
+  const HMONS = EN ? ["Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"]
+    : ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+  const HJF = (() => { try { return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }); } catch { return null; } })();
+  const hjOf = d => { if (!HJF || !d || isNaN(d)) return null; try { const p = {}; HJF.formatToParts(d).forEach(x => p[x.type] = x.value); const r = { d: +p.day, m: +p.month, y: parseInt(p.year, 10) }; return r.d && r.m && r.y ? r : null; } catch { return null; } };
+  const fmtHj = (d, yr, suf = true) => { const h = hjOf(d); return h ? `${h.d} ${HMONS[h.m - 1]}` + (yr ? ` ${h.y}` + (suf ? (EN ? " AH" : " هـ") : "") : "") : ""; };
+  let HJP = false; try { HJP = localStorage.getItem("fz-hjp") === "1"; } catch {}
+  const fmtG = d => (EN ? `${d.getDate()} ${MONS[d.getMonth()]}` : `${AR(d.getDate())} ${MONS[d.getMonth()]}`) + (d.getFullYear() !== new Date().getFullYear() ? " " + AR(d.getFullYear()) : "");
+  const fmtDate = d => { const g = fmtG(d), h = fmtHj(d, d.getFullYear() !== new Date().getFullYear(), false); return !h ? g : HJP ? `${h} (${g})` : `${g} (${h})`; };
   const fmtWhen = d => {
     const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0) / 864e5);
@@ -2713,12 +2733,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       const key = d => d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate();
       $("#cp-wd").innerHTML = WDS.map(w => `<span>${w}</span>`).join("");
       const draw = () => {
-        $("#cp-t").textContent = MONF[view.getMonth()] + " " + view.getFullYear();
+        { const h1 = hjOf(view), h2 = hjOf(new Date(view.getFullYear(), view.getMonth() + 1, 0, 12));
+          $("#cp-t").innerHTML = esc(MONF[view.getMonth()] + " " + view.getFullYear()) + (h1 && h2 ? '<span class="cp-ch"> ⌄</span>' : "") + (h1 && h2 ? `<small class="cp-hj">${esc(HMONS[h1.m - 1] + (h1.m !== h2.m ? " – " + HMONS[h2.m - 1] : "") + " " + h2.y)}</small>` : ""); }
         const first = view.getDay(), n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
         let h = ""; for (let i = 0; i < first; i++) h += "<span></span>";
         for (let d = 1; d <= n; d++) {
           const dt = new Date(view.getFullYear(), view.getMonth(), d, 12);
-          h += `<button type="button" data-cd="${d}" class="${key(dt) === key(sel) ? "on" : ""}${key(dt) === key(t0) ? " today" : ""}"${minD && dt < minD ? " disabled" : ""}>${d}</button>`;
+          h += `<button type="button" data-cd="${d}" class="${key(dt) === key(sel) ? "on" : ""}${key(dt) === key(t0) ? " today" : ""}"${minD && dt < minD ? " disabled" : ""}>${d}${(h => h ? `<small${h.d === 1 ? ' class="h1"' : ""}>${h.d === 1 ? esc(HMONS[h.m - 1].split(" ")[0]) : h.d}</small>` : "")(hjOf(dt))}</button>`;
         }
         $("#cp-days").innerHTML = h;
         $$("#cp-days [data-cd]").forEach(b => b.onclick = () => { sel = new Date(view.getFullYear(), view.getMonth(), +b.dataset.cd, 12); try { tick.fire(); } catch {} draw(); });
@@ -2762,11 +2783,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   upgradeSelects(document);
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.tagName === "SELECT") wheelSelect(n); else upgradeSelects(n); })))
     .observe(document.body, { childList: true, subtree: true });
-  const fmtDay = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+  const fmtDayP = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;      // للرسائل: ميلادي بس
+  const fmtDay = d => { const g = fmtDayP(d), h = fmtHj(d, true, false); return !h ? g : HJP ? `${h} (${g})` : `${g} · ${h}`; };
   async function pickAndSend(kind) {
     const d = kind === "time" ? await wheelPick("time") : await calPick(new Date()); if (!d) return;
     if (kind === "datetime") { const t0 = new Date(d); t0.setHours(new Date().getHours() + 1, 0, 0, 0); const t = await wheelPick("time", t0); if (!t) return; submit(fmtDay(t) + L(" الساعة ", " at ") + fmtTime(t)); return; }
-    submit(kind === "time" ? fmtTime(d) : fmtDay(d));
+    submit(kind === "time" ? fmtTime(d) : fmtDayP(d));
   }
   const PICK_RE = /\s*⟦pick:(date|time|datetime)⟧\s*/g;
   const syncAt = () => { const [h, m] = ($("#agf-at").value || "09:00").split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); $("#agf-at-b").textContent = fmtTime(d); };
@@ -6110,6 +6132,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
+    // حامد 20 ديسمبر (v277): التاريخ الهجري جنب كل تاريخ، والتقويم يتقلب هجري
+    { v: 277, key: "s-fcal", s: "#fcal-box .cal-tg", t: L("التقويم الهجري 🌙", "Hijri calendar 🌙"), b: L("تحت كل يوم تاريخه الهجري (أم القرى). اختر «هجري» ويصير التقويم وكل التواريخ في التطبيق بالهجري أول.", "Each day shows its Hijri date (Umm al-Qura). Pick Hijri to make the calendar and every date in the app Hijri-first.") },
     // حامد 18 ديسمبر (v258): السحب للتعديل والحذف، ونوع التنبيه، واسم البطاقة وحذفها
     { v: 258, key: "s-remopts", s: "#remopts [data-swipe]", t: L("اسحب للحذف أو التعديل 👆", "Swipe to delete or edit 👆"), b: L("اسحب التذكير أو المستند لليمين وتطلع «حذف»، ولليسار وتطلع «تعديل».", "Swipe a reminder or document right for Delete, or left for Edit.") },
     { v: 258, key: "threads", s: "#th-list [data-th]", t: L("اسحب المحادثة 👆", "Swipe a chat 👆"), b: L("لليمين تحذفها، ولليسار تغيّر اسمها.", "Right to delete it, left to rename it.") },
@@ -7117,20 +7141,40 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const box = $("#fcal-box"); if (!box) return;
     if (calList) return drawCalList();
     const y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1), nd = new Date(y, m + 1, 0).getDate(), today = dk(new Date());
-    const items = calItems(), by = {};
+    // أيام الشبكة: الشهر الميلادي، أو الشهر الهجري كامل (يمر على شهرين ميلاديين)
+    let days = [], hjTitle = "", hjSub = "";
+    if (HJP && hjOf(calM)) {
+      const ref = new Date(calM); ref.setHours(12, 0, 0, 0); const hr = hjOf(ref); const st = new Date(ref); st.setDate(st.getDate() - (hr.d - 1));
+      for (let d = new Date(st); hjOf(d) && hjOf(d).m === hr.m && days.length < 31; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+      const en = days[days.length - 1];
+      hjTitle = `${HMONS[hr.m - 1]} ${AR(hr.y)}`;
+      hjSub = (EN ? st.toLocaleString("en", { month: "long" }) : MONS[st.getMonth()]) + (st.getFullYear() !== en.getFullYear() ? " " + AR(st.getFullYear()) : "") + (st.getMonth() !== en.getMonth() ? " – " + (EN ? en.toLocaleString("en", { month: "long" }) : MONS[en.getMonth()]) : "") + " " + AR(en.getFullYear());
+    } else {
+      for (let d = 1; d <= nd; d++) days.push(new Date(y, m, d, 12));
+      const h1 = hjOf(days[0]), h2 = hjOf(days[days.length - 1]);
+      if (h1 && h2) hjSub = HMONS[h1.m - 1] + (h1.m !== h2.m ? " – " + HMONS[h2.m - 1] : "") + " " + AR(h2.y);
+    }
+    const mset = [...new Set(days.map(d => d.getFullYear() * 12 + d.getMonth()))];
+    const items = [], by = {}, keepM = calM;
+    mset.forEach(k => { calM = new Date(Math.floor(k / 12), k % 12, 1); items.push(...calItems()); if (k !== keepM.getFullYear() * 12 + keepM.getMonth()) loadCalPast(); });
+    calM = keepM;
     items.forEach(x => (by[x.day] = by[x.day] || []).push(x));
     const WD = EN ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
     const cells = [];
-    for (let i = 0; i < first.getDay(); i++) cells.push(`<span class="cal-d out" aria-hidden="true"></span>`);
-    for (let d = 1; d <= nd; d++) {
-      const key = dk(new Date(y, m, d)), its = by[key] || [], ks = ["past", "up", "doc"].filter(k => its.some(x => x.k === k));
-      cells.push(`<button type="button" class="cal-d${key === today ? " tdy" : ""}" data-cday="${key}" aria-pressed="${calSel === key}" aria-label="${AR(d)}${its.length ? " · " + AR(its.length) : ""}">${AR(d)}<i>${ks.map(k => `<b style="background:${CAL_C[k]}"></b>`).join("")}</i></button>`);
+    for (let i = 0; i < days[0].getDay(); i++) cells.push(`<span class="cal-d out" aria-hidden="true"></span>`);
+    for (const dd of days) {
+      const key = dk(dd), its = by[key] || [], ks = ["past", "up", "doc"].filter(k => its.some(x => x.k === k)), h = hjOf(dd);
+      const big = HJP && h ? h.d : dd.getDate();
+      const sm = h ? (HJP ? (dd.getDate() === 1 ? MONS[dd.getMonth()] : dd.getDate()) : (h.d === 1 ? HMONS[h.m - 1].split(" ")[0] : h.d)) : "";
+      const first1 = h && (HJP ? dd.getDate() === 1 : h.d === 1);
+      cells.push(`<button type="button" class="cal-d${key === today ? " tdy" : ""}" data-cday="${key}" aria-pressed="${calSel === key}" aria-label="${esc(fmtDate(dd))}${its.length ? " · " + AR(its.length) : ""}">${AR(big)}${sm !== "" ? `<span class="hj${first1 ? " h1" : ""}">${esc(String(sm))}</span>` : ""}<i>${ks.map(k => `<b style="background:${CAL_C[k]}"></b>`).join("")}</i></button>`);
     }
     const sel = (by[calSel] || []).sort((a, b) => (a.k === "doc") - (b.k === "doc") || ((a.t || 0) - (b.t || 0)));
     const tag = { past: L("سابق", "Past"), up: L("قادم", "Upcoming"), doc: L("ينتهي المستند", "Document expires") };
     const selD = calSel ? new Date(calSel + "T12:00") : null;
     const secTop = "";      // التقويم للعرض بس: الإضافة من صفحة القسم
-    box.innerHTML = secTop + `<div class="cal-h"><button type="button" id="fcal-prev" aria-label="${L("الشهر السابق", "Previous month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m9 6 6 6-6 6"/></svg></button><b>${EN ? first.toLocaleString("en", { month: "long", year: "numeric" }) : `${MONS[m]} ${AR(y)}`}</b><button type="button" id="fcal-next" aria-label="${L("الشهر القادم", "Next month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m15 6-6 6 6 6"/></svg></button></div>
+    box.innerHTML = secTop + `<div class="cal-h"><button type="button" id="fcal-prev" aria-label="${L("الشهر السابق", "Previous month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m9 6 6 6-6 6"/></svg></button><b>${hjTitle ? esc(hjTitle) : EN ? first.toLocaleString("en", { month: "long", year: "numeric" }) : `${MONS[m]} ${AR(y)}`}</b><button type="button" id="fcal-next" aria-label="${L("الشهر القادم", "Next month")}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:scaleX(${EN ? -1 : 1})"><path d="m15 6-6 6 6 6"/></svg></button></div>
+      ${hjSub ? `<span class="cal-sub">${esc(hjSub)}</span>` : ""}${hjOf(new Date()) ? `<div class="cal-tg"><div><button type="button" data-hjp="0" aria-pressed="${!HJP}">${L("ميلادي", "Gregorian")}</button><button type="button" data-hjp="1" aria-pressed="${HJP}">${L("هجري", "Hijri")}</button></div></div>` : ""}
       <div class="cal-g">${WD.map(w => `<span class="wd">${w}</span>`).join("")}${cells.join("")}</div>
       <div class="cal-leg"><span><b style="background:${CAL_C.up}"></b>${L("قادمة", "Upcoming")}</span><span><b style="background:${CAL_C.past}"></b>${L("سابقة", "Past")}</span><span><b style="background:${CAL_C.doc}"></b>${calScope === "health" ? L("ينفد دواء", "Medicine runs out") : L("انتهاء مستند", "Document expiry")}</span></div>
       ${selD ? `<p class="sec-t" style="margin-top:4px">${esc(fmtDate(selD))}</p>${sel.length ? sel.map(x => `<${x.k === "up" ? `button type="button" class="cal-it cal-ed" data-cedit="${x.id}"` : `div class="cal-it"`}><em style="background:${CAL_C[x.k]}"></em><div><b>${esc(x.title)}</b><small>${tag[x.k]}${x.t ? " · " + esc(fmtTime(x.t)) : ""}${x.rp && x.rp !== "none" ? " · 🔁" : ""}</small></div>${x.k === "up" ? `<span class="cal-pen">${L("تعديل", "Edit")}</span>` : ""}${x.k === "past" ? `<button type="button" class="past-re" data-creuse="${x.id}">${L("إعادة استخدام", "Reuse")}</button><button type="button" class="past-x" data-cdel="${x.id}" aria-label="${L("امسح", "Delete")} ${esc(x.title)}">🗑</button>` : ""}</${x.k === "up" ? "button" : "div"}>`).join("") : `<p class="sub" style="padding:6px 0">${L("ما فيه شيء في هذا اليوم.", "Nothing on this day.")}</p>`}` : ""}
@@ -7142,8 +7186,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       </div>`;
     $("#fcal-up").onclick = () => { calList = "up"; drawCal(); $("#s-fcal .body").scrollTop = 0; };
     $("#fcal-docs").onclick = () => { calList = "docs"; drawCal(); $("#s-fcal .body").scrollTop = 0; };
-    $("#fcal-prev").onclick = () => { calM = new Date(y, m - 1, 1); calSel = ""; drawCal(); loadCalPast(); };
-    $("#fcal-next").onclick = () => { calM = new Date(y, m + 1, 1); calSel = ""; drawCal(); loadCalPast(); };
+    $("#fcal-prev").onclick = () => { if (hjTitle) { const d = new Date(days[0]); d.setDate(d.getDate() - 1); calM = d; } else calM = new Date(y, m - 1, 1); calSel = ""; drawCal(); loadCalPast(); };
+    $("#fcal-next").onclick = () => { if (hjTitle) { const d = new Date(days[days.length - 1]); d.setDate(d.getDate() + 1); calM = d; } else calM = new Date(y, m + 1, 1); calSel = ""; drawCal(); loadCalPast(); };
+    $$("#fcal-box [data-hjp]").forEach(b => b.onclick = () => {
+      HJP = b.dataset.hjp === "1"; try { localStorage.setItem("fz-hjp", HJP ? "1" : "0"); } catch {}
+      const ref = calSel ? new Date(calSel + "T12:00") : new Date(); calM = HJP ? ref : new Date(ref.getFullYear(), ref.getMonth(), 1); drawCal(); loadCalPast();
+      try { drawTasks(); } catch {}
+    });
     $$("#fcal-box [data-cday]").forEach(b => b.onclick = () => { calSel = b.dataset.cday; drawCal(); });
     $$("#fcal-box [data-creuse]").forEach(b => b.onclick = () => { let h = null; Object.values(calPast).forEach(a => (a || []).forEach(x => { if (String(x.id) === b.dataset.creuse) h = x; })); reusePast(h); });
     $$("#fcal-box [data-cdel]").forEach(b => b.onclick = async () => {
@@ -7299,7 +7348,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function openFullCal(scope) {      // تقويم التطبيق (كان اسمه openCal نفس دالة «تقويم الجوال» فغطّاها: «اربطه» كان يفتح هذا)
     if (needSignin()) return;
     calScope = typeof scope === "string" && SEC_T[scope] ? scope : "all";
-    const n = new Date(); calM = new Date(n.getFullYear(), n.getMonth(), 1); calSel = dk(n); calPast = {}; calList = "";
+    const n = new Date(); calM = HJP ? new Date(n) : new Date(n.getFullYear(), n.getMonth(), 1); calSel = dk(n); calPast = {}; calList = "";
     $("#fcal-hd").textContent = SEC_T[calScope]; $("#s-fcal").setAttribute("aria-label", SEC_T[calScope]); openSheet("s-fcal"); drawCal(); loadCalPast();
     try { reminders = (await api("/reminders")).reminders || []; papers = (await api("/papers")).papers || papers; drawCal(); } catch {}
     if (calScope === "health") { try { await loadMeds(); } catch {} drawCal(); }
@@ -8231,7 +8280,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v276".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v277".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

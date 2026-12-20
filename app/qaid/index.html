@@ -150,7 +150,7 @@ function stopSay() { sayN++; try { player.pause(); } catch {} try { speechSynthe
 function deviceSay(t) { try { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(t); u.lang = "ar-SA"; u.onend = () => $("#say").hidden = true; speechSynthesis.speak(u); } catch {} }
 // المقاطع الجاهزة في الموقع (v/<الصوت>/a26.mp3): ببلاش وتشتغل بدون نت. لو ناقصة: السيرفر، وبعده صوت الجوال
 // بدون نت: كل مقاطع الصوت المختار تنحفظ في الجوال أول ما تنفتح اللعبة وفيه نت (مخزن لحاله ما ينمسح مع تحديثات التطبيق)
-const VCACHE = "fz-qaid-voice", CLIPV = "2";
+const VCACHE = "fz-qaid-voice", CLIPV = { fahd: "2", noura: "2" };   // يتغير رقم الصوت لما تتولد مقاطعه من جديد
 const clipNames = () => { const o = []; for (let i = 0; i <= 400; i++) o.push("a" + i, "b" + i); return o.concat(["wa", "wb", "tie"]); };
 const abs = u => new URL(u, location.href).href;
 let warming = "";
@@ -158,8 +158,10 @@ async function warm(v) {
   if (v === "off" || warming === v || !("caches" in window) || !navigator.onLine) return;
   warming = v;
   try {
-    const c = await caches.open(VCACHE), mark = abs(`v/${v}/ready-${CLIPV}`);
+    const c = await caches.open(VCACHE), mark = abs(`v/${v}/ready-${CLIPV[v]}`);
     if (await c.match(mark)) return;
+    const dir = abs(`v/${v}/`);   // نسخة جديدة من المقاطع: نشيل القديمة أول
+    for (const r of await c.keys()) if (r.url.startsWith(dir)) await c.delete(r);
     const todo = clipNames().map(n => abs(`v/${v}/${n}.mp3`));
     let ok = true;
     for (let i = 0; i < todo.length; i += 8) {

@@ -91,6 +91,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .say{position:fixed;left:50%;top:calc(var(--sat) + 60px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:14px;font-size:14px;font-weight:700;z-index:30;display:flex;gap:10px;align-items:center}
 .say[hidden]{display:none}.say button{color:var(--bg);font-size:13px;text-decoration:underline}
 .kp button.go{grid-row:auto;height:46px}
+.vchip{height:38px;padding:0 12px;border-radius:19px;background:var(--s2);font-size:14px;font-weight:700}
+.vchip.off{color:var(--muted)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;direction:ltr}
+.kp button{height:52px;border-radius:14px;background:var(--s2);font-size:26px;font-weight:600}
+.kp button.x{font-size:16px;color:var(--muted)}
+.qd{width:100%;height:54px;margin-top:8px;border-radius:16px;background:var(--red2);color:#fff;font-size:20px;font-weight:800}
+.in button{height:62px}
+.in button b{font-size:30px}
+@media (max-height:700px){.kp button{height:44px}.qd{height:46px}.in button{height:52px}}
 </style>
 </head>
 <body>
@@ -98,7 +107,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="top">
     <button class="ib" id="close" aria-label="رجوع">✕</button>
     <h1 id="ttl">قيد البلوت</h1>
-    <button class="ib" id="menu" aria-label="القائمة">⋯</button>
+    <div style="display:flex;gap:8px"><button class="vchip" id="vbtn" aria-label="صوت فزعة">🔊 فهد</button><button class="ib" id="menu" aria-label="القائمة">⋯</button></div>
   </div>
   <div class="sc">
     <div class="tm" id="tA" role="button" tabindex="0"><span class="nm" id="nA">لنا</span><div class="tt" id="sA">0</div><div class="lf" id="lA"></div></div>
@@ -107,9 +116,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   </div>
   <div class="rows" id="rows"></div>
   <div class="pad">
-    <div class="vc" id="vc"><span id="vct">🔊 صوت فزعة</span><button data-v="fahd">فهد</button><button data-v="noura">نورة</button><button data-v="off">بدون</button></div>
     <div class="in"><button id="fA" aria-pressed="true"><small id="fAn">لنا</small><b id="vA">—</b></button><button id="fB" aria-pressed="false"><small id="fBn">لهم</small><b id="vB">—</b></button></div>
     <div class="kp" id="kp"></div>
+    <button class="qd" id="qd">قيد</button>
   </div>
 </div>
 <div class="say" id="say" hidden><span id="sayt">🔊</span><button id="sayx">إيقاف</button></div>
@@ -139,29 +148,43 @@ let unlocked = false, sayN = 0;
 function unlock() { if (unlocked) return; unlocked = true; try { player.src = SILENT; const p = player.play(); p && p.catch(() => {}); } catch {} }
 function stopSay() { sayN++; try { player.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} $("#say").hidden = true; }
 function deviceSay(t) { try { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(t); u.lang = "ar-SA"; u.onend = () => $("#say").hidden = true; speechSynthesis.speak(u); } catch {} }
+// المقاطع الجاهزة في الموقع (v/<الصوت>/a26.mp3): ببلاش وتشتغل بدون نت. لو ناقصة: السيرفر، وبعده صوت الجوال
+function playSeq(urls, n) {
+  return urls.reduce((p, u) => p.then(() => new Promise((res, rej) => {
+    if (n !== sayN) return rej("stop");
+    player.onended = res; player.onerror = () => rej("err"); player.src = u;
+    const pr = player.play(); pr && pr.catch(rej);
+  })), Promise.resolve());
+}
 function sayScore() {
   const v = voice(); if (v === "off") return;
-  const n = ++sayN, a = tot("a"), b = tot("b"), win = G.done ? G.done.w : "";
+  const n = ++sayN, a = tot("a"), b = tot("b"), win = G.done ? G.done.w : "", tie = !win && a >= WIN && a === b;
   const plain = win ? L(`فاز ${win === "a" ? G.a : G.b}، ${Math.max(a, b)} مقابل ${Math.min(a, b)}`, `${win === "a" ? G.a : G.b} won`) : `${G.a} ${a}، ${G.b} ${b}`;
-  $("#sayt").textContent = "🔊 " + (v === "noura" ? L("نورة", "Noura") : L("فهد", "Fahd")); $("#say").hidden = false;
-  const id = Math.random().toString(36).slice(2);
-  let done = false;
+  $("#sayt").textContent = "🔊 " + VN[v]; $("#say").hidden = false;
+  const done = () => { if (n === sayN) $("#say").hidden = true; };
+  if (a > 400 || b > 400) { deviceSay(plain); return; }
+  const base = `v/${v}/`, urls = [...(win ? [base + (win === "a" ? "wa" : "wb") + ".mp3"] : []), `${base}a${a}.mp3`, `${base}b${b}.mp3`, ...(tie ? [base + "tie.mp3"] : [])];
+  playSeq(urls, n).then(done).catch(e => { if (e !== "stop" && n === sayN) serverSay(n, v, a, b, win, plain); });
+}
+function serverSay(n, v, a, b, win, plain) {
+  const id = Math.random().toString(36).slice(2); let got = false;
   const on = e => {
     if (e.origin !== location.origin || !e.data || e.data.fazaa !== "qaid-say-r" || e.data.id !== id) return;
-    removeEventListener("message", on); done = true; if (n !== sayN) return;
-    if (!e.data.audio) { EN ? deviceSay(plain) : deviceSay(plain); return; }
-    try { const url = URL.createObjectURL(new Blob([e.data.audio], { type: "audio/mpeg" })); player.onended = () => { URL.revokeObjectURL(url); $("#say").hidden = true; };
+    removeEventListener("message", on); got = true; if (n !== sayN) return;
+    if (!e.data.audio) { deviceSay(plain); return; }
+    try { const url = URL.createObjectURL(new Blob([e.data.audio], { type: "audio/mpeg" })); player.onerror = null; player.onended = () => { URL.revokeObjectURL(url); $("#say").hidden = true; };
       player.src = url; const p = player.play(); p && p.catch(() => deviceSay(plain)); } catch { deviceSay(plain); }
   };
   addEventListener("message", on);
-  setTimeout(() => { if (!done) { removeEventListener("message", on); if (n === sayN) deviceSay(plain); } }, 9000);
+  setTimeout(() => { if (!got) { removeEventListener("message", on); if (n === sayN) deviceSay(plain); } }, 9000);
   try { if (parent === window) throw 0; parent.postMessage({ fazaa: "qaid-say", id, a, b, na: G.a, nb: G.b, win, voice: v }, location.origin); }
-  catch { removeEventListener("message", on); done = true; deviceSay(plain); }
+  catch { removeEventListener("message", on); got = true; deviceSay(plain); }
 }
 $("#sayx").onclick = stopSay;
-function drawVoice() { const v = voice(); $$("#vc button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v))); }
-$$("#vc button").forEach(b => b.onclick = () => { try { localStorage.setItem(VK, b.dataset.v); } catch {} vib(); unlock(); if (b.dataset.v === "off") stopSay(); drawVoice();
-  toast(b.dataset.v === "off" ? L("ما راح يقول النتيجة", "Score won't be read") : L(`${b.dataset.v === "noura" ? "نورة" : "فهد"} يقول النتيجة بعد كل نشرة`, "Score read after every round")); });
+const VN = { fahd: L("فهد", "Fahd"), noura: L("نورة", "Noura"), off: L("بدون صوت", "No voice") };
+function drawVoice() { const v = voice(), b = $("#vbtn"); b.textContent = (v === "off" ? "🔇 " : "🔊 ") + VN[v]; b.classList.toggle("off", v === "off"); }
+$("#vbtn").onclick = () => { const order = ["fahd", "noura", "off"], v = order[(order.indexOf(voice()) + 1) % 3]; try { localStorage.setItem(VK, v); } catch {} vib(); unlock(); stopSay(); drawVoice();
+  toast(v === "off" ? L("ما راح يقول النتيجة", "Score won't be read") : L(`${VN[v]} يقول النتيجة بعد كل قيد`, `${VN[v]} reads the score after every round`)); };
 // ---------- الرسم ----------
 function draw() {
   const a = tot("a"), b = tot("b");
@@ -174,7 +197,7 @@ function draw() {
   $("#arr").style.transform = `rotate(${-90 * G.dealer}deg)`;
   $("#dlt").textContent = L(`الموزّع ${(G.dealer % 4) + 1}`, `Dealer ${(G.dealer % 4) + 1}`);
   const rows = $("#rows");
-  if (!G.rounds.length) rows.innerHTML = `<div class="emp">${L("اكتب نقاط «لنا» و«لهم» واضغط «سجّل»، وفزعة يقول النتيجة.", "Enter Us and Them points and tap Save; Fazaa reads the score.")}</div>`;
+  if (!G.rounds.length) rows.innerHTML = `<div class="emp">${L("اكتب نقاط «لنا» و«لهم» واضغط «قيد»، وفزعة يقول النتيجة.", "Enter Us and Them points and tap Save; Fazaa reads the score.")}</div>`;
   else {
     let ra = 0, rb = 0;
     rows.innerHTML = `<div class="hd"><span>${esc(G.a)}</span><span>#</span><span>${esc(G.b)}</span></div>` + G.rounds.map((r, i) => { ra += r.a; rb += r.b;
@@ -186,14 +209,15 @@ function draw() {
 }
 function drawPad() {
   for (const k of ["A", "B"]) { $("#f" + k).setAttribute("aria-pressed", String(ui.f === k)); $("#v" + k).textContent = ui.v[k] === "" ? "—" : ui.v[k]; }
-  $("#kp").innerHTML = ["1", "2", "3", "del", "4", "5", "6", "0", "7", "8", "9", "go"].map(k =>
-    k === "go" ? `<button class="go" data-k="go">${L("سجّل", "Save")}</button>` : k === "del" ? `<button class="x" data-k="del">⌫</button>` : `<button data-k="${k}">${k}</button>`).join("");
+  $("#kp").innerHTML = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clr", "0", "del"].map(k =>
+    k === "del" ? `<button class="x" data-k="del" aria-label="${L("حذف", "Delete")}">⌫</button>` : k === "clr" ? `<button class="x" data-k="clr">${L("مسح", "Clear")}</button>` : `<button data-k="${k}">${k}</button>`).join("");
   $$("#kp button").forEach(b => b.onclick = () => key(b.dataset.k));
 }
 function key(k) {
   vib();
   if (k === "go") return commit();
   if (k === "del") { ui.v[ui.f] = ui.v[ui.f].slice(0, -1); drawPad(); return; }
+  if (k === "clr") { ui.v = { A: "", B: "" }; ui.f = "A"; drawPad(); return; }
   if (ui.v[ui.f].length >= 3) return;
   ui.v[ui.f] = (ui.v[ui.f] === "0" ? "" : ui.v[ui.f]) + k; drawPad();
 }
@@ -224,7 +248,7 @@ function rowMenu(i) {
     <button class="opt" id="rEdit"><span>✏️</span><span>${L("عدّلها", "Edit it")}<small>${L("ترجع أرقامها للوحة وتسجّلها من جديد", "Its numbers go back to the pad to save again")}</small></span></button>
     <button class="opt dn" id="rDel"><span>🗑</span><span>${L("احذفها", "Delete it")}</span></button>`, () => {
     $("#rDel").onclick = () => { G.rounds.splice(i, 1); undoFix(); save(); closeSheet(); draw(); toast(L("انحذفت", "Deleted")); };
-    $("#rEdit").onclick = () => { G.rounds.splice(i, 1); G.done = null; ui.v = { A: String(r.a), B: String(r.b) }; save(); closeSheet(); draw(); toast(L("عدّل الأرقام واضغط سجّل", "Edit the numbers and tap Save")); };
+    $("#rEdit").onclick = () => { G.rounds.splice(i, 1); G.done = null; ui.v = { A: String(r.a), B: String(r.b) }; save(); closeSheet(); draw(); toast(L("عدّل الأرقام واضغط قيد", "Edit the numbers and tap Save")); };
   });
 }
 function nameSheet(k) {
@@ -283,12 +307,13 @@ async function share() {
   try { location.href = "https://wa.me/?text=" + encodeURIComponent(txt); } catch {}
 }
 // ---------- الأحداث ----------
+$("#qd").onclick = () => { vib(); commit(); };
 $("#fA").onclick = () => { ui.f = "A"; vib(); drawPad(); };
 $("#fB").onclick = () => { ui.f = "B"; vib(); drawPad(); };
 $("#tA").onclick = () => nameSheet("A"); $("#tB").onclick = () => nameSheet("B");
 $("#dealer").onclick = () => { G.dealer = (G.dealer + 1) % 4; save(); vib(); draw(); };
 $("#close").onclick = () => { stopSay(); try { if (parent !== window) { parent.postMessage({ fazaa: "qaid-close" }, location.origin); return; } } catch {} history.back(); };
-if (EN) { $("#ttl").textContent = "Baloot score"; $("#vct").textContent = "🔊 Voice"; const vb = $$("#vc button"); vb[0].textContent = "Fahd"; vb[1].textContent = "Noura"; vb[2].textContent = "Off"; $("#sayx").textContent = "Stop"; }
+if (EN) { $("#ttl").textContent = "Baloot score"; $("#qd").textContent = "Log"; $("#sayx").textContent = "Stop"; }
 load(); draw(); if (G.done) setTimeout(winSheet, 300);
 </script>
 </body>

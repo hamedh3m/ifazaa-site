@@ -7110,10 +7110,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const settings = `<div class="pr-set"><div><label for="pr-city">${L("المدينة", "City")}</label><select id="pr-city">${d.place ? `<option value="" selected>📍 ${esc(d.place)}</option>` : d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>
       <div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>
       <button type="button" class="pr-loc" id="pr-here">📍 ${L("استخدم مكاني الحالي", "Use my current location")}</button>`;
+    const wgCard = PLAT === "ios" ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : "🕌")}</b>${esc(d.next ? d.next.hm : "")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : ""}</i></span><span><b>${L("حط الصلاة الجاية على شاشتك الرئيسية", "Put the next prayer on your Home Screen")}</b><small>${prWgOK() ? L("ويدجت من فزعة يوريك الصلاة الجاية والوقت الباقي. اضغط وأوريك كيف تضيفه.", "A Fazaa widget with the next prayer and time left. Tap to see how to add it.") : L("يجيك مع تحديث فزعة القادم من App Store. اضغط وأوريك كيف تضيفه.", "Coming in the next Fazaa update on the App Store. Tap to see how to add it.")}</small></span></button>` : "";
     if (!d.set) {
-      box.innerHTML = `<p class="pr-sub">${L("اختر مدينتك وفزعة يعطيك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Pick your city and Fazaa shows prayer times (Umm al-Qura) and alerts you before the adhan.")}</p>${settings}`;
+      box.innerHTML = `<p class="pr-sub">${L("اختر مدينتك وفزعة يعطيك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Pick your city and Fazaa shows prayer times (Umm al-Qura) and alerts you before the adhan.")}</p>${settings}${wgCard}`;
     } else if (d.error) {
-      box.innerHTML = `<p class="pr-sub">${L("ما قدرنا نجيب الأوقات الحين، جرّب بعد شوي.", "Couldn't load the times right now, try again shortly.")}</p>${settings}`;
+      box.innerHTML = `<p class="pr-sub">${L("ما قدرنا نجيب الأوقات الحين، جرّب بعد شوي.", "Couldn't load the times right now, try again shortly.")}</p>${settings}${wgCard}`;
     } else {
       const hj = d.hijri || {}, where = d.place || (EN ? (d.cities.find(c => c.ar === d.city) || {}).en : d.city) || "";
       const hjTxt = hj.day ? ` · ${hj.day} ${EN ? hj.month_en : (hj.month_ar || "").replace(/[\u064B-\u0652]/g, "")} ${hj.year}` : "";
@@ -7123,15 +7124,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       box.innerHTML = `<p class="pr-sub">${esc(where)}${esc(hjTxt)}</p>
         ${d.next ? `<div class="pr-hero t-blue"><i>${PR_ICON[d.next.k] || "🕌"}</i><small>${L("الصلاة الجاية", "Next prayer")}</small><b>${esc(d.next.name)} ${esc(d.next.hm)}</b><span class="cd" id="pr-cd">${prLeft(d.next.at)}</span></div>` : ""}
         <p class="sec-t">${L("صلوات اليوم", "Today's prayers")}</p><div class="pr-list">${rows}</div>${tip}
-        ${PLAT === "ios" ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : "")}</b>${esc(d.next ? d.next.hm : "")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : ""}</i></span><span><b>${L("حط الصلاة الجاية على شاشتك الرئيسية", "Put the next prayer on your Home Screen")}</b><small>${prWgOK() ? L("ويدجت من فزعة يوريك الصلاة الجاية والوقت الباقي. اضغط وأوريك كيف تضيفه.", "A Fazaa widget with the next prayer and time left. Tap to see how to add it.") : L("يجيك مع تحديث فزعة القادم من App Store. اضغط وأوريك كيف تضيفه.", "Coming in the next Fazaa update on the App Store. Tap to see how to add it.")}</small></span></button>` : ""}
+        ${wgCard}
         <p class="sec-t">${L("الإعدادات", "Settings")}</p>${settings}`;
-      const wb = $("#pr-wg"); if (wb) wb.onclick = prWgGuide;
       $$("#pr-box [data-prk]").forEach(bt => bt.onclick = () => {
         const on = bt.getAttribute("aria-pressed") !== "true"; bt.setAttribute("aria-pressed", String(on));
         const al = $$("#pr-box [data-prk]").filter(x => x.getAttribute("aria-pressed") === "true").map(x => x.dataset.prk);
         prSave({ alerts: al });
       });
     }
+    { const wb = $("#pr-wg"); if (wb) wb.onclick = prWgGuide; }
     $("#pr-city").onchange = e => { if (e.target.value) prSave({ city: e.target.value }); };
     $("#pr-pre").onchange = e => prSave({ pre: +e.target.value });
     $("#pr-here").onclick = () => {
@@ -8363,7 +8364,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v278".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v279".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

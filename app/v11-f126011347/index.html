@@ -2381,7 +2381,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const PLAT = NATIVE && CAP.getPlatform ? CAP.getPlatform() : "web";       // ios | android | web
 
   // حامد 11 ديسمبر: تطبيق 1.0 القديم (يفتح /app/ مو /app/v11/) يطلب منه يحدّث من المتجر. 1.1 وما بعده يفتح /app/v11/.
-  if (NATIVE && PLAT === "ios" && !/^\/app\/v11/.test(location.pathname)) {   // أندرويد 1.1 لسا في مراجعة قوقل: لا نقفل عليهم شاشة تحديث ما لها نسخة
+  // حامد 21 ديسمبر: وأي آيفون أقدم من 1.5 (ما فيه أمر «island15») يطلب منه يحدّث، بس بعد ما تظهر 1.5 في المتجر
+  const OLD10 = !/^\/app\/v11/.test(location.pathname);
+  const IOS15 = NATIVE && (() => { const h = (CAP && CAP.PluginHeaders) || []; if (!h.length) return true;
+    return h.some(x => x.name === "FazaaAlarm" && (x.methods || []).some(m => m.name === "island15")); })();
+  if (NATIVE && PLAT === "ios" && (OLD10 || !IOS15)) {   // أندرويد 1.1 لسا في مراجعة قوقل: لا نقفل عليهم شاشة تحديث ما لها نسخة
     const en = (navigator.language || "").startsWith("en") && !/[?&]lang=ar/.test(location.search);
     const ios = PLAT === "ios";
     const url = ios ? "itms-apps://apps.apple.com/app/id6835963098" : "https://play.google.com/store/apps/details?id=com.ifazaa.app";
@@ -2395,7 +2399,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <a href="${url}" style="display:flex;align-items:center;justify-content:center;width:100%;max-width:340px;min-height:56px;border-radius:999px;background:#e0213b;color:#fff;font-size:17px;font-weight:800;text-decoration:none">${en ? "Update now" : "حدّث الآن"}</a>
       <small style="font-size:13px;color:#9d9da4;margin-top:16px">${en ? "Your reminders and data stay as they are." : "تبقى تذكيراتك وبياناتك كما هي."}</small>`;
     const put = () => document.body && !document.getElementById("fz-update") && document.body.appendChild(up);
-    if (document.body) put(); else document.addEventListener("DOMContentLoaded", put);
+    const show = () => { if (document.body) put(); else document.addEventListener("DOMContentLoaded", put); };
+    if (OLD10) show();
+    else fetch("https://api.ifazaa.com/fz-app/api/store/ios", { cache: "no-store" }).then(r => r.json())
+      .then(j => { const v = String((j && j.version) || "").split(".").map(Number); if ((v[0] || 0) > 1 || ((v[0] || 0) === 1 && (v[1] || 0) >= 5)) show(); }).catch(() => {});
   }
   const noApple = t => PLAT === "android" ? t.replace(/ أو أبل| or Apple/g, "") : t;   // الأندرويد: ما فيه دخول بأبل
   // «شارك لفزعة»: إضافة المشاركة في الآيفون تحتاج مفتاح الجلسة، فنحفظه في سلسلة المفاتيح المشتركة (Keychain) عن طريق التطبيق
@@ -5908,6 +5915,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
+    // حامد 21 ديسمبر (v310): الويدجتات نزلت مع 1.5 (تطلع بس في الآيفون 1.5، فالنقطة ما تطلع لغيرهم)
+    { v: 310, key: "s-prayer", s: "#pr-wg", t: L("جديد: ويدجت الصلاة 📱", "New: Prayer widget 📱"), b: L("حط الصلاة القادمة على شاشتك الرئيسية، اضغط هنا وشوف الطريقة.", "Put the next prayer on your Home Screen. Tap here to see how.") },
+    { v: 310, key: "s-remopts", s: "[data-remwg]", t: L("جديد: مواعيدك على شاشتك الرئيسية 📱", "New: Your appointments on your Home Screen 📱"), b: L("اضغط هنا وشوف طريقة إضافة ويدجت «مواعيدك القادمة».", "Tap here to see how to add the Upcoming appointments widget.") },
     { v: 307, key: "v:tasks", s: "#pr-open", t: L("جديد: القبلة 🕋", "New: Qibla 🕋"), b: L("في «مواقيت الصلاة والقبلة»: اتجاه القبلة من مكانك، وشغّل البوصلة ويقول لك متى أنت متجه لها.", "In Prayer times & Qibla: the Qibla direction from where you are; turn on the compass and it tells you when you're facing it.") },
     { v: 302, key: "v:tasks", s: "#fcal-open", t: L("جديد في التقويم 📅", "New in the calendar 📅"), b: L("اسحب يمين ويسار تنتقل بين الشهور، واضغط اسم الشهر تختار أي شهر وسنة، واختر يوماً وأضف موعدك منه مباشرة.", "Swipe left and right between months, tap the month name to pick any month and year, and add an appointment straight from a day.") },
     { v: 288, key: "v:none", s: "#me-games", t: L("جديد: قيد البلوت 🃏", "New: Baloot score 🃏"), b: L("في «الألعاب»: سجّل نشرات البلوت، وبعد كل نشرة يقول فزعة النتيجة بصوت ناصر أو نورة.", "In Games: log Baloot rounds, and after each one Fazaa reads the score as Nasser or Noura.") },
@@ -8209,7 +8219,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v309".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v310".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

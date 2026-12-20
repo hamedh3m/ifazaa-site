@@ -16,7 +16,7 @@
 <title>فزعة</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-(function(){var q=null,l=null,K="fazaa-app-v2",d=document.documentElement;
+(function(){var q=null,l=null,K="fazaa-app-v1",d=document.documentElement;
 try{q=new URLSearchParams(location.search).get("lang")}catch(e){}
 if(q!=="en"&&q!=="ar")q=null;
 try{var s=JSON.parse(localStorage.getItem(K))||{};if(q&&s.lang!==q){s.lang=q;localStorage.setItem(K,JSON.stringify(s))}l=q||s.lang}catch(e){l=q}
@@ -2301,7 +2301,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const WA = "https://wa.me/966530004565?text=";
 
   // ---------- storage (safe) ----------
-  const KEY = "fazaa-app-v2";
+  const KEY = "fazaa-app-v1";
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   let S = Object.assign({ thread: 0, name: "", msgs: [], onb: false, hideInstall: false, brief: "07:00", token: "", email: "", lang: "" }, load());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} try { window.__fzSync && window.__fzSync(); } catch {} };
@@ -8616,7 +8616,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v307".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v308".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

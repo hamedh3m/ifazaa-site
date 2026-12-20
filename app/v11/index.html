@@ -795,6 +795,43 @@ html{touch-action:manipulation}
 .wg-mini b{font-size:13px!important;font-weight:800}
 .wg-mini i{font-style:normal;color:#ff5c6e;font-weight:700}
 #prwg-box .wg-prev{justify-content:center;margin:6px 0 18px}
+/* حامد 21 ديسمبر: شرح متحرك لإضافة الويدجت (أبل ما تسمح للتطبيق يضيفه بنفسه) */
+.wd{margin:4px auto 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.wd-ph{position:relative;width:184px;height:330px;border-radius:30px;border:5px solid #2a2a2e;background:linear-gradient(160deg,#3b2a5a,#16243f 55%,#0d1424);overflow:hidden;direction:ltr}
+.wd-sc{position:absolute;inset:0;opacity:0;animation:wdsc 12.5s infinite}
+.wd-sc:nth-child(2){animation-delay:2.5s}.wd-sc:nth-child(3){animation-delay:5s}.wd-sc:nth-child(4){animation-delay:7.5s}.wd-sc:nth-child(5){animation-delay:10s}
+@keyframes wdsc{0%{opacity:0}2%{opacity:1}18%{opacity:1}20%{opacity:0}100%{opacity:0}}
+.wd-g{position:absolute;inset:34px 14px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px}
+.wd-g i{display:block;aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.22)}
+.wd-g i:nth-child(3n){background:rgba(120,200,255,.35)}.wd-g i:nth-child(4n+1){background:rgba(255,190,120,.35)}.wd-g i:nth-child(5n){background:rgba(150,230,170,.35)}
+.wd-jig .wd-g i{animation:wdjig .28s infinite alternate ease-in-out}.wd-jig .wd-g i:nth-child(2n){animation-delay:.14s}
+@keyframes wdjig{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.wd-f{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 6px rgba(255,255,255,.25);opacity:0}
+.wd-hold .wd-f{left:50%;top:78%;animation:wdhold 2.5s infinite}
+@keyframes wdhold{0%,10%{opacity:0;transform:scale(1.4)}25%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(.85);box-shadow:0 0 0 14px rgba(255,255,255,.12)}85%,100%{opacity:0}}
+.wd-tap .wd-f{animation:wdtap 2.5s infinite}
+@keyframes wdtap{0%,30%{opacity:0;transform:scale(1.5)}45%{opacity:1;transform:scale(1)}55%{transform:scale(.8)}65%{transform:scale(1)}85%,100%{opacity:0}}
+.wd-bt{position:absolute;top:8px;left:10px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.28);color:#fff;font:700 10px/1.4 inherit}
+.wd-bt2{position:absolute;top:8px;right:10px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.28);color:#fff;font:700 10px/1.4 inherit}
+.wd-sh{position:absolute;inset:60px 0 0;border-radius:18px 18px 0 0;background:#1c1c1f;padding:12px 10px;direction:rtl}
+.wd-se{height:24px;border-radius:9px;background:#2c2c30;color:#fff;font:600 11px/24px inherit;padding:0 10px;overflow:hidden;white-space:nowrap}
+.wd-se b{display:inline-block;overflow:hidden;vertical-align:top;animation:wdtype 2.5s steps(4) infinite;width:0}
+@keyframes wdtype{0%,15%{width:0}60%,100%{width:4.2em}}
+.wd-row{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px;border-radius:10px;background:#2c2c30;color:#fff;font:700 11px/1.3 inherit}
+.wd-row em,.wd-wg em{font-style:normal;flex:none;width:24px;height:24px;border-radius:7px;background:#e0213b;color:#fff;display:grid;place-items:center;font-weight:800}
+.wd-wg{position:absolute;left:50%;top:72px;width:112px;height:112px;margin-left:-56px;border-radius:22px;background:#1f1f24;color:#fff;padding:10px;direction:rtl;font:700 11px/1.4 inherit;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.wd-wg b{display:block;font-size:13px;margin-top:6px}
+.wd-add{position:absolute;left:18px;right:18px;bottom:22px;height:30px;border-radius:999px;background:#0a84ff;color:#fff;font:800 11px/30px inherit;text-align:center;direction:rtl}
+.wd-done .wd-wg{top:34px;left:14px;margin:0;width:72px;height:72px;border-radius:16px;padding:7px;font-size:9px}
+.wd-done .wd-wg b{font-size:10px;margin-top:3px}
+.wd-done .wd-g{top:122px}
+.wd-cap{position:relative;height:22px;width:100%;max-width:320px;text-align:center}
+.wd-cap span{position:absolute;inset:0;opacity:0;font-weight:800;font-size:15px;animation:wdsc 12.5s infinite}
+.wd-cap span:nth-child(2){animation-delay:2.5s}.wd-cap span:nth-child(3){animation-delay:5s}.wd-cap span:nth-child(4){animation-delay:7.5s}.wd-cap span:nth-child(5){animation-delay:10s}
+.wd-dots{display:flex;gap:6px}.wd-dots i{width:6px;height:6px;border-radius:50%;background:rgba(var(--wrgb),.25);animation:wddot 12.5s infinite}
+.wd-dots i:nth-child(2){animation-delay:2.5s}.wd-dots i:nth-child(3){animation-delay:5s}.wd-dots i:nth-child(4){animation-delay:7.5s}.wd-dots i:nth-child(5){animation-delay:10s}
+@keyframes wddot{0%,18%{background:#e0213b;transform:scale(1.3)}20%,100%{background:rgba(127,127,127,.35);transform:none}}
+@media (prefers-reduced-motion:reduce){.wd{display:none}}
 #prwg-box .wg-s,#prwg-box .wg-m{border-radius:22px;padding:12px;color:#f5f5f2;background:linear-gradient(225deg,#6b0d1c,#1a0a0d 55%,#09090a);display:flex;flex-direction:column}
 #prwg-box .wg-s{width:132px;height:132px}#prwg-box .wg-m{width:200px;height:132px;flex-direction:row;gap:10px}
 #prwg-box .wg-h{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.6)}
@@ -7209,6 +7246,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const t = nx ? new Date(nx.at) : null;
     return `<button type="button" class="wgc" data-remwg><span class="wg-mini rem"><small>${esc(t ? DAYS[t.getDay()] : DAYS[new Date().getDay()])}</small><b>${t ? t.getDate() : new Date().getDate()}</b><i>${esc(nx ? nx.title : L("موعد الأسنان", "Dentist"))}</i></span><span><b>${L("أضف مواعيدك القادمة إلى شاشتك الرئيسية", "Add your upcoming appointments to your Home Screen")}</b><small>${L("يعرض أقرب مواعيدك وتذكيراتك دون أن تفتح فزعة. اضغط لترى طريقة الإضافة.", "Shows your nearest appointments and reminders without opening Fazaa. Tap to see how to add it.")}</small></span></button>`;
   }
+  // حامد 21 ديسمبر: شرح متحرك (12 ثانية ويعيد) لخطوات إضافة الويدجت، فوق الخطوات المكتوبة
+  function wgDemo(name) {
+    const g = "<i></i>".repeat(16), cap = [L("اضغط مطولاً على مكان فاضي", "Press and hold an empty spot"), L("اضغط «تعديل» ثم «إضافة ويدجت»", "Tap Edit, then Add Widget"),
+      L("اكتب «فزعة» في البحث", "Search for Fazaa"), L("اضغط «إضافة ويدجت»", "Tap Add Widget"), L("وصار على شاشتك ✅", "And it's on your Home Screen ✅")];
+    const wg = `<div class="wd-wg"><em>ف</em><b>${esc(name)}</b></div>`;
+    return `<div class="wd" aria-hidden="true"><div class="wd-ph">
+      <div class="wd-sc wd-hold"><div class="wd-g">${g}</div><span class="wd-f"></span></div>
+      <div class="wd-sc wd-jig wd-tap"><span class="wd-bt">${L("تعديل", "Edit")}</span><span class="wd-bt2">${L("تم", "Done")}</span><div class="wd-g" style="top:40px">${g}</div><span class="wd-f" style="left:30px;top:18px"></span></div>
+      <div class="wd-sc"><div class="wd-g">${g}</div><div class="wd-sh"><div class="wd-se">🔍 <b>${L("فزعة", "Fazaa")}</b></div><div class="wd-row"><em>ف</em>${L("فزعة", "Fazaa")}</div></div></div>
+      <div class="wd-sc wd-tap"><div class="wd-sh" style="inset:30px 0 0">${wg}<div class="wd-add">${L("إضافة ويدجت", "Add Widget")}</div></div><span class="wd-f" style="left:50%;top:292px"></span></div>
+      <div class="wd-sc wd-done">${wg}<div class="wd-g">${"<i></i>".repeat(12)}</div></div>
+    </div><div class="wd-cap">${cap.map(c => `<span>${c}</span>`).join("")}</div><div class="wd-dots"><i></i><i></i><i></i><i></i><i></i></div></div>`;
+  }
   function remWgGuide() {
     openSheet("s-prwg");
     $("#prwg-h").textContent = L("أضف الويدجت", "Add the widget");
@@ -7223,6 +7273,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <div class="wg-s"><div class="wg-h" style="color:#ff5c6e;font-weight:700">${esc(DAYS[now.getDay()])}</div><div style="font-size:11px;color:rgba(255,255,255,.6)">${esc(hj)}</div><div style="font-size:34px;line-height:1.1">${now.getDate()}</div><div class="wg-n"><span style="color:#ff5c6e;font-weight:700;display:block">${esc(n.title)}</span><span>${esc(fmtTime(nt))}</span></div></div>
         <div class="wg-m"><div style="display:flex;flex-direction:column;flex:none;width:58px"><div class="wg-h" style="color:#ff5c6e;font-weight:700">${esc(DAYS[now.getDay()])}</div><div style="font-size:30px;line-height:1.1">${now.getDate()}</div></div><div class="wg-l">${rows}</div></div>
       </div>
+      ${wgDemo(L("مواعيدك القادمة", "Upcoming appointments"))}
       <p class="sec-t" style="margin-top:0">${L("طريقة الإضافة", "How to add it")}</p>
       <ol>
         <li><span>${L("اذهب إلى الشاشة الرئيسية في جوالك، واضغط مطولاً على مكان فارغ حتى تهتز الأيقونات.", "Go to your Home Screen and press and hold an empty spot until the icons jiggle.")}</span></li>
@@ -7246,6 +7297,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <div class="wg-s"><div class="wg-h"><em>ف</em>${L("الصلاة القادمة", "Next prayer")}</div><div class="wg-n"><b>${esc(n.name)}</b><span>${esc(n.hm)}</span><i>${prLeft(n.at)}</i></div></div>
         <div class="wg-m"><div style="display:flex;flex-direction:column;flex:1"><div class="wg-h"><em>ف</em>${L("القادمة", "Next")}</div><div class="wg-n"><b>${esc(n.name)}</b><i>${prLeft(n.at)}</i></div></div><div class="wg-l">${rows}</div></div>
       </div>
+      ${wgDemo(L("الصلاة القادمة", "Next prayer"))}
       <p class="sec-t" style="margin-top:0">${L("طريقة الإضافة", "How to add it")}</p>
       <ol>
         <li><span>${L("اذهب إلى الشاشة الرئيسية في جوالك، واضغط مطولاً على مكان فارغ حتى تهتز الأيقونات.", "Go to your Home Screen and press and hold an empty spot until the icons jiggle.")}</span></li>
@@ -8580,7 +8632,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v310".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v311".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

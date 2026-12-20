@@ -6898,6 +6898,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     setTimeout(() => { if (!got && st) st.textContent = L("هذا الجهاز ما فيه بوصلة. استخدم الدرجات: القبلة " + Math.round(deg) + "° من الشمال.", "This device has no compass. Use the angle: Qibla is " + Math.round(deg) + "° from north."); }, 2500);
   }
   // ويدجت الصلاة (1.5): أبل ما تسمح لأي تطبيق يضيف ويدجت لحاله، فنوري المستخدم الخطوات
+  // حامد 21 ديسمبر: 1.6 تقول لنا وش الويدجتات اللي المستخدم حطها، فنخفي بطاقة «أضف الويدجت» عنه
+  const WG = { prayer: "com.ifazaa.app.widget.prayer", next: "com.ifazaa.app.widget.next" };
+  let wgHave = new Set();
+  const wgCheck = () => { const P = NP.FazaaAlarm; if (!P || !P.widgets) return;
+    P.widgets().then(r => { const n = new Set((r && r.kinds) || []); if ([...n].join() !== [...wgHave].join()) { wgHave = n; try { prRow(); if ($("#s-prayer").classList.contains("on")) drawPrayer(); } catch {} } }).catch(() => {}); };
+  setTimeout(wgCheck, 1500);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wgCheck(); });
   const prWgOK = () => { try { return ((CAP && CAP.PluginHeaders) || []).some(h => h.name === "FazaaAlarm" && (h.methods || []).some(m => m.name === "island15")); } catch { return false; } };
   // ويدجت «تذكيراتك الجاية» (موجود في التطبيق من 1.2، وأغلب الناس ما يعرفون): بطاقة في صفحة المواعيد وشرح الإضافة (حامد 20 ديسمبر)
   function remWgCard() {
@@ -6978,7 +6985,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const settings = `<div class="pr-set"><div><label for="pr-city">${L("المدينة", "City")}</label><select id="pr-city">${d.place ? `<option value="" selected>📍 ${esc(d.place)}</option>` : d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>
       <div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>
       <button type="button" class="pr-loc" id="pr-here">📍 ${L("استخدم موقعي الحالي", "Use my current location")}</button>`;
-    const wgCard = PLAT === "ios" && prWgOK() ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : L("الظهر", "Dhuhr"))}</b>${esc(d.next ? d.next.hm : "12:21")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : L("27 دقيقة", "27 min")}</i></span><span><b>${L("أضف الصلاة القادمة إلى شاشتك الرئيسية", "Add the next prayer to your Home Screen")}</b><small>${prWgOK() ? L("يعرض الصلاة القادمة والوقت المتبقي لها. اضغط لترى طريقة الإضافة.", "Shows the next prayer and the time left. Tap to see how to add it.") : L("متاح في تحديث فزعة القادم. اضغط لترى طريقة الإضافة.", "Available in the next Fazaa update. Tap to see how to add it.")}</small></span></button>` : "";
+    const wgCard = PLAT === "ios" && prWgOK() && !wgHave.has(WG.prayer) ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : L("الظهر", "Dhuhr"))}</b>${esc(d.next ? d.next.hm : "12:21")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : L("27 دقيقة", "27 min")}</i></span><span><b>${L("أضف الصلاة القادمة إلى شاشتك الرئيسية", "Add the next prayer to your Home Screen")}</b><small>${prWgOK() ? L("يعرض الصلاة القادمة والوقت المتبقي لها. اضغط لترى طريقة الإضافة.", "Shows the next prayer and the time left. Tap to see how to add it.") : L("متاح في تحديث فزعة القادم. اضغط لترى طريقة الإضافة.", "Available in the next Fazaa update. Tap to see how to add it.")}</small></span></button>` : "";
     if (!d.set) {
       box.innerHTML = `<p class="pr-sub">${L("اختر مدينتك وفزعة يعطيك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Pick your city and Fazaa shows prayer times (Umm al-Qura) and alerts you before the adhan.")}</p>${settings}${wgCard}`;
     } else if (d.error) {
@@ -7336,7 +7343,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${arDays(p.stock.days_left)}`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
       return `<p class="sec-t" style="margin-top:22px">${L("أدويتي", "My medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية حتى الآن.", "No medicines yet.")}</p>`}${onPage ? `<p class="mdn">${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. للحالات الطارئة اتصل على 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. For emergencies, call 997.")}</p>` : ""}`;
     }
-    const remWg = PLAT === "ios" && prWgOK() && calScope !== "health" && calScope !== "docs" ? remWgCard() : "";   // حامد 20 ديسمبر: الويدجتات تطلع مع 1.5 بس
+    const remWg = PLAT === "ios" && prWgOK() && !wgHave.has(WG.next) && calScope !== "health" && calScope !== "docs" ? remWgCard() : "";   // حامد 20 ديسمبر: الويدجتات تطلع مع 1.5 بس
     return `<p class="sec-t" style="margin-top:22px">${L("مواعيدي وتذكيراتي القادمة", "My upcoming appointments and reminders")}</p>${remWg}${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
       ${onPage ? "" : `<button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`}`;
   }
@@ -8271,7 +8278,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v311".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v312".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

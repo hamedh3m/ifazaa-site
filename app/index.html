@@ -1592,6 +1592,8 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .cal-g .cal-d{height:60px;gap:3px;padding:6px 0 8px;justify-content:center}.cal-g .cal-d i{margin-top:2px}
 .tabs .fz-dot.tab{width:8px!important;height:8px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important}
 @media (min-width:740px) and (min-height:560px){.tabs .fz-dot.tab{inset-inline-end:14px!important;top:50%!important;margin-top:-4px!important}}
+/* حامد 16:05: اسم الشهر الهجري (محرم) ينقص من تحت: السطر كان بارتفاع الحرف بالضبط */
+.cal-d .hj,button[data-cd] small{line-height:1.45!important;overflow:visible!important;padding-bottom:1px}
 </style>
 </head>
 <body>
@@ -8501,7 +8503,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v299".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v300".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -218,8 +218,10 @@ function key(k) {
   if (k === "go") return commit();
   if (k === "del") { ui.v[ui.f] = ui.v[ui.f].slice(0, -1); drawPad(); return; }
   if (k === "clr") { ui.v = { A: "", B: "" }; ui.f = "A"; drawPad(); return; }
-  if (ui.v[ui.f].length >= 3) return;
-  ui.v[ui.f] = (ui.v[ui.f] === "0" ? "" : ui.v[ui.f]) + k; drawPad();
+  if (ui.v[ui.f].length >= 2) return;                  // كل خانة رقمين بس، وبعد رقمين «لنا» ينتقل لـ«لهم» (حامد 14:24)
+  ui.v[ui.f] = (ui.v[ui.f] === "0" ? "" : ui.v[ui.f]) + k;
+  if (ui.f === "A" && ui.v.A.length === 2) ui.f = "B";
+  drawPad();
 }
 function commit() {
   unlock();

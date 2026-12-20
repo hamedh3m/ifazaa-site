@@ -781,6 +781,9 @@ html{touch-action:manipulation}
 #pr-box .pr-set{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 #pr-box .pr-set label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 #pr-box .pr-set select{width:100%;height:46px;border-radius:14px;background:var(--s1);border:1px solid var(--line);color:var(--ink);padding:0 12px;font:inherit}
+.wgc{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 10px;color:var(--ink)}
+.wgc b{display:block;font-size:15px}.wgc small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.wg-mini.rem{justify-content:flex-start}.wg-mini.rem small{color:#ff5c6e!important;font-size:9px!important;font-weight:700;margin:0!important}.wg-mini.rem b{font-size:18px!important;font-weight:500;line-height:1.1}.wg-mini.rem i{color:#ff5c6e;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
 #pr-box .pr-wg,#prwg-box .wg-prev{display:flex;gap:12px;align-items:center}
 #pr-box .pr-wg{margin-top:12px;width:100%;text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 #pr-box .pr-wg b{display:block;font-size:15px}#pr-box .pr-wg small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
@@ -5853,6 +5856,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
+    { v: 283, key: "s-remopts", s: "[data-remwg]", t: L("مواعيدك على شاشتك الرئيسية 📱", "Your appointments on your Home Screen 📱"), b: L("اضغط هنا لترى طريقة إضافة ويدجت مواعيدك القادمة إلى شاشتك الرئيسية.", "Tap here to see how to add your upcoming appointments widget to your Home Screen.") },
     // حامد 20 ديسمبر (v281): شرح لكل اللي نزل اليوم. أول شي من الشاشة الرئيسية يدلّه على المكان، وبعدها داخل كل صفحة
     { v: 281, key: "v:chat", s: '.tabs [data-v="tasks"]', t: L("جديد في تذكيراتي ✨", "New in Reminders ✨"), b: L("التاريخ الهجري تحت كل يوم، و«إعادة استخدام» للمواعيد السابقة، وتقدر تضيف مواعيدك حتى بدون نت.", "Hijri dates under every day, Reuse for past appointments, and you can add appointments even offline.") },
     { v: 281, key: "v:chat", s: '.tabs [data-v="money"]', t: L("جديد في مصاريفي 👆", "New in My spending 👆"), b: L("اسحب العملية أو الالتزام: لليمين حذف، ولليسار تعديل. وتقدر تعيد تسمية بطاقاتك.", "Swipe a transaction or bill: right to delete, left to edit. You can also rename your cards.") },
@@ -6698,6 +6702,36 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // ويدجت الصلاة (1.5): أبل ما تسمح لأي تطبيق يضيف ويدجت لحاله، فنوري المستخدم الخطوات
   const prWgOK = () => { try { return ((CAP && CAP.PluginHeaders) || []).some(h => h.name === "FazaaAlarm" && (h.methods || []).some(m => m.name === "island15")); } catch { return false; } };
+  // ويدجت «تذكيراتك الجاية» (موجود في التطبيق من 1.2، وأغلب الناس ما يعرفون): بطاقة في صفحة المواعيد وشرح الإضافة (حامد 20 ديسمبر)
+  function remWgCard() {
+    const nx = (reminders || []).filter(x => !x.paper && new Date(x.at).getTime() > Date.now()).sort((a, b) => new Date(a.at) - new Date(b.at))[0];
+    const t = nx ? new Date(nx.at) : null;
+    return `<button type="button" class="wgc" data-remwg><span class="wg-mini rem"><small>${esc(t ? DAYS[t.getDay()] : DAYS[new Date().getDay()])}</small><b>${t ? t.getDate() : new Date().getDate()}</b><i>${esc(nx ? nx.title : L("موعد الأسنان", "Dentist"))}</i></span><span><b>${L("أضف مواعيدك القادمة إلى شاشتك الرئيسية", "Add your upcoming appointments to your Home Screen")}</b><small>${L("يعرض أقرب مواعيدك وتذكيراتك دون أن تفتح فزعة. اضغط لترى طريقة الإضافة.", "Shows your nearest appointments and reminders without opening Fazaa. Tap to see how to add it.")}</small></span></button>`;
+  }
+  function remWgGuide() {
+    openSheet("s-prwg");
+    $("#prwg-h").textContent = L("أضف الويدجت", "Add the widget");
+    const its = (reminders || []).filter(x => !x.paper && new Date(x.at).getTime() > Date.now()).sort((a, b) => new Date(a.at) - new Date(b.at)).slice(0, 3);
+    const now = new Date(), d0 = new Date(Date.now() + 3 * 3600e3);
+    const list = (its.length ? its : [{ title: L("موعد الأسنان", "Dentist"), at: d0.toISOString() }, { title: L("تجديد الاستمارة", "Renew registration"), at: new Date(Date.now() + 2 * 864e5).toISOString() }]);
+    const n = list[0], nt = new Date(n.at), hj = fmtHj(now);
+    const rows = list.map((x, i) => { const t = new Date(x.at); return `<div${i === 0 ? ' class="c"' : ""}>${esc(x.title)}<br><span style="opacity:.7">${esc(fmtTime(t))}${t.toDateString() !== now.toDateString() ? " · " + esc(DAYS[t.getDay()]) : ""}</span></div>`; }).join("");
+    $("#prwg-box").innerHTML = `
+      <p class="sub" style="margin:0 0 12px">${L("ويدجت «تذكيراتك القادمة» يعرض أقرب مواعيدك وتذكيراتك على شاشتك الرئيسية، دون أن تفتح فزعة. وله ثلاثة أحجام:", "The “Upcoming reminders” widget shows your nearest appointments and reminders on your Home Screen, without opening Fazaa. It comes in three sizes:")}</p>
+      <div class="wg-prev">
+        <div class="wg-s"><div class="wg-h" style="color:#ff5c6e;font-weight:700">${esc(DAYS[now.getDay()])}</div><div style="font-size:11px;color:rgba(255,255,255,.6)">${esc(hj)}</div><div style="font-size:34px;line-height:1.1">${now.getDate()}</div><div class="wg-n"><span style="color:#ff5c6e;font-weight:700;display:block">${esc(n.title)}</span><span>${esc(fmtTime(nt))}</span></div></div>
+        <div class="wg-m"><div style="display:flex;flex-direction:column;flex:none;width:58px"><div class="wg-h" style="color:#ff5c6e;font-weight:700">${esc(DAYS[now.getDay()])}</div><div style="font-size:30px;line-height:1.1">${now.getDate()}</div></div><div class="wg-l">${rows}</div></div>
+      </div>
+      <p class="sec-t" style="margin-top:0">${L("طريقة الإضافة", "How to add it")}</p>
+      <ol>
+        <li><span>${L("اذهب إلى الشاشة الرئيسية في جوالك، واضغط مطولاً على مكان فارغ حتى تهتز الأيقونات.", "Go to your Home Screen and press and hold an empty spot until the icons jiggle.")}</span></li>
+        <li><span>${L("اضغط «تعديل» في الأعلى، ثم «إضافة ويدجت».", "Tap “Edit” at the top, then “Add Widget”.")}<small>${L("في بعض الإصدارات يظهر زر «+» بدلاً من «تعديل».", "On some versions you'll see a “+” button instead of “Edit”.")}</small></span></li>
+        <li><span>${L("اكتب «فزعة» في البحث، واختر «تذكيراتك الجاية».", "Search for “Fazaa” and choose “Upcoming reminders”.")}</span></li>
+        <li><span>${L("اختر الحجم (صغير أو متوسط أو كبير)، ثم اضغط «إضافة ويدجت»، ثم «تم».", "Pick a size (small, medium or large), tap “Add Widget”, then “Done”.")}</span></li>
+      </ol>
+      <p class="note">${L("يتحدّث الويدجت تلقائياً كل نصف ساعة تقريباً، والضغط عليه يفتح فزعة.", "The widget updates on its own about every half hour, and tapping it opens Fazaa.")}</p>`;
+  }
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-remwg]"); if (b) { e.stopPropagation(); remWgGuide(); } });
   function prWgGuide() {
     openSheet("s-prwg");
     $("#prwg-h").textContent = L("أضف الويدجت", "Add the widget");
@@ -7032,7 +7066,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         p.stock && p.stock.days_left != null ? L(`📦 يكفيك ${arDays(p.stock.days_left)}`, `📦 lasts ${p.stock.days_left} days`) : ""].filter(Boolean).join(" · "))).join("");
       return `<p class="sec-t" style="margin-top:22px">${L("أدويتي", "My medicines")}</p>${medRows || `<p class="sub" style="text-align:center;padding:12px 0">${L("ما أضفت أدوية حتى الآن.", "No medicines yet.")}</p>`}${onPage ? `<p class="mdn">${L("فزعة يذكّرك وينظّم مواعيد أدويتك فقط. لا يقدم نصيحة طبية ولا يغني عن الطبيب أو الصيدلي، والتذكير يصلك إذا كانت تنبيهات جوالك مفعّلة. للحالات الطارئة اتصل على 997.", "Fazaa only reminds you and organises your medicine times. It doesn't give medical advice or replace your doctor or pharmacist, and reminders reach you only if your phone's notifications are on. For emergencies, call 997.")}</p>` : ""}`;
     }
-    return `<p class="sec-t" style="margin-top:22px">${L("مواعيدي وتذكيراتي القادمة", "My upcoming appointments and reminders")}</p>${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
+    const remWg = PLAT === "ios" && calScope !== "health" && calScope !== "docs" ? remWgCard() : "";
+    return `<p class="sec-t" style="margin-top:22px">${L("مواعيدي وتذكيراتي القادمة", "My upcoming appointments and reminders")}</p>${remWg}${up || `<p class="sub" style="text-align:center;padding:18px 0">${L("لا توجد مواعيد أو تذكيرات قادمة.", "No upcoming appointments or reminders.")}</p>`}
       ${onPage ? "" : `<button type="button" class="past-btn" id="sec-past" style="margin-top:8px"><span>🕘</span><b>${L("المواعيد السابقة", "Past appointments")}</b><svg class="chev"><use href="#i-chev"/></svg></button>`}`;
   }
   // الموعد القادم في التقويم: الضغط عليه يفتح صفحة التعديل (وبعد الحفظ يرجع للتقويم)
@@ -7966,7 +8001,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v282".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v283".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

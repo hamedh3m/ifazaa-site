@@ -1594,7 +1594,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 @media (min-width:740px) and (min-height:560px){.tabs .fz-dot.tab{inset-inline-end:14px!important;top:50%!important;margin-top:-4px!important}}
 /* حامد 16:05: اسم الشهر الهجري (محرم) ينقص من تحت: السطر كان بارتفاع الحرف بالضبط */
 .cal-d .hj,button[data-cd] small{line-height:1.45!important;overflow:visible!important;padding-bottom:1px}
-.cal-h #fcal-ttl{cursor:pointer;padding:6px 10px;border-radius:12px}
+.cal-h #fcal-ttl{cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--s2);border:1px solid var(--line);line-height:1.2;max-width:calc(100% - 100px)}.cal-h #fcal-ttl svg{flex:none;opacity:1!important;width:14px;height:14px;margin:0!important}
 #fcal-box{overflow-x:hidden}#fcal-box .cal-g{will-change:transform;touch-action:pan-y}
 .cal-my{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:10px;margin:0 0 12px}
 .cal-my .cm-y{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.cal-my .cm-y::-webkit-scrollbar{display:none}
@@ -8578,7 +8578,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v303".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v304".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -2298,6 +2298,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const MONS = EN ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   // الهجري (حامد 20 ديسمبر): تقويم أم القرى من الجوال نفسه، يطلع جنب كل تاريخ في التطبيق. HJP = الهجري هو الأساس (من زر «ميلادي / هجري» في التقويم)
   const HMONS = EN ? ["Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"]
+  // اسم الشهر المختصر في مربع اليوم (حامد 20 ديسمبر): «ذو» لحالها ما تفرّق بين ذو القعدة وذو الحجة
+  const hmShort = m => (EN ? { 2: "Rabi I", 3: "Rabi II", 4: "Jum I", 5: "Jum II", 10: "Dhu Q", 11: "Dhu H" } : { 2: "ربيع 1", 3: "ربيع 2", 4: "جمادى 1", 5: "جمادى 2", 10: "ذو ق", 11: "ذو ح" })[m - 1] || HMONS[m - 1].split(" ")[0];
     : ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
   const HJF = (() => { try { return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }); } catch { return null; } })();
   const hjOf = d => { if (!HJF || !d || isNaN(d)) return null; try { const p = {}; HJF.formatToParts(d).forEach(x => p[x.type] = x.value); const r = { d: +p.day, m: +p.month, y: parseInt(p.year, 10) }; return r.d && r.m && r.y ? r : null; } catch { return null; } };
@@ -2750,7 +2752,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         let h = ""; for (let i = 0; i < first; i++) h += "<span></span>";
         for (let d = 1; d <= n; d++) {
           const dt = new Date(view.getFullYear(), view.getMonth(), d, 12);
-          h += `<button type="button" data-cd="${d}" class="${key(dt) === key(sel) ? "on" : ""}${key(dt) === key(t0) ? " today" : ""}"${minD && dt < minD ? " disabled" : ""}>${d}${(h => h ? `<small${h.d === 1 ? ' class="h1"' : ""}>${h.d === 1 ? esc(HMONS[h.m - 1].split(" ")[0]) : h.d}</small>` : "")(hjOf(dt))}</button>`;
+          h += `<button type="button" data-cd="${d}" class="${key(dt) === key(sel) ? "on" : ""}${key(dt) === key(t0) ? " today" : ""}"${minD && dt < minD ? " disabled" : ""}>${d}${(h => h ? `<small${h.d === 1 ? ' class="h1"' : ""}>${h.d === 1 ? esc(hmShort(h.m)) : h.d}</small>` : "")(hjOf(dt))}</button>`;
         }
         $("#cp-days").innerHTML = h;
         $$("#cp-days [data-cd]").forEach(b => b.onclick = () => { sel = new Date(view.getFullYear(), view.getMonth(), +b.dataset.cd, 12); try { tick.fire(); } catch {} draw(); });
@@ -6994,7 +6996,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     for (const dd of days) {
       const key = dk(dd), its = by[key] || [], ks = ["past", "up", "doc"].filter(k => its.some(x => x.k === k)), h = hjOf(dd);
       const big = HJP && h ? h.d : dd.getDate();
-      const sm = h ? (HJP ? (dd.getDate() === 1 ? MONS[dd.getMonth()] : dd.getDate()) : (h.d === 1 ? HMONS[h.m - 1].split(" ")[0] : h.d)) : "";
+      const sm = h ? (HJP ? (dd.getDate() === 1 ? MONS[dd.getMonth()] : dd.getDate()) : (h.d === 1 ? hmShort(h.m) : h.d)) : "";
       const first1 = h && (HJP ? dd.getDate() === 1 : h.d === 1);
       cells.push(`<button type="button" class="cal-d${key === today ? " tdy" : ""}" data-cday="${key}" aria-pressed="${calSel === key}" aria-label="${esc(fmtDate(dd))}${its.length ? " · " + AR(its.length) : ""}">${AR(big)}${sm !== "" ? `<span class="hj${first1 ? " h1" : ""}">${esc(String(sm))}</span>` : ""}<i>${ks.map(k => `<b style="background:${CAL_C[k]}"></b>`).join("")}</i></button>`);
     }
@@ -8090,7 +8092,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v297".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v298".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

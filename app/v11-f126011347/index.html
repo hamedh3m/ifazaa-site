@@ -1533,6 +1533,17 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .vx-st.on .vx-ck{background:#3ecf8e;border-color:#3ecf8e;color:#0b0b0b}.vx-st b{display:block;font-size:15px}.vx-st small{display:block;font-size:12px;color:var(--muted);line-height:1.5}.vx-st .due{font-size:12px;color:#f5a524;white-space:nowrap}
 .vx-att{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px dashed var(--line);background:none;color:var(--muted);font:inherit;font-size:14px;text-align:start}
 .vx-img{width:100%;border-radius:14px;margin-top:10px;display:block}
+.fz-dot{position:absolute;top:3px;inset-inline-end:3px;width:10px;height:10px;border-radius:50%;background:#e0213b;pointer-events:none;z-index:3;animation:fzping 1.6s ease-out infinite}
+@keyframes fzping{0%{box-shadow:0 0 0 0 rgba(224,33,59,.7)}70%{box-shadow:0 0 0 9px rgba(224,33,59,0)}100%{box-shadow:0 0 0 0 rgba(224,33,59,0)}}
+.fztip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);max-width:520px;margin:0 auto;background:var(--s1);color:var(--ink);border:1px solid rgba(245,177,76,.55);border-radius:18px;padding:14px 16px 14px 44px;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:fztipin .25s ease-out}
+[dir=ltr] .fztip{padding:14px 44px 14px 16px}
+.fztip b{display:block;font-size:15px;margin-bottom:4px}.fztip p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.fztip-x{position:absolute;top:10px;inset-inline-end:auto;left:10px;width:28px;height:28px;border-radius:50%;background:var(--s2);color:var(--ink);border:0;font-size:13px}
+[dir=ltr] .fztip-x{left:auto;right:10px}
+@keyframes fztipin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fz-dot{animation:none}}
+/* حامد 15:47: نقطة الموعد كانت على حافة مربع اليوم. المربع أطول والنقطة داخله مثل تقويم أبل */
+.cal-g .cal-d{height:60px;gap:3px;padding:6px 0 8px;justify-content:center}.cal-g .cal-d i{margin-top:2px}
 </style>
 </head>
 <body>
@@ -5889,10 +5900,51 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { v: 178, key: "v:tasks", s: "#rm-health", t: L("جديد في صحتي", "New in My health"), b: L("سجل تطعيمات أطفالك مع الشهادة، وسجل أدويتك السابقة، كلها هنا.", "Your kids' vaccine record with certificates, and your past medicines, all here.") }];
   const newId = n => "fz-new-" + n.v + "-" + n.key;
   let tourOn = false;
+  // حامد 20 ديسمبر 15:46: شرح «الجديد» كان يفتح لحاله فوق الشاشة ويعلّق التطبيق. صار نقطة حمراء تومض على الشي الجديد،
+  // ولما يضغطه تطلع بطاقة صغيرة تشرحه (ما تغطي الشاشة ولا توقف شي)
+  const NEWMAP = new Map();
+  function newsDots() {
+    let unseen = [];
+    try { unseen = NEWS.filter(n => n.key !== "v:none" && !localStorage.getItem(newId(n))); } catch { return; }
+    document.querySelectorAll(".fz-dot").forEach(d => d.remove());
+    document.querySelectorAll(".has-fz-new").forEach(e => e.classList.remove("has-fz-new"));
+    NEWMAP.clear();
+    const mark = (el, n) => {
+      if (!el || /^(INPUT|SELECT|TEXTAREA|IMG)$/.test(el.tagName)) return;
+      if (!el.classList.contains("has-fz-new")) {
+        el.classList.add("has-fz-new");
+        if (getComputedStyle(el).position === "static") el.style.position = "relative";
+        const d = document.createElement("i"); d.className = "fz-dot"; d.setAttribute("aria-hidden", "true"); el.appendChild(d);
+      }
+      if (n) { const l = NEWMAP.get(el) || []; if (!l.includes(n)) l.push(n); NEWMAP.set(el, l); }
+    };
+    for (const n of unseen) {
+      let hit = false;
+      for (const q of String(n.s || "").split("|")) { const els = [...document.querySelectorAll(q.trim())]; if (els.length) { els.slice(0, 3).forEach(el => mark(el, n)); hit = true; break; } }
+      // الجديد داخل صفحة: نقطة على زر الصفحة تحت عشان يعرف إن فيه شي هناك
+      if (n.key.startsWith("v:") && n.key !== "v:chat") document.querySelectorAll(`.tabs [data-v="${n.key.slice(2)}"]`).forEach(el => mark(el, null));
+      void hit;
+    }
+  }
+  function newsTip(list) {
+    document.querySelectorAll(".fztip").forEach(x => x.remove());
+    const w = document.createElement("div"); w.className = "fztip"; w.setAttribute("role", "status");
+    const t = document.createElement("b"), b = document.createElement("p"), x = document.createElement("button");
+    t.textContent = list[0].t; b.textContent = list.map(n => n.b).join(" "); x.type = "button"; x.className = "fztip-x"; x.textContent = "✕"; x.setAttribute("aria-label", L("إغلاق", "Close"));
+    x.onclick = () => w.remove(); w.append(x, t, b); document.body.appendChild(w);
+    setTimeout(() => w.remove(), 8000);
+  }
+  document.addEventListener("click", e => {
+    const el = e.target && e.target.closest && e.target.closest(".has-fz-new"); if (!el) return;
+    const list = NEWMAP.get(el); if (!list || !list.length) return;
+    try { list.forEach(n => localStorage.setItem(newId(n), "1")); } catch {}
+    setTimeout(() => { newsTip(list); newsDots(); }, 350);
+  }, true);
   function tourMaybe(key, delay = 450, tries = 5) {
+    setTimeout(newsDots, delay + 300); setTimeout(newsDots, delay + 1800);
     if (tourOn) return;
-    let baseSeen, news;
-    try { baseSeen = !!localStorage.getItem("fz-tour-" + key); news = NEWS.filter(n => n.key === key && !localStorage.getItem(newId(n))); } catch { return; }
+    let baseSeen, news = [];
+    try { baseSeen = !!localStorage.getItem("fz-tour-" + key); } catch { return; }
     const steps0 = [...(baseSeen ? [] : TOURS[key] || []), ...news]; if (!steps0.length) return;
     setTimeout(() => {
       if (tourOn || document.querySelector(".remx") || !S.onb) return;
@@ -5904,7 +5956,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const pick = sel => { for (const q of String(sel || "").split("|")) { const el = [...document.querySelectorAll(q.trim())].find(vis); if (el) return el; } return null; };
       const steps = steps0.map(x => ({ ...x, el: pick(x.s) })).filter(x => x.el);
       if (!steps.length) { if (tries > 1) tourMaybe(key, 700, tries - 1); return; }   // المحتوى لسا يحمّل: نجرب بعد شوي
-      try { localStorage.setItem("fz-tour-" + key, "1"); news.forEach(n => localStorage.setItem(newId(n), "1")); } catch {}
+      try { localStorage.setItem("fz-tour-" + key, "1"); } catch {}
       tourOn = true; let i = 0;
       const w = document.createElement("div"); w.className = "tourx"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
       w.innerHTML = `<div class="tx-dim"></div><div class="tx-dim"></div><div class="tx-dim"></div><div class="tx-dim"></div><div class="tx-ring none"></div><div class="tx-arr none"></div><div class="tx-card"><p class="tx-t"></p><p class="tx-b"></p><div class="tx-f"><span class="tx-n"></span><button type="button" class="tx-skip">${L("تخطي", "Skip")}</button><button type="button" class="tx-go"></button></div></div>`;
@@ -8022,7 +8074,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v293".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v294".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();
@@ -8032,7 +8084,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   if (NATIVE) { freshCheck(); document.addEventListener("visibilitychange", () => { if (!document.hidden) freshCheck(); }); }
   setTimeout(() => { if (navigator.onLine === false) setNet(false); else if (outbox().length) outFlush(); netBar(); }, 1500);
-  setTimeout(() => { try { if (S.onb && !SHS.length) tourMaybe("v:chat", 0); } catch {} }, 3000);   // شرح الجديد يطلع من أول ما يفتح التطبيق (يدلّه على مكانه)
+  setTimeout(() => { try { newsDots(); } catch {} }, 2500);   // الجديد: نقاط حمراء تومض (ما يفتح شي لحاله)   // شرح الجديد يطلع من أول ما يفتح التطبيق (يدلّه على مكانه)
   // التطبيق نفسه (1.5 في الآيفون، والأندرويد): عامل الخدمة على /app/ عشان يفتح بدون نت
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register(NATIVE ? "/app/sw.js" : "sw.js", NATIVE ? { scope: "/app/" } : undefined).catch(() => {}));
   // نسخة جديدة نزلت؟ نشيّك كل ما رجع للتطبيق، ونحدّث الصفحة لحالها (لو مو في نص كتابة أو نافذة مفتوحة)

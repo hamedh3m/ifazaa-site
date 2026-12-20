@@ -6720,7 +6720,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const preOpts = d.pre_choices.map(m => `<option value="${m}"${m === d.pre ? " selected" : ""}>${m ? (EN ? `${m} min before` : `قبل الأذان بـ ${m} دقايق`) : L("وقت الأذان", "At adhan time")}</option>`).join("");
     const settings = `<div class="pr-set"><div><label for="pr-city">${L("المدينة", "City")}</label><select id="pr-city">${d.place ? `<option value="" selected>📍 ${esc(d.place)}</option>` : d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>
       <div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>
-      <button type="button" class="pr-loc" id="pr-here">📍 ${L("استخدم مكاني الحالي", "Use my current location")}</button>`;
+      <button type="button" class="pr-loc" id="pr-here">📍 ${L("استخدم موقعي الحالي", "Use my current location")}</button>`;
     const wgCard = PLAT === "ios" ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : "🕌")}</b>${esc(d.next ? d.next.hm : "")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : ""}</i></span><span><b>${L("حط الصلاة الجاية على شاشتك الرئيسية", "Put the next prayer on your Home Screen")}</b><small>${prWgOK() ? L("ويدجت من فزعة يوريك الصلاة الجاية والوقت الباقي. اضغط وأوريك كيف تضيفه.", "A Fazaa widget with the next prayer and time left. Tap to see how to add it.") : L("يجيك مع تحديث فزعة القادم من App Store. اضغط وأوريك كيف تضيفه.", "Coming in the next Fazaa update on the App Store. Tap to see how to add it.")}</small></span></button>` : "";
     if (!d.set) {
       box.innerHTML = `<p class="pr-sub">${L("اختر مدينتك وفزعة يعطيك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Pick your city and Fazaa shows prayer times (Umm al-Qura) and alerts you before the adhan.")}</p>${settings}${wgCard}`;
@@ -6747,9 +6747,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#pr-city").onchange = e => { if (e.target.value) prSave({ city: e.target.value }); };
     $("#pr-pre").onchange = e => prSave({ pre: +e.target.value });
     $("#pr-here").onclick = () => {
-      if (!navigator.geolocation) { toast(L("مكانك مو متاح، اختر المدينة", "Location isn't available, pick a city")); return; }
-      navigator.geolocation.getCurrentPosition(p => prSave({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("مكاني", "My location") }),
-        () => toast(L("ما قدرنا نعرف مكانك، اختر المدينة", "Couldn't get your location, pick a city")), { timeout: 10000, maximumAge: 600000 });
+      if (!navigator.geolocation) { toast(L("موقعك مو متاح، اختر المدينة", "Location isn't available, pick a city")); return; }
+      navigator.geolocation.getCurrentPosition(p => prSave({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("موقعي", "My location") }),
+        () => toast(L("ما قدرنا نعرف موقعك، اختر المدينة", "Couldn't get your location, pick a city")), { timeout: 10000, maximumAge: 600000 });
     };
   }
   $("#pr-open").onclick = async () => {
@@ -7955,7 +7955,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v279".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v280".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -3090,6 +3090,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   }
   function openAppSettings() {
     try { if (PLAT === "android" && CAP && CAP.Plugins && CAP.Plugins.FazaaSms && CAP.Plugins.FazaaSms.battery) { CAP.Plugins.FazaaSms.battery(); return; } } catch {}
+    try { const S = CAP && CAP.Plugins && CAP.Plugins.FazaaShared; if (PLAT === "ios" && S && S.openAppSettings) { S.openAppSettings({}).catch(() => { location.href = "app-settings:"; }); return; } } catch {}   // 1.5: من الجوال نفسه
     try { location.href = "app-settings:"; } catch {}
   }
   async function micFail(e) {
@@ -8056,7 +8057,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v273".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v274".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

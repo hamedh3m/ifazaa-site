@@ -6171,6 +6171,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // اللي شاف شرح الصفحة قبل: يطلع له الجديد بس. واللي أول مرة يفتحها: الجديد ينضاف لشرحها العادي.
   // كل تحديث فيه شي جديد يستاهل: أضف سطر هنا برقم النسخة (v) والصفحة (key) والمكان (s)
   const NEWS = [
+    // حامد 20 ديسمبر (v281): شرح لكل اللي نزل اليوم. أول شي من الشاشة الرئيسية يدلّه على المكان، وبعدها داخل كل صفحة
+    { v: 281, key: "v:chat", s: '.tabs [data-v="tasks"]', t: L("جديد في تذكيراتي ✨", "New in Reminders ✨"), b: L("التاريخ الهجري تحت كل يوم، و«إعادة استخدام» للمواعيد السابقة، وتقدر تضيف مواعيدك حتى بدون نت.", "Hijri dates under every day, Reuse for past appointments, and you can add appointments even offline.") },
+    { v: 281, key: "v:chat", s: '.tabs [data-v="money"]', t: L("جديد في مصاريفي 👆", "New in My spending 👆"), b: L("اسحب العملية أو الالتزام: لليمين حذف، ولليسار تعديل. وتقدر تعيد تسمية بطاقاتك.", "Swipe a transaction or bill: right to delete, left to edit. You can also rename your cards.") },
+    { v: 281, key: "v:tasks", s: "#pr-open", t: L("جديد: مواقيت الصلاة 🕌", "New: Prayer times 🕌"), b: L("أوقات الصلاة في مدينتك، وتنبيه قبل الأذان، وفزعة يقول لك لو عندك موعد قريب. وتقدر تحطها ويدجت على شاشتك الرئيسية.", "Prayer times for your city, an alert before the adhan, and Fazaa tells you if an appointment is close. You can also add it as a Home Screen widget.") },
+    { v: 281, key: "v:tasks", s: "#fcal-open", t: L("التقويم صار هجري بعد 🌙", "The calendar is Hijri too 🌙"), b: L("افتح التقويم: تحت كل يوم تاريخه الهجري، وتقدر تقلبه هجري بالكامل.", "Open the calendar: every day shows its Hijri date, and you can switch it fully to Hijri.") },
+    { v: 281, key: "s-past", s: "#past-box [data-preuse]", t: L("إعادة استخدام ↻", "Reuse ↻"), b: L("تبي نفس الموعد مرة ثانية؟ اضغط «إعادة استخدام» ويفتح لك جاهز، تختار اليوم وتحفظ.", "Need the same appointment again? Tap Reuse and it opens ready; pick the day and save.") },
+    { v: 281, key: "s-prayer", s: "#pr-wg", t: L("ويدجت الصلاة 📱", "Prayer widget 📱"), b: L("اضغط هنا وأوريك كيف تحط الصلاة الجاية والوقت الباقي على شاشتك الرئيسية.", "Tap here to see how to put the next prayer and time left on your Home Screen.") },
+    { v: 281, key: "v:money", s: "#money-body [data-swipe]", t: L("اسحب للحذف أو التعديل 👆", "Swipe to delete or edit 👆"), b: L("اسحب العملية أو الالتزام لليمين وتطلع «حذف»، ولليسار وتطلع «تعديل».", "Swipe a transaction or bill right for Delete, or left for Edit.") },
+    { v: 281, key: "s-remopts", s: "[data-medsw]", t: L("اسحب الدواء 👆", "Swipe a medicine 👆"), b: L("لليمين تحذفه، ولليسار تعدّله على طول.", "Right to delete it, left to edit it right away.") },
     // حامد 20 ديسمبر (v277): التاريخ الهجري جنب كل تاريخ، والتقويم يتقلب هجري
     { v: 277, key: "s-fcal", s: "#fcal-box .cal-tg", t: L("التقويم الهجري 🌙", "Hijri calendar 🌙"), b: L("تحت كل يوم تاريخه الهجري (أم القرى). اختر «هجري» ويصير التقويم وكل التواريخ في التطبيق بالهجري أول.", "Each day shows its Hijri date (Umm al-Qura). Pick Hijri to make the calendar and every date in the app Hijri-first.") },
     // حامد 18 ديسمبر (v258): السحب للتعديل والحذف، ونوع التنبيه، واسم البطاقة وحذفها
@@ -8320,7 +8329,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v280".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v281".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();
@@ -8330,6 +8339,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   if (NATIVE) { freshCheck(); document.addEventListener("visibilitychange", () => { if (!document.hidden) freshCheck(); }); }
   setTimeout(() => { if (navigator.onLine === false) setNet(false); else if (outbox().length) outFlush(); netBar(); }, 1500);
+  setTimeout(() => { try { if (S.onb && !SHS.length) tourMaybe("v:chat", 0); } catch {} }, 3000);   // شرح الجديد يطلع من أول ما يفتح التطبيق (يدلّه على مكانه)
   // التطبيق نفسه (1.5 في الآيفون، والأندرويد): عامل الخدمة على /app/ عشان يفتح بدون نت
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register(NATIVE ? "/app/sw.js" : "sw.js", NATIVE ? { scope: "/app/" } : undefined).catch(() => {}));
   // نسخة جديدة نزلت؟ نشيّك كل ما رجع للتطبيق، ونحدّث الصفحة لحالها (لو مو في نص كتابة أو نافذة مفتوحة)

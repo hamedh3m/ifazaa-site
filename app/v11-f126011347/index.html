@@ -2291,6 +2291,15 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const closeSheets = () => { SHS.length = 0; $$(".sheet.on").forEach(s => s.classList.remove("on")); };
   $$("[data-sheet]").forEach(b => b.addEventListener("click", () => openSheet(b.dataset.sheet)));
   $$("[data-close]").forEach(b => b.addEventListener("click", () => history.back()));
+  window.fzBack = () => {
+    try {
+      const tip = document.querySelector(".fztip"); if (tip) { tip.remove(); return true; }
+      const th = document.getElementById("threads"); if (th && !th.hidden && !th.classList.contains("out")) { const x = th.querySelector("[data-close], .th-close"); if (x) { x.click(); return true; } }
+      if (SHS.length || (history.state && history.state.sheet)) { history.back(); return true; }
+      const cur = document.querySelector(".view.on"); if (cur && cur.id !== "v-chat") { go("chat"); return true; }
+    } catch {}
+    return false;
+  };
   addEventListener("popstate", () => { const id = SHS.pop(); if (!id) { closeSheets(); return; } $("#" + id).classList.remove("on"); });
 
   // ---------- time helpers ----------
@@ -2539,7 +2548,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     kd.addEventListener("pointerdown", e => e.preventDefault());
     kd.onclick = () => { try { document.activeElement && document.activeElement.blur(); } catch {} try { const K = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Keyboard; if (K && K.hide) K.hide(); } catch {} };
     document.body.appendChild(kd);
-    const kdPos = () => { const vv = window.visualViewport, kh = (typeof kbH !== "undefined" && kbH) || (vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0);
+    const IOSK = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
+    const kdPos = () => { const vv = window.visualViewport, kh = (IOSK && typeof kbH !== "undefined" && kbH) || (vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0);
       kd.style.bottom = Math.round(kh + (document.activeElement === inp ? 74 : 12)) + "px"; };
     document.addEventListener("focusin", () => setTimeout(kdPos, 0)); try { visualViewport && visualViewport.addEventListener("resize", kdPos); } catch {} setInterval(() => { if (document.body.classList.contains("kb")) kdPos(); }, 400); } catch {}
   // الآيفون: بعد ما يتسكّر الكيبورد أحياناً تبقى الصفحة على الطول القصير ويطلع فراغ تحت الكتابة. نثبّت الطول على طول الشاشة الفعلي
@@ -5092,7 +5102,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     pcalBusy = true;
     try {
       const st = await P.status(); if (!st.granted) { drawPcal(); return; }
-      const from = Date.now() - 86400e3, to = Date.now() + 60 * 86400e3;
+      const from = Date.now() - 86400e3, to = Date.now() + 730 * 86400e3;   // حامد 20 ديسمبر: كل القادم لسنتين (كان شهرين)
       const r = await P.read({ from, to });
       const present = new Set(r.present || []);
       const gone = r.hasCalendar ? (S.pcalPrev || []).filter(x => x.t >= from && x.t < to && !present.has(x.id)).map(x => x.id) : [];
@@ -8094,7 +8104,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v300".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v301".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

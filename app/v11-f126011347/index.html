@@ -5859,7 +5859,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { v: 281, key: "v:tasks", s: "#pr-open", t: L("جديد: مواقيت الصلاة 🕌", "New: Prayer times 🕌"), b: L("أوقات الصلاة في مدينتك، وتنبيه قبل الأذان، وفزعة يقول لك لو عندك موعد قريب. وتقدر تحطها ويدجت على شاشتك الرئيسية.", "Prayer times for your city, an alert before the adhan, and Fazaa tells you if an appointment is close. You can also add it as a Home Screen widget.") },
     { v: 281, key: "v:tasks", s: "#fcal-open", t: L("التقويم صار هجري بعد 🌙", "The calendar is Hijri too 🌙"), b: L("افتح التقويم: تحت كل يوم تاريخه الهجري، وتقدر تقلبه هجري بالكامل.", "Open the calendar: every day shows its Hijri date, and you can switch it fully to Hijri.") },
     { v: 281, key: "s-past", s: "#past-box [data-preuse]", t: L("إعادة استخدام ↻", "Reuse ↻"), b: L("تبي نفس الموعد مرة ثانية؟ اضغط «إعادة استخدام» ويفتح لك جاهز، تختار اليوم وتحفظ.", "Need the same appointment again? Tap Reuse and it opens ready; pick the day and save.") },
-    { v: 281, key: "s-prayer", s: "#pr-wg", t: L("ويدجت الصلاة 📱", "Prayer widget 📱"), b: L("اضغط هنا وأوريك كيف تحط الصلاة الجاية والوقت الباقي على شاشتك الرئيسية.", "Tap here to see how to put the next prayer and time left on your Home Screen.") },
+    { v: 281, key: "s-prayer", s: "#pr-wg", t: L("ويدجت الصلاة 📱", "Prayer widget 📱"), b: L("اضغط هنا لترى طريقة إضافة الصلاة القادمة إلى شاشتك الرئيسية.", "Tap here to see how to add the next prayer to your Home Screen.") },
     { v: 281, key: "v:money", s: "#money-body [data-swipe]", t: L("اسحب للحذف أو التعديل 👆", "Swipe to delete or edit 👆"), b: L("اسحب العملية أو الالتزام لليمين وتطلع «حذف»، ولليسار وتطلع «تعديل».", "Swipe a transaction or bill right for Delete, or left for Edit.") },
     { v: 281, key: "s-remopts", s: "[data-medsw]", t: L("اسحب الدواء 👆", "Swipe a medicine 👆"), b: L("لليمين تحذفه، ولليسار تعدّله على طول.", "Right to delete it, left to edit it right away.") },
     // حامد 20 ديسمبر (v277): التاريخ الهجري جنب كل تاريخ، والتقويم يتقلب هجري
@@ -6694,7 +6694,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const b = $("#pr-open"); if (!b || !prData) return;
     b.hidden = false;
     $("#pr-t").firstChild.textContent = L("مواقيت الصلاة", "Prayer times");
-    $("#pr-s").textContent = prData.next ? `${L("الجاية", "Next")}: ${prData.next.name} ${prData.next.hm} · ${prLeft(prData.next.at)}` : L("اختر مدينتك وتطلع لك أوقات الصلاة", "Pick your city to see prayer times");
+    $("#pr-s").textContent = prData.next ? `${L("القادمة", "Next")}: ${prData.next.name} ${prData.next.hm} · ${prLeft(prData.next.at)}` : L("اختر مدينتك وتطلع لك أوقات الصلاة", "Pick your city to see prayer times");
   }
   // ويدجت الصلاة (1.5): أبل ما تسمح لأي تطبيق يضيف ويدجت لحاله، فنوري المستخدم الخطوات
   const prWgOK = () => { try { return ((CAP && CAP.PluginHeaders) || []).some(h => h.name === "FazaaAlarm" && (h.methods || []).some(m => m.name === "island15")); } catch { return false; } };
@@ -6702,21 +6702,23 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     openSheet("s-prwg");
     $("#prwg-h").textContent = L("أضف الويدجت", "Add the widget");
     const n = (prData && prData.next) || { name: L("الظهر", "Dhuhr"), hm: "12:21", at: new Date(Date.now() + 27 * 60000).toISOString() };
-    const rows = ((prData && prData.times) || []).filter(t => t.k !== "sunrise").map(t => `<div${t.k === n.k ? ' class="c"' : ""}>${esc(t.name)} · ${esc(t.hm)}</div>`).join("");
+    const SAMPLE = [["fajr", L("الفجر", "Fajr"), "5:34"], ["dhuhr", L("الظهر", "Dhuhr"), "12:21"], ["asr", L("العصر", "Asr"), "3:25"], ["maghrib", L("المغرب", "Maghrib"), "5:46"], ["isha", L("العشاء", "Isha"), "7:16"]].map(([k, name, hm]) => ({ k, name, hm }));
+    if (!(prData && prData.next)) n.k = "dhuhr";
+    const rows = ((prData && prData.times && prData.times.length) ? prData.times : SAMPLE).filter(t => t.k !== "sunrise").map(t => `<div${t.k === n.k ? ' class="c"' : ""}>${esc(t.name)} · ${esc(t.hm)}</div>`).join("");
     $("#prwg-box").innerHTML = `
-      <p class="sub" style="margin:0 0 12px">${L("ويدجت «الصلاة الجاية» يوريك الصلاة الجاية والوقت الباقي على شاشتك الرئيسية، بدون ما تفتح فزعة. وفيه حجمين:", "The “Next prayer” widget shows the next prayer and the time left on your Home Screen, without opening Fazaa. It comes in two sizes:")}</p>
+      <p class="sub" style="margin:0 0 12px">${L("ويدجت «الصلاة القادمة» يعرض الصلاة القادمة والوقت المتبقي لها على شاشتك الرئيسية، دون أن تفتح فزعة. وله حجمان:", "The “Next prayer” widget shows the next prayer and the time left on your Home Screen, without opening Fazaa. It comes in two sizes:")}</p>
       <div class="wg-prev">
-        <div class="wg-s"><div class="wg-h"><em>ف</em>${L("الصلاة الجاية", "Next prayer")}</div><div class="wg-n"><b>${esc(n.name)}</b><span>${esc(n.hm)}</span><i>${prLeft(n.at)}</i></div></div>
-        <div class="wg-m"><div style="display:flex;flex-direction:column;flex:1"><div class="wg-h"><em>ف</em>${L("الجاية", "Next")}</div><div class="wg-n"><b>${esc(n.name)}</b><i>${prLeft(n.at)}</i></div></div><div class="wg-l">${rows}</div></div>
+        <div class="wg-s"><div class="wg-h"><em>ف</em>${L("الصلاة القادمة", "Next prayer")}</div><div class="wg-n"><b>${esc(n.name)}</b><span>${esc(n.hm)}</span><i>${prLeft(n.at)}</i></div></div>
+        <div class="wg-m"><div style="display:flex;flex-direction:column;flex:1"><div class="wg-h"><em>ف</em>${L("القادمة", "Next")}</div><div class="wg-n"><b>${esc(n.name)}</b><i>${prLeft(n.at)}</i></div></div><div class="wg-l">${rows}</div></div>
       </div>
-      <p class="sec-t" style="margin-top:0">${L("كيف تضيفه", "How to add it")}</p>
+      <p class="sec-t" style="margin-top:0">${L("طريقة الإضافة", "How to add it")}</p>
       <ol>
-        <li><span>${L("ارجع للشاشة الرئيسية في جوالك، واضغط مطوّل على أي مكان فاضي إلى أن تهتز الأيقونات.", "Go to your Home Screen and press and hold an empty spot until the icons jiggle.")}</span></li>
-        <li><span>${L("اضغط «تعديل» فوق، وبعدها «إضافة ويدجت».", "Tap “Edit” at the top, then “Add Widget”.")}<small>${L("في بعض الإصدارات يطلع زر «+» بدل «تعديل».", "On some versions you'll see a “+” button instead of “Edit”.")}</small></span></li>
-        <li><span>${L("اكتب «فزعة» في البحث، واختر «الصلاة الجاية».", "Search for “Fazaa” and choose “Next prayer”.")}</span></li>
-        <li><span>${L("اختر الحجم (صغير أو متوسط)، واضغط «إضافة ويدجت»، وبعدها «تم».", "Pick a size (small or medium), tap “Add Widget”, then “Done”.")}</span></li>
+        <li><span>${L("اذهب إلى الشاشة الرئيسية في جوالك، واضغط مطولاً على مكان فارغ حتى تهتز الأيقونات.", "Go to your Home Screen and press and hold an empty spot until the icons jiggle.")}</span></li>
+        <li><span>${L("اضغط «تعديل» في الأعلى، ثم «إضافة ويدجت».", "Tap “Edit” at the top, then “Add Widget”.")}<small>${L("في بعض الإصدارات يظهر زر «+» بدلاً من «تعديل».", "On some versions you'll see a “+” button instead of “Edit”.")}</small></span></li>
+        <li><span>${L("اكتب «فزعة» في البحث، واختر «الصلاة القادمة».", "Search for “Fazaa” and choose “Next prayer”.")}</span></li>
+        <li><span>${L("اختر الحجم (صغير أو متوسط)، ثم اضغط «إضافة ويدجت»، ثم «تم».", "Pick a size (small or medium), tap “Add Widget”, then “Done”.")}</span></li>
       </ol>
-      <p class="note">${prWgOK() ? L("الويدجت يتحدث لحاله، ولو غيّرت مدينتك من فزعة يتغير معها.", "The widget updates on its own and follows the city you pick in Fazaa.") : L("⏳ الويدجت يجيك مع تحديث فزعة القادم من App Store. أول ما تحدّث التطبيق تقدر تضيفه بهالخطوات.", "⏳ The widget comes with the next Fazaa update on the App Store. Once you update, add it with these steps.")}</p>`;
+      <p class="note">${prWgOK() ? L("يتحدّث الويدجت تلقائياً، ويتبع المدينة التي تختارها في فزعة.", "The widget updates on its own and follows the city you pick in Fazaa.") : L("⏳ الويدجت متاح في تحديث فزعة القادم. بعد التحديث يمكنك إضافته بهذه الخطوات.", "⏳ The widget comes with the next Fazaa update. Once you update, add it with these steps.")}</p>`;
   }
   async function prLoad() { try { prData = await api("/prayer"); prRow(); return prData; } catch { return null; } }
   async function prSave(body) {
@@ -6730,7 +6732,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const settings = `<div class="pr-set"><div><label for="pr-city">${L("المدينة", "City")}</label><select id="pr-city">${d.place ? `<option value="" selected>📍 ${esc(d.place)}</option>` : d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>
       <div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>
       <button type="button" class="pr-loc" id="pr-here">📍 ${L("استخدم موقعي الحالي", "Use my current location")}</button>`;
-    const wgCard = PLAT === "ios" ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : "🕌")}</b>${esc(d.next ? d.next.hm : "")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : ""}</i></span><span><b>${L("حط الصلاة الجاية على شاشتك الرئيسية", "Put the next prayer on your Home Screen")}</b><small>${prWgOK() ? L("ويدجت من فزعة يوريك الصلاة الجاية والوقت الباقي. اضغط وأوريك كيف تضيفه.", "A Fazaa widget with the next prayer and time left. Tap to see how to add it.") : L("يجيك مع تحديث فزعة القادم من App Store. اضغط وأوريك كيف تضيفه.", "Coming in the next Fazaa update on the App Store. Tap to see how to add it.")}</small></span></button>` : "";
+    const wgCard = PLAT === "ios" ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : L("الظهر", "Dhuhr"))}</b>${esc(d.next ? d.next.hm : "12:21")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : L("27 دقيقة", "27 min")}</i></span><span><b>${L("أضف الصلاة القادمة إلى شاشتك الرئيسية", "Add the next prayer to your Home Screen")}</b><small>${prWgOK() ? L("يعرض الصلاة القادمة والوقت المتبقي لها. اضغط لترى طريقة الإضافة.", "Shows the next prayer and the time left. Tap to see how to add it.") : L("متاح في تحديث فزعة القادم. اضغط لترى طريقة الإضافة.", "Available in the next Fazaa update. Tap to see how to add it.")}</small></span></button>` : "";
     if (!d.set) {
       box.innerHTML = `<p class="pr-sub">${L("اختر مدينتك وفزعة يعطيك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Pick your city and Fazaa shows prayer times (Umm al-Qura) and alerts you before the adhan.")}</p>${settings}${wgCard}`;
     } else if (d.error) {
@@ -6742,7 +6744,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const rows = d.times.map(t => `<div class="pr-r${t.k === nk && nAt && new Date(t.at).getTime() === nAt.getTime() ? " cur" : ""}"><span>${esc(t.name)}</span><span class="tm">${esc(t.hm)}</span><button type="button" data-prk="${t.k}" aria-pressed="${d.alerts.includes(t.k)}" aria-label="${L("تنبيه", "Alert")} ${esc(t.name)}">🔔</button></div>`).join("");
       const tip = d.tip && d.next ? `<div class="pr-tip"><span class="pr-mk">ف</span><span>${EN ? `You have “${esc(d.tip.title)}” at ${esc(d.tip.hm)}, right after ${esc(d.next.name)} (${esc(d.next.hm)}). You can pray before it.` : `عندك «${esc(d.tip.title)}» الساعة ${esc(d.tip.hm)}، بعد ${esc(d.next.name)} (${esc(d.next.hm)}). تقدر تصلي قبله.`}</span></div>` : "";
       box.innerHTML = `<p class="pr-sub">${esc(where)}${esc(hjTxt)}</p>
-        ${d.next ? `<div class="pr-hero t-blue"><i>${PR_ICON[d.next.k] || "🕌"}</i><small>${L("الصلاة الجاية", "Next prayer")}</small><b>${esc(d.next.name)} ${esc(d.next.hm)}</b><span class="cd" id="pr-cd">${prLeft(d.next.at)}</span></div>` : ""}
+        ${d.next ? `<div class="pr-hero t-blue"><i>${PR_ICON[d.next.k] || "🕌"}</i><small>${L("الصلاة القادمة", "Next prayer")}</small><b>${esc(d.next.name)} ${esc(d.next.hm)}</b><span class="cd" id="pr-cd">${prLeft(d.next.at)}</span></div>` : ""}
         <p class="sec-t">${L("صلوات اليوم", "Today's prayers")}</p><div class="pr-list">${rows}</div>${tip}
         ${wgCard}
         <p class="sec-t">${L("الإعدادات", "Settings")}</p>${settings}`;
@@ -7964,7 +7966,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v281".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v282".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

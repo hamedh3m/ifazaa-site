@@ -2262,11 +2262,13 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   const signedIn = () => !!S.email;
   // تطبيق الآيفون والأندرويد: الدخول اختياري (شرط أبل 5.1.1، ونفس الشي لقوقل)، فالضيف يستخدم كل الميزات. الموقع يبقى يطلب الدخول.
   const guestOK = () => { if (location.pathname.indexOf("/v11-") >= 0) return true; /* معاينة 1.1: تتصرف مثل تطبيق الآيفون (الضيف يستخدم كل شيء) */ try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && ["ios", "android"].includes(Capacitor.getPlatform())); } catch { return false; } };
-  const canUse = () => signedIn() || guestOK();
+  // حامد 20 ديسمبر: ولا ميزة مخفية أو تطلب دخول (حتى في الموقع). الدخول اختياري، ويبقى شرط بس للاشتراك من الموقع
+  const canUse = () => true;
+  const canBuy = () => signedIn() || guestOK();
   const GATED_VIEWS = new Set(["crew", "today", "tasks", "papers"]);
   const GATED_SHEETS = new Set(["s-connect", "s-family", "s-papers", "s-meds", "s-care", "s-invite", "s-threads"]);
-  function needSignin(why) {
-    if (canUse()) return false;
+  function needSignin(why, buy) {
+    if (buy ? canBuy() : canUse()) return false;
     closeSheetsSafe(); go("me", true);
     setTimeout(() => { const g = $("#g-in"); if (!g) return; g.scrollIntoView({ behavior: "smooth", block: "center" }); g.classList.add("pulse"); setTimeout(() => g.classList.remove("pulse"), 1800); }, 250);
     toast(noApple(why || L("سجّل دخولك بقوقل أو أبل حتى تستخدم هذه الميزة 🔐", "Sign in with Google or Apple to use this 🔐")));
@@ -6955,7 +6957,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     await prLoad(); drawPrayer();
     clearInterval(prTimer); prTimer = setInterval(() => { if ($("#s-prayer").classList.contains("on") && prData && prData.next) { const el = $("#pr-cd"); if (el) el.textContent = prLeft(prData.next.at); if (new Date(prData.next.at) < Date.now()) prLoad().then(drawPrayer); } }, 30000);
   };
-  setTimeout(() => { try { if (signedIn()) prLoad(); } catch {} }, 2500);   // الزر يطلع بس لو السيرفر سمح (فريق فزعة)
+  setTimeout(() => { try { prLoad(); } catch {} }, 2500);   // للكل، حتى اللي ما سجّل دخول   // الزر يطلع بس لو السيرفر سمح (فريق فزعة)
   $("#past-btn").onclick = () => { if (needSignin()) return; const b = $("#past-box"); if (b) b.dataset.m = ""; openSheet("s-past"); drawPast(false); };
   $("#past-t").textContent = L("المواعيد السابقة", "Past appointments");
   // ---------- التقويم: المواعيد السابقة والقادمة وانتهاء المستندات في شهر واحد ----------
@@ -7663,7 +7665,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   drawPlans();
   $("#buy").onclick = () => {
-    if (needSignin(L("سجّل الدخول بقوقل أو أبل أولاً حتى تشترك 🔐", "Sign in with Google or Apple first to subscribe 🔐"))) return;
+    if (needSignin(L("سجّل الدخول بقوقل أو أبل أولاً حتى تشترك 🔐", "Sign in with Google or Apple first to subscribe 🔐"), true)) return;
     if (NATIVE) {
       if (!$("#s-plans").classList.contains("on")) { openSheet("s-plans"); return; }
       if (IAP) iapBuy(); else toast(L("الاشتراك من داخل التطبيق قريباً", "Subscribing in the app is coming soon"));
@@ -8207,7 +8209,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v308".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v309".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

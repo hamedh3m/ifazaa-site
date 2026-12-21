@@ -6894,7 +6894,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       dial.classList.toggle("hit", near);
       if (s2) s2.textContent = near ? L("✅ أنت متجه للقبلة", "✅ You're facing the Qibla") : off > 0 ? L(`لف يمين ${Math.round(off)}°`, `Turn right ${Math.round(off)}°`) : L(`لف يسار ${Math.round(-off)}°`, `Turn left ${Math.round(-off)}°`);
       if (near && !qbHit) { try { navigator.vibrate && navigator.vibrate(30); } catch {} try { tick.fire(); } catch {} } qbHit = near;
-      void nd; void k;
+      // حامد 21 ديسمبر: الكعبة وحرف الشمال يبقون معتدلين وهي تلف (كانت الكعبة تطلع مقلوبة)
+      if (k) k.style.transform = `rotate(${deg}deg) translateY(-62px) rotate(${h - deg}deg)`;
+      const nn = dial.querySelector(".qb-n"); if (nn) nn.style.transform = `translateX(-50%) rotate(${h}deg)`;
+      void nd;
     };
     addEventListener("deviceorientationabsolute", qbFn); addEventListener("deviceorientation", qbFn);
     if (st) st.textContent = L("حط الجوال مسطّح على يدك…", "Hold your phone flat…");
@@ -8281,7 +8284,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v315".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v316".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

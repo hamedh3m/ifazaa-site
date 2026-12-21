@@ -435,10 +435,10 @@ html[dir="ltr"] .drawer .dp{--din:-100%}
 .m a.tel{display:inline-block;margin-top:4px;padding:6px 12px;border-radius:999px;background:var(--red2);color:#fff;font-weight:800;text-decoration:none;direction:ltr}
 .medq{display:flex;gap:8px;margin-top:10px}.medq button{padding:9px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px}
 .medq .done{background:transparent;color:#6fe6a5;padding:6px 0}
-.mhero{display:flex;align-items:center;gap:18px;padding:18px;border-radius:24px;background:linear-gradient(160deg,rgba(62,207,142,.14),rgba(62,207,142,.03));border:1px solid rgba(62,207,142,.22);margin:10px 0 6px}
+.mhero{display:flex;align-items:center;gap:18px;padding:18px;border-radius:24px;background:linear-gradient(160deg,rgba(224,33,59,.14),rgba(224,33,59,.03));border:1px solid rgba(224,33,59,.24);margin:10px 0 6px}
 .mhring{width:118px;height:118px;border-radius:50%;flex:none;display:grid;place-items:center;text-align:center;background:conic-gradient(#3ecf8e calc(var(--p)*360deg),rgba(var(--wrgb),.08) 0);position:relative}
 .mhring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--bg)}.mhring>div{position:relative;line-height:1.15}.mhring small{display:block;font-size:11px;color:var(--muted)}.mhring b{display:block;font-size:26px;font-weight:800}
-.mhero .mh-t b{display:block;font-size:16px}.mhero .mh-t small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}.mhero.over{background:linear-gradient(160deg,rgba(224,33,59,.16),rgba(224,33,59,.03));border-color:rgba(224,33,59,.3)}.mhero.over .mhring{background:conic-gradient(#ff6b7e 360deg,#ff6b7e 0)}
+.mhero .mh-t b{display:block;font-size:16px}.mhero .mh-t small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}.mhero.over{background:linear-gradient(160deg,rgba(224,33,59,.32),rgba(224,33,59,.08));border:2px solid rgba(255,107,126,.7)}.mhero.over .mhring{background:conic-gradient(#ff6b7e 360deg,#ff6b7e 0)}
 .msug{padding:14px;border-radius:18px;background:rgba(245,177,76,.08);border:1px solid rgba(245,177,76,.25);margin-top:14px}.msug b{display:block;font-size:15px}.msug .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.msug .row:first-of-type{border-top:0}.msug .row span{flex:1;font-size:14px}.msug button{border:1px solid rgba(245,177,76,.45);border-radius:999px;padding:6px 14px;color:#f5b14c;font-weight:700;font-size:13px}
 .mcard{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-inline-start:4px;direction:ltr}
 .mrep .mcat span:last-child small{display:block;font-size:11px}.mrep .up{color:#ff7a8a}.mrep .down{color:#5fe39a}
@@ -8690,7 +8690,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v317".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v318".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

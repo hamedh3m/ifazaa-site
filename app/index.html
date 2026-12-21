@@ -2504,7 +2504,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // حامد 21 ديسمبر: بعد موافقة أبل على 1.5 التحديث إلزامي. 1.5 = أمر «island15» في إضافة المنبّه
   const IOS15 = NATIVE && (() => { const h = (CAP && CAP.PluginHeaders) || []; if (!h.length) return true;
     return h.some(x => x.name === "FazaaAlarm" && (x.methods || []).some(m => m.name === "island15")); })();
-  if (NATIVE && PLAT === "ios" && !(IOS13 && IOS14 && IOS15)) {
+  // حامد 21 ديسمبر: 1.6 إلزامية بعد ما تظهر في المتجر. 1.6 = أمر «widgets» في إضافة المنبّه
+  const IOS16 = NATIVE && (() => { const h = (CAP && CAP.PluginHeaders) || []; if (!h.length) return true;
+    return h.some(x => x.name === "FazaaAlarm" && (x.methods || []).some(m => m.name === "widgets")); })();
+  if (NATIVE && PLAT === "ios" && !(IOS13 && IOS14 && IOS15 && IOS16)) {
     const en = (navigator.language || "").startsWith("en") && !/[?&]lang=ar/.test(location.search);
     const ios = PLAT === "ios";
     const url = ios ? "itms-apps://apps.apple.com/app/id6835963098" : "https://play.google.com/store/apps/details?id=com.ifazaa.app";
@@ -2522,9 +2525,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     // أقدم من 1.3: على طول. 1.3: نقفل بس لما 1.4 تظهر في المتجر فعلاً (أبل تاخذ ساعات بعد الموافقة)
     const ge = (a, b) => { const x = String(a || "").split(".").map(Number), y = b.split(".").map(Number);
       for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return true; };
-    if (!IOS13 || !IOS14) show();   // أقدم من 1.4: على طول. 1.4: نقفل بس لما 1.5 تظهر في المتجر فعلاً
+    if (!IOS13 || !IOS14 || !IOS15) show();   // أقدم من 1.5: على طول. 1.5: نقفل بس لما 1.6 تظهر في المتجر   // أقدم من 1.4: على طول. 1.4: نقفل بس لما 1.5 تظهر في المتجر فعلاً
     else fetch("https://api.ifazaa.com/fz-app/api/store/ios", { cache: "no-store" }).then(r => r.json())
-      .then(j => { if (j && j.version && ge(j.version, "1.5")) show(); }).catch(() => {});
+      .then(j => { if (j && j.version && ge(j.version, "1.6")) show(); }).catch(() => {});
   }
   const noApple = t => PLAT === "android" ? t.replace(/ أو أبل| or Apple/g, "") : t;   // الأندرويد: ما فيه دخول بأبل
   // «شارك لفزعة»: إضافة المشاركة في الآيفون تحتاج مفتاح الجلسة، فنحفظه في سلسلة المفاتيح المشتركة (Keychain) عن طريق التطبيق
@@ -8683,7 +8686,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v314".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v315".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

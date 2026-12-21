@@ -5590,7 +5590,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   $("#set-brief").addEventListener("change", e => { if (briefOn && e.target.value) saveBrief(e.target.value); });
   syncBrief("");
   const soon = L("قريباً", "Soon");
-  const apps = [...(FH ? [["a-health",L("الصحة والخطوات","Health & steps"),S.healthOn ? L("مربوط","Linked") : L("اربط","Link"),"health"]] : []),["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-gmail",L("إرسال Gmail","Gmail sending"),soon,"o:gmail_send"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-mstodo","Microsoft To Do",soon,"o:mstodo",1],["a-todoist","Todoist",soon,"o:todoist",1],["a-asana","Asana",soon,"o:asana",1],["a-clickup","ClickUp",soon,"o:clickup",1],["a-salla",L("سلة","Salla"),soon,"o:salla",1],["a-zid",L("زد","Zid"),soon,"o:zid",1],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
+  const apps = [...(FH ? [["a-health",L("الصحة والخطوات","Health & steps"),S.healthOn ? L("مربوط","Linked") : L("اربط","Link"),"health"]] : []),["a-icloud",L("تقويم الجوال","Phone calendar"),L("اربط","Link"),"cal"],["a-sms",L("رسائل الجوال","Phone texts"),L("اربط","Link"),"sms"],["a-gmail","Gmail",soon,"o:gmail"],["a-cal",L("تقويم قوقل","Google Calendar"),soon,"o:gcal"],["a-outlook","Outlook",soon,"o:outlook"],["a-drive",L("قوقل درايف","Google Drive"),soon,"o:gdrive"],["a-tasks",L("مهام قوقل","Google Tasks"),soon,"o:gtasks"],["a-mstodo","Microsoft To Do",soon,"o:mstodo",1],["a-todoist","Todoist",soon,"o:todoist",1],["a-asana","Asana",soon,"o:asana",1],["a-clickup","ClickUp",soon,"o:clickup",1],["a-salla",L("سلة","Salla"),soon,"o:salla",1],["a-zid",L("زد","Zid"),soon,"o:zid",1],["a-notion","Notion",soon,"o:notion"],["a-wa",L("واتساب","WhatsApp"),soon],["a-slack","Slack",soon,"o:slack"]];
   $("#apps").innerHTML = apps.map(([i, n, s, act, beta]) => `<button class="app-t${act && !act.startsWith("o:") ? " live" : ""}"${act ? ` data-act="${act}"` : ""}${beta ? " data-beta hidden" : ""} type="button"><span class="ai"><svg><use href="#${i}"/></svg></span><b>${n}</b><small>${s}</small></button>`).join("");
   $$("#apps .app-t").forEach(b => b.onclick = () => b.dataset.act === "health" ? (S.healthOn ? toast(L("مربوط ✅ تقدر تعدّل الصلاحيات من تطبيق الصحة", "Linked ✅ change permissions in the health app")) : healthConnect().then(ok => { if (ok) b.querySelector("small").textContent = L("مربوط", "Linked"); })) : b.dataset.act === "cal" ? openCal() : b.dataset.act === "sms" ? openSms() : (b.dataset.act || "").startsWith("o:") && b.classList.contains("live") ? oauthTap(b.dataset.act.slice(2)) : toast(L("هذا الربط قريب", "This connection is coming soon")));
   // ---------- تقويم الجوال (رابط اشتراك) ----------
@@ -6756,15 +6756,37 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   function syncApps() {
     $$('#apps .app-t[data-act^="o:"]').forEach(b => {
-      const s = svcOf(b.dataset.act.slice(2)), on = !!conn[s], can = conn.available.includes(s);
+      const s = svcOf(b.dataset.act.slice(2)), gm = s === "gmail" ? GM.filter(x => conn.available.includes(x) || conn[x]) : null;
+      const on = gm ? gm.length > 0 && gm.every(x => conn[x]) : !!conn[s], part = gm ? !on && gm.some(x => conn[x]) : false, can = gm ? gm.length > 0 : conn.available.includes(s);
       b.classList.toggle("live", on || can);
-      b.querySelector("small").textContent = on ? L("مربوط", "Linked") : can ? (PRIME_SVC.includes(s) && !conn.prime ? L("برايم", "Prime") : L("اربط", "Link")) : L("قريباً", "Soon");
+      b.querySelector("small").textContent = part ? L("كمّل الربط", "Finish linking") : on ? L("مربوط", "Linked") : can ? (PRIME_SVC.includes(s) && !conn.prime ? L("برايم", "Prime") : L("اربط", "Link")) : L("قريباً", "Soon");
     });
   }
   const loadConn = () => api("/connections").then(r => { conn = r; syncConn(r.calendar); syncApps(); syncSoon(); }).catch(() => { syncSoon(); });
   $$('[data-sheet="s-connect"]').forEach(b => b.addEventListener("click", loadConn));
+  // حامد 22 ديسمبر: Gmail مربع واحد فيه كل شي (القراءة والإرسال). قوقل تطلب موافقتين لأنهم من مشروعين، فنربطهم ورا بعض
+  const GM = ["gmail", "gmail_send"];
+  let gmFlow = false;
   async function oauthTap(base) {
-    const s = svcOf(base), name = $(`#apps .app-t[data-act="o:${base}"] b`).textContent;
+    if (base !== "gmail") return oauthOne(base, $(`#apps .app-t[data-act="o:${base}"] b`).textContent);
+    const have = GM.filter(x => conn.available.includes(x) || conn[x]), miss = have.filter(x => !conn[x]);
+    if (!miss.length) {
+      const acct = (conn.accounts || {}).google || (conn.accounts || {}).googlemail || "";
+      if (!(await ask(L("إلغاء ربط Gmail؟", "Disconnect Gmail?"), (acct ? acct + " · " : "") + L("فزعة ما راح يقدر يقرأ إيميلاتك ولا يرسل منها، ونحذف مفاتيح الربط عندنا.", "Fazaa will stop reading and sending your email, and we delete the connection keys."), L("إلغاء الربط", "Disconnect")))) return;
+      for (const x of have) { try { await api("/disconnect/" + x, { method: "POST" }); } catch (e) { toast(errText(e)); } }
+      toast(L("تم إلغاء الربط", "Disconnected"));
+      return loadConn();
+    }
+    gmFlow = miss.length > 1;
+    return oauthOne(miss[0], "Gmail");
+  }
+  async function gmNext() {     // بعد أول موافقة: نكمّل الثانية
+    if (!gmFlow) return; gmFlow = false;
+    const miss = GM.filter(x => conn.available.includes(x) && !conn[x]); if (!miss.length) return;
+    if (await ask(L("خطوة ثانية", "One more step"), L("عشان فزعة يقدر يقرأ إيميلاتك ويرسل منها، قوقل تطلب موافقة ثانية.", "So Fazaa can both read and send your email, Google asks for a second approval."), L("كمّل", "Continue"))) oauthOne(miss[0], "Gmail");
+  }
+  async function oauthOne(base, name) {
+    const s = svcOf(base);
     if (conn[s]) {
       const acct = (conn.accounts || {})[{ notion: "notion", outlook: "microsoft", mstodo: "microsoft", slack: "slack", gmail: "googlemail", todoist: "todoist", asana: "asana", clickup: "clickup", salla: "salla", zid: "zid" }[s] || "google"] || "";
       if (!(await ask(L("إلغاء ربط ", "Disconnect ") + name + L("؟", "?"), (acct ? acct + " · " : "") + L("فزعة ما راح يقدر يوصل له، ونحذف مفاتيح الربط عندنا.", "Fazaa will stop accessing it, and we delete the connection keys."), L("إلغاء الربط", "Disconnect")))) return;
@@ -6786,7 +6808,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const until = Date.now() + 10 * 60000;
         const tick = async () => {
           if (Date.now() > until) return;
-          try { const c = await api("/connections"); if (c && c[s]) { conn = c; syncConn(c.calendar); syncApps(); syncSoon(); try { await BR.close(); } catch {} toast(L("تم الربط ✅", "Connected ✅")); return; } } catch {}
+          try { const c = await api("/connections"); if (c && c[s]) { conn = c; syncConn(c.calendar); syncApps(); syncSoon(); try { await BR.close(); } catch {} toast(L("تم الربط ✅", "Connected ✅")); setTimeout(gmNext, 900); return; } } catch {}
           setTimeout(tick, 2500);
         };
         setTimeout(tick, 3000);
@@ -6796,7 +6818,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const w = open(r.url, "_blank"); if (!w) location.href = r.url;
     toast(L("أكمل الموافقة في الصفحة التي ظهرت لك", "Finish approving in the page that opened"));
   }
-  addEventListener("message", e => { if (e.origin === "https://api.ifazaa.com" && e.data && e.data.fazaa === "connected") { loadConn(); if (e.data.ok) toast(L("تم الربط ✅", "Connected ✅")); } });
+  addEventListener("message", e => { if (e.origin === "https://api.ifazaa.com" && e.data && e.data.fazaa === "connected") { loadConn().then(() => { if (e.data.ok) gmNext(); }); if (e.data.ok) toast(L("تم الربط ✅", "Connected ✅")); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && $("#s-connect").classList.contains("on")) loadConn(); });
   // ---------- فرد من العائلة ----------
   const RELS = { spouse: L("زوج/زوجة", "spouse"), child: L("ابن/بنت", "son/daughter"), parent: L("أب/أم", "parent"), sibling: L("أخ/أخت", "sibling") };
@@ -8285,7 +8307,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v318".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v319".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

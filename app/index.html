@@ -232,6 +232,7 @@ html.light #netbar.off{background:#3d3d44}
 .t-green{background:radial-gradient(120% 90% at 85% 0%,#22634a,#0c1f17 70%)}
 .t-blue{background:radial-gradient(120% 90% at 85% 0%,#264a7c,#0c1424 70%)}
 .t-violet{background:radial-gradient(120% 90% at 85% 0%,#4b3b8f,#140f28 70%)}
+.t-orange{background:radial-gradient(120% 90% at 85% 0%,#8f4a12,#2a1606 70%)}
 .sess{padding:14px 2px 2px;margin-top:4px;border-top:1px solid var(--line)}
 .sess .hi{font-size:20px}
 .sugg{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
@@ -7388,7 +7389,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const rows = d.times.map(t => `<div class="pr-r${t.k === nk && nAt && new Date(t.at).getTime() === nAt.getTime() ? " cur" : ""}"><span>${esc(t.name)}</span><span class="tm">${esc(t.hm)}</span><button type="button" data-prk="${t.k}" aria-pressed="${d.alerts.includes(t.k)}" aria-label="${L("تنبيه", "Alert")} ${esc(t.name)}">🔔</button></div>`).join("");
       const tip = d.tip && d.next ? `<div class="pr-tip"><span class="pr-mk">ف</span><span>${EN ? `You have “${esc(d.tip.title)}” at ${esc(d.tip.hm)}, right after ${esc(d.next.name)} (${esc(d.next.hm)}). You can pray before it.` : `عندك «${esc(d.tip.title)}» الساعة ${esc(d.tip.hm)}، بعد ${esc(d.next.name)} (${esc(d.next.hm)}). تقدر تصلي قبله.`}</span></div>` : "";
       box.innerHTML = `<p class="pr-sub">${esc(where)}${esc(hjTxt)}</p>
-        ${d.next ? `<div class="pr-hero t-blue"><i>${PR_ICON[d.next.k] || "🕌"}</i><small>${L("الصلاة القادمة", "Next prayer")}</small><b>${esc(d.next.name)} ${esc(d.next.hm)}</b><span class="cd" id="pr-cd">${prLeft(d.next.at)}</span></div>` : ""}
+        ${d.next ? `<div class="pr-hero t-orange"><i>${PR_ICON[d.next.k] || "🕌"}</i><small>${L("الصلاة القادمة", "Next prayer")}</small><b>${esc(d.next.name)} ${esc(d.next.hm)}</b><span class="cd" id="pr-cd">${prLeft(d.next.at)}</span></div>` : ""}
         <p class="sec-t">${L("صلوات اليوم", "Today's prayers")}</p><div class="pr-list">${rows}</div>${tip}
         ${d.qibla ? `<p class="sec-t">${L("القبلة", "Qibla")}</p><div class="pr-qb"><div class="qb-dial" id="qb-dial"><span class="qb-n">${L("ش", "N")}</span><svg class="qb-nd" id="qb-nd" viewBox="0 0 40 120" style="transform:rotate(${d.qibla.deg}deg)"><path d="M20 4 L30 58 L20 52 L10 58 Z" fill="var(--red2)"/><path d="M20 116 L27 62 L20 66 L13 62 Z" fill="var(--muted)" opacity=".5"/><circle cx="20" cy="60" r="4" fill="var(--ink)"/></svg><span class="qb-k" id="qb-k" style="transform:rotate(${d.qibla.deg}deg) translateY(-62px) rotate(-${d.qibla.deg}deg)">🕋</span></div>
           <div class="qb-t"><b>${AR(Math.round(d.qibla.deg))}° ${L("من الشمال", "from north")}</b><small>${L(`مكة على بعد ${AR(d.qibla.km)} كم`, `Makkah is ${d.qibla.km} km away`)}</small><small id="qb-st">${L("السهم الأحمر يأشر على القبلة لما يكون «ش» جهة الشمال.", "The red arrow points to the Qibla when N faces north.")}</small><button type="button" class="pr-loc" id="qb-go">🧭 ${L("شغّل البوصلة", "Turn on the compass")}</button></div></div>` : ""}
@@ -8689,7 +8690,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v316".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v317".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

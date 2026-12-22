@@ -4153,6 +4153,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           <p class="mstep" style="margin-top:10px">${L("ذكّرني قبل نفاده بـ", "Remind me before it runs out by")}</p>
           ${seg("mrefill", [[0, L("لا تذكّرني", "Don't remind me")], [3, L("3 أيام", "3 days")], [5, L("5 أيام", "5 days")], [7, L("أسبوع", "A week")], [10, L("10 أيام", "10 days")]])}
           <p class="note" style="margin-top:6px">${L("نحسب كم يكفيك من عدد الحبات، ولما تشتري عبوة جديدة حدّث عدد العبوات هنا.", "We work out how long it lasts from the pills. When you buy a new pack, update the packs here.")}</p>`}
+        ${n.times.length && ALARM() ? (n.malarm = n.malarm ? 1 : 0, `${step(L("نوع التذكير", "Reminder type"))}${seg("malarm", [[0, "🔔 " + L("إشعار", "Notification")], [1, "⏰ " + L("منبّه يرن", "Ringing alarm")]])}<p class="note" style="margin-top:6px">${L("المنبّه يرن بشاشة كاملة وقت كل جرعة، حتى لو الجوال صامت.", "The alarm rings full screen at each dose, even on silent.")}</p>`) : ""}
         ${step(L("مع الأكل؟", "With food?"), 1)}
         ${seg("meal", [["before", MEAL.before], ["with", MEAL.with], ["after", MEAL.after], ["", L("لا فرق", "Doesn't matter")]])}
         <div class="acts" style="margin-top:16px"><button type="button" class="btn btn-ghost" id="mn-x">${L("إلغاء", "Cancel")}</button><button type="button" class="btn btn-primary" id="mn-save">${L("احفظ الدواء", "Save medicine")}</button></div></div>`;
@@ -4176,6 +4177,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       b.querySelectorAll("[data-mwd]").forEach(x => x.onclick = () => { n.mwd = +x.dataset.mwd; redraw(); });
       b.querySelectorAll("[data-mday]").forEach(x => x.onclick = () => { const d = x.dataset.mday, w = n.weekdays; n.weekdays = w.includes(d) ? w.filter(y => y !== d) : [...w, d]; redraw(); });
       b.querySelectorAll("[data-meal]").forEach(x => x.onclick = () => { n.meal = x.dataset.meal; redraw(); });
+      b.querySelectorAll("[data-malarm]").forEach(x => x.onclick = () => { n.malarm = +x.dataset.malarm; redraw(); });
       b.querySelectorAll("[data-mrefill]").forEach(x => x.onclick = () => { n.mrefill = +x.dataset.mrefill; redraw(); });
       const num = v => parseFloat(String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c))) || 0;
       [["#mn-pack", "pack_size"], ["#mn-packs", "packs"], ["#mn-per", "per_dose"]].forEach(([q, k]) => { const el = b.querySelector(q); if (el) el.oninput = el.onchange = () => { n[k] = num(el.value); if (k === "per_dose") n._pd = true; }; });
@@ -4187,6 +4189,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         if (!course && n.mwd && !n.weekdays.length) { toast(L("اختر الأيام", "Pick the days")); return; }
         const body = { name: n.name.trim(), times: n.times, dose: n.dose.trim(), meal: n.meal, days: course ? n.days : 0,
                        start_in: course ? n.mstart : 0, weekdays: !course && n.mwd ? n.weekdays : [] };
+        if (ALARM()) body.alarm = !!(n.malarm && n.times.length);           // حامد 23 ديسمبر: منبّه قوي للدواء
         if (!course) { if (n.mrefill && !(n.pack_size && n.packs)) { toast(L("اكتب عدد الحبات في العبوة وكم عبوة عندك، أو اختر «لا تذكّرني»", "Add pills per pack and packs, or choose «Don't remind me»")); return; }
           if (!n.id || !n.dose || n._pd || PER_DOSE.some(([, t]) => t === n.dose)) body.dose = (PER_DOSE.find(([v]) => v === (n.per_dose || 1)) || PER_DOSE[2])[1];      // المزمن: الجرعة من «كم حبة كل مرة» (حامد 19 ديسمبر: التعديل كان يمسح الجرعة المكتوبة)
           Object.assign(body, { pack_size: Math.round(n.pack_size || 0), packs: Math.round(n.packs || 0), per_dose: n.per_dose || 1, refill_days: n.mrefill || 0 }); }
@@ -4278,6 +4281,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ["⏰", L("الأوقات", "Times"), p.times.length ? p.times.map(t => fmtTime(hm(t))).join(EN ? ", " : "، ") : L("بدون وقت ثابت", "No fixed time")],
       [course ? "⏳" : "🔁", L("المدة", "Duration"), course ? L(`${AR(p.days)} ${p.days <= 10 ? "أيام" : "يوم"} · من ${fmtDate(new Date(p.start + "T12:00"))} إلى ${fmtDate(new Date(p.ends + "T12:00"))}`, `${p.days} days · ${fmtDate(new Date(p.start + "T12:00"))} to ${fmtDate(new Date(p.ends + "T12:00"))}`) : (p.weekdays && p.weekdays.length ? wdNames(p.weekdays) : L("كل يوم، بدون نهاية", "Every day, no end date"))],
       p.meal && MEAL[p.meal] && ["🍽️", L("مع الأكل", "Food"), MEAL[p.meal]],
+      p.alarm && ALARM() && ["⏰", L("التذكير", "Reminder"), L("منبّه يرن", "Ringing alarm")],
       p.stock && ["📦", L("العبوات", "Packs"), L(`${AR(p.stock.packs)} × ${AR(p.stock.pack_size)} حبة`, `${p.stock.packs} × ${p.stock.pack_size} pills`) + (p.stock.days_left != null ? L(` · الباقي تقريباً ${arPills(p.stock.pills_left)}، يكفيك ${arDays(p.stock.days_left)}`, ` · about ${p.stock.pills_left} left, lasts ${p.stock.days_left} days`) : "") + (p.stock.refill_days ? L(` · أذكّرك قبلها بـ ${AR(p.stock.refill_days)} أيام`, ` · reminder ${p.stock.refill_days} days before`) : "")]].filter(Boolean);
     const past = s.full + s.part + s.miss, pct = past ? Math.round(s.full / past * 100) : 0;
     const head = course
@@ -4306,7 +4310,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#med1-edit").onclick = () => {
       const n = { id: p.id, type: course ? "course" : "chronic", name: p.name, dose: p.dose || "", times: p.times.slice(), days: p.days || 7, mstart: 0,
                   mwd: p.weekdays && p.weekdays.length ? 1 : 0, weekdays: (p.weekdays || []).slice(), meal: p.meal || "",
-                  pack_size: (p.stock || {}).pack_size || 0, packs: (p.stock || {}).packs || 0, per_dose: (p.stock || {}).per_dose || 1, mrefill: (p.stock || {}).refill_days || 0 };
+                  pack_size: (p.stock || {}).pack_size || 0, packs: (p.stock || {}).packs || 0, per_dose: (p.stock || {}).per_dose || 1, mrefill: (p.stock || {}).refill_days || 0, malarm: p.alarm ? 1 : 0 };
       $("#med1-h").textContent = L("عدّل الدواء", "Edit medicine") + " · " + p.name;
       const redraw = () => { b.innerHTML = medFormHTML(n, MEAL); wireMedForm(b, n, redraw, () => { drawMed(d); }, async body => {
         try { const r = await api(`/meds/plan/${p.id}/edit`, { method: "POST", body: JSON.stringify(body) }); if (r.plans) MEDS.plans = r.plans; drawMeds(); drawHome(); remRefresh(); if (r.detail) drawMed(r.detail); else openMed(p.id); toast(L("تم تعديل الدواء ✅", "Medicine updated ✅")); }
@@ -8676,7 +8680,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v326".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v327".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1605,7 +1605,7 @@ html.light .t-red,html.light .t-sand,html.light .t-green,html.light .t-blue,html
 .qb-t{flex:1;min-width:0}.qb-t b{display:block;font-size:17px}.qb-t small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}.qb-t .pr-loc{margin-top:10px}
 
 /* حامد 22 ديسمبر: آيفون Duo، عمود الجزيرة والحالة على اليمين. الصفحة كلها (حتى النوافذ الثابتة) تنحصر يسار العمود: transform يخلي body هو حاوية position:fixed */
-html.ipc body{margin-right:var(--rail,86px);transform:translateZ(0)}
+html.ipc .sheet,html.ipc .fv,html.ipc #imgv{right:var(--rail,86px)}
 </style>
 </head>
 <body>
@@ -8315,7 +8315,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v324".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v325".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

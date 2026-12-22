@@ -2534,8 +2534,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // «شارك لفزعة»: إضافة المشاركة في الآيفون تحتاج مفتاح الجلسة، فنحفظه في سلسلة المفاتيح المشتركة (Keychain) عن طريق التطبيق
   let nativeTok = "";
   window.__fzSync = () => { const P = NP.FazaaShared; if (!P || !P.setSession) return;
-    if (!S.email) { if (nativeTok !== "-") { nativeTok = "-"; P.clearSession && P.clearSession().catch(() => {}); } return; }
-    if (!S.token || nativeTok === S.token) return; nativeTok = S.token;
+    // حامد 22 ديسمبر: الويدجت والمشاركة للضيف بعد (الدخول صار اختياري). كان الضيف يشوف «افتح فزعة مرة» دايم
+    if (!S.token) { if (nativeTok !== "-") { nativeTok = "-"; P.clearSession && P.clearSession().catch(() => {}); } return; }
+    if (nativeTok === S.token) return; nativeTok = S.token;
     P.setSession({ token: S.token, api: API, name: S.name || "", lang: EN ? "en" : "ar" }).catch(() => { nativeTok = ""; }); };
   if (NATIVE) document.documentElement.classList.add("native");
   // منطقة الجوال الزمنية: المستخدم برا السعودية تنحسب مواعيده على توقيته
@@ -8712,7 +8713,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v319".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v320".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

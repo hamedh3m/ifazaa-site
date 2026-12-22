@@ -1650,7 +1650,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .qb-t{flex:1;min-width:0}.qb-t b{display:block;font-size:17px}.qb-t small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}.qb-t .pr-loc{margin-top:10px}
 
 /* حامد 22 ديسمبر: آيفون Duo، عمود الجزيرة والحالة على اليمين. الصفحة كلها (حتى النوافذ الثابتة) تنحصر يسار العمود: transform يخلي body هو حاوية position:fixed */
-html.ipc body{margin-right:var(--rail,80px);transform:translateZ(0)}
+html.ipc body{margin-right:var(--rail,88px);transform:translateZ(0)}
 </style>
 </head>
 <body>
@@ -2544,7 +2544,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   if (NATIVE) document.documentElement.classList.add("native");
   // حامد 22 ديسمبر: آيفون Duo (الشاشة الخارجية). الجزيرة وشريط الحالة في عمود على اليمين بدل فوق، فالتطبيق كله يبعد عنه
   // الكشف: آيفون + الشاشة أعرض من أي جوال + ما فيه مسافة فوق (الشاشة الداخلية فيها شريط فوق عادي فما تنحسب)
-  const fzRail = () => { try { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sar = parseFloat(cs.paddingRight) || 0; pr.remove(); const r = Math.max(innerHeight, innerWidth) / Math.max(1, Math.min(innerHeight, innerWidth)), on = NATIVE && /iphone/i.test(navigator.userAgent) && innerHeight > innerWidth && r < 1.8 && sat < 8; const H = document.documentElement; H.classList.toggle("ipc", on); if (on) H.style.setProperty("--rail", Math.max(sar, 80) + "px"); else H.style.removeProperty("--rail"); } catch {} };
+  const fzRail = () => { try { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sar = parseFloat(cs.paddingRight) || 0; pr.remove(); const r = Math.max(innerHeight, innerWidth) / Math.max(1, Math.min(innerHeight, innerWidth)), on = NATIVE && /iphone/i.test(navigator.userAgent) && innerHeight > innerWidth && r < 1.8 && sat < 8; const H = document.documentElement; H.classList.toggle("ipc", on); if (on) H.style.setProperty("--rail", Math.max(sar, 88) + "px"); else H.style.removeProperty("--rail"); } catch {} };
   fzRail(); addEventListener("resize", () => setTimeout(fzRail, 60));
   // منطقة الجوال الزمنية: المستخدم برا السعودية تنحسب مواعيده على توقيته
   const TZN = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
@@ -8720,7 +8720,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v322".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v323".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

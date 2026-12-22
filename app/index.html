@@ -1609,11 +1609,8 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .qb-k{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:18px;line-height:24px;text-align:center}
 .qb-t{flex:1;min-width:0}.qb-t b{display:block;font-size:17px}.qb-t small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}.qb-t .pr-loc{margin-top:10px}
 
-/* حامد 22 ديسمبر: الآيفون فيو على الآيباد، شريط الحالة فوق يمين (عرضه ~57 وطوله ~160) */
-html.ipc .bar{padding-right:84px}
-html.ipc #imgv .x,html.ipc .remx .rx-x,html.ipc .introv .ivx,html.ipc .onb .lang-t{margin-right:68px}
-html.ipc .snzbar{right:80px}
-html.ipc .fv-hd,html.ipc .radar .rin,html.ipc .drawer .dp{padding-right:80px}
+/* حامد 22 ديسمبر: آيفون Duo، عمود الجزيرة والحالة على اليمين. الصفحة كلها (حتى النوافذ الثابتة) تنحصر يسار العمود: transform يخلي body هو حاوية position:fixed */
+html.ipc body{margin-right:var(--rail,80px);transform:translateZ(0)}
 </style>
 </head>
 <body>
@@ -2504,8 +2501,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     if (nativeTok === S.token) return; nativeTok = S.token;
     P.setSession({ token: S.token, api: API, name: S.name || "", lang: EN ? "en" : "ar" }).catch(() => { nativeTok = ""; }); };
   if (NATIVE) document.documentElement.classList.add("native");
-  // حامد 22 ديسمبر: تطبيق الآيفون وهو شغال على الآيباد (الآيفون فيو). شريط حالة الآيباد يطلع فوق يمين ويغطي زر الرجوع، فنبعد أزرار الزاوية اليمين عنه
-  try { const ua = navigator.userAgent, r = Math.max(innerHeight, innerWidth) / Math.max(1, Math.min(innerHeight, innerWidth)); if (NATIVE && /iphone/i.test(ua) && r < 1.8) document.documentElement.classList.add("ipc"); } catch {}
+  // حامد 22 ديسمبر: آيفون Duo (الشاشة الخارجية). الجزيرة وشريط الحالة في عمود على اليمين بدل فوق، فالتطبيق كله يبعد عنه
+  // الكشف: آيفون + الشاشة أعرض من أي جوال + ما فيه مسافة فوق (الشاشة الداخلية فيها شريط فوق عادي فما تنحسب)
+  const fzRail = () => { try { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sar = parseFloat(cs.paddingRight) || 0; pr.remove(); const r = Math.max(innerHeight, innerWidth) / Math.max(1, Math.min(innerHeight, innerWidth)), on = NATIVE && /iphone/i.test(navigator.userAgent) && innerHeight > innerWidth && r < 1.8 && sat < 8; const H = document.documentElement; H.classList.toggle("ipc", on); if (on) H.style.setProperty("--rail", Math.max(sar, 80) + "px"); else H.style.removeProperty("--rail"); } catch {} };
+  fzRail(); addEventListener("resize", () => setTimeout(fzRail, 60));
   // منطقة الجوال الزمنية: المستخدم برا السعودية تنحسب مواعيده على توقيته
   const TZN = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { return ""; } })();
   // ---------- بدون نت (حامد 20 ديسمبر): التطبيق يفتح ويتصفح ويضيف مواعيد، ويتزامن أول ما يرجع النت ----------
@@ -8677,7 +8676,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v321".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v322".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

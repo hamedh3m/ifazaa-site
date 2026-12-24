@@ -8100,6 +8100,25 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } catch {}
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkGoogleReturn(); });
+  // 24 ديسمبر: حسابين لنفس الشخص على هالجوال؟ نسأله يدمجهم، والدمج بموافقته.
+  // S.dk مفتاح جهاز ثابت: ما يتغير مع تسجيل الخروج (عكس S.token)، والسيرفر يحفظ بصمته بس
+  var mergeAsked = 0;
+  async function mergeCheck() {
+    if (!S.email || Date.now() - mergeAsked < 6 * 36e5) return;
+    mergeAsked = Date.now();
+    if (!S.dk) { S.dk = newToken(); save(); }
+    let r; try { r = await api("/account/device", { method: "POST", body: JSON.stringify({ dk: S.dk }) }); } catch { return; }
+    const o = r && r.offer; if (!o) return;
+    const nm = o.name ? "«" + o.name + "»" : L("بدون اسم", "with no name");
+    const yes = await ask(L("عندك حساب ثاني على هالجوال", "You have another account on this phone"),
+      L(`الحساب ${nm} فيه ${o.msgs} رسالة و${o.reminders} تذكير. تبي ندمجه مع حسابك الحالي؟ كل شي ينتقل لحسابك الحالي، وما يرجع.`,
+        `The account ${nm} has ${o.msgs} messages and ${o.reminders} reminders. Merge it into your current account? Everything moves to your current account, and this can't be undone.`),
+      L("ادمجهم", "Merge"));
+    try {
+      await api("/account/merge", { method: "POST", body: JSON.stringify({ dk: S.dk, other: o.id, accept: !!yes }) });
+      if (yes) { lastId = 0; await loadHistory(); remRefresh(); toast(L("تم ✅ صار عندك حساب واحد", "Done ✅ you now have one account")); }
+    } catch (e) { if (yes) toast(errText(e)); }
+  }
   async function afterSignin(r) {
     S.email = r.email || ""; if (r.name && (r.returning || !S.name)) S.name = r.name;
     else if (!r.returning && S.name && S.name !== r.name) api("/profile", { method: "POST", body: JSON.stringify({ name: S.name }) }).catch(() => {});   // حساب جديد: الاسم اللي كتبه يصير اسم الحساب
@@ -8107,6 +8126,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     save(); lastId = 0; updateHello(); renderMe(); syncPushUI();
     await loadHistory();
     toast(r.returning ? L("أهلاً بك من جديد 👋 رجعت لك بياناتك", "Welcome back 👋 your data is restored") : L("تم ✅ حسابك محفوظ", "Done ✅ your account is saved"));
+    mergeAsked = 0; setTimeout(mergeCheck, 3500);
   }
   $("#g-signout").onclick = async () => {
     if (!(await ask(L("متأكد؟", "Are you sure?"), "", L("تسجيل خروج", "Sign out")))) return;
@@ -8358,10 +8378,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDay(); });
   if (S.onb) joinFamily();
   syncPushUI();
-  if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
+  if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v329".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v330".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

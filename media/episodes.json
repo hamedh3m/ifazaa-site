@@ -3,5 +3,8 @@
   {"n":2,"slug":"fois-wahid","at":"2026-12-20T21:00:00+03:00","ar":"فويس واحد = 3 تذكيرات","en":"One voice note = 3 reminders","who_ar":"فهد","who_en":"Fahd"},
   {"n":3,"slug":"ummi-wa-aldawa","at":"2026-12-22T21:00:00+03:00","ar":"يمّه، أخذتي الدوا؟","en":"Mom, did you take your medicine?","who_ar":"نورة","who_en":"Noura"},
   {"n":4,"slug":"almunabbih-noura","at":"2026-12-24T21:00:00+03:00","ar":"مقابلة الوظيفة","en":"The job interview","who_ar":"نورة","who_en":"Noura"},
-  {"n":5,"slug":"alistimara","at":"2026-12-26T21:00:00+03:00","ar":"الاستمارة منتهية","en":"The expired car registration","who_ar":"نورة","who_en":"Noura"}
+  {"n":5,"slug":"alistimara","at":"2026-12-26T21:00:00+03:00","ar":"الاستمارة منتهية","en":"The expired car registration","who_ar":"نورة","who_en":"Noura"},
+  {"n":11,"slug":"tateem","at":"2027-01-03T21:00:00+03:00","ar":"تطعيم بنتي… متأخر شهرين","en":"My daughter's vaccine… two months late","who_ar":"نورة","who_en":"Noura"},
+  {"n":12,"slug":"hijri","at":"2027-01-05T21:00:00+03:00","ar":"تاريخ ميلادك بالهجري؟","en":"Your birthday in Hijri?","who_ar":"أبو محمد","who_en":"Abu Mohammed"},
+  {"n":13,"slug":"tathkara","at":"2027-01-07T21:00:00+03:00","ar":"حجزت بـ1,200… وصاحبتي بـ600","en":"I paid 1,200… my friend paid 600","who_ar":"نورة","who_en":"Noura"}
 ]

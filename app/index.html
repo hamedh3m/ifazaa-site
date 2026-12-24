@@ -8548,7 +8548,17 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function syncPushUI() {
     if (NATIVE) {
       $("#push-btn").textContent = S.pushOn ? L("✅ التنبيهات مفعّلة", "✅ Notifications are on") : S.pushDenied ? L("التنبيهات مغلقة من الإعدادات", "Notifications are blocked in Settings") : L("🔔 فعّل التنبيهات", "🔔 Turn on notifications");
-      $("#pushbar").hidden = !!(S.pushOn || S.pushDenied || S.hidePush || !S.onb);
+      // 24 ديسمبر: عنده تذكيرات جاية وجواله مو مسجّل عندنا (الإذن مقفل، أو التسجيل ضاع): تنبيه واضح يرجع حتى لو قفله قبل
+      const bar = $("#pushbar"), sp = bar.querySelector("span"), go = $("#push-go");
+      if (S.pushMiss && pushUp > 0 && !((S.hidePushUntil || 0) > Date.now())) {
+        sp.textContent = S.pushMiss === "denied" ? L("⚠️ تذكيراتك ما توصل جوالك: التنبيهات مقفلة لفزعة", "⚠️ Your reminders aren't reaching your phone: notifications are off for Fazaa")
+          : L("⚠️ تذكيراتك ما توصل جوالك. فعّل التنبيهات", "⚠️ Your reminders aren't reaching your phone. Turn on notifications");
+        go.textContent = S.pushMiss === "denied" ? L("الإعدادات", "Settings") : L("فعّل", "Turn on");
+        bar.hidden = false; return;
+      }
+      sp.textContent = L("🔔 فعّل التنبيهات حتى توصلك تذكيراتك حتى والتطبيق مقفل", "🔔 Turn on notifications so your reminders reach you even when the app is closed");
+      go.textContent = L("فعّل", "Turn on");
+      bar.hidden = !!(S.pushOn || S.pushDenied || S.hidePush || !S.onb);
       return;
     }
     const on = pushOK && Notification.permission === "granted";
@@ -8574,7 +8584,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   async function enablePush() {
     if (NATIVE) {
-      try { await nativePush(true); toast(L("تم ✅ سيصلك تنبيه تجريبي الآن", "Done ✅ a test notification is on its way")); }
+      try { await nativePush(true); toast(L("تم ✅ سيصلك تنبيه تجريبي الآن", "Done ✅ a test notification is on its way")); pushChecked = 0; setTimeout(pushCheck, 7000); }
       catch (e) { toast(e.message === "denied" ? L("التنبيهات غير مفعّلة. تقدر تفعّلها من الإعدادات ← فزعة", "Notifications weren't turned on. You can enable them in Settings → Fazaa") : L("ما قدرت أفعّل التنبيهات، جرّب مرة ثانية", "I couldn't turn on notifications, please try again")); }
       syncPushUI(); return;
     }
@@ -8607,9 +8617,33 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     };
   }
   drawSnd();
-  $("#push-go").onclick = enablePush;
+  $("#push-go").onclick = () => { if (NATIVE && S.pushMiss === "denied") openNotifSettings(); else enablePush(); };
   $("#push-btn").onclick = enablePush;
-  $("#push-x").onclick = () => { S.hidePush = true; save(); syncPushUI(); };
+  $("#push-x").onclick = () => { if (S.pushMiss) S.hidePushUntil = Date.now() + 3 * 864e5; else S.hidePush = true; save(); syncPushUI(); };   // التحذير يرجع بعد 3 أيام
+  async function openNotifSettings() {
+    const P = NP.FazaaShared;
+    try { if (P && P.openNotificationSettings) { await P.openNotificationSettings({}); pushChecked = 0; return; } } catch {}
+    toast(L("افتح الإعدادات ← الإشعارات ← فزعة، وفعّل «السماح بالإشعارات»", "Open Settings → Notifications → Fazaa and turn on Allow Notifications"));
+  }
+  // 24 ديسمبر: نسأل السيرفر كم جوال مسجّل لهالحساب. لو صفر وعنده تذكيرات: الإذن موجود؟ نسجّله بصمت. مقفل؟ نطلع التحذير
+  var pushUp = 0, pushChecked = 0;
+  async function pushCheck() {
+    if (!NATIVE || !S.onb || Date.now() - pushChecked < 30 * 60e3) return;
+    pushChecked = Date.now();
+    let st; try { st = await api("/push/status"); } catch { return; }
+    pushUp = +(st.upcoming || 0);
+    const mine = () => +((st.devices || {})[PLAT === "android" ? "fcm" : "apns"] || 0);
+    if (mine() > 0) { if (S.pushMiss) { S.pushMiss = ""; save(); } syncPushUI(); return; }
+    const P = NP.PushNotifications; let perm = "prompt";
+    try { if (P) perm = (await P.checkPermissions()).receive; } catch {}
+    if (perm === "granted") {
+      try { await nativePush(false); } catch {}
+      await new Promise(r => setTimeout(r, 6000));
+      try { st = await api("/push/status"); } catch {}
+      S.pushMiss = mine() > 0 ? "" : "reg";
+    } else S.pushMiss = perm === "denied" ? "denied" : "ask";
+    save(); syncPushUI();
+  }
   // الآيفون: نسجّل الجوال من جديد عند أبل ونجيب رمزه، أو السبب لو رفض (يوصل مع التجربة عشان نعرف رد أبل لهالجوال بالذات)
   async function phoneToken() {
     if (!NATIVE || PLAT !== "ios") return "";
@@ -8729,10 +8763,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDay(); });
   if (S.onb) joinFamily();
   syncPushUI();
-  if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); }
+  if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v328".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v329".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1647,6 +1647,8 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .qb-n{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--red2)}
 .qb-nd{position:absolute;left:50%;top:50%;width:26px;height:78px;margin:-39px 0 0 -13px;transform-origin:50% 50%}
 .qb-k{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:18px;line-height:24px;text-align:center}
+.qb-s{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:16px;line-height:24px;text-align:center}
+.qb-t small.qb-tip{opacity:.75;font-size:12px}
 .qb-t{flex:1;min-width:0}.qb-t b{display:block;font-size:17px}.qb-t small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}.qb-t .pr-loc{margin-top:10px}
 
 /* حامد 22 ديسمبر: آيفون Duo، عمود الجزيرة والحالة على اليمين. الصفحة كلها (حتى النوافذ الثابتة) تنحصر يسار العمود: transform يخلي body هو حاوية position:fixed */
@@ -7321,28 +7323,59 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // القبلة (حامد 20 ديسمبر): السهم على الاتجاه من الشمال، والبوصلة تدوّر القرص مع الجوال
   let qbOn = false, qbHit = false, qbFn = null;
+  // مكان الشمس (نفس معادلة SunCalc): يخلي المستخدم يتأكد من القبلة بدون بوصلة
+  function sunPos(lat, lng, t) {
+    const r = Math.PI / 180, d = t / 864e5 - 0.5 + 2440588 - 2451545, M = r * (357.5291 + 0.98560028 * d);
+    const Lm = M + r * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + r * 102.9372 + Math.PI, e = r * 23.4397;
+    const dec = Math.asin(Math.sin(e) * Math.sin(Lm)), ra = Math.atan2(Math.sin(Lm) * Math.cos(e), Math.cos(Lm));
+    const H = r * (280.16 + 360.9856235 * d) + r * lng - ra, ph = r * lat;
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(ph) - Math.tan(dec) * Math.cos(ph));
+    const alt = Math.asin(Math.sin(ph) * Math.sin(dec) + Math.cos(ph) * Math.cos(dec) * Math.cos(H));
+    return { az: (az / r + 180 + 360) % 360, alt: alt / r };
+  }
+  function qbSun(h) {
+    const q = prData && prData.qibla, s = $("#qb-s"), tx = $("#qb-sun"); if (!q || q.lat == null || q.lng == null || !s) return;
+    const p = sunPos(q.lat, q.lng, Date.now());
+    if (p.alt < 3) { s.hidden = true; if (tx) tx.hidden = true; return; }
+    s.hidden = false; h = h || 0;
+    s.style.transform = `rotate(${p.az}deg) translateY(-62px) rotate(${h - p.az}deg)`;
+    if (!tx) return;
+    const off = Math.round(((q.deg - p.az) % 360 + 540) % 360 - 180); tx.hidden = false;
+    tx.textContent = Math.abs(off) < 8 ? L("☀️ بدون بوصلة: القبلة جهة الشمس تقريباً.", "☀️ No compass needed: the Qibla is roughly toward the sun.")
+      : off > 0 ? L(`☀️ بدون بوصلة: وجّه وجهك للشمس، والقبلة على يمينك بـ${off}°.`, `☀️ No compass needed: face the sun, and the Qibla is ${off}° to your right.`)
+      : L(`☀️ بدون بوصلة: وجّه وجهك للشمس، والقبلة على يسارك بـ${-off}°.`, `☀️ No compass needed: face the sun, and the Qibla is ${-off}° to your left.`);
+  }
   async function qbStart() {
     const st = $("#qb-st"), deg = prData && prData.qibla ? prData.qibla.deg : null; if (deg === null) return;
     try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
       const r = await DeviceOrientationEvent.requestPermission(); if (r !== "granted") { if (st) st.textContent = L("ما انسمح للبوصلة. تقدر تسمح لها من إعدادات الجوال.", "Compass not allowed. You can allow it in Settings."); return; } } } catch {}
     if (qbFn) { removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); }
-    let got = false;
+    let got = false, sm = null, abs = false;
     qbFn = e => {
       if (!$("#s-prayer").classList.contains("on")) { removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); qbOn = false; return; }
-      let h = null;
-      if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
-      else if (e.absolute && typeof e.alpha === "number") h = (360 - e.alpha) % 360;
+      let h = null, acc = null;
+      if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; acc = e.webkitCompassAccuracy; }
+      else if (e.absolute && typeof e.alpha === "number") {
+        // حامد 25 ديسمبر (تجربة دبي): ما نخلط قراءة «absolute» مع العادية، ونحسب لف الشاشة
+        if (e.type === "deviceorientationabsolute") abs = true; else if (abs) return;
+        const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+        h = ((360 - e.alpha + so) % 360 + 360) % 360;
+      }
       if (h === null) return; got = true; qbOn = true;
+      if (sm === null) sm = h; else { const dd = ((h - sm) % 360 + 540) % 360 - 180; sm = (sm + dd * 0.25 + 360) % 360; }
+      h = sm;
+      const bad = typeof acc === "number" && (acc < 0 || acc > 20);
       const dial = $("#qb-dial"), nd = $("#qb-nd"), k = $("#qb-k"), s2 = $("#qb-st"); if (!dial) return;
       dial.style.transform = `rotate(${-h}deg)`;
       const off = ((deg - h) % 360 + 540) % 360 - 180, near = Math.abs(off) < 5;
-      dial.classList.toggle("hit", near);
-      if (s2) s2.textContent = near ? L("✅ أنت متجه للقبلة", "✅ You're facing the Qibla") : off > 0 ? L(`لف يمين ${Math.round(off)}°`, `Turn right ${Math.round(off)}°`) : L(`لف يسار ${Math.round(-off)}°`, `Turn left ${Math.round(-off)}°`);
-      if (near && !qbHit) { try { navigator.vibrate && navigator.vibrate(30); } catch {} try { tick.fire(); } catch {} } qbHit = near;
+      dial.classList.toggle("hit", near && !bad);
+      if (s2) s2.textContent = bad ? L("البوصلة مو دقيقة الحين: حرّك الجوال على شكل 8 كم مرة، وابعد عن السيارة والحديد.", "Your compass isn't accurate right now: move your phone in a figure 8 a few times, away from cars and metal.") : near ? L("✅ أنت متجه للقبلة", "✅ You're facing the Qibla") : off > 0 ? L(`لف يمين ${Math.round(off)}°`, `Turn right ${Math.round(off)}°`) : L(`لف يسار ${Math.round(-off)}°`, `Turn left ${Math.round(-off)}°`);
+      if (near && !bad && !qbHit) { try { navigator.vibrate && navigator.vibrate(30); } catch {} try { tick.fire(); } catch {} } qbHit = near;
       // حامد 21 ديسمبر: الكعبة وحرف الشمال يبقون معتدلين وهي تلف (كانت الكعبة تطلع مقلوبة)
       if (k) k.style.transform = `rotate(${deg}deg) translateY(-62px) rotate(${h - deg}deg)`;
       const nn = dial.querySelector(".qb-n"); if (nn) nn.style.transform = `translateX(-50%) rotate(${h}deg)`;
       void nd;
+      qbSun(h);
     };
     addEventListener("deviceorientationabsolute", qbFn); addEventListener("deviceorientation", qbFn);
     if (st) st.textContent = L("حط الجوال مسطّح على يدك…", "Hold your phone flat…");
@@ -7450,8 +7483,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       box.innerHTML = `<p class="pr-sub">${esc(where)}${esc(hjTxt)}</p>
         ${d.next ? `<div class="pr-hero t-orange"><i>${PR_ICON[d.next.k] || "🕌"}</i><small>${L("الصلاة القادمة", "Next prayer")}</small><b>${esc(d.next.name)} ${esc(d.next.hm)}</b><span class="cd" id="pr-cd">${prLeft(d.next.at)}</span></div>` : ""}
         <p class="sec-t">${L("صلوات اليوم", "Today's prayers")}</p><div class="pr-list">${rows}</div>${tip}
-        ${d.qibla ? `<p class="sec-t">${L("القبلة", "Qibla")}</p><div class="pr-qb"><div class="qb-dial" id="qb-dial"><span class="qb-n">${L("ش", "N")}</span><svg class="qb-nd" id="qb-nd" viewBox="0 0 40 120" style="transform:rotate(${d.qibla.deg}deg)"><path d="M20 4 L30 58 L20 52 L10 58 Z" fill="var(--red2)"/><path d="M20 116 L27 62 L20 66 L13 62 Z" fill="var(--muted)" opacity=".5"/><circle cx="20" cy="60" r="4" fill="var(--ink)"/></svg><span class="qb-k" id="qb-k" style="transform:rotate(${d.qibla.deg}deg) translateY(-62px) rotate(-${d.qibla.deg}deg)">🕋</span></div>
-          <div class="qb-t"><b>${AR(Math.round(d.qibla.deg))}° ${L("من الشمال", "from north")}</b><small>${L(`مكة على بعد ${AR(d.qibla.km)} كم`, `Makkah is ${d.qibla.km} km away`)}</small><small id="qb-st">${L("السهم الأحمر يأشر على القبلة لما يكون «ش» جهة الشمال.", "The red arrow points to the Qibla when N faces north.")}</small><button type="button" class="pr-loc" id="qb-go">🧭 ${L("شغّل البوصلة", "Turn on the compass")}</button></div></div>` : ""}
+        ${d.qibla ? `<p class="sec-t">${L("القبلة", "Qibla")}</p><div class="pr-qb"><div class="qb-dial" id="qb-dial"><span class="qb-n">${L("ش", "N")}</span><svg class="qb-nd" id="qb-nd" viewBox="0 0 40 120" style="transform:rotate(${d.qibla.deg}deg)"><path d="M20 4 L30 58 L20 52 L10 58 Z" fill="var(--red2)"/><path d="M20 116 L27 62 L20 66 L13 62 Z" fill="var(--muted)" opacity=".5"/><circle cx="20" cy="60" r="4" fill="var(--ink)"/></svg><span class="qb-k" id="qb-k" style="transform:rotate(${d.qibla.deg}deg) translateY(-62px) rotate(-${d.qibla.deg}deg)">🕋</span><span class="qb-s" id="qb-s" hidden aria-hidden="true">☀️</span></div>
+          <div class="qb-t"><b>${AR(Math.round(d.qibla.deg))}° ${L("من الشمال", "from north")}</b><small>${L(`مكة على بعد ${AR(d.qibla.km)} كم`, `Makkah is ${d.qibla.km} km away`)}</small><small id="qb-st">${L("السهم الأحمر يأشر على القبلة لما يكون «ش» جهة الشمال.", "The red arrow points to the Qibla when N faces north.")}</small><small id="qb-sun" hidden></small><small class="qb-tip">${L("لو الاتجاه غريب: حرّك الجوال على شكل 8، وابعد عن السيارة والحديد، أو استخدم الشمس.", "If the direction looks off: move your phone in a figure 8, step away from cars and metal, or use the sun.")}</small><button type="button" class="pr-loc" id="qb-go">🧭 ${L("شغّل البوصلة", "Turn on the compass")}</button></div></div>` : ""}
         ${wgCard}
         <p class="sec-t">${L("الإعدادات", "Settings")}</p>${settings}`;
       $$("#pr-box [data-prk]").forEach(bt => bt.onclick = () => {
@@ -7461,7 +7494,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       });
     }
     { const wb = $("#pr-wg"); if (wb) wb.onclick = prWgGuide; }
-    { const qg = $("#qb-go"); if (qg) qg.onclick = qbStart; if (qbOn) qbStart(); }
+    { const qg = $("#qb-go"); if (qg) qg.onclick = qbStart; if (qbOn) qbStart(); else qbSun(0); }
     $("#pr-city").onchange = e => { if (e.target.value) prSave({ city: e.target.value }); };
     $("#pr-pre").onchange = e => prSave({ pre: +e.target.value });
     $("#pr-here").onclick = () => {
@@ -8804,7 +8837,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v333".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v334".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

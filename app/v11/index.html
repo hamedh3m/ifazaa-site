@@ -2156,6 +2156,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <ul class="pv"><li><b>ما نحفظه:</b> حسابك وملفك الشخصي، ورقم الطوارئ إذا أضفته، ومحادثاتك مع فزعة، والأشياء التي تطلب منه يحفظها مثل المواعيد والملاحظات والأدوية ونوع المستند وتاريخ انتهائه.</li><li><b>ما لا نحفظه:</b> صور المستندات وأرقامها، والتسجيلات الصوتية. والصور التي ترسلها نمسحها خلال ساعة.</li><li><b>من يعالجها:</b> رسائلك تتم معالجتها آلياً عند مزوّدين تقنيين: الردود عند Anthropic، والصوت عند ElevenLabs، والصور عند قوقل و OpenAI. وشروطهم ما تسمح لهم يدرّبون نماذجهم على بياناتك.</li><li><b>فريق فزعة:</b> يرى اسمك وملفك وباقتك وإحصاءات استخدامك (مثل عدد الرسائل) لأغراض الدعم فقط. وسياستنا أن الفريق لا يقرأ محادثاتك ولا ملفاتك.</li><li><b>البريد والتقويم:</b> فزعة يوصل لها فقط لما تطلب منه، وما نحفظ نسخة منها، وتقدر تلغي الربط في أي وقت.</li><li><b>كم نحفظها:</b> طوال وجود حسابك. ونحتفظ بالتنبيهات شهراً واحداً، وبالصور التي ينشئها فزعة 30 يوماً.</li></ul>
     <p class="note">لا نبيع بياناتك، ولا نستخدمها للإعلانات.</p>
     <label class="chk" id="imp-row" hidden style="margin-top:16px"><input type="checkbox" id="imp"><span>ساعدنا نحسّن فزعة<br><small class="note">إذا صار خطأ في محادثتك، نحفظ آخر 8 رسائل قبله (بدون الأرقام الطويلة والإيميلات) حتى نصلحه، ونحذفها بعد 30 يوم. مطفي حتى تشغّله أنت.</small></span></label>
+    <div id="trv-row"></div>
     <button class="btn btn-ghost" id="wipe" style="margin-top:18px;color:#ff6b7e;border-color:rgba(224,33,59,.4)"><svg><use href="#i-trash"/></svg>احذف حسابي وكل بياناتي</button>
     <p class="note" style="margin-top:6px">يُحذف كل شيء فوراً ونهائياً. وإذا كان لديك اشتراك مدفوع لم ينتهِ، نحتفظ فقط بما يلزم لإعادته إليك عند دخولك بنفس الحساب.</p>
     <p class="note" data-en='<a href="/en/privacy.html" style="text-decoration:underline">Full privacy policy</a>'><a href="/privacy" style="text-decoration:underline">سياسة الخصوصية كاملة</a></p>
@@ -2457,6 +2458,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   setTimeout(() => healthSync(), 4000);
   const NP = NATIVE ? (CAP.Plugins || {}) : {};
   const PLAT = NATIVE && CAP.getPlatform ? CAP.getPlatform() : "web";       // ios | android | web
+  // حامد 25 ديسمبر: دولة شبكة الجوال في الأندرويد (لرسالة «الحمدلله على السلامة» للمسافر). بدون إذن، وبدون موقع
+  let NETCC = "";
+  const netSync = () => { try { const P = PLAT === "android" && CAP.Plugins && CAP.Plugins.FazaaShared; if (P && P.netCountry) P.netCountry({}).then(r => { NETCC = /^[a-z]{2}$/.test((r && r.cc) || "") ? r.cc : ""; }).catch(() => {}); } catch {} };
+  netSync(); document.addEventListener("visibilitychange", () => { if (!document.hidden) netSync(); });
 
   // حامد 15 ديسمبر: أي آيفون أقدم من 1.3 يطلب منه يحدّث. 1.3 هي أول نسخة فيها إضافة FazaaHealth (صحة أبل)، فوجودها = 1.3 أو أحدث.
   // النسخة الجاية: لو نبي نجبر الناس عليها، نغيّر هالشرط لإضافة جديدة تنزل معها.
@@ -2586,7 +2591,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   async function apiRaw(path, opt = {}) {
     let r;
     try {
-      r = await fetch(API + path, { ...opt, headers: { "Authorization": "Bearer " + S.token, ...(TZN ? { "X-Fazaa-TZ": TZN } : {}), "X-Fazaa-V": "1.1", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+      r = await fetch(API + path, { ...opt, headers: { "Authorization": "Bearer " + S.token, ...(TZN ? { "X-Fazaa-TZ": TZN } : {}), "X-Fazaa-V": "1.1", ...(NETCC ? { "X-Fazaa-Net": NETCC } : {}), ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
     } catch { throw new Error("offline"); }
     if (r.status === 429) { const e = new Error("rate"); try { e.info = await r.json(); } catch {} throw e; }
     if (r.status === 402) { let j = {}; try { j = await r.json(); } catch {} throw new Error(j.error === "paid_kind" ? "paid_kind" : "prime"); }
@@ -6256,6 +6261,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } catch {}
   }
   setTimeout(checkSupport, 2000);
+  // رسائل السفر: «الحمدلله على السلامة» لما يوصل دولة ثانية، و«نورت» لما يرجع
+  async function checkTravel() {
+    const box = $("#trv-row"); if (!box) return;
+    let on = true; try { on = !!(await api("/travel")).on; } catch { return; }
+    box.innerHTML = `<label class="chk" style="margin-top:16px"><input type="checkbox" id="trv"${on ? " checked" : ""}><span>${L("رسائل السفر", "Travel messages")}<br><small class="note">${L("لما تسافر يوصلك «الحمدلله على السلامة» ومعلومات البلد، وتتحول أوقات الصلاة على المدينة، ولما ترجع «نورت». نعرف البلد من توقيت جوالك (وفي الأندرويد من شبكة الجوال)، بدون موقعك.", "When you travel you get a welcome with local info, your prayer times switch to the city, and a welcome back when you return. We know the country from your phone's time zone (and on Android, its mobile network), not your location.")}</small></span></label>`;
+    const cb = $("#trv");
+    cb.onchange = async () => { try { const x = await api("/travel", { method: "POST", body: JSON.stringify({ on: cb.checked }) }); cb.checked = !!x.on; toast(cb.checked ? L("رسائل السفر شغالة", "Travel messages on") : L("تم الإيقاف", "Turned off")); } catch (e) { cb.checked = !cb.checked; toast(errText(e)); } };
+  }
+  setTimeout(checkTravel, 2500);
   // حامد 10 ديسمبر: كل خدمة أول ما يفتحها المستخدم: شرح خطوة بخطوة، و«تخطي». مرة وحدة بس لكل خدمة.
   // كل خطوة تأشر على الزر أو المكان اللي يضغطه المستخدم (s: أكثر من مكان بينها «|»، ناخذ أول واحد ظاهر)، والباقي مضبّب
   const TOURS = {
@@ -8746,7 +8760,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v332".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v333".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -588,7 +588,7 @@ a.il{display:inline-block;margin:2px 4px;padding:2px 9px;border-radius:999px;bac
 #ag-tpl button b{grid-column:2;font-size:15px}
 #ag-tpl button span{grid-column:2;color:var(--muted)}
 #ag-tpl button::after{content:"+";grid-column:3;grid-row:1/3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--text);font-size:18px;line-height:1}
-#ag-tpl button.full::after{content:""}
+#ag-tpl button.full::after{content:""}#ag-tpl button.lock{opacity:.6}#ag-tpl button.lock::after{content:"🔒";font-size:14px}
 .agt button{min-height:104px;border-radius:20px;padding:14px;text-align:start;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(var(--wrgb),.08);transition:transform 140ms var(--ease)}
 .agt button:active{transform:scale(.97)}
 .agt button i{font-style:normal;font-size:22px}
@@ -2545,7 +2545,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       r = await fetch(API + path, { ...opt, headers: { "Authorization": "Bearer " + S.token, ...(TZN ? { "X-Fazaa-TZ": TZN } : {}), "X-Fazaa-V": "1.1", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
     } catch { throw new Error("offline"); }
     if (r.status === 429) { const e = new Error("rate"); try { e.info = await r.json(); } catch {} throw e; }
-    if (r.status === 402) throw new Error("prime");
+    if (r.status === 402) { let j = {}; try { j = await r.json(); } catch {} throw new Error(j.error === "paid_kind" ? "paid_kind" : "prime"); }
     if (r.status === 413) throw new Error("size");
     if (r.status === 415) throw new Error("type");
     if (r.status === 400 || r.status === 409) { let j = {}; try { j = await r.json(); } catch {} if (j.error === "not_live" || j.error === "hold") { const e = new Error(j.error); e.info = j; throw e; } if (j.error === "signin") throw new Error("signin"); if (j.error === "limit" || j.error === "soon" || j.error === "kind_full" || j.error === "label") throw new Error(j.error); if (j.error === "bad" && j.field) { const e = new Error("bad"); e.field = j.field; throw e; } if (j.error === "dup_label" || j.error === "dup") { const e = new Error(j.error); e.info = j; throw e; } if (j.error === "no_airport" || j.error === "same_airport") { const e = new Error(j.error); e.info = j; throw e; } }
@@ -4363,7 +4363,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   $("#me-care").addEventListener("click", () => { drawCare(); });
   syncCareSmall();
-  let AG = [], AG_RULES = null, agKind = "", agOpen = 0;   // AG_RULES: كل كم يشتغل حسب الباقة (من السيرفر)   // agOpen: البطاقة المفتوحة كاملة (والباقي مصغّر)
+  let AG = [], AG_RULES = null, agKind = "", agOpen = 0, AG_PAID = new Set();   // AG_PAID: أنواع باشتراك (الأسعار والرحلات للمجاني)   // AG_RULES: كل كم يشتغل حسب الباقة (من السيرفر)   // agOpen: البطاقة المفتوحة كاملة (والباقي مصغّر)
   const agCollapse = () => { if (!agOpen) return; agOpen = 0; drawAgents(); };
   document.addEventListener("click", e => { if (agOpen && !e.target.closest("#ag-list .ag, #ag-pop")) agCollapse(); });
   document.addEventListener("keydown", e => { if (agOpen && e.key === "Escape") agCollapse(); });
@@ -4461,6 +4461,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try { await api(`/agents/${id}/${a.pinned ? "unpin" : "pin"}`, { method: "POST" }); toast(a.pinned ? L("تم إلغاء التثبيت", "Unpinned") : L("ثبّته في الأعلى 📌", "Pinned to top 📌")); await loadAgents(); }
     catch (e) { toast(e.message === "pin_limit" ? L("تقدر تثبّت 3 فقط. ألغِ تثبيت وحدة أولاً.", "You can pin up to 3. Unpin one first.") : errText(e)); }
   }
+  const paidKindMsg = () => PLAT === "android"   // الأندرويد: بدون دعوة للشراء
+    ? L("متابعة الأسعار والرحلات ميزة في باقتي برايم وإيليت.", "Price and flight tracking is a Prime and Elite feature.")
+    : L("متابعة الأسعار والرحلات ميزة في باقتي برايم وإيليت. تقدر تشترك من «حسابي» بعدها «الباقات».", "Price and flight tracking is a Prime and Elite feature. Subscribe from Account, then Plans.");
   const crewLimitMsg = () => myTier === "free"
     ? L("الباقة المجانية فيها موظفين في طاقم عملي. احذف واحد منهم أو وقّفه حتى تضيف غيره، أو اشترك في باقة أعلى: 4 موظفين في برايم، أو 8 في إيليت، من «حسابي» بعدها «الباقات».",
         "The free plan includes 2 crew members. Remove or pause one to add another, or subscribe to a higher plan: 4 crew members with Prime or 8 with Elite, from Account, then Plans.")
@@ -4517,7 +4520,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   let agLoaded = false;
   let agWant = 0;   // بطاقة لازم تنفتح أول ما يوصل الطاقم (من ضغطة تنبيه)
-  async function loadAgents() { try { const r = await api("/agents"); AG = r.agents || []; AG_RULES = r.every || AG_RULES; agLoaded = true; } catch {}
+  async function loadAgents() { try { const r = await api("/agents"); AG = r.agents || []; AG_RULES = r.every || AG_RULES; AG_PAID = new Set(r.paid_kinds || []); agLoaded = true; } catch {}
     if (agWant && AG.some(a => a.id === agWant)) { agOpen = agWant; agMarkSeen(agWant); } agWant = 0;
     drawAgents(); syncBusy(); drawStarters(); }
   // ضغطة تنبيه من موظف في الطاقم: يفتح «طاقم عملي» وبطاقة الموظف نفسه (مو المحادثة)
@@ -4616,9 +4619,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const kindFullMsg = () => L("وصلت الحد: موظفين من هذا النوع. احذف واحد منهم إذا حبيت تضيف غيره، أو استخدم «أي شيء يتكرر».", "You've reached the limit of 2 for this type. Remove one to add another, or use “Anything, on repeat”.");
   function syncTpl() {
     $$("#ag-tpl [data-agk]").forEach(b => {
-      const k = b.dataset.agk, full = !AG_UNCAPPED.has(k) && AG.filter(a => a.kind === k).length >= AG_PER_KIND;
-      b.disabled = full; b.classList.toggle("full", full); b.setAttribute("aria-disabled", full ? "true" : "false");
-      b.querySelector("span").textContent = full ? L(`وصلت الحد (${AR(AG_PER_KIND)})`, `Limit reached (${AG_PER_KIND})`) : AGK[k][2];
+      const k = b.dataset.agk, paid = AG_PAID.has(k), full = !paid && !AG_UNCAPPED.has(k) && AG.filter(a => a.kind === k).length >= AG_PER_KIND;
+      b.disabled = full; b.classList.toggle("full", full); b.classList.toggle("lock", paid); b.setAttribute("aria-disabled", full ? "true" : "false");
+      b.querySelector("span").textContent = paid ? L("باشتراك برايم أو إيليت", "With Prime or Elite") : full ? L(`وصلت الحد (${AR(AG_PER_KIND)})`, `Limit reached (${AG_PER_KIND})`) : AGK[k][2];
     });
   }
   const AG_SOON = new Set(["finance"]);   // المالية: قريباً (إلى أن تجهز صلاحية رسائل البنك)
@@ -4729,6 +4732,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     inp.addEventListener("blur", () => setTimeout(hide, 150));
   }
   function openAgForm(kind, ag) {
+    if (!ag && AG_PAID.has(kind)) { toast(paidKindMsg()); return; }   // المجاني: الأسعار والرحلات باشتراك
     agKind = kind; agEdit = ag ? ag.id : null; const v = AGK[agKind]; setTimeout(() => viewLock($("#ag-form"), !!ag, { onBack: () => agBack(), onEdit: () => { $("#agf-title").textContent = L("تعديل: ", "Edit: ") + agTitle(ag); } }), 0);
     $("#agf-title").textContent = ag ? agTitle(ag) : v[0] + " " + v[1]; $("#agf-sub").textContent = v[2];
     $("#agf-go").textContent = ag ? L("احفظ التعديل", "Save changes") : L("أضفه إلى الطاقم", "Add to crew");
@@ -4808,7 +4812,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         }
         return;
       }
-      toast(e.message === "same_airport" ? L("المغادرة والوجهة نفس المطار", "Departure and destination are the same airport") : e.message === "prime" || e.message === "limit" ? crewLimitMsg() : e.message === "kind_full" ? kindFullMsg() : e.message === "dup" ? L(`عندك موظف يتابع نفس الشي من قبل: «${(e.info && e.info.title) || ""}»`, `You already have a crew member following this: “${(e.info && e.info.title) || ""}”`) : errText(e)); }
+      toast(e.message === "same_airport" ? L("المغادرة والوجهة نفس المطار", "Departure and destination are the same airport") : e.message === "paid_kind" ? paidKindMsg() : e.message === "prime" || e.message === "limit" ? crewLimitMsg() : e.message === "kind_full" ? kindFullMsg() : e.message === "dup" ? L(`عندك موظف يتابع نفس الشي من قبل: «${(e.info && e.info.title) || ""}»`, `You already have a crew member following this: “${(e.info && e.info.title) || ""}”`) : errText(e)); }
   };
   $("#th-agents").onclick = () => { closeThreads(); go("crew"); };
   if (EN) {
@@ -8381,7 +8385,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v331".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v332".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

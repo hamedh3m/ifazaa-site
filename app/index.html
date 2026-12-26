@@ -1601,9 +1601,10 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .bl-g{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));gap:6px 4px;align-items:center}
 .bl-dl{font-size:11px;color:var(--muted);text-align:center}.bl-dl.td{color:#3ecf8e;font-weight:600}.bl-rl{font-size:11px;color:var(--muted)}
 .bl-p{height:44px;border-radius:22px;border:1px solid var(--line);background:rgba(var(--wrgb),.06);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s}
-.bl-p:active{transform:scale(.9)}.bl-p i{width:14px;height:26px;border-radius:7px;background:#3ecf8e;display:block}
+.bl-p:active{transform:scale(.9)}.bl-p i{position:relative;width:16px;height:30px;border-radius:8px;display:block;background:linear-gradient(to bottom,#ff5c6e 0 50%,#f7d774 50% 100%);box-shadow:inset 3px 0 0 rgba(255,255,255,.3),inset -2px 0 0 rgba(0,0,0,.12)}.bl-p i::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;margin-top:-.5px;background:rgba(0,0,0,.22)}
 .bl-p.on{background:transparent;border-style:dashed}.bl-p.on i{display:none}.bl-p.on::after{content:"✓";color:#3ecf8e;font-size:18px;font-weight:700}
-.bl-p.miss{border-color:rgba(224,33,59,.6)}.bl-p.off{opacity:.25;cursor:default}.bl-p.later i{background:rgba(var(--wrgb),.25)}
+.bl-p.miss{border-color:rgba(224,33,59,.6)}.bl-p.off{opacity:.25;cursor:default}.bl-p.later i{background:rgba(var(--wrgb),.25);box-shadow:none}.bl-p.later i::after{background:rgba(var(--wrgb),.15)}
+#call-btn.soon{opacity:.55}
 .bl-tip{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:12px;background:rgba(var(--wrgb),.05);color:var(--muted);font-size:13px;line-height:1.5}.bl-tip.due{background:rgba(245,165,36,.13);color:#f5a524}
 .bl-ft{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--muted)}
 .bl-bar{height:6px;border-radius:3px;background:rgba(var(--wrgb),.08);margin-top:8px;overflow:hidden}.bl-bar i{display:block;height:100%;background:#3ecf8e}
@@ -4066,7 +4067,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     $("#call").hidden = true; $("#c-orb").classList.remove("think"); $("#c-orb").style.transform = "";
     loadHistory();
   }
-  $("#call-btn").onclick = startCall; $("#c-end").onclick = endCall;
+  // حامد 26 ديسمبر: الاتصال بفزعة «قريباً»، الزر يطلع رسالة بس
+  const CALL_SOON = true;
+  $("#call-btn").onclick = () => { if (CALL_SOON) { toast(L("الاتصال بفزعة قريباً 🔜", "Calling Fazaa is coming soon 🔜")); return; } startCall(); };
+  $("#call-btn").classList.add("soon"); $("#c-end").onclick = endCall;
   // من أزرار الجوال (مركز التحكم، شاشة القفل، زر الأكشن، الاختصارات): fazaa://call أو fazaa://chat أو fazaa://new
   window.fzGo = what => {
     try {
@@ -4074,6 +4078,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       if (/^race:F[A-Z0-9]{7}$/.test(what)) { closeThreads(); closeSheets(); joinFamily(what.slice(5)); return true; }   // دعوة إيليت العائلية (ifazaa.com/invite/family) تجي على رابط لودو
       if (/^race:L[A-Z0-9]{5}$/.test(what)) { closeThreads(); closeSheets(); openLammah(what.slice(5)); return true; }   // دعوة «لمّح» تجي على رابط لودو (fazaa://race?r=Lxxxxx)
       if (what === "race" || /^race:[A-Z0-9]{4,8}$/.test(what)) { closeThreads(); closeSheets(); openRace(what.slice(5)); return true; }
+      if (what === "reminders") { closeThreads(); closeSheets(); go("tasks"); return true; }   // ويدجت المواعيد يفتح «تذكيراتي» (26 ديسمبر)
       if (what === "prayer") { closeThreads(); closeSheets(); go("tasks"); setTimeout(() => { const b = $("#pr-open"); if (b && !b.hidden) b.click(); }, 400); return true; }   // ويدجت الصلاة
       closeThreads(); closeSheets();
       go("chat");
@@ -8837,7 +8842,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v334".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v335".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

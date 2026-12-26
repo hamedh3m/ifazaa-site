@@ -19,6 +19,7 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.ALERT_TELEGRAM_TOKEN }}
           TG_CHAT: ${{ secrets.ALERT_TELEGRAM_CHAT }}
+          ABU_URL: ${{ secrets.ABU_HEALTH_URL }}   # عنوان أبو محمد في Secrets، ما ينكتب هنا لأن المستودع عام
         run: |
           check() {
             for i in 1 2 3; do
@@ -29,7 +30,7 @@ jobs:
           }
           down=""
           check https://api.ifazaa.com/health '"running":true' || down="$down فزعة"
-          check https://h3m.tail450117.ts.net/health '"ok":true' || down="$down أبو-محمد"
+          if [ -n "$ABU_URL" ]; then check "$ABU_URL" '"ok":true' || down="$down أبو-محمد"; fi
           check https://ifazaa.com/ 'ifazaa' || down="$down الموقع"
           check https://nabix.sa/ 'Nabix' || down="$down موقع-نابيكس"
           check https://panel.nabix.sa/ 'X-Panel' || down="$down لوحة-نابيكس"

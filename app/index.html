@@ -1643,12 +1643,12 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .cal-my button[aria-pressed="true"]{background:var(--ink);color:var(--on)}
 .cal-add{display:block;width:100%;margin:2px 0 10px;padding:13px 14px;border-radius:16px;border:1.5px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
 .pr-qb{display:flex;align-items:center;gap:16px;background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
-.qb-dial{position:relative;flex:none;width:150px;height:150px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,var(--s2) 0 60%,transparent 61%);transition:transform .12s linear,border-color .2s}
+.qb-dial{position:relative;flex:none;width:150px;height:150px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,var(--s2) 0 60%,transparent 61%);transition:border-color .2s;will-change:transform;transform:translateZ(0)}
 .qb-dial.hit{border-color:#3ecf8e;box-shadow:0 0 0 4px rgba(62,207,142,.18)}
 .qb-n{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--red2)}
-.qb-nd{position:absolute;left:50%;top:50%;width:26px;height:78px;margin:-39px 0 0 -13px;transform-origin:50% 50%}
-.qb-k{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:18px;line-height:24px;text-align:center}
-.qb-s{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:16px;line-height:24px;text-align:center}
+.qb-nd{position:absolute;left:50%;top:50%;width:26px;height:78px;margin:-39px 0 0 -13px;transform-origin:50% 50%;will-change:transform}
+.qb-k{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:18px;line-height:24px;text-align:center;will-change:transform;backface-visibility:hidden}
+.qb-s{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:16px;line-height:24px;text-align:center;will-change:transform;backface-visibility:hidden}
 .qb-t small.qb-tip{opacity:.75;font-size:12px}
 .qb-t{flex:1;min-width:0}.qb-t b{display:block;font-size:17px}.qb-t small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}.qb-t .pr-loc{margin-top:10px}
 
@@ -7366,7 +7366,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const so = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
         h = ((360 - e.alpha + so) % 360 + 360) % 360;
       }
-      if (h === null) return; got = true; qbOn = true;
+      if (h === null) return; if (!got) { const qg = $("#qb-go"); if (qg) qg.style.display = "none"; } got = true; qbOn = true;   // حامد 27 ديسمبر: زر «شغّل البوصلة» يختفي أول ما تشتغل
       if (sm === null) sm = h; else { const dd = ((h - sm) % 360 + 540) % 360 - 180; sm = (sm + dd * 0.25 + 360) % 360; }
       h = sm;
       const bad = typeof acc === "number" && (acc < 0 || acc > 20);
@@ -8842,7 +8842,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v335".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v336".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

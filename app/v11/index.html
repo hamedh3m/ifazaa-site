@@ -2158,7 +2158,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <p class="sub">ما نحفظه، ومن يعالجه، وكم يبقى لدينا.</p>
     <ul class="pv"><li><b>ما نحفظه:</b> حسابك وملفك الشخصي، ورقم الطوارئ إذا أضفته، ومحادثاتك مع فزعة، والأشياء التي تطلب منه يحفظها مثل المواعيد والملاحظات والأدوية ونوع المستند وتاريخ انتهائه.</li><li><b>ما لا نحفظه:</b> صور المستندات وأرقامها، والتسجيلات الصوتية. والصور التي ترسلها نمسحها خلال ساعة.</li><li><b>من يعالجها:</b> رسائلك تتم معالجتها آلياً عند مزوّدين تقنيين: الردود عند Anthropic، والصوت عند ElevenLabs، والصور عند قوقل و OpenAI. وشروطهم ما تسمح لهم يدرّبون نماذجهم على بياناتك.</li><li><b>فريق فزعة:</b> يرى اسمك وملفك وباقتك وإحصاءات استخدامك (مثل عدد الرسائل) لأغراض الدعم فقط. وسياستنا أن الفريق لا يقرأ محادثاتك ولا ملفاتك.</li><li><b>البريد والتقويم:</b> فزعة يوصل لها فقط لما تطلب منه، وما نحفظ نسخة منها، وتقدر تلغي الربط في أي وقت.</li><li><b>كم نحفظها:</b> طوال وجود حسابك. ونحتفظ بالتنبيهات شهراً واحداً، وبالصور التي ينشئها فزعة 30 يوماً.</li></ul>
     <p class="note">لا نبيع بياناتك، ولا نستخدمها للإعلانات.</p>
-    <label class="chk" id="imp-row" hidden style="margin-top:16px"><input type="checkbox" id="imp"><span>ساعدنا نحسّن فزعة<br><small class="note">إذا صار خطأ في محادثتك، نحفظ آخر 8 رسائل قبله (بدون الأرقام الطويلة والإيميلات) حتى نصلحه، ونحذفها بعد 30 يوم. مطفي حتى تشغّله أنت.</small></span></label>
+    <label class="chk" id="imp-row" hidden style="margin-top:16px"><input type="checkbox" id="imp"><span>ساعدنا نحسّن فزعة<br><small class="note">إذا صار خطأ في محادثتك، نحفظ آخر 8 رسائل قبله (بدون الأرقام الطويلة والإيميلات) حتى نصلحه، ونحذفها بعد 30 يوم. مطفي حتى تشغّله أنت.</small></span></label><div id="rvc-row"></div>
     <div id="trv-row"></div>
     <button class="btn btn-ghost" id="wipe" style="margin-top:18px;color:#ff6b7e;border-color:rgba(224,33,59,.4)"><svg><use href="#i-trash"/></svg>احذف حسابي وكل بياناتي</button>
     <p class="note" style="margin-top:6px">يُحذف كل شيء فوراً ونهائياً. وإذا كان لديك اشتراك مدفوع لم ينتهِ، نحتفظ فقط بما يلزم لإعادته إليك عند دخولك بنفس الحساب.</p>
@@ -6268,6 +6268,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } catch {}
   }
   setTimeout(checkSupport, 2000);
+  // حامد 28 ديسمبر: موافقة مراجعة المحادثة من المستخدم نفسه (تنتهي بعد 7 أيام)، واللوحة تقرا الموافقة بس
+  async function checkReviewConsent() {
+    const box = $("#rvc-row"); if (!box) return;
+    let r; try { r = await api("/review-consent"); } catch { return; }
+    const until = (x) => x ? new Date(x).toLocaleDateString(EN ? "en-GB" : "ar-SA-u-nu-latn-ca-gregory", { day: "numeric", month: "long" }) : "";
+    const draw = (x) => {
+      box.innerHTML = `<label class="chk" style="margin-top:16px"><input type="checkbox" id="rvc"${x.on ? " checked" : ""}><span>${L("اسمح لفريق فزعة يراجع محادثتي", "Let the Fazaa team review my chat")}<br><small class="note">${x.on ? L("مسموح إلى ", "Allowed until ") + until(x.until) + L(". تقدر توقفه في أي وقت.", ". You can turn it off anytime.") : L("لو عندك مشكلة وتبينا نشوفها. نشوف آخر رسائلك (بدون الأرقام الطويلة والإيميلات)، والإذن ينتهي لحاله بعد 7 أيام.", "If you have an issue you want us to look at. We see your recent messages (without long numbers or emails), and access ends by itself after 7 days.")}</small></span></label>`;
+      const cb = $("#rvc");
+      cb.onchange = async () => { try { const y = await api("/review-consent", { method: "POST", body: JSON.stringify({ on: cb.checked }) }); draw(y); toast(y.on ? L("تم، الإذن 7 أيام", "Done, access for 7 days") : L("تم الإيقاف", "Turned off")); } catch { cb.checked = !cb.checked; toast(L("ما قدرت أحفظ، جرّب بعد شوي", "Couldn't save, try again shortly")); } };
+    };
+    draw(r);
+  }
+  setTimeout(checkReviewConsent, 2200);
   // رسائل السفر: «الحمدلله على السلامة» لما يوصل دولة ثانية، و«نورت» لما يرجع
   async function checkTravel() {
     const box = $("#trv-row"); if (!box) return;
@@ -8803,7 +8816,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v337".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v338".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

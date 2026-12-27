@@ -6965,21 +6965,49 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       : off > 0 ? L(`☀️ بدون بوصلة: وجّه وجهك للشمس، والقبلة على يمينك بـ${off}°.`, `☀️ No compass needed: face the sun, and the Qibla is ${off}° to your right.`)
       : L(`☀️ بدون بوصلة: وجّه وجهك للشمس، والقبلة على يسارك بـ${-off}°.`, `☀️ No compass needed: face the sun, and the Qibla is ${-off}° to your left.`);
   }
+  let qbNat = null;   // حامد 28 ديسمبر: بوصلة الجوال نفسه (التطبيق 1.7+): ما تنقلب لو ميّلت الجوال، وتعطي الشمال الحقيقي
   async function qbStart() {
     const st = $("#qb-st"), deg = prData && prData.qibla ? prData.qibla.deg : null; if (deg === null) return;
+    const CP = NP.FazaaCompass;
+    if (CP && !qbNat) {
+      try {
+        if ((await CP.available()).value) {
+          if (qbFn) { removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); }
+          const q = prData.qibla || {};
+          await CP.start(q.lat != null && q.lng != null ? { lat: q.lat, lng: q.lng } : {});
+          qbNat = await CP.addListener("heading", d => { if (qbFn) qbFn({ fzNative: true, heading: d.heading, accuracy: d.accuracy }); });
+          qbMake(deg, true);
+          if (st) st.textContent = L("لف بجسمك وخلّ الجوال قدامك…", "Turn your whole body, phone in front of you…");
+          return;
+        }
+      } catch {}
+    }
+    if (qbNat) { qbMake(deg, true); return; }
     try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
       const r = await DeviceOrientationEvent.requestPermission(); if (r !== "granted") { if (st) st.textContent = L("ما انسمح للبوصلة. تقدر تسمح لها من إعدادات الجوال.", "Compass not allowed. You can allow it in Settings."); return; } } } catch {}
     if (qbFn) { removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); }
+    qbMake(deg, false);
+    addEventListener("deviceorientationabsolute", qbFn); addEventListener("deviceorientation", qbFn);
+    if (st) st.textContent = L("حط الجوال مسطّح على يدك…", "Hold your phone flat…");
+    setTimeout(() => { if (!qbOn && st) st.textContent = L("هذا الجهاز ما فيه بوصلة. استخدم الدرجات: القبلة " + Math.round(deg) + "° من الشمال.", "This device has no compass. Use the angle: Qibla is " + Math.round(deg) + "° from north."); }, 2500);
+  }
+  function qbMake(deg, nat) {
     let got = false, sm = null, abs = false;
     qbFn = e => {
-      if (!$("#s-prayer").classList.contains("on")) { removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); qbOn = false; return; }
+      if (!$("#s-prayer").classList.contains("on")) {
+        removeEventListener("deviceorientationabsolute", qbFn); removeEventListener("deviceorientation", qbFn); qbOn = false;
+        if (qbNat) { try { NP.FazaaCompass.stop(); qbNat.remove(); } catch {} qbNat = null; }
+        return;
+      }
       let h = null, acc = null;
+      if (e.fzNative) { h = e.heading; acc = e.accuracy; }
+      else if (nat) return;
       // حامد 27 ديسمبر (مقطع): لو الجوال مايل كثير (قريب من الوقوف)، البوصلة تقلب 180° وكل شي ينعكس. نوقف التحديث ونطلب يخليه مسطّح
-      if (typeof e.beta === "number" && (Math.abs(e.beta) > 55 || Math.abs(e.gamma || 0) > 55)) {
+      else if (typeof e.beta === "number" && (Math.abs(e.beta) > 55 || Math.abs(e.gamma || 0) > 55)) {
         const t = $("#qb-st"); if (t) t.textContent = L("خلّ الجوال مسطّح على يدك (موازي للأرض) عشان البوصلة تضبط.", "Hold your phone flat (parallel to the ground) so the compass works.");
         return;
       }
-      if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; acc = e.webkitCompassAccuracy; }
+      else if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; acc = e.webkitCompassAccuracy; }
       else if (e.absolute && typeof e.alpha === "number") {
         // حامد 25 ديسمبر (تجربة دبي): ما نخلط قراءة «absolute» مع العادية، ونحسب لف الشاشة
         if (e.type === "deviceorientationabsolute") abs = true; else if (abs) return;
@@ -7002,9 +7030,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       void nd;
       qbSun(h);
     };
-    addEventListener("deviceorientationabsolute", qbFn); addEventListener("deviceorientation", qbFn);
-    if (st) st.textContent = L("حط الجوال مسطّح على يدك…", "Hold your phone flat…");
-    setTimeout(() => { if (!got && st) st.textContent = L("هذا الجهاز ما فيه بوصلة. استخدم الدرجات: القبلة " + Math.round(deg) + "° من الشمال.", "This device has no compass. Use the angle: Qibla is " + Math.round(deg) + "° from north."); }, 2500);
   }
   // ويدجت الصلاة (1.5): أبل ما تسمح لأي تطبيق يضيف ويدجت لحاله، فنوري المستخدم الخطوات
   // حامد 21 ديسمبر: 1.6 تقول لنا وش الويدجتات اللي المستخدم حطها، فنخفي بطاقة «أضف الويدجت» عنه
@@ -8442,7 +8467,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v339".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v340".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

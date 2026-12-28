@@ -4592,12 +4592,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const m = /^#crew-(\d+)$/.exec(String(hash || ""));
     try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch {}
     if (hash === "#money") { go("money"); return; }                // تنبيه الشراء والمصاريف يفتح مصاريفي
+    const ex = /^#exp-(\d+)$/.exec(String(hash || ""));           // حامد 28 ديسمبر: تنبيه الشراء يفتح نفس العملية
+    if (ex) { if (needSignin()) return; mWantTx = +ex[1]; go("money"); if (MONEY) openWantTx(); return; }
+    const nt = /^#note-(\d+)$/.exec(String(hash || ""));          // تنبيه الجرس (استهلاك، تحديث، عيد ميلاد): يفتح الجرس نفسه
+    if (nt) { try { $("#bell-btn").click(); } catch {} return; }
     if (hash === "#crew") { go("crew"); return; }                  // تنبيه يجمع أكثر من نتيجة للطاقم
     if (!m) { go("chat"); lastId = 0; loadHistory(); return; }
     agWant = +m[1]; go("crew");
   }
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "fz-open") openTarget(e.data.hash); }); } catch {}
-  if (/^#(crew(-\d+)?|money|rem-\d+|med-\d+)$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
+  if (/^#(crew(-\d+)?|money|rem-\d+|med-\d+|exp-\d+|note-\d+)$/.test(location.hash)) setTimeout(() => openTarget(location.hash), 400);
   const redrawHomeCards = () => drawHome();
   const fmtT = iso => { try { const d = new Date(iso), h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"), h12 = h % 12 || 12;
     return EN ? `${h12}:${m} ${h < 12 ? "AM" : "PM"}` : `${h12}:${m} ${h < 12 ? "صباحاً" : "مساءً"}`; } catch { return ""; } };
@@ -6239,7 +6243,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (smsLinked === null) checkSmsLinked();
     try { MONEY = await api("/money"); }
     catch (e) { if (!MONEY) $("#money-body").innerHTML = `<p class="note" style="margin-top:30px;text-align:center">${esc(errText(e))}</p>`; return; }
+    if (mWantTx) return openWantTx();
     drawMoney();
+  }
+  let mWantTx = 0;
+  function openWantTx() {
+    const id = mWantTx; mWantTx = 0;
+    const r = ((MONEY && MONEY.spending && MONEY.spending.recent) || []).find(i => i.id === id);
+    if (r) { mTab = "tx"; mTx = id; moneyMode = "txd"; }
+    drawMoney(); try { $("#v-money").scrollTop = 0; window.scrollTo(0, 0); } catch {}
   }
   async function moneyCall(path, body) {
     const r = await api(path, { method: "POST", body: JSON.stringify(body || {}) });
@@ -8467,7 +8479,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v340".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v341".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

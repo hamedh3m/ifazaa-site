@@ -6742,7 +6742,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (lastD) txH += "</div>";
     const bankLine = smsLinked ? (bankSeen ? `<div class="mz-ok">● ${L("رسائل البنك مربوطة", "Bank texts connected")}</div>` : `<div class="mz-ok">● ${L("الربط يعمل ✅ · عملياتك تظهر هنا مع أول رسالة من البنك", "Connected ✅ · your purchases show here with the first bank text")}</div>`) : `<button type="button" class="mz-ok n" id="mo-sms2">${L("رسائل البنك غير مربوطة · اربطها ›", "Bank texts not connected · Connect ›")}</button>`;
     const chipsTx = `<div class="mz-chips">${[["", L("الكل", "All")], ...cards.map(c => [c, cardNm(c)])].map(([c, t]) => `<button type="button" data-mcard="${c}" aria-pressed="${moneyCard === c && !moneyTxCat}"><bdi dir="ltr">${t}</bdi></button>`).join("")}${uc.count ? `<button type="button" class="w" data-mzcat="${UNC}" aria-pressed="${moneyTxCat === UNC}">${L(`حدّد نوعها ${AR(uc.count)}`, `Needs a type ${uc.count}`)}</button>` : ""}${moneyTxCat && moneyTxCat !== UNC ? `<button type="button" data-mzcat="" aria-pressed="true">${esc(catName(moneyTxCat))} ✕</button>` : ""}</div>`;
-    // عبدالرحمن 17 ديسمبر: بطاقة ما تنحسب (مثل بطاقة المؤسسة): العمليات اللي بعدها عليها ما تنسجل
+    // عبدالرحمن 17 ديسمبر: بطاقة ما تنحسب (مثل بطاقة المؤسسة): العمليات اللي بعدها عليها ما تتسجّل
     const hidC = MONEY.hidden_cards || [];
     const hideH = (moneyCard ? `<div class="mz-cacts"><button type="button" class="mz-cardoff" data-mcardname="${esc(moneyCard)}">✏️ ${L("إعادة تسمية", "Rename")}</button><button type="button" class="mz-cardoff" data-mcardhide="${esc(moneyCard)}">🚫 ${L("لا تحسبها", "Don't count")}</button><button type="button" class="mz-cardoff del" data-mcarddel="${esc(moneyCard)}">🗑 ${L("احذفها نهائياً", "Delete for good")}</button></div>` : "")
       + (hidC.length ? `<div class="mz-hid">${L("بطاقات ما تنحسب:", "Cards not counted:")} ${hidC.map(c => `<button type="button" data-mcardshow="${esc(c)}"><bdi dir="ltr">••${esc(c)}</bdi> ↩︎</button>`).join("")}</div>` : "");
@@ -6846,7 +6846,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       try { await moneyCall("/money/card", { card: cd, delete: true }); moneyCard = ""; drawMoney(); toast(L(`انحذفت ••${cd} نهائياً`, `••${cd} deleted`)); } catch (e) { toast(errText(e)); } });
     $$("#money-body [data-mcardhide]").forEach(x => x.onclick = async () => { const cd = x.dataset.mcardhide;
       try { await moneyCall("/money/card", { card: cd, hide: true }); moneyCard = ""; drawMoney();
-        toast(L(`تمام، أي عملية بعد كذا على ••${cd} ما تنسجل في مصاريفك`, `Done: new purchases on ••${cd} won't be counted`)); } catch (e) { toast(errText(e)); } });
+        toast(L(`تمام، أي عملية بعد كذا على ••${cd} ما تتسجّل في مصاريفك`, `Done: new purchases on ••${cd} won't be counted`)); } catch (e) { toast(errText(e)); } });
     $$("#money-body [data-mcardshow]").forEach(x => x.onclick = async () => { const cd = x.dataset.mcardshow;
       try { await moneyCall("/money/card", { card: cd, hide: false }); drawMoney(); toast(L(`رجعنا نحسب ••${cd}`, `••${cd} is counted again`)); } catch (e) { toast(errText(e)); } });
     $$("#money-body [data-tx]").forEach(x => x.onclick = () => { mTx = +x.dataset.tx; moneyMode = "txd"; drawMoney(); $("#v-money").scrollTop = 0; window.scrollTo(0, 0); });
@@ -8840,7 +8840,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v341".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v342".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

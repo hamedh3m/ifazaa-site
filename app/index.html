@@ -727,6 +727,8 @@ html{touch-action:manipulation}
 #s-profile.pfview .field input,#s-profile.pfview .pf-date{background:transparent;border-color:transparent;padding-inline:2px;pointer-events:none}
 #s-profile.pfview .plat button{pointer-events:none}#s-profile.pfview .plat button[aria-pressed="false"]{display:none}#s-profile.pfview .plat button[aria-pressed="true"]{flex:none;padding:8px 18px}
 #s-profile.pfview .req{display:none}
+#s-profile.pfview .field,#s-profile.pfview .field *{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#s-profile.pfview .field input:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
 [dir="rtl"] #s-profile.pfview .field input[dir="ltr"]{text-align:right}
 [dir="rtl"] #ap-loc:placeholder-shown{direction:rtl;text-align:right}
 #s-profile input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--s1) inset;-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}
@@ -2052,8 +2054,6 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div class="pf-top"><button type="button" class="pf-av" id="pf-av" aria-label="غيّر الصورة"><span id="pf-av-i">ف</span><i class="pf-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
       <div class="pf-pick"><button type="button" class="btn btn-ghost" id="pf-photo">أرفق صورة</button><button type="button" class="pf-rm" id="pf-rm" hidden>احذف الصورة</button></div>
       <input type="file" id="pf-file" accept="image/*" hidden></div>
-    <p class="sec-t" id="pf-acc-t" style="margin-top:18px">الحساب</p>
-      <div class="gbox g-out" id="g-out" hidden><span id="g-email"></span><button type="button" id="g-signout">تسجيل خروج</button></div>
     <div class="pf-why" id="pf-why" hidden><div class="pf-why-b"><i id="pf-why-bar"></i></div><b id="pf-why-t"></b><p id="pf-why-p"></p></div>
     <div class="row2">
     <label class="field"><span id="pf-l-name">الاسم</span><input id="pf-name" autocomplete="given-name" maxlength="30"></label>
@@ -2070,6 +2070,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <p class="sec-t" id="mp-t" style="margin-top:26px">أماكنك</p>
     <div class="row2" id="mp-box"></div>
     <p class="note" id="mp-note" style="max-width:none"></p>
+    <p class="sec-t" id="pf-acc-t" style="margin-top:26px">الحساب</p>
+      <div class="gbox g-out" id="g-out" hidden><span id="g-email"></span><button type="button" id="g-signout">تسجيل خروج</button></div>
   </div>
 </section>
 
@@ -5760,7 +5762,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function pfMode(view) {
     $("#s-profile").classList.toggle("pfview", view);   // كان «view» ويتعارض مع صفحات التطبيق .view (الملف ينضغط عمود ضيق في الشاشة العريضة)
     $("#pf-save").hidden = view; $("#pf-edit").hidden = !view;
-    ["#pf-name", "#pf-phone", "#pf-email"].forEach(q => { $(q).readOnly = view; $(q).tabIndex = view ? -1 : 0; });
+    ["#pf-name", "#pf-phone", "#pf-email"].forEach(q => { $(q).readOnly = view; $(q).disabled = view; $(q).tabIndex = view ? -1 : 0; if (view) $(q).blur(); });   // حامد 29 ديسمبر: بدون «تعديل» ما يقدر يضغط أو يحدد أي خانة
     $("#pf-birth").disabled = view;
     if (view && $("#pf-email").value === "") $("#pf-email").closest(".field").hidden = true; else $("#pf-email").closest(".field").hidden = false;
   }
@@ -8941,7 +8943,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v353".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v354".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

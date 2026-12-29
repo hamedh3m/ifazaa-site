@@ -1585,6 +1585,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 .fztip b{display:block;font-size:15px;margin-bottom:4px}.fztip p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
 .fztip-x{position:absolute;top:10px;inset-inline-end:auto;left:10px;width:28px;height:28px;border-radius:50%;background:var(--s2);color:var(--ink);border:0;font-size:13px}
 [dir=ltr] .fztip-x{left:auto;right:10px}
+.fztip-f{display:flex;align-items:center;gap:8px;margin-top:12px}.fztip-n{font-size:13px;color:var(--muted);margin-inline-end:auto}.fztip-f button{height:40px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--ink)}.fztip-f .fztip-go{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-inline-start:auto}.fztip-n + .fztip-skip,.fztip-n + .fztip-go{margin-inline-start:0}
 @keyframes fztipin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fz-dot{animation:none}}
 /* حامد 15:47: نقطة الموعد كانت على حافة مربع اليوم. المربع أطول والنقطة داخله مثل تقويم أبل */
@@ -6409,10 +6410,21 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!list || !list.length) return;
     document.querySelectorAll(".fztip").forEach(x => x.remove());
     const w = document.createElement("div"); w.className = "fztip"; w.setAttribute("role", "status");
-    const t = document.createElement("b"), b = document.createElement("p"), x = document.createElement("button");
-    t.textContent = list[0].t; b.textContent = list.map(n => n.b).join(" "); x.type = "button"; x.className = "fztip-x"; x.textContent = "✕"; x.setAttribute("aria-label", L("إغلاق", "Close"));
-    x.onclick = () => w.remove(); w.append(x, t, b); document.body.appendChild(w);
-    setTimeout(() => w.remove(), 8000);
+    // حامد 29 ديسمبر: الشرح كان يختفي لحاله بعد 8 ثواني قبل ما يخلص المستخدم القراءة. الحين يبقى إلى أن يضغط
+    // «التالي» أو «تخطَّ»، وآخر معلومة (أو المعلومة الوحيدة) «إنهاء»
+    const t = document.createElement("b"), b = document.createElement("p"), x = document.createElement("button"), f = document.createElement("div");
+    x.type = "button"; x.className = "fztip-x"; x.textContent = "✕"; x.setAttribute("aria-label", L("إغلاق", "Close")); x.onclick = () => w.remove();
+    f.className = "fztip-f"; let i = 0;
+    const show = () => {
+      const n = list[i], last = i >= list.length - 1;
+      t.textContent = n.t || list[0].t; b.textContent = n.b || "";
+      f.innerHTML = (list.length > 1 ? `<span class="fztip-n">${i + 1} / ${list.length}</span>` : "")
+        + (last ? "" : `<button type="button" class="fztip-skip">${L("تخطَّ", "Skip")}</button>`)
+        + `<button type="button" class="fztip-go">${last ? L("إنهاء", "Done") : L("التالي", "Next")}</button>`;
+      f.querySelector(".fztip-go").onclick = () => { if (last) w.remove(); else { i++; show(); } };
+      const sk = f.querySelector(".fztip-skip"); if (sk) sk.onclick = () => w.remove();
+    };
+    w.append(x, t, b, f); show(); document.body.appendChild(w);
   }
   document.addEventListener("click", e => {
     const el = e.target && e.target.closest && e.target.closest(".has-fz-new"); if (!el) return;
@@ -6453,7 +6465,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const st = steps[i], el = st.el && st.el.isConnected ? st.el : pick(st.s);
         w.querySelector(".tx-t").textContent = st.t; w.querySelector(".tx-b").textContent = st.b;
         w.querySelector(".tx-n").textContent = steps.length > 1 ? `${i + 1} / ${steps.length}` : "";
-        w.querySelector(".tx-go").textContent = i < steps.length - 1 ? L("التالي", "Next") : L("فهمت", "Got it");
+        w.querySelector(".tx-go").textContent = i < steps.length - 1 ? L("التالي", "Next") : L("إنهاء", "Done");
         w.querySelector(".tx-skip").hidden = i >= steps.length - 1;
         if (el) { try { el.scrollIntoView({ block: "center" }); } catch {} }
         requestAnimationFrame(() => {
@@ -8851,7 +8863,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v347".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v348".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

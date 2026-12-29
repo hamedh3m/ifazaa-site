@@ -2783,6 +2783,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // صور سوّاها فزعة: الرابط يتحول صورة داخل الرسالة
   const IMG_RE = /https:\/\/api\.ifazaa\.com\/fz-app\/api\/img\/[A-Za-z0-9_-]{20,}\.(?:png|jpg)/g;
   const imgsOf = t => String(t || "").match(IMG_RE) || [];
+  // حامد 29 ديسمبر: «انا رايح مع CEO» كانت تطلع CEO في أول الكلام. اتجاه الرسالة حسب أغلب حروفها: عربي = يمين، إنجليزي = يسار
+  const bidiDir = t => { const s = String(t || ""); const a = (s.match(/[\u0600-\u06FF\u0750-\u077F]/g) || []).length, l = (s.match(/[A-Za-z]/g) || []).length;
+    return !a && !l ? "" : a >= l ? "rtl" : "ltr"; };
   function bubble(m) {
     const el = document.createElement("div");
     el.className = "m " + (m.me ? "me" : "bot");
@@ -2800,6 +2803,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       + (rest ? linkify(rest) : "") + (!m.me && (rest || pics.length)
         ? `<div class="mf"><time>${fmtTime(new Date(m.ts))}</time>${rest ? `<button type="button" class="cp" aria-label="${L("انسخ الرد", "Copy reply")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>${L("نسخ", "Copy")}</span></button>` : ""}<button type="button" class="cp rp" aria-label="${L("بلّغ عن هذا الرد", "Report this reply")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg><span>${L("بلّغ", "Report")}</span></button></div>`
         : `<time>${fmtTime(new Date(m.ts))}</time>`);
+    { const bd = bidiDir(rest); if (bd) el.dir = bd; }
     if (pics.length && !rest) el.classList.add("imgonly");
     if (m.me && pics.length > 1) el.classList.add("multi");
     el.querySelectorAll(".gimg").forEach(b => b.onclick = () => openImg(b.dataset.img));
@@ -3164,7 +3168,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     busy = false;
     msgs.scrollTop = msgs.scrollHeight;
   }
-  const grow = () => { inp.style.height = "auto"; inp.style.height = Math.min(120, inp.scrollHeight) + "px"; };
+  const grow = () => { inp.dir = bidiDir(inp.value); inp.style.height = "auto"; inp.style.height = Math.min(120, inp.scrollHeight) + "px"; };
   const syncSend = () => { const has = !!inp.value.trim() || !!pend; send.classList.toggle("go", has); $("#send-ic").innerHTML = `<use href="#${has ? "i-send" : "i-mic"}"/>`; send.setAttribute("aria-label", has ? L("أرسل", "Send") : L("رسالة صوتية", "Voice")); };
   inp.addEventListener("input", () => { grow(); syncSend(); syncSugg(); syncEmpty(); });
   // «Enter» ينزل سطر جديد بس، والإرسال من زر الإرسال (طلب حامد)
@@ -8891,7 +8895,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v345".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v346".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

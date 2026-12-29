@@ -5573,10 +5573,14 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const from = Date.now() - 86400e3, to = Date.now() + 730 * 86400e3;   // حامد 20 ديسمبر: كل القادم لسنتين (كان شهرين)
       const r = await P.read({ from, to });
       const present = new Set(r.present || []);
-      const gone = r.hasCalendar ? (S.pcalPrev || []).filter(x => x.t >= from && x.t < to && !present.has(x.id)).map(x => x.id) : [];
+      // مستخدم 29 ديسمبر: موعد جديد انحذف لأن القراءة سبقت حفظ الجوال له. «انحذف من الجوال» بس لموعد شفناه في تقويم الجوال قبل
+      const seenBefore = new Set(S.pcalSeen || []);
+      const gone = r.hasCalendar ? (S.pcalPrev || []).filter(x => x.t >= from && x.t < to && !present.has(x.id) && seenBefore.has(x.id)).map(x => x.id) : [];
       const out = await api("/phonecal/sync", { method: "POST", body: JSON.stringify({ from: new Date(from).toISOString(), to: new Date(to).toISOString(), phone: r.phone || [], gone }) });
       await P.write({ from, to, events: out.fazaa || [] });
-      S.pcalPrev = (out.fazaa || []).map(e => ({ id: e.id, t: Date.parse(e.start) })); S.pcalAt = Date.now(); save();
+      S.pcalPrev = (out.fazaa || []).map(e => ({ id: e.id, t: Date.parse(e.start) }));
+      const ids = new Set((out.fazaa || []).map(e => e.id));
+      S.pcalSeen = [...new Set([...seenBefore, ...present])].filter(id => ids.has(id)); S.pcalAt = Date.now(); save();
       pcalLast = Date.now();
     } catch (e) { console.log("pcal", e && e.message); }
     finally { pcalBusy = false; drawPcal(); }
@@ -8887,7 +8891,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v344".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v345".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

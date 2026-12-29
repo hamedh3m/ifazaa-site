@@ -844,7 +844,8 @@ html{touch-action:manipulation}
 #prwg-box li::before{content:counter(st);flex:none;width:28px;height:28px;border-radius:50%;background:rgba(224,33,59,.14);color:var(--red2);font-weight:800;display:grid;place-items:center;font-size:14px}
 #prwg-box li small{display:block;color:var(--muted);font-size:13px}
 #prwg-box .note{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.6}
-#pr-box .pr-loc{margin-top:10px;width:100%;height:46px;border-radius:14px;background:var(--s2);font-weight:600}.past-btn b{flex:1}.past-btn b{flex:1;font-weight:600}.past-btn .chev{width:16px;height:16px;color:var(--muted)}
+#pr-box .pr-loc{margin-top:10px;width:100%;height:46px;border-radius:14px;background:var(--s2);font-weight:600}#pr-box .pr-loc-big{height:52px;background:var(--red2,#e0213b);color:#fff;font-weight:800}
+.home-tip{margin:8px 0 4px;padding:14px 16px;border-radius:18px;background:var(--s1);border:1px solid rgba(245,177,76,.45)}.home-tip b{display:block;font-size:15px}.home-tip p{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}.home-tip-f{display:flex;gap:8px;margin-top:12px}.home-tip-f button{height:42px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--ink)}.home-tip-f .home-tip-go{flex:1;background:var(--ink);color:var(--bg);border-color:var(--ink)}.past-btn b{flex:1}.past-btn b{flex:1;font-weight:600}.past-btn .chev{width:16px;height:16px;color:var(--muted)}
 .past-m{margin:18px 2px 8px;color:var(--muted);font-size:13px;font-weight:700}
 .past-i{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}.past-i>div{flex:1;min-width:0}.past-re{flex:none;height:36px;padding:0 12px;border-radius:12px;background:rgba(127,127,127,.14);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}.past-x{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:rgba(var(--wrgb),.06);font-size:16px}.past-i b{display:block;font-size:15px}.past-i span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 .ws-sum{padding:16px 18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);margin:4px 0 14px}.ws-sum b{font-size:17px}.ws-sum p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.7}
@@ -1759,6 +1760,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       </div>
       <button type="button" class="past-btn" id="fcal-open" style="margin:14px 0 4px"><span>🗓</span><b id="fcal-t">التقويم<small>مواعيدك السابقة والقادمة، ومتى تنتهي مستنداتك</small></b><svg class="chev"><use href="#i-chev"/></svg></button>
       <button type="button" class="past-btn" id="pr-open" hidden style="margin:8px 0 4px"><span>🕌</span><b id="pr-t">مواقيت الصلاة والقبلة<small id="pr-s"></small></b><svg class="chev"><use href="#i-chev"/></svg></button>
+      <div class="home-tip" id="home-tip" hidden></div>
       <div id="task-list"></div>
       <div id="task-ideas" hidden></div>
       <button type="button" class="past-btn" id="past-btn" hidden><span>🕘</span><b id="past-t">المواعيد السابقة</b><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -2244,6 +2246,11 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <h1 data-en="Never miss a thing">لا يفوتك شيء</h1>
     <p data-en="Turn on notifications so Fazaa's reminders reach you on time, even when your phone is locked.">فعّل التنبيهات حتى يوصلك تذكير فزعة في وقته، حتى والجوال مقفل.</p>
     <div class="ob-art"><div class="ob-lock"><b class="ob-time" id="ob-time"></b><small id="ob-date"></small><div class="ob-notes" id="ob-notes"></div></div></div>
+  </div>
+  <div class="ob-s" data-k="loc">
+    <h1 data-en="Let Fazaa know your location">خلّ فزعة يعرف موقعك</h1>
+    <p data-en="So it gives you accurate prayer times and Qibla for your city, works out how long you need to reach your appointments, and reminds you when to leave. We don't track you.">عشان يعطيك مواقيت الصلاة والقبلة بدقة لمدينتك، ويحسب لك كم تحتاج توصل لمواعيدك، ويذكّرك «اطلع الحين» في الوقت الصح. ما نتتبعك.</p>
+    <div class="ob-art"><div style="font-size:64px;line-height:1.3;text-align:center">📍<br><span style="font-size:44px">🕌 🚗 ⏰</span></div></div>
   </div>
   <div class="step2" id="step2" hidden>
     <svg class="logo-big"><use href="#logo"/></svg>
@@ -5736,18 +5743,30 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } else {
       box.innerHTML = Object.entries(MPN).map(([k, [ic, nm]]) => `<button type="button" class="btn btn-ghost" data-mp="${k}">${ic} ${MP[k] ? `${nm} ✓` : L(`احفظ ${nm}`, `Save ${nm}`)}</button>`).join("");
     }
-    $("#mp-note").textContent = L("اضغط وأنت في نفس المكان. نستخدمه لحساب مدة الطريق لمواعيدك فقط، وتقدر تحذفه في أي وقت.", "Tap while you're there. We only use it to work out drive times to your appointments, and you can remove it any time.");
+    $("#mp-note").textContent = L("ليش البيت والعمل؟ فزعة يحسب لك كم تحتاج توصل لكل موعد، ويذكّرك «اطلع الحين» قبل الموعد بوقت الطريق وعشر دقايق زيادة، عشان ما تتأخر. اضغط وأنت في نفس المكان. نحفظ المكانين بس، وما نتتبع موقعك، وتقدر تحذفهم في أي وقت.", "Why home and work? Fazaa works out how long you need to reach each appointment and reminds you when to leave, with ten minutes to spare, so you're never late. Tap while you're there. We only save these two places, we don't track you, and you can remove them any time.");
     $$("#mp-box [data-mp]").forEach(b => b.onclick = () => { const k = b.dataset.mp; if (MP[k]) { mpAsk = k; drawMine(); } else saveMine(k); });
     $$("#mp-box [data-mp-up]").forEach(b => b.onclick = () => { mpAsk = ""; saveMine(b.dataset.mpUp); });
     $$("#mp-box [data-mp-rm]").forEach(b => b.onclick = async () => { const k = b.dataset.mpRm; mpAsk = "";
       try { MP = await api("/myplaces", { method: "POST", body: JSON.stringify({ kind: k, clear: true }) }); toast(L("تم الحذف ✅", "Removed ✅")); } catch (e) { toast(errText(e)); } drawMine(); });
+  }
+  // حامد 29 ديسمبر: بطاقة مرة وحدة تحت المواقيت تشرح ليش يحفظ موقع بيته. بعدها مكانه دايم في «حسابي»
+  let mpLoaded = false;
+  function drawHomeTip() {
+    const el = $("#home-tip"); if (!el) return;
+    if (!S.token || S.homeTipDone || (mpLoaded && MP.home)) { el.hidden = true; return; }
+    if (!mpLoaded) { mpLoaded = true; api("/myplaces").then(r => { MP = r || MP; drawHomeTip(); }).catch(() => {}); return; }
+    el.hidden = false;
+    el.innerHTML = `<b>🏠 ${L("احفظ موقع بيتك", "Save your home location")}</b><p>${L("فزعة يحسب لك كم تحتاج توصل لمواعيدك، ويذكّرك «اطلع الحين» قبل الموعد بوقت الطريق، عشان ما تتأخر. اضغط وأنت في البيت. وتلقاه بعدين دايم في «حسابي».", "Fazaa works out how long you need to reach your appointments and reminds you when to leave, so you're never late. Tap while you're at home. You'll always find it later in Account.")}</p>
+      <div class="home-tip-f"><button type="button" class="home-tip-go" id="ht-go">${L("أنا في البيت، احفظه", "I'm home, save it")}</button><button type="button" id="ht-no">${L("مو الحين", "Not now")}</button></div>`;
+    $("#ht-go").onclick = () => { S.homeTipDone = true; save(); el.hidden = true; saveMine("home"); };
+    $("#ht-no").onclick = () => { S.homeTipDone = true; save(); el.hidden = true; };
   }
   async function saveMine(k) {
     if (!navigator.geolocation) { toast(L("جوالك لا يدعم الموقع هنا", "Location isn't available here")); return; }
     toast(L("أحدد موقعك… ⏳", "Getting your location… ⏳"));
     navigator.geolocation.getCurrentPosition(async p => {
       try { MP = await api("/myplaces", { method: "POST", body: JSON.stringify({ kind: k, lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4) }) });
-        toast(L(`تم حفظ ${MPN[k][1]} ✅`, `${MPN[k][1]} saved ✅`)); } catch (e) { toast(errText(e)); }
+        toast(L(`تم حفظ ${MPN[k][1]} ✅`, `${MPN[k][1]} saved ✅`)); if (k === "home") { S.homeTipDone = true; save(); } } catch (e) { toast(errText(e)); }
       drawMine();
     }, () => toast(L("ما وصلني موقعك. اسمح لفزعة بالموقع من إعدادات جوالك.", "Couldn't get your location. Allow it for Fazaa in your phone settings.")),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
@@ -7308,7 +7327,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (items.length >= 60) { pastNext = items[items.length - 1].at; box.insertAdjacentHTML("beforeend", `<button type="button" class="btn" id="past-more" style="margin-top:8px">${L("اعرض الأقدم", "Show older")}</button>`); $("#past-more").onclick = () => drawPast(true); }
   }
   // ---------- مواقيت الصلاة (حامد 20 ديسمبر): لفريق فزعة بس للحين. أم القرى، وجرس لكل صلاة قبل الأذان ----------
-  let prData = null, prTimer = 0;
+  let prData = null, prTimer = 0, prCityShow = false;
   const PR_ICON = { fajr: "🌙", sunrise: "🌅", dhuhr: "☀️", asr: "🌤", maghrib: "🌇", isha: "🌙" };
   const prLeft = at => { const m = Math.max(0, Math.round((new Date(at) - Date.now()) / 60000)); if (m < 60) return EN ? `in ${m} min` : `بعد ${m} دقيقة`; const h = Math.floor(m / 60), r = m % 60; return EN ? `in ${h}h ${r}m` : `بعد ${h} س ${r} د`; };
   function prRow() {
@@ -7483,21 +7502,27 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       </ol>
       <p class="note">${prWgOK() ? L("يتحدّث الويدجت تلقائياً، ويتبع المدينة التي تختارها في فزعة.", "The widget updates on its own and follows the city you pick in Fazaa.") : L("⏳ الويدجت متاح في تحديث فزعة القادم. بعد التحديث يمكنك إضافته بهذه الخطوات.", "⏳ The widget comes with the next Fazaa update. Once you update, add it with these steps.")}</p>`;
   }
-  async function prLoad() { try { prData = await api("/prayer"); prRow(); return prData; } catch { return null; } }
+  // حامد 29 ديسمبر: المواقيت في «تذكيراتي» كانت تطلع بعد ثواني. نحفظ آخر نسخة في الجهاز ونعرضها على طول
+  const prKeep = () => { try { S.prC = prData; save(); } catch {} };
+  async function prLoad() { try { prData = await api("/prayer"); prKeep(); prRow(); drawHomeTip(); return prData; } catch { return null; } }
   async function prSave(body) {
-    try { prData = await api("/prayer", { method: "POST", body: JSON.stringify(body) }); prRow(); drawPrayer(); } catch (e) { toast(errText(e)); }
+    try { prData = await api("/prayer", { method: "POST", body: JSON.stringify(body) }); prKeep(); prRow(); drawPrayer(); } catch (e) { toast(errText(e)); }
   }
   function drawPrayer() {
     const box = $("#pr-box"); if (!box || !prData) return;
     $("#prh").textContent = L("مواقيت الصلاة والقبلة", "Prayer times & Qibla");
     const d = prData, cityOpts = d.cities.map(c => `<option value="${esc(c.ar)}"${c.ar === d.city ? " selected" : ""}>${esc(EN ? c.en : c.ar)}</option>`).join("");
     const preOpts = d.pre_choices.map(m => `<option value="${m}"${m === d.pre ? " selected" : ""}>${m ? (EN ? `${m} min before` : `قبل الأذان بـ ${m} دقايق`) : L("وقت الأذان", "At adhan time")}</option>`).join("");
-    const settings = `<div class="pr-set"><div><label for="pr-city">${L("المدينة", "City")}</label><select id="pr-city">${d.place ? `<option value="" selected>📍 ${esc(d.place)}</option>` : d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>
-      <div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>
-      <button type="button" class="pr-loc" id="pr-here">📍 ${L("استخدم موقعي الحالي", "Use my current location")}</button>`;
+    // حامد 29 ديسمبر: بدل قائمة المدن وزر «استخدم موقعي»: زر واحد يسمح لفزعة بالموقع. المدن تطلع بس لو ما وصلنا الموقع
+    const cityName = d.place || (EN ? (d.cities.find(c => c.ar === d.city) || {}).en : d.city) || "";
+    const locBtn = d.place
+      ? `<p class="pr-sub" style="margin:12px 0 0">📍 ${esc(cityName)}</p><button type="button" class="pr-loc" id="pr-here">📍 ${L("حدّث موقعي", "Update my location")}</button>`
+      : `<button type="button" class="pr-loc pr-loc-big" id="pr-here">📍 ${L("اسمح لفزعة بموقعك", "Let Fazaa use your location")}</button><p class="pr-sub" style="margin:8px 0 0">${L("عشان تطلع لك أوقات الصلاة والقبلة لمكانك بالضبط.", "So prayer times and the Qibla match exactly where you are.")}${cityName ? " " + L("مدينتك الحين: ", "Current city: ") + esc(cityName) : ""}</p>`;
+    const cityPick = prCityShow ? `<div style="margin-top:10px"><label for="pr-city">${L("أو اختر مدينتك", "Or pick your city")}</label><select id="pr-city">${d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>` : "";
+    const settings = `${locBtn}${cityPick}<div class="pr-set" style="margin-top:12px"><div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>`;
     const wgCard = PLAT === "ios" && prWgOK() && !wgHave.has(WG.prayer) ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : L("الظهر", "Dhuhr"))}</b>${esc(d.next ? d.next.hm : "12:21")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : L("27 دقيقة", "27 min")}</i></span><span><b>${L("أضف الصلاة القادمة إلى شاشتك الرئيسية", "Add the next prayer to your Home Screen")}</b><small>${prWgOK() ? L("يعرض الصلاة القادمة والوقت المتبقي لها. اضغط لترى طريقة الإضافة.", "Shows the next prayer and the time left. Tap to see how to add it.") : L("متاح في تحديث فزعة القادم. اضغط لترى طريقة الإضافة.", "Available in the next Fazaa update. Tap to see how to add it.")}</small></span></button>` : "";
     if (!d.set) {
-      box.innerHTML = `<p class="pr-sub">${L("اختر مدينتك وفزعة يعطيك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Pick your city and Fazaa shows prayer times (Umm al-Qura) and alerts you before the adhan.")}</p>${settings}${wgCard}`;
+      box.innerHTML = `<p class="pr-sub">${L("اسمح لفزعة بموقعك، وتطلع لك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Let Fazaa use your location to show prayer times (Umm al-Qura) and alert you before the adhan.")}</p>${settings}${wgCard}`;
     } else if (d.error) {
       box.innerHTML = `<p class="pr-sub">${L("ما قدرنا نجيب الأوقات الحين، جرّب بعد شوي.", "Couldn't load the times right now, try again shortly.")}</p>${settings}${wgCard}`;
     } else {
@@ -7520,13 +7545,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       });
     }
     { const wb = $("#pr-wg"); if (wb) wb.onclick = prWgGuide; }
-    { const qg = $("#qb-go"); if (qg) qg.onclick = qbStart; if (qbOn) qbStart(); else qbSun(0); }
-    $("#pr-city").onchange = e => { if (e.target.value) prSave({ city: e.target.value }); };
+    // حامد 29 ديسمبر: البوصلة تشتغل لحالها أول ما يفتح الصفحة (إلا متصفح الآيفون: يطلب ضغطة قبل الإذن)
+    { const qg = $("#qb-go"); if (qg) qg.onclick = qbStart;
+      const qbAuto = !!NP.FazaaCompass || !(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function");
+      if (qbOn || (qbAuto && $("#s-prayer").classList.contains("on"))) qbStart(); else qbSun(0); }
+    { const pc = $("#pr-city"); if (pc) pc.onchange = e => { if (e.target.value) prSave({ city: e.target.value }); }; }
     $("#pr-pre").onchange = e => prSave({ pre: +e.target.value });
     $("#pr-here").onclick = () => {
-      if (!navigator.geolocation) { toast(L("موقعك مو متاح، اختر المدينة", "Location isn't available, pick a city")); return; }
+      if (!navigator.geolocation) { prCityShow = true; drawPrayer(); return; }
       navigator.geolocation.getCurrentPosition(p => prSave({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("موقعي", "My location") }),
-        () => toast(L("ما قدرنا نعرف موقعك، اختر المدينة", "Couldn't get your location, pick a city")), { timeout: 10000, maximumAge: 600000 });
+        () => { prCityShow = true; drawPrayer(); toast(L("ما وصلنا موقعك. اسمح لفزعة بالموقع من إعدادات جوالك، أو اختر مدينتك", "Couldn't get your location. Allow it in your phone settings, or pick your city")); }, { timeout: 10000, maximumAge: 600000 });
     };
   }
   $("#pr-open").onclick = async () => {
@@ -7536,7 +7564,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     await prLoad(); drawPrayer();
     clearInterval(prTimer); prTimer = setInterval(() => { if ($("#s-prayer").classList.contains("on") && prData && prData.next) { const el = $("#pr-cd"); if (el) el.textContent = prLeft(prData.next.at); if (new Date(prData.next.at) < Date.now()) prLoad().then(drawPrayer); } }, 30000);
   };
-  setTimeout(() => { try { prLoad(); } catch {} }, 2500);   // للكل، حتى اللي ما سجّل دخول   // الزر يطلع بس لو السيرفر سمح (فريق فزعة)
+  if (!prData && S.prC) { prData = S.prC; try { prRow(); } catch {} }
+  setTimeout(() => { try { prLoad(); } catch {} }, 200);   // للكل، حتى اللي ما سجّل دخول   // الزر يطلع بس لو السيرفر سمح (فريق فزعة)
   $("#past-btn").onclick = () => { if (needSignin()) return; const b = $("#past-box"); if (b) b.dataset.m = ""; openSheet("s-past"); drawPast(false); };
   $("#past-t").textContent = L("المواعيد السابقة", "Past appointments");
   // ---------- التقويم: المواعيد السابقة والقادمة وانتهاء المستندات في شهر واحد ----------
@@ -8392,8 +8421,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ob-prog").innerHTML = OB.list.map((_, n) => `<i class="${n < OB.i ? "d" : n === OB.i ? "on" : ""}"></i>`).join("");
     $("#ob-back").classList.toggle("off", OB.i === 0);
     $("#onb-lang").hidden = OB.i !== 0; $("#ob-skip").hidden = OB.i === 0 || last;
-    $("#ob-later").hidden = k !== "push"; $("#ob-terms").hidden = !last;
-    $("#onb-go").textContent = k === "push" ? L("فعّل التنبيهات", "Turn on notifications") : last ? L("ابدأ", "Get started") : L("التالي", "Next");
+    $("#ob-later").hidden = k !== "push" && k !== "loc"; $("#ob-terms").hidden = !last;
+    $("#onb-go").textContent = k === "push" ? L("فعّل التنبيهات", "Turn on notifications") : k === "loc" ? L("اسمح بالموقع", "Allow location") : last ? L("ابدأ", "Get started") : L("التالي", "Next");
     if (last) { gButton($("#g-onb")); setTimeout(() => $("#onb-name").focus(), 400); }
     else if (OBA[k]) OBA[k]();
   }
@@ -8402,8 +8431,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const obMoney = () => true;
   function showOnb() {
     try { localStorage.setItem(INTRO_DONE, "1"); } catch {}      // المستخدم الجديد يشوف الشاشات بدل بطاقة الفيديو
-    OB.list = ["clock", "chat", "docs"].concat(obMoney() ? ["money"] : [], ["crew"]).concat(obCanPush() ? ["push"] : [], ["name"]);
+    OB.list = ["clock", "chat", "docs"].concat(obMoney() ? ["money"] : [], ["crew"]).concat(obCanPush() ? ["push"] : [], navigator.geolocation ? ["loc"] : [], ["name"]);
     $("#onb").hidden = false; $("#step1") && ($("#step1").hidden = true); obGo(0);
+  }
+  // حامد 29 ديسمبر: أول مرة يدخل نطلب الموقع (مع الشرح): مواقيت الصلاة والقبلة لمكانه، ومدة الطريق للمواعيد
+  function obLoc() {
+    S.locAsked = true; save();
+    try { navigator.geolocation.getCurrentPosition(p => { S.locOk = true; save();
+      api("/prayer", { method: "POST", body: JSON.stringify({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("موقعي", "My location") }) })
+        .then(r => { prData = r; prKeep(); prRow(); }).catch(() => {}); }, () => {}, { timeout: 15000, maximumAge: 600000 }); } catch {}
   }
   async function obPush() {
     S.pushAsked = true; save();
@@ -8430,10 +8466,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   $("#ob-back").onclick = () => obGo(OB.i - 1);
   $("#ob-skip").onclick = () => obGo(OB.list.length - 1);
-  $("#ob-later").onclick = () => { S.pushAsked = true; save(); obGo(OB.i + 1); };
+  $("#ob-later").onclick = () => { if (OB.list[OB.i] === "loc") S.locAsked = true; else S.pushAsked = true; save(); obGo(OB.i + 1); };
   $("#onb-go").onclick = () => {
     const k = OB.list[OB.i];
     if (k === "push") { obPush(); obGo(OB.i + 1); return; }
+    if (k === "loc") { obLoc(); obGo(OB.i + 1); return; }
     if (k !== "name") { obGo(OB.i + 1); return; }
     obFinish();
   };
@@ -8863,7 +8900,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v348".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v349".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -727,6 +727,7 @@ html{touch-action:manipulation}
 #s-profile.pfview .field input,#s-profile.pfview .pf-date{background:transparent;border-color:transparent;padding-inline:2px;pointer-events:none}
 #s-profile.pfview .plat button{pointer-events:none}#s-profile.pfview .plat button[aria-pressed="false"]{display:none}#s-profile.pfview .plat button[aria-pressed="true"]{flex:none;padding:8px 18px}
 #s-profile.pfview .req{display:none}
+#pf-edit{display:block;width:100%;margin-top:22px;padding:14px;border-radius:999px;font-size:16px;font-weight:800;border:1px solid var(--line);background:var(--s2);color:var(--ink)}#pf-edit[hidden]{display:none}
 #s-profile.pfview .field,#s-profile.pfview .field *{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #s-profile.pfview .field input:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
 [dir="rtl"] #s-profile.pfview .field input[dir="ltr"]{text-align:right}
@@ -8943,7 +8944,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v354".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v355".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

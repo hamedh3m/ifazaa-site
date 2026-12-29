@@ -3602,13 +3602,14 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   }
   function animCards(el, C) {
     const pills = el.parentElement.querySelector(".cpills");
-    let cur = -1, timer = 0, held = false;
+    let cur = -1, timer = 0, held = false, pt = 0, settle = 0;
     const cards = [...el.querySelectorAll(".hcard")];
     const showPills = i => {
       if (!pills || i === cur) return; cur = i;
       const p = (C[i] && C[i].p) || [];
+      clearTimeout(pt);
       pills.classList.add("fade");
-      setTimeout(() => {
+      pt = setTimeout(() => {
         pills.innerHTML = p.map(([a, b], k) => `<button type="button" data-k="${k}">${esc(a)}</button>`).join("");
         pills.querySelectorAll("button").forEach(b => b.onclick = () => { const v = p[+b.dataset.k][1]; if (v) cardSay(v); else { pills.innerHTML = ""; } });
         pills.classList.remove("fade");
@@ -3619,14 +3620,15 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       cards.forEach((c, i) => {
         const cr = c.getBoundingClientRect(), d = (cr.left + cr.width / 2 - mid) / r.width;
         if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; }
-        if (!RM) c.style.transform = `rotateY(${Math.max(-28, Math.min(28, -d * 46))}deg) scale(${1 - Math.min(.12, Math.abs(d) * .16)})`;
-        c.style.opacity = String(1 - Math.min(.45, Math.abs(d) * .6));
+        if (!RM) c.style.transform = `scale(${1 - Math.min(.08, Math.abs(d) * .12)})`;
+        c.style.opacity = String(1 - Math.min(.4, Math.abs(d) * .5));
       });
-      showPills(best);
       return best;
     };
+    // حامد 29 ديسمبر: الأزرار تتغير بعد ما يوقف السحب بس (كانت تتبدل مع كل حركة وتتشوش)، والميلان انشال
+    const settled = () => showPills(paint());
     let raf = 0;
-    el.onscroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); };
+    el.onscroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); clearTimeout(settle); settle = setTimeout(settled, 180); };
     const next = () => {
       if (held || !el.isConnected || document.hidden || el.offsetParent === null) return;
       const i = paint(), n = (i + 1) % cards.length, c = cards[n]; if (!c || cards.length < 2) return;
@@ -3634,7 +3636,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     };
     ["pointerdown", "touchstart", "wheel"].forEach(ev => el.addEventListener(ev, () => { held = true; clearInterval(timer); }, { passive: true }));
     clearInterval(el._t); if (!RM && cards.length > 1) { timer = setInterval(next, 4500); el._t = timer; }
-    requestAnimationFrame(paint);
+    requestAnimationFrame(settled);
   }
   const drawHome = () => { drawCards($("#hcards")); const sc = $("#msgs .sess .hcards"); if (sc) drawCards(sc); drawStarters(); };
   async function refreshDay() {
@@ -5788,7 +5790,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     } else {
       box.innerHTML = Object.entries(MPN).map(([k, [ic, nm]]) => `<button type="button" class="btn btn-ghost" data-mp="${k}">${ic} ${MP[k] ? `${nm} ✓` : L(`احفظ ${nm}`, `Save ${nm}`)}</button>`).join("");
     }
-    $("#mp-note").textContent = L("ليش البيت والعمل؟ فزعة يحسب لك كم تحتاج توصل لكل موعد، ويذكّرك «اطلع الحين» قبل الموعد بوقت الطريق وعشر دقايق زيادة، عشان ما تتأخر. اضغط وأنت في نفس المكان. نحفظ المكانين بس، وما نتتبع موقعك، وتقدر تحذفهم في أي وقت.", "Why home and work? Fazaa works out how long you need to reach each appointment and reminds you when to leave, with ten minutes to spare, so you're never late. Tap while you're there. We only save these two places, we don't track you, and you can remove them any time.");
+    $("#mp-note").textContent = L("ليش البيت والعمل؟ فزعة يحسب لك كم تحتاج توصل لكل موعد، ويذكّرك متى تطلع قبل كل موعد، مع عشر دقايق زيادة، عشان ما تتأخر. اضغط وأنت في نفس المكان. نحفظ المكانين بس، وما نتتبع موقعك، وتقدر تحذفهم في أي وقت.", "Why home and work? Fazaa works out how long you need to reach each appointment and reminds you when to leave, with ten minutes to spare, so you're never late. Tap while you're there. We only save these two places, we don't track you, and you can remove them any time.");
     $$("#mp-box [data-mp]").forEach(b => b.onclick = () => { const k = b.dataset.mp; if (MP[k]) { mpAsk = k; drawMine(); } else saveMine(k); });
     $$("#mp-box [data-mp-up]").forEach(b => b.onclick = () => { mpAsk = ""; saveMine(b.dataset.mpUp); });
     $$("#mp-box [data-mp-rm]").forEach(b => b.onclick = async () => { const k = b.dataset.mpRm; mpAsk = "";
@@ -5801,7 +5803,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (!S.token || S.homeTipDone || (mpLoaded && MP.home)) { el.hidden = true; return; }
     if (!mpLoaded) { mpLoaded = true; api("/myplaces").then(r => { MP = r || MP; drawHomeTip(); }).catch(() => {}); return; }
     el.hidden = false;
-    el.innerHTML = `<b>🏠 ${L("احفظ موقع بيتك", "Save your home location")}</b><p>${L("فزعة يحسب لك كم تحتاج توصل لمواعيدك، ويذكّرك «اطلع الحين» قبل الموعد بوقت الطريق، عشان ما تتأخر. اضغط وأنت في البيت. وتلقاه بعدين دايم في «حسابي».", "Fazaa works out how long you need to reach your appointments and reminds you when to leave, so you're never late. Tap while you're at home. You'll always find it later in Account.")}</p>
+    el.innerHTML = `<b>🏠 ${L("احفظ موقع بيتك", "Save your home location")}</b><p>${L("فزعة يحسب لك كم تحتاج توصل لمواعيدك، ويذكّرك متى تطلع قبل كل موعد عشان ما تتأخر. اضغط وأنت في البيت. ولو تبغى تضيفه بعدين، تلقى هذا الخيار دايم في «حسابي».", "Fazaa works out how long you need to reach your appointments and reminds you when to leave, so you're never late. Tap while you're at home. If you'd rather add it later, you'll always find this option in Account.")}</p>
       <div class="home-tip-f"><button type="button" class="home-tip-go" id="ht-go">${L("أنا في البيت، احفظه", "I'm home, save it")}</button><button type="button" id="ht-no">${L("مو الحين", "Not now")}</button></div>`;
     $("#ht-go").onclick = () => { S.homeTipDone = true; save(); el.hidden = true; saveMine("home"); };
     $("#ht-no").onclick = () => { S.homeTipDone = true; save(); el.hidden = true; };
@@ -8944,7 +8946,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v349".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v350".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

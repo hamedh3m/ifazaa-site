@@ -220,8 +220,8 @@ html.light #netbar.off{background:#3d3d44}
 .hcards:empty{display:none}
 .hcard{flex:0 0 76%;max-width:290px;scroll-snap-align:center;min-height:148px;border-radius:22px;padding:16px;display:flex;flex-direction:column;text-align:start;position:relative;overflow:hidden;border:1px solid rgba(var(--wrgb),.08);transition:transform 160ms var(--ease)}
 .hcard:active{filter:brightness(.92)}
-.hcards{perspective:900px}
-.hcard{transition:transform 380ms var(--ease),opacity 380ms var(--ease);will-change:transform}
+
+.hcard{transition:none;will-change:transform}/* حامد 29 ديسمبر: الحركة كانت تلحق السحب بتأخير 380ms فتطلع البطاقات مكررة ومشوشة */
 .cpills{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:4px 0 0;min-height:40px;transition:opacity 220ms ease}
 .cpills.fade{opacity:0}
 .cpills button{padding:9px 14px;border-radius:999px;background:var(--s1);border:1px solid var(--line);font-size:14px;transition:transform 140ms var(--ease)}
@@ -8941,7 +8941,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v352".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v353".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

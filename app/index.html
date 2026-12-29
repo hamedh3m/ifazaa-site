@@ -3415,6 +3415,16 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     try { const S = CAP && CAP.Plugins && CAP.Plugins.FazaaShared; if (PLAT === "ios" && S && S.openAppSettings) { S.openAppSettings({}).catch(() => { location.href = "app-settings:"; }); return; } } catch {}   // 1.5: من الجوال نفسه
     try { location.href = "app-settings:"; } catch {}
   }
+  // حامد 29 ديسمبر: لو الموقع مقفول لفزعة، نعطيه زر يوديه لصفحة فزعة في إعدادات الجوال (آيفون وأندرويد)
+  async function locFail(e, why) {
+    const denied = !e || e.code === 1;
+    if (denied) { S.locDenied = true; save(); }
+    if (denied && NATIVE) {
+      if (await ask(L("فعّل الموقع لفزعة", "Turn on location for Fazaa"), (why ? why + " " : "") + L("اضغط «افتح الإعدادات» وتنفتح لك صفحة فزعة في إعدادات جوالك، وفعّل «الموقع» منها، وارجع هنا.", "Tap Open Settings and Fazaa's page in your phone settings opens. Turn on Location there, then come back."), L("افتح الإعدادات", "Open Settings"))) openAppSettings();
+      return;
+    }
+    toast(denied ? L("الموقع مقفول لفزعة. فعّله من إعدادات جوالك أو المتصفح.", "Location is off for Fazaa. Turn it on in your phone or browser settings.") : L("ما وصلني موقعك، جرّب مرة ثانية في مكان مفتوح.", "Couldn't get your location. Try again somewhere open."));
+  }
   async function micFail(e) {
     const nm = (e && e.name) || "", code = nm ? ` (${nm})` : "";
     if (nm && !/NotAllowed|Security|Permission/i.test(nm)) { toast(L("الميكروفون مشغول الحين (مكالمة أو تطبيق ثاني). جرّب بعد شوي", "The mic is busy right now (a call or another app). Try again shortly") + code); return; }
@@ -5805,7 +5815,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     el.hidden = false;
     el.innerHTML = `<b>🏠 ${L("احفظ موقع بيتك", "Save your home location")}</b><p>${L("فزعة يحسب لك كم تحتاج توصل لمواعيدك، ويذكّرك متى تطلع قبل كل موعد عشان ما تتأخر. اضغط وأنت في البيت. ولو تبغى تضيفه بعدين، تلقى هذا الخيار دايم في «حسابي».", "Fazaa works out how long you need to reach your appointments and reminds you when to leave, so you're never late. Tap while you're at home. If you'd rather add it later, you'll always find this option in Account.")}</p>
       <div class="home-tip-f"><button type="button" class="home-tip-go" id="ht-go">${L("أنا في البيت، احفظه", "I'm home, save it")}</button><button type="button" id="ht-no">${L("مو الحين", "Not now")}</button></div>`;
-    $("#ht-go").onclick = () => { S.homeTipDone = true; save(); el.hidden = true; saveMine("home"); };
+    $("#ht-go").onclick = () => saveMine("home");          // البطاقة تختفي بعد ما ينحفظ، مو قبل (لو الموقع مقفول تبقى)
     $("#ht-no").onclick = () => { S.homeTipDone = true; save(); el.hidden = true; };
   }
   async function saveMine(k) {
@@ -5813,9 +5823,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     toast(L("أحدد موقعك… ⏳", "Getting your location… ⏳"));
     navigator.geolocation.getCurrentPosition(async p => {
       try { MP = await api("/myplaces", { method: "POST", body: JSON.stringify({ kind: k, lat: +p.coords.latitude.toFixed(4), lng: +p.coords.longitude.toFixed(4) }) });
-        toast(L(`تم حفظ ${MPN[k][1]} ✅`, `${MPN[k][1]} saved ✅`)); if (k === "home") { S.homeTipDone = true; save(); } } catch (e) { toast(errText(e)); }
+        toast(L(`تم حفظ ${MPN[k][1]} ✅`, `${MPN[k][1]} saved ✅`)); S.locDenied = false; if (k === "home") { S.homeTipDone = true; save(); drawHomeTip(); } } catch (e) { toast(errText(e)); }
       drawMine();
-    }, () => toast(L("ما وصلني موقعك. اسمح لفزعة بالموقع من إعدادات جوالك.", "Couldn't get your location. Allow it for Fazaa in your phone settings.")),
+    }, e => locFail(e, L("عشان نحفظ المكان ونحسب لك وقت المشوار.", "So we can save the place and work out your travel time.")),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
   async function openProfile() {
@@ -7564,8 +7574,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const locBtn = d.place
       ? `<p class="pr-sub" style="margin:12px 0 0">📍 ${esc(cityName)}</p><button type="button" class="pr-loc" id="pr-here">📍 ${L("حدّث موقعي", "Update my location")}</button>`
       : `<button type="button" class="pr-loc pr-loc-big" id="pr-here">📍 ${L("اسمح لفزعة بموقعك", "Let Fazaa use your location")}</button><p class="pr-sub" style="margin:8px 0 0">${L("عشان تطلع لك أوقات الصلاة والقبلة لمكانك بالضبط.", "So prayer times and the Qibla match exactly where you are.")}${cityName ? " " + L("مدينتك الحين: ", "Current city: ") + esc(cityName) : ""}</p>`;
+    const setBtn = S.locDenied && NATIVE ? `<button type="button" class="pr-loc" id="pr-appset">⚙️ ${L("افتح إعدادات فزعة وفعّل الموقع", "Open Fazaa settings and turn on Location")}</button>` : "";
     const cityPick = prCityShow ? `<div style="margin-top:10px"><label for="pr-city">${L("أو اختر مدينتك", "Or pick your city")}</label><select id="pr-city">${d.set ? "" : `<option value="" selected>${L("اختر", "Choose")}</option>`}${cityOpts}</select></div>` : "";
-    const settings = `${locBtn}${cityPick}<div class="pr-set" style="margin-top:12px"><div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>`;
+    const settings = `${locBtn}${setBtn}${cityPick}<div class="pr-set" style="margin-top:12px"><div><label for="pr-pre">${L("التنبيه", "Alert")}</label><select id="pr-pre">${preOpts}</select></div></div>`;
     const wgCard = PLAT === "ios" && prWgOK() && !wgHave.has(WG.prayer) ? `<button type="button" class="pr-wg" id="pr-wg"><span class="wg-mini"><b>${esc(d.next ? d.next.name : L("الظهر", "Dhuhr"))}</b>${esc(d.next ? d.next.hm : "12:21")}<i>${d.next ? prLeft(d.next.at).replace(/^بعد |^in /, "") : L("27 دقيقة", "27 min")}</i></span><span><b>${L("أضف الصلاة القادمة إلى شاشتك الرئيسية", "Add the next prayer to your Home Screen")}</b><small>${prWgOK() ? L("يعرض الصلاة القادمة والوقت المتبقي لها. اضغط لترى طريقة الإضافة.", "Shows the next prayer and the time left. Tap to see how to add it.") : L("متاح في تحديث فزعة القادم. اضغط لترى طريقة الإضافة.", "Available in the next Fazaa update. Tap to see how to add it.")}</small></span></button>` : "";
     if (!d.set) {
       box.innerHTML = `<p class="pr-sub">${L("اسمح لفزعة بموقعك، وتطلع لك أوقات الصلاة بتقويم أم القرى، وينبّهك قبل الأذان.", "Let Fazaa use your location to show prayer times (Umm al-Qura) and alert you before the adhan.")}</p>${settings}${wgCard}`;
@@ -7595,14 +7606,20 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { const qg = $("#qb-go"); if (qg) qg.onclick = qbStart;
       const qbAuto = !!NP.FazaaCompass || !(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function");
       if (qbOn || (qbAuto && $("#s-prayer").classList.contains("on"))) qbStart(); else qbSun(0); }
+    { const ab = $("#pr-appset"); if (ab) ab.onclick = openAppSettings; }
     { const pc = $("#pr-city"); if (pc) pc.onchange = e => { if (e.target.value) prSave({ city: e.target.value }); }; }
     $("#pr-pre").onchange = e => prSave({ pre: +e.target.value });
     $("#pr-here").onclick = () => {
       if (!navigator.geolocation) { prCityShow = true; drawPrayer(); return; }
-      navigator.geolocation.getCurrentPosition(p => prSave({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("موقعي", "My location") }),
-        () => { prCityShow = true; drawPrayer(); toast(L("ما وصلنا موقعك. اسمح لفزعة بالموقع من إعدادات جوالك، أو اختر مدينتك", "Couldn't get your location. Allow it in your phone settings, or pick your city")); }, { timeout: 10000, maximumAge: 600000 });
+      navigator.geolocation.getCurrentPosition(p => { S.locDenied = false; save(); prSave({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("موقعي", "My location") }); },
+        e => { prCityShow = true; drawPrayer(); locFail(e, L("عشان تطلع لك أوقات الصلاة والقبلة لمكانك. أو اختر مدينتك من القائمة.", "So prayer times and the Qibla match where you are. Or pick your city from the list.")); }, { timeout: 10000, maximumAge: 600000 });
     };
   }
+  // رجع من الإعدادات بعد ما فعّل الموقع: نجيب موقعه لحالنا بدون ما يضغط شي
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !S.locDenied || !navigator.geolocation || !$("#s-prayer").classList.contains("on")) return;
+    navigator.geolocation.getCurrentPosition(p => { S.locDenied = false; save(); prSave({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("موقعي", "My location") }); }, () => {}, { timeout: 10000, maximumAge: 0 });
+  });
   $("#pr-open").onclick = async () => {
     if (needSignin()) return;
     openSheet("s-prayer"); if (!prData) $("#pr-box").innerHTML = '<div class="skel" style="height:120px;border-radius:22px"></div>';
@@ -8485,7 +8502,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     S.locAsked = true; save();
     try { navigator.geolocation.getCurrentPosition(p => { S.locOk = true; save();
       api("/prayer", { method: "POST", body: JSON.stringify({ lat: p.coords.latitude, lng: p.coords.longitude, place: L("موقعي", "My location") }) })
-        .then(r => { prData = r; prKeep(); prRow(); }).catch(() => {}); }, () => {}, { timeout: 15000, maximumAge: 600000 }); } catch {}
+        .then(r => { prData = r; prKeep(); prRow(); }).catch(() => {}); }, e => { if (e && e.code === 1) { S.locDenied = true; save(); } }, { timeout: 15000, maximumAge: 600000 }); } catch {}
   }
   async function obPush() {
     S.pushAsked = true; save();
@@ -8946,7 +8963,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v350".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v351".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1125,6 +1125,9 @@ html{touch-action:manipulation}
 .steps b{color:#fff}
 .plat{display:flex;gap:8px;margin-top:18px}
 .plat button{flex:1;padding:10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:14px}
+#s-profile .field .plat button{padding:7px 8px;font-size:12.5px;font-weight:600}
+.pf-why{margin:14px 0 4px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--s2)}.pf-why b{display:block;font-size:14px;margin-top:8px}.pf-why p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.pf-why-b{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.pf-why-b i{display:block;height:100%;width:0;background:var(--red2);border-radius:99px;transition:width .4s}
 .plat button[aria-pressed="true"]{background:var(--ink);color:var(--on);border-color:var(--ink)}
 .arrow-hint{position:fixed;z-index:70;bottom:calc(var(--bot) + 8px);left:50%;transform:translateX(-50%);font-size:34px;animation:bob2 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes bob2{50%{transform:translate(-50%,8px)}}
@@ -2049,6 +2052,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div class="pf-top"><button type="button" class="pf-av" id="pf-av" aria-label="غيّر الصورة"><span id="pf-av-i">ف</span><i class="pf-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
       <div class="pf-pick"><button type="button" class="btn btn-ghost" id="pf-photo">أرفق صورة</button><button type="button" class="pf-rm" id="pf-rm" hidden>احذف الصورة</button></div>
       <input type="file" id="pf-file" accept="image/*" hidden></div>
+    <p class="sec-t" id="pf-acc-t" style="margin-top:18px">الحساب</p>
+      <div class="gbox g-out" id="g-out" hidden><span id="g-email"></span><button type="button" id="g-signout">تسجيل خروج</button></div>
+    <div class="pf-why" id="pf-why" hidden><div class="pf-why-b"><i id="pf-why-bar"></i></div><b id="pf-why-t"></b><p id="pf-why-p"></p></div>
     <div class="row2">
     <label class="field"><span id="pf-l-name">الاسم</span><input id="pf-name" autocomplete="given-name" maxlength="30"></label>
     <div class="field"><span id="pf-l-g">الجنس (اختياري)</span><div class="plat" role="group" aria-labelledby="pf-l-g" style="margin-top:0"><button type="button" data-g="m" id="pf-gm">ذكر</button><button type="button" data-g="f" id="pf-gf">أنثى</button></div></div>
@@ -2064,8 +2070,6 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <p class="sec-t" id="mp-t" style="margin-top:26px">أماكنك</p>
     <div class="row2" id="mp-box"></div>
     <p class="note" id="mp-note" style="max-width:none"></p>
-    <p class="sec-t" id="pf-acc-t" style="margin-top:26px">الحساب</p>
-      <div class="gbox g-out" id="g-out" hidden><span id="g-email"></span><button type="button" id="g-signout">تسجيل خروج</button></div>
   </div>
 </section>
 
@@ -5731,9 +5735,27 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     put($("#av")); put($("#th-av")); put($("#pf-av-i"), true);
     $("#pf-rm").hidden = !av;
     $("#pf-photo").textContent = av ? L("غيّر الصورة", "Change photo") : L("أرفق صورة", "Add a photo");
+    if (typeof pfProg === "function") pfProg();
   }
-  const pfBirthText = () => { const b = $("#pf-birth"); if (PF.birth) { const d = new Date(PF.birth + "T12:00:00"); b.textContent = fmtDay(d); b.classList.remove("empty"); } else { b.textContent = L("اختر التاريخ", "Pick a date"); b.classList.add("empty"); } };
-  const pfGender = () => $$("[data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === PF.gender ? "true" : "false"));
+  const pfBirthText = () => { const b = $("#pf-birth"); if (PF.birth) { const d = new Date(PF.birth + "T12:00:00"); b.textContent = fmtDay(d); b.classList.remove("empty"); } else { b.textContent = L("اختر التاريخ", "Pick a date"); b.classList.add("empty"); } pfProg(); };
+  const pfGender = () => { $$("[data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === PF.gender ? "true" : "false")); pfProg(); };
+  // حامد 29 ديسمبر: نشجعه يكمل ملفه بدون ما نجبره: كم باقي، وإيش يستفيد من كل خانة
+  function pfProg() {
+    const box = $("#pf-why"); if (!box) return;
+    const have = { av: !!S.av, name: !!(S.name || ($("#pf-name") || {}).value), g: !!PF.gender, b: !!PF.birth, ph: !!(($("#pf-phone") || {}).value) };
+    const n = Object.values(have).filter(Boolean).length;
+    if (n >= 5) { box.hidden = true; return; }
+    box.hidden = false;
+    $("#pf-why-bar").style.width = (n / 5 * 100) + "%";
+    $("#pf-why-t").textContent = L(`ملفك مكتمل ${n} من 5 ✨`, `Your profile is ${n} of 5 complete ✨`);
+    const tips = [];
+    if (!have.name) tips.push(L("اسمك عشان يناديك فيه", "your name so it can call you by it"));
+    if (!have.g) tips.push(L("الجنس عشان يكلمك بالصيغة الصح", "gender so it speaks to you the right way"));
+    if (!have.b) tips.push(L("تاريخ ميلادك عشان يفاجئك يوم ميلادك 🎂", "your birthday so it can surprise you on the day 🎂"));
+    if (!have.av) tips.push(L("صورتك عشان يصير حسابك شكلك", "a photo so your account looks like you"));
+    if (!have.ph) tips.push(L("رقم جوالك عشان نوصل لك لو احتجت مساعدة", "your phone number so we can reach you if you need help"));
+    $("#pf-why-p").textContent = L("كل معلومة تخلي فزعة أقرب لك: ", "Each detail makes Fazaa more yours: ") + tips.slice(0, 2).join(L("، و", ", and ")) + L(". كلها اختيارية.", ". All optional.");
+  }
   // بعد ما يحفظ: الخانات تصير عرض بس، وزر صغير «تعديل» بدل «احفظ»
   function pfMode(view) {
     $("#s-profile").classList.toggle("pfview", view);   // كان «view» ويتعارض مع صفحات التطبيق .view (الملف ينضغط عمود ضيق في الشاشة العريضة)
@@ -8919,7 +8941,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v351".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v352".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

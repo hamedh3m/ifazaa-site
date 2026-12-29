@@ -8040,7 +8040,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#ob-back").classList.toggle("off", OB.i === 0);
     $("#onb-lang").hidden = OB.i !== 0; $("#ob-skip").hidden = OB.i === 0 || last;
     $("#ob-later").hidden = k !== "push"; $("#ob-terms").hidden = !last;
-    $("#onb-go").textContent = k === "push" ? L("فعّل التنبيهات", "Turn on notifications") : last ? L("هيا", "Let's go") : L("التالي", "Next");
+    $("#onb-go").textContent = k === "push" ? L("فعّل التنبيهات", "Turn on notifications") : last ? L("ابدأ", "Get started") : L("التالي", "Next");
     if (last) { gButton($("#g-onb")); setTimeout(() => $("#onb-name").focus(), 400); }
     else if (OBA[k]) OBA[k]();
   }
@@ -8490,7 +8490,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v346".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v347".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1623,7 +1623,7 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 /* حامد 22 ديسمبر: آيفون Duo، عمود الجزيرة والحالة على اليمين. الصفحة كلها (حتى النوافذ الثابتة) تنحصر يسار العمود: transform يخلي body هو حاوية position:fixed */
 html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 
-#s-food .body{padding-bottom:calc(var(--bot) + 110px)}
+#s-food .body{padding-bottom:calc(var(--bot) + 110px)}#v-food{padding:0;overflow:hidden}#v-food.on{display:flex;flex-direction:column}#v-food>.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 16px 110px}@media (min-width:700px){#v-food>.body{padding:12px max(24px,calc((100% - 820px)/2)) 120px}#v-food .fd-tabs{max-width:620px;margin-inline:auto}}#v-food .fd-tabs{bottom:12px}
 .fd-tabs{position:absolute;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(28,30,34,.92);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:3}
 .fd-tabs[hidden]{display:none}
 .fd-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:20px;font-size:10.5px;white-space:nowrap;font-weight:600;color:var(--muted)}
@@ -1833,7 +1833,7 @@ html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 .fd-crst{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;border:1px solid var(--line);background:var(--s1);margin-bottom:12px}.fd-crst div{display:flex;flex-direction:column;align-items:center;padding:14px 6px}.fd-crst div+div{border-inline-start:1px solid var(--line)}
 .fd-crst b{font-size:26px}.fd-crst small{font-size:12.5px;color:var(--muted)}
 .fd-by{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;padding:5px 12px 5px 6px;border-radius:99px;background:var(--s1);border:1px solid var(--line);font-size:13px;color:var(--muted)}.fd-by b{color:var(--ink)}
-.fd-pub:has(input:not(:checked))+.fd-pubn{display:none}html:not(.t-elite) .fd-pubn{display:none!important}
+.fd-pub:has(input:not(:checked))+.fd-pubn{display:none}.fd-pn{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 6px}.fd-pn button{flex:1;min-width:130px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-size:14px;font-weight:700;color:var(--ink)}.fd-pn button[aria-pressed="true"]{border-color:#39b77a;background:rgba(57,183,122,.16)}.fd-pn small{flex-basis:100%;font-size:12px;color:var(--muted)}
 .fd-slot{display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:10px 14px;border-radius:14px;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.25);font-size:13.5px}.fd-slot i{font-style:normal;font-size:20px}
 .fd-hk-on{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(57,183,122,.12);color:#5fd49a;font-size:13px}
 .sq-hk{display:flex;justify-content:center;margin:24px 0 6px}.sq-hk i{font-style:normal;font-size:44px;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:rgba(255,80,100,.14)}
@@ -1916,7 +1916,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 <div class="app">
   <header class="bar">
     <div class="brand"><button class="icon-btn" id="th-btn" type="button" aria-label="المحادثات"><svg><use href="#i-menu"/></svg></button><svg><use href="#logo"/></svg><span id="bar-title">فزعة</span></div>
-    <div class="bar-r"><button class="radar-btn" id="call-btn" type="button" aria-label="كلّم فزعة"><svg><use href="#i-phone"/></svg></button><button class="radar-btn" id="today-btn" type="button" hidden aria-label="يومك"><svg><use href="#i-sun"/></svg></button><button class="radar-btn" id="note-btn" type="button" hidden aria-label="ملاحظاتي"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M15 4v4h4 M8 12h8 M8 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button class="radar-btn" id="bell-btn" type="button" aria-label="التنبيهات"><svg><use href="#i-bell"/></svg><b id="bell-n" hidden></b></button><button class="radar-btn" id="crew-btn" type="button" aria-label="طاقم عملي"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M16 14.2c2.4-.2 4.1 1.3 4.6 4.3"/></g></svg></button><button class="radar-btn" id="radar-btn" type="button" aria-label="الرادار"><i class="sweep"></i><i class="ring"></i><i class="dot"></i><svg><use href="#i-radar"/></svg><b id="radar-n" hidden></b></button><button type="button" class="plan-chip" id="plan-chip" aria-label="الباقات">مجاني</button></div>
+    <div class="bar-r"><button class="radar-btn" id="today-btn" type="button" hidden aria-label="يومك"><svg><use href="#i-sun"/></svg></button><button class="radar-btn" id="note-btn" type="button" hidden aria-label="ملاحظاتي"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M15 4v4h4 M8 12h8 M8 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button class="radar-btn" id="bell-btn" type="button" aria-label="التنبيهات"><svg><use href="#i-bell"/></svg><b id="bell-n" hidden></b></button><button class="radar-btn" id="crew-btn" type="button" aria-label="طاقم عملي"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M16 14.2c2.4-.2 4.1 1.3 4.6 4.3"/></g></svg></button><button class="radar-btn" id="radar-btn" type="button" aria-label="الرادار"><i class="sweep"></i><i class="ring"></i><i class="dot"></i><svg><use href="#i-radar"/></svg><b id="radar-n" hidden></b></button><button type="button" class="plan-chip" id="plan-chip" aria-label="الباقات">مجاني</button></div>
   </header>
 
   <main class="views">
@@ -1937,6 +1937,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
           <button class="send att" id="att" type="button" aria-label="أرفق صورة أو ملف"><svg><use href="#i-plus"/></svg></button>
           <input id="file" type="file" accept="image/*,video/*,application/pdf,.pdf,.docx,.xlsx,.pptx,.txt,.csv,.md,.json" multiple hidden>
           <textarea id="inp" rows="1" enterkeyhint="enter" placeholder="إيش تبي فزعة يسوي لك؟" aria-label="رسالتك"></textarea>
+          <button class="send att" id="call-btn" type="button" aria-label="كلّم فزعة"><svg><use href="#i-phone"/></svg></button>
           <button class="send" id="send" type="button" aria-label="أرسل"><svg id="send-ic"><use href="#i-mic"/></svg></button>
         </div>
       </div>
@@ -2025,6 +2026,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div id="money-body"></div>
     </section>
 
+    <section class="view" id="v-food" aria-label="لياقة وغذاء"></section>
     <section class="view" id="v-me" aria-label="حسابي">
       <div class="me-card"><button type="button" class="avatar" id="av" aria-label="صورتك وملفك الشخصي">ف</button><div class="me-who"><button type="button" class="me-nm" id="me-nm"><b id="me-name">ضيف</b><svg class="chev"><use href="#i-chev"/></svg></button><span id="me-plan">الباقة المجانية · 10 مواعيد وتذكيرات بالشهر</span><button type="button" class="me-fill" id="me-fill" hidden>أكمل ملفك الشخصي</button></div></div>
       <div class="qs3" id="qs3">
@@ -2573,7 +2575,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   });
 
   // ---------- tabs ----------
-  const titles = EN ? { money: "My spending", chat: "Fazaa", crew: "Your crew", today: "Your day", papers: "Documents", tasks: "Reminders", me: "Account" } : { money: "مصاريفي", chat: "فزعة", crew: "طاقم عملي", today: "يومك", papers: "المستندات", tasks: "تذكيراتي", me: "حسابي" };
+  const titles = EN ? { food: "Fitness & food", money: "My spending", chat: "Fazaa", crew: "Your crew", today: "Your day", papers: "Documents", tasks: "Reminders", me: "Account" } : { food: "لياقة وغذاء", money: "مصاريفي", chat: "فزعة", crew: "طاقم عملي", today: "يومك", papers: "المستندات", tasks: "تذكيراتي", me: "حسابي" };
   // ---------- الضيف: المحادثة بس. باقي الميزات والشراء تحتاج دخول بقوقل أو أبل ----------
   const signedIn = () => !!S.email;
   // تطبيق الآيفون والأندرويد: الدخول اختياري (شرط أبل 5.1.1، ونفس الشي لقوقل)، فالضيف يستخدم كل الميزات. الموقع يبقى يطلب الدخول.
@@ -2615,7 +2617,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   $("#today-btn").onclick = () => go($("#v-today").classList.contains("on") ? "chat" : "today");
 
   // ---------- sheets ----------
-  const openSheet = id => { if (id === "s-papers") { go("papers"); return; }      // مستنداتي صارت تبويب تحت
+  const openSheet = id => { if (id === "s-papers") { go("papers"); return; } if (id === "s-act" && typeof fdActOff === "function") fdActOff(); if (id === "s-food") { go("food"); return; }      // مستنداتي صارت تبويب تحت
     if (GATED_SHEETS.has(id) && needSignin()) return; const el = $("#" + id); if (el.classList.contains("on")) return;
     SHS.push(id); el.style.zIndex = String(40 + SHS.length); el.classList.add("on"); history.pushState({ sheet: id }, ""); tourMaybe(id, 500); };
   // الصفحات فوق بعض: «رجوع» يقفل اللي فوق بس ويرجعك للي قبلها
@@ -2636,7 +2638,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       const tip = document.querySelector(".fztip"); if (tip) { tip.remove(); return true; }
       const th = document.getElementById("threads"); if (th && !th.hidden && !th.classList.contains("out")) { const x = th.querySelector("[data-close], .th-close"); if (x) { x.click(); return true; } }
       if (SHS.length || (history.state && history.state.sheet)) { history.back(); return true; }
-      const cur = document.querySelector(".view.on"); if (cur && cur.id !== "v-chat") { go("chat"); return true; }
+      const cur = document.querySelector(".view.on");
+      if (cur && cur.id === "v-food" && window.fzInner["s-food"] && window.fzInner["s-food"]()) return true;      // رجوع خطوة داخل «لياقة وغذاء»
+      if (cur && cur.id !== "v-chat") { go("chat"); return true; }
     } catch {}
     return false;
   };
@@ -4077,7 +4081,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   function syncHead(v) {
     v = v || ($(".view.on") || {}).id?.slice(2) || "chat";
     const chat = v === "chat";
-    $("#th-btn").hidden = !chat; $("#call-btn").hidden = !chat; const nb = $("#note-btn"); if (nb) nb.hidden = v !== "tasks";
+    $("#th-btn").hidden = !chat; const nb = $("#note-btn"); if (nb) nb.hidden = false;      // حامد 31 ديسمبر: الملاحظات في كل الصفحات
     if (chat) $("#bar-title").textContent = S.thread ? thTitle(S.thread) : titles.chat;
   }
   function thMenu(id) {
@@ -5749,7 +5753,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function loadFood(day) {
     try { FOOD = await api("/food/day" + (day ? "?day=" + day : "")); foodDay = FOOD.day; } catch (e) { toast(errText(e)); }
     let skipped = false; try { skipped = localStorage.getItem("fd-skip-setup") === "1"; } catch { }
-    if (FOOD && FOOD.goal && !FOOD.goal.setup && !skipped && !foodRev && FT === "today" && $("#s-food").classList.contains("on")) { fdSetup(); rmFood(); return; }
+    if (FOOD && FOOD.goal && !FOOD.goal.setup && !skipped && !foodRev && FT === "today" && $("#v-food").classList.contains("on")) { fdSetup(); rmFood(); return; }
     drawFood(); rmFood();
   }
   function rmFood() {
@@ -5764,9 +5768,17 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     let skipped = false; try { skipped = localStorage.getItem("fd-skip-setup") === "1"; } catch { }
     const today = fdS(new Date());
     if (FOOD && FOOD.day !== today) FOOD = null;
-    if (FOOD && FOOD.goal && !FOOD.goal.setup && !skipped) { openSheet("s-food"); fdSetup(); loadFood(""); return; }
-    fdBooting = !FOOD; openSheet("s-food"); drawFood(); loadFood(""); }
-  function fdTab(t) { FT = t; foodRev = null; FREC.open = null; FREC.creator = null; drawFood(); const b = $("#s-food .body"); if (b) b.scrollTop = 0;
+    if (FOOD && FOOD.goal && !FOOD.goal.setup && !skipped) { go("food"); fdActOff(); fdSetup(); loadFood(""); return; }
+    fdBooting = !FOOD; go("food"); fdActOff(); drawFood(); loadFood(""); }
+  var fdActIn = false;
+  function fdActOn() { const ab = $("#act-body"), vb = $("#v-food .body"), fb = $("#food-body"); if (!ab || !vb || !fb) return;
+    foodRev = null; FREC.open = null; vb.appendChild(ab); fb.hidden = true; fdActIn = true; vb.scrollTop = 0;
+    $$("#fd-tabs [data-ft]").forEach(x => x.setAttribute("aria-current", "false")); $$("#fd-tabs [data-ftact]").forEach(x => x.setAttribute("aria-current", "page"));
+    const nv = $("#fd-tabs"); if (nv) nv.hidden = false; $("#bar-title").textContent = L("نشاطي", "My activity");
+    actMode = ""; drawAct(); loadAct(() => { if (fdActIn) drawAct(); }); }
+  function fdActOff() { if (!fdActIn) return; fdActIn = false; const ab = $("#act-body"), sb = $("#s-act .body"), fb = $("#food-body");
+    if (ab && sb) sb.appendChild(ab); if (fb) fb.hidden = false; $$("#fd-tabs [data-ftact]").forEach(x => x.removeAttribute("aria-current")); }
+  function fdTab(t) { fdActOff(); FT = t; foodRev = null; FREC.open = null; FREC.creator = null; drawFood(); const b = $("#v-food .body"); if (b) b.scrollTop = 0;
     if (t === "progress") loadStats(); if (t === "recipes") loadRecipes(); }
   function fdRing(v, g, R, sw, col) {
     const C = 2 * Math.PI * R, p = g ? Math.min(1, v / g) : 0, sz = (R + sw) * 2, over = g && v > g;
@@ -5775,11 +5787,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   function bmiTxt(b) { return b < 18.5 ? L("نحافة", "Underweight") : b < 25 ? L("وزن طبيعي", "Healthy weight") : b < 30 ? L("وزن زائد", "Overweight") : L("سمنة", "Obesity"); }
   function drawFood() {
+    if (fdActIn) return;      // نشاطي مفتوح داخل القسم
     { const fb = $("#food-body"); if (fb) fb.classList.remove("fd-set"); }
     const b = $("#food-body"); if (!b) return;
     const nav = $("#fd-tabs");
     if (nav) { nav.hidden = !!foodRev || !!FREC.open || (FT === "today" && !FOOD); nav.querySelectorAll("[data-ft]").forEach(x => x.setAttribute("aria-current", x.dataset.ft === FT ? "page" : "false")); }
-    const h = $("#food-h"); if (h) h.textContent = { today: L("لياقة وغذاء", "Fitness & food"), progress: L("التقدم", "Progress"), recipes: L("الوصفات", "Recipes"), settings: L("الإعدادات", "Settings") }[FT];
+    const h = $("#food-h"), ftt = { today: L("لياقة وغذاء", "Fitness & food"), progress: L("التقدم", "Progress"), recipes: L("الوصفات", "Recipes"), settings: L("الإعدادات", "Settings") }[FT];
+    if (h) h.textContent = ftt; if ($("#v-food").classList.contains("on") && ftt && !fdActIn) $("#bar-title").textContent = ftt;
     if (foodRev && foodRev.mode !== "busy") { if (fdLastRev && fdLastRev !== foodRev && !foodRev.parent && foodRev.mode !== "setup" && fdLastRev.mode !== "pick") foodRev.parent = fdLastRev; fdLastRev = foodRev; }
     if (!foodRev) fdLastRev = null;
     if (foodRev) return drawFoodRev(b);
@@ -5906,6 +5920,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // حامد 31 ديسمبر: المجاني 3 صور باليوم، و«وش آكل الحين» مرة، وقولها بالصوت وحفظ وصفات السوشل ميديا وأوقات التذكير لبرايم وإيليت
   const fdFree = () => myTier === "free";
+  // حامد 31 ديسمبر: المشاركة خيارين واضحين: بدون اسمي أو باسمي وصورتي
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pn]"); if (!b) return; const g = b.closest(".fd-pn"), inp = g && g.querySelector("input");
+    if (!inp) return; g.querySelectorAll("[data-pn]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    const on = b.dataset.pn === "1"; if (inp.checked !== on) { inp.checked = on; inp.dispatchEvent(new Event("change", { bubbles: true })); } });
   const fdUp = msg => { toast(msg); if (PLAT !== "android") setTimeout(() => openSheet("s-plans"), 900); };
   const fdPaid = (ar, en) => fdUp(PLAT === "android" ? L(ar, en) : L(ar + " في برايم وإيليت", en + " is in Prime and Elite"));
   const fdLim = e => { const k = e && e.info && e.info.kind;
@@ -6005,25 +6023,27 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       return;
     }
     if (R.mode === "search") {
-      const res = R.res;
       b.innerHTML = `${fdBack(L("ابحث عن أكل أو منتج", "Search food or a product"))}
         <div class="fd-srch"><input id="fd-q" dir="auto" placeholder="${L("مثلاً: شوفان، لبن المراعي، تمر", "e.g. oats, laban, dates")}" value="${esc(R.q || "")}"></div>
-        <div id="fd-res">${!res ? `<p class="sub">${L("اكتب اسم الأكل أو المنتج، وفزعة يطلع لك سعراته من أكلك السابق ومن منتجات السوق.", "Type a food or product name, and Fazaa finds its calories from your past meals and store products.")}</p>`
+        <div id="fd-res"></div>`;
+      const paint = () => { const res = R.res, box = $("#fd-res"); if (!box) return; box.innerHTML = !res ? `<p class="sub">${L("اكتب اسم الأكل أو المنتج، وفزعة يطلع لك سعراته من أكلك السابق ومن منتجات السوق.", "Type a food or product name, and Fazaa finds its calories from your past meals and store products.")}</p>`
           + (FOOD && FOOD.recent && FOOD.recent.length ? `<h3 class="fd-h3">🕘 ${L("أكلتها قريب", "Recently eaten")}</h3>${FOOD.recent.map((x, i) => fdItemRow(x, i, "data-fsr")).join("")}` : "") : res === "busy" ? `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>` :
           ((res.basic || []).length ? `<h3 class="fd-h3">🍽 ${L("أكل معروف (أرقام من جداول التغذية)", "Common foods (from nutrition tables)")}</h3>${res.basic.map((x, i) => fdItemRow(x, i, "data-fsb")).join("")}` : "") +
           (res.mine.length ? `<h3 class="fd-h3">${L("من أكلك", "From your log")}</h3>${res.mine.map((x, i) => fdItemRow(x, i, "data-fsm")).join("")}` : "") +
           (res.products.length ? `<h3 class="fd-h3">${L("منتجات (لكل 100 غ)", "Products (per 100 g)")}</h3>${res.products.map((x, i) => fdItemRow(x, i, "data-fsp")).join("")}` : "") +
           (!res.mine.length && !res.products.length && !(res.basic || []).length ? `<p class="sub fd-empty">${L("ما لقيت هالصنف في الجداول ولا المنتجات.", "Not in the tables or products.")}</p>` : "")
-          + `<button type="button" class="btn btn-ghost fd-go" id="fd-sai">✨ ${L(`احسب «${esc(R.q || "")}» بفزعة`, `Have Fazaa estimate «${esc(R.q || "")}»`)}</button>`}</div>`;
+          + `<button type="button" class="btn btn-ghost fd-go" id="fd-sai">✨ ${L(`احسب «${esc(R.q || "")}» بفزعة`, `Have Fazaa estimate «${esc(R.q || "")}»`)}</button>`;
+      box.querySelectorAll("[data-fsm]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.mine[+x.dataset.fsm])], meal }; drawFood(); });
+      box.querySelectorAll("[data-fsp]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.products[+x.dataset.fsp])], meal }; drawFood(); });
+      box.querySelectorAll("[data-fsb]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.basic[+x.dataset.fsb])], meal }; drawFood(); });
+      const sai = $("#fd-sai"); if (sai) sai.onclick = () => foodAnalyze({ text: R.q || "" }, "", meal);
+      box.querySelectorAll("[data-fsr]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(FOOD.recent[+x.dataset.fsr])], meal }; drawFood(); });
+      };
       $("#fd-x").onclick = done;
       const q = $("#fd-q"); setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 60);
+      paint();
       q.oninput = () => { R.q = q.value; clearTimeout(fSrchT); if (R.q.trim().length < 2) return;
-        fSrchT = setTimeout(async () => { R.res = "busy"; drawFood(); try { R.res = await api("/food/search?q=" + encodeURIComponent(R.q.trim())); } catch { R.res = { mine: [], products: [] }; } if (foodRev === R) drawFood(); }, 450); };
-      b.querySelectorAll("[data-fsm]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.mine[+x.dataset.fsm])], meal }; drawFood(); });
-      b.querySelectorAll("[data-fsp]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.products[+x.dataset.fsp])], meal }; drawFood(); });
-      b.querySelectorAll("[data-fsb]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.basic[+x.dataset.fsb])], meal }; drawFood(); });
-      const sai = $("#fd-sai"); if (sai) sai.onclick = () => foodAnalyze({ text: R.q || "" }, "", meal);
-      b.querySelectorAll("[data-fsr]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(FOOD.recent[+x.dataset.fsr])], meal }; drawFood(); });
+        fSrchT = setTimeout(async () => { R.res = "busy"; paint(); try { R.res = await api("/food/search?q=" + encodeURIComponent(R.q.trim())); } catch { R.res = { mine: [], products: [] }; } if (foodRev === R && $("#fd-res")) paint(); }, 450); };
       return;
     }
     if (R.mode === "ideas") {
@@ -6102,7 +6122,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { k: "diet", t: L("أي نظام يناسبك؟", "Which eating style suits you?"), s: L("يحدد نسبة البروتين والكارب والدهون", "It sets your protein, carbs and fat split"), opts: [["balanced", "🍽", L("متوازن", "Balanced"), L("الأسهل والأنسب لأغلب الناس", "Easiest and right for most people")],
       ["high_protein", "🥩", L("عالي البروتين", "High protein"), L("للي يتمرن ويبني عضل", "For training and muscle")], ["low_carb", "🥑", L("قليل الكارب", "Low carb"), L("رز وخبز أقل", "Less rice and bread")], ["keto", "🥓", L("كيتو", "Keto"), L("كارب قليل جداً", "Very low carb")],
       ["mediterranean", "🫒", L("متوسطي", "Mediterranean"), L("زيت زيتون وسمك وخضار", "Olive oil, fish and vegetables")], ["vegetarian", "🥗", L("نباتي", "Vegetarian"), L("بدون لحوم", "No meat")]] }];
-  function fdSetup(prefill) { foodRev = { mode: "setup", step: 0, a: { pace: "normal", ...(prefill || {}) } }; drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0; }
+  function fdSetup(prefill) { foodRev = { mode: "setup", step: 0, a: { pace: "normal", ...(prefill || {}) } }; drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0; }
   function fdSetupDraw(b) {
     const R = foodRev, steps = SQ().filter(q => !(q.skip && q.skip(R.a))), q = steps[R.step], a = R.a;
     if (!q) { if (fdNeedH() && !R.hDone) return fdHealthStep(b, steps.length); return fdPlanDraw(b); }
@@ -6115,7 +6135,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${q.k2 ? `<h3 class="sq-t2">${q.t2}</h3>` : ""}
       ${q.opts ? `<div class="sq-os">${q.opts.map(o => optBtn(q.k2 || q.k, o)).join("")}</div>` : ""}
       ${q.nums ? `<button type="button" class="btn btn-red fd-go" id="sq-next">${L("التالي", "Next")}</button>` : ""}`;
-    const next = () => { R.step++; drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0; };
+    const next = () => { R.step++; drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0; };
     $("#sq-back").onclick = () => { if (R.step) { R.step--; drawFood(); } else { foodRev = null; drawFood(); } };
     $("#sq-skip").onclick = () => { try { localStorage.setItem("fd-skip-setup", "1"); } catch { } foodRev = null; drawFood(); };
     b.querySelectorAll("[data-sqk]").forEach(x => x.onclick = () => { a[x.dataset.sqk] = x.dataset.sqv;
@@ -6243,7 +6263,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function openCreator(k) {
     FREC.creator = "busy"; FREC.open = null; FREC.crSort = "new"; drawFood();
     try { FREC.creator = await api("/food/creator?k=" + encodeURIComponent(k)); } catch (e) { FREC.creator = null; toast(errText(e)); }
-    drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0;
+    drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0;
   }
   function drawCreator(b) {
     const C = FREC.creator;
@@ -6256,7 +6276,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="fd-grid">${rs.map(rCard).join("")}</div>`;
     $("#fd-crx").onclick = () => { FREC.creator = null; drawFood(); };
     b.querySelectorAll("[data-crs]").forEach(x => x.onclick = () => { FREC.crSort = x.dataset.crs; drawFood(); });
-    b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { FREC.open = C.recipes.find(r => r.id === +x.dataset.rop) || null; FREC.serv = 1; drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0; });
+    b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { FREC.open = C.recipes.find(r => r.id === +x.dataset.rop) || null; FREC.serv = 1; drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0; });
   }
   const rCard = r => { const gr = RGRAD[r.cat] || RGRAD[(r.tags || [])[0]] || RGRAD[""];
     return `<button type="button" class="fd-rc" data-rop="${r.id}"><div class="fd-rc-im" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(r.emoji || "🍽")}</span>`}
@@ -6279,8 +6299,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <small>${L("الصق رابط الوصفة أو نصها، وفزعة يحسب سعراتها وقيمها الغذائية.", "Paste the recipe link or text, and Fazaa works out its calories and nutrition.")}</small>
         <div class="fd-pst"><textarea id="fd-imp" rows="1" dir="auto" placeholder="${L("الصق رابط الوصفة هنا", "Paste the recipe link here")}"></textarea><button type="button" id="fd-paste">📋 ${L("لصق", "Paste")}</button></div>
         <div class="fd-plat" aria-hidden="true"><span>📸</span><span>🎵</span><span>▶️</span><span>🌐</span></div>
-        <label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("بعد ما نراجعها تطلع في «وصفات فزعة» ويستفيد منها غيرك، بدون اسمك", "After a quick review it shows in Fazaa recipes for others, without your name")}</small></div><input type="checkbox" id="fd-pub"><i></i></label>
-        <label class="fd-tg fd-pub fd-pubn"><div><b>👤 ${L("اعرض اسمي وصورة ملفي", "Show my name and profile photo")}</b><small>${L("يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "Only your name and profile photo, no contact details")}</small></div><input type="checkbox" id="fd-pubn" checked><i></i></label>
+        <label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("بعد ما نراجعها تطلع في «وصفات فزعة» ويستفيد منها غيرك", "After a quick review it shows in Fazaa recipes for others")}</small></div><input type="checkbox" id="fd-pub"><i></i></label>
+        <div class="fd-pn fd-pubn" role="radiogroup" aria-label="${L("المشاركة", "Sharing")}"><button type="button" data-pn="0" aria-pressed="${false ? "false" : "true"}">🙈 ${L("بدون اسمي", "Without my name")}</button><button type="button" data-pn="1" aria-pressed="${false ? "true" : "false"}">👤 ${L("باسمي وصورتي", "With my name and photo")}</button><input type="checkbox" id="fd-pubn" ${false ? "checked" : ""} hidden><small>${L("لو اخترت اسمك: يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "With your name: only your name and profile photo, no contact details")}</small></div>
         <button type="button" class="btn btn-red fd-go" id="fd-impgo">${L("إضافة", "Add")}</button></div>
         ${ms.length ? `<div class="fd-grid">${ms.map(rCard).join("")}</div>` : ""}`;
     } else if (F2.pending && !list.length) {
@@ -6314,7 +6334,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (on && !inBar) on.scrollIntoView({ inline: "center", block: "nearest" });
       else if (on) { const r = on.getBoundingClientRect(), R = nc.getBoundingClientRect(); if (r.left < R.left || r.right > R.right) on.scrollIntoView({ inline: "nearest", block: "nearest" }); }
     });
-    b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { const id = +x.dataset.rop; FREC.open = [...(FREC.lib || []), ...(FREC.mine || [])].find(r => r.id === id) || null; FREC.serv = 1; drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0; });
+    b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { const id = +x.dataset.rop; FREC.open = [...(FREC.lib || []), ...(FREC.mine || [])].find(r => r.id === id) || null; FREC.serv = 1; drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0; });
     const ps = $("#fd-paste"); if (ps) ps.onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { const ta = $("#fd-imp"); ta.value = t.trim(); ta.rows = t.length > 60 ? 3 : 1; } }
       catch { toast(L("اضغط مطوّل في الخانة واختر «لصق»", "Long-press the box and choose Paste")); $("#fd-imp").focus(); } };
     const ig = $("#fd-impgo"); if (ig) ig.onclick = async () => { const v = $("#fd-imp").value.trim(); if (!v) return; const isUrl = /^https?:\/\//i.test(v); const pub = !!($("#fd-pub") || {}).checked, pubn = !!($("#fd-pubn") || {}).checked;
@@ -6340,8 +6360,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${r.source_url ? `<a class="fd-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">🔗 ${L("المقطع الأصلي", "Original video")}</a>` : ""}
       <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${FREC.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
       <button type="button" class="btn btn-red fd-go" id="fd-rlog">${L("سجّلها في يومي", "Log it today")}</button>
-      ${r.mine ? `<label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${r.share === "approved" ? L("✅ تطلع للكل في «وصفات فزعة» بدون اسمك", "✅ Shared in Fazaa recipes, without your name") : r.share === "pending" ? L("⏳ تنتظر المراجعة، وبعدها تطلع للكل", "⏳ Waiting for review before it goes public") : r.share === "rejected" ? L("ما انقبلت للعامة، وباقية خاصة لك", "Not accepted for everyone; it stays private") : L("بعد المراجعة تطلع في «وصفات فزعة» بدون اسمك", "After review it shows in Fazaa recipes, without your name")}</small></div><input type="checkbox" id="fd-rpub" ${r.public ? "checked" : ""}><i></i></label>` : ""}
-      ${r.mine ? `<label class="fd-tg fd-pub fd-pubn"><div><b>👤 ${L("اعرض اسمي وصورة ملفي", "Show my name and profile photo")}</b><small>${L("يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "Only your name and profile photo, no contact details")}</small></div><input type="checkbox" id="fd-rpubn" ${r.show_name ? "checked" : ""}><i></i></label>` : ""}
+      ${r.mine ? `<label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${r.share === "approved" ? (r.show_name ? L("✅ تطلع للكل في «وصفات فزعة» باسمك", "✅ Shared in Fazaa recipes, with your name") : L("✅ تطلع للكل في «وصفات فزعة» بدون اسمك", "✅ Shared in Fazaa recipes, without your name")) : r.share === "pending" ? L("⏳ تنتظر المراجعة، وبعدها تطلع للكل", "⏳ Waiting for review before it goes public") : r.share === "rejected" ? L("ما انقبلت للعامة، وباقية خاصة لك", "Not accepted for everyone; it stays private") : L("بعد المراجعة تطلع في «وصفات فزعة»", "After review it shows in Fazaa recipes")}</small></div><input type="checkbox" id="fd-rpub" ${r.public ? "checked" : ""}><i></i></label>` : ""}
+      ${r.mine ? `<div class="fd-pn fd-pubn" role="radiogroup" aria-label="${L("المشاركة", "Sharing")}"><button type="button" data-pn="0" aria-pressed="${r.show_name ? "false" : "true"}">🙈 ${L("بدون اسمي", "Without my name")}</button><button type="button" data-pn="1" aria-pressed="${r.show_name ? "true" : "false"}">👤 ${L("باسمي وصورتي", "With my name and photo")}</button><input type="checkbox" id="fd-rpubn" ${r.show_name ? "checked" : ""} hidden><small>${L("لو اخترت اسمك: يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "With your name: only your name and profile photo, no contact details")}</small></div>` : ""}
       ${r.mine ? `<button type="button" class="btn btn-ghost fd-go fd-danger" id="fd-rdel">${L("احذف الوصفة", "Delete recipe")}</button>` : ""}`;
     $("#fd-rdx").onclick = () => { FREC.open = null; drawFood(); };
     b.querySelectorAll("[data-crk]").forEach(x => x.onclick = () => openCreator(x.dataset.crk));
@@ -6421,9 +6441,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const h = $("#act-h"); if (h && h.textContent === L("نشاطك", "Your activity")) h.textContent = L("نشاطي", "My activity"); } };
   $("#rm-act-b").addEventListener("click", () => actDecor(false));
   const fdAct = async () => {      // حامد 30 ديسمبر: الربط من الإعدادات، ولو مربوط ما تطلع هالرسالة
+    if (S.healthOn && $("#v-food").classList.contains("on")) { fdActOn(); return; }      // حامد 31 ديسمبر: داخل نفس الصفحة، مو صفحة فوقها
     if (S.healthOn || !FH) { const b = $("#rm-act-b"); if (b) { b.click(); if (S.healthOn) actDecor(true); } return; }
     if (await ask(L("نشاطي", "My activity"), L("نشاطك يحتاج ربط الصحة عشان فزعة يقرأ خطواتك. تقدر تربطها من صفحة الإعدادات.", "Your activity needs Health connected so Fazaa can read your steps. You can connect it from Settings."), L("ودّني للإعدادات", "Take me to Settings"))) fdTab("settings"); };
   $$("#fd-tabs [data-ftact]").forEach(x => x.onclick = fdAct);
+  // نقل صفحة القسم لتبويب رئيسي، ونشاطي يتنقل بين القسم وصفحته
+  { const vf = $("#v-food"), sb = document.querySelector("#s-food>.body"), nv = $("#fd-tabs"); if (vf && sb && nv) vf.append(sb, nv); }
   setTimeout(() => { if (S.token) api("/food/day").then(r => { if (!FOOD) { FOOD = r; foodDay = r.day; } rmFood(); }).catch(() => {}); }, 3500);
   // صفحة «تذكيراتي» (حامد 12 ديسمبر): ثلاث مربعات، كل واحد يفتح خياراته: موعد أو تذكير، صحتي، مستنداتي
   const docsGo = V(() => { go("papers"); papFrom = true; });
@@ -9975,7 +9998,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v371".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v372".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

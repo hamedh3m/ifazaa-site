@@ -5786,7 +5786,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <circle cx="${sz / 2}" cy="${sz / 2}" r="${R}" fill="none" stroke="${over ? "#ff6b7e" : col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/></svg>`;
   }
   function bmiTxt(b) { return b < 18.5 ? L("نحافة", "Underweight") : b < 25 ? L("وزن طبيعي", "Healthy weight") : b < 30 ? L("وزن زائد", "Overweight") : L("سمنة", "Obesity"); }
+  // حامد 31 ديسمبر: تدخل وصفة وترجع، ترجع لنفس مكانك في القائمة مو أولها
+  var fdKey = "", fdY = {};
+  const fdKeyNow = () => FT === "recipes" && !foodRev ? "rec:" + (FREC.open ? "r" : FREC.creator ? "c" + (FREC.creator.k || FREC.creator) : "l" + (FREC.tab || "")) : FT + (foodRev ? ":rev" : "");
   function drawFood() {
+    const vb = $("#v-food .body"), k0 = fdKey; if (vb && k0) fdY[k0] = vb.scrollTop;
+    drawFood0();
+    const k = fdKeyNow(); if (vb && k !== k0 && /^rec:[lc]/.test(k) && fdY[k]) { const y = fdY[k]; vb.scrollTop = y; requestAnimationFrame(() => { vb.scrollTop = y; }); }
+    fdKey = k;
+  }
+  function drawFood0() {
     if (fdActIn) return;      // نشاطي مفتوح داخل القسم
     { const fb = $("#food-body"); if (fb) fb.classList.remove("fd-set"); }
     const b = $("#food-body"); if (!b) return;
@@ -9998,7 +10007,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v372".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v373".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

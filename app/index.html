@@ -1663,25 +1663,135 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 /* حامد 22 ديسمبر: آيفون Duo، عمود الجزيرة والحالة على اليمين. الصفحة كلها (حتى النوافذ الثابتة) تنحصر يسار العمود: transform يخلي body هو حاوية position:fixed */
 html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 
-.fd-day{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.fd-day b{font-size:16px}.fd-day button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:20px}.fd-day button:disabled{opacity:.3}
-.fd-hero{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px}.fd-ring-w{position:relative;width:118px;height:118px;flex:none}.fd-ring{width:100%;height:100%}
-.fd-ring-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.fd-ring-t b{font-size:26px;font-weight:800}.fd-ring-t small{font-size:12px;opacity:.75}
-.fd-hero-s{display:flex;flex-direction:column;gap:4px;min-width:0}.fd-hero-s b{font-size:18px}.fd-hero-s small{font-size:13px;opacity:.8}.fd-streak{align-self:flex-start;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;font-weight:700}
-.fd-macs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}.fd-mac-h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.fd-mac-h b{font-size:13px}.fd-mac-h span{font-size:12px;color:var(--muted)}
-.fd-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.fd-bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
-.fd-add{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
-.fd-meal{margin:10px 0;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--s1)}.fd-meal-h{display:flex;justify-content:space-between;margin-bottom:6px}.fd-meal-h b{font-size:15px}.fd-meal-h span{font-size:13px;color:var(--muted)}
-.fd-it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fd-it>div{flex:1;min-width:0;display:flex;flex-direction:column}.fd-it b{font-size:14px;font-weight:600}.fd-it small{font-size:12px;color:var(--muted)}.fd-it>span{font-weight:800}.fd-it button{width:30px;height:30px;border-radius:50%;color:var(--muted)}
-.fd-card{margin:12px 0;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--s1)}.fd-card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fd-card-h b{font-size:15px}.fd-card-h span{font-size:13px;color:var(--muted)}
-.fd-cups{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.fd-cups i{width:20px;height:26px;border-radius:4px 4px 8px 8px;border:2px solid #4aa8e8;opacity:.45}.fd-cups i.on{background:#4aa8e8;opacity:1}
-.fd-week{display:flex;align-items:flex-end;gap:8px;height:110px}.fd-wd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}.fd-wd i{display:block;width:100%;max-width:26px;min-height:3px;border-radius:6px;background:#ffb35c;opacity:.6}.fd-wd.on i{opacity:1}.fd-wd small{font-size:11px;color:var(--muted)}
-.fd-spark{width:100%;height:44px}
-.fd-prev{width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:12px}.fd-busy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 0}.fd-busy .dots{display:flex;gap:6px}.fd-busy .dots i{width:9px;height:9px;border-radius:50%;background:var(--muted);animation:obDot 1s infinite}.fd-busy .dots i:nth-child(2){animation-delay:.15s}.fd-busy .dots i:nth-child(3){animation-delay:.3s}
+#s-food .body{padding-bottom:calc(var(--bot) + 110px)}
+.fd-tabs{position:absolute;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(28,30,34,.92);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:3}
+.fd-tabs[hidden]{display:none}
+.fd-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:20px;font-size:11px;font-weight:600;color:var(--muted)}
+.fd-tabs button i{font-style:normal;font-size:19px;line-height:1}
+.fd-tabs button[aria-current="page"]{background:rgba(255,179,92,.16);color:#ffb35c}
+.fd-strip{display:flex;gap:6px;margin:2px 0 10px}
+.fd-dc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:14px}
+.fd-dc small{font-size:11px;color:var(--muted)}
+.fd-dc.on{background:var(--s1);border:1px solid var(--line)}
+.fd-dcr{position:relative;width:36px;height:36px}.fd-dcr svg{position:absolute;inset:0;width:36px;height:36px}
+.fd-dcr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px}
+.fd-today{display:block;margin:0 auto 10px;padding:6px 14px;border-radius:999px;background:var(--s2);font-size:13px;font-weight:600}
+.fd-hero{padding:18px 16px 14px;border-radius:24px;background:radial-gradient(120% 140% at 100% 0,rgba(255,150,60,.28),transparent 60%),linear-gradient(160deg,#2a2018,#17181b);border:1px solid rgba(255,179,92,.18)}
+.fd-hero-top{display:flex;align-items:center;gap:18px}
+.fd-hero-r{position:relative;flex:none}.fd-hero-r svg{display:block}
+.fd-hero-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fd-hero-c b{font-size:30px;font-weight:800;letter-spacing:-.5px}.fd-hero-c small{font-size:12px;opacity:.75}
+.fd-hero-s{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center}
+.fd-hero-s div{display:flex;flex-direction:column;gap:2px}.fd-hero-s small{font-size:12px;opacity:.7}.fd-hero-s b{font-size:20px;font-weight:800}
+.fd-streak{grid-column:1/-1;justify-self:start;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}
+.fd-macs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.fd-m{display:flex;flex-direction:column;align-items:center;gap:3px}
+.fd-mr{position:relative}.fd-mr svg{display:block}
+.fd-mr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.fd-m span{font-size:13px;font-weight:700}.fd-m small{font-size:11px;color:var(--muted)}
+.fd-setgoal{display:block;width:100%;margin-top:12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.08);font-weight:700}
+.fd-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}
+.fd-acts button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:18px;background:var(--s1);border:1px solid var(--line);font-size:12px;font-weight:700}
+.fd-acts button i{font-style:normal;font-size:24px}
+.fd-acts.big button{padding:18px 4px}
+.fd-idea{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:10px;border-radius:18px;text-align:start;background:linear-gradient(120deg,rgba(124,92,255,.22),rgba(60,160,255,.12));border:1px solid rgba(124,92,255,.3)}
+.fd-idea i{font-style:normal;font-size:24px}.fd-idea div{flex:1;display:flex;flex-direction:column}.fd-idea b{font-size:15px}.fd-idea small{font-size:12px;color:var(--muted)}.fd-idea em{font-style:normal;font-size:22px;opacity:.6}
+[dir=rtl] .fd-idea em{transform:scaleX(-1)}
+.fd-meal{margin:10px 0;padding:6px 14px 4px;border-radius:20px;background:var(--s1);border:1px solid var(--line)}
+.fd-meal header{display:flex;align-items:center;gap:8px;padding:6px 0}
+.fd-meal header b{flex:1;font-size:15px}.fd-meal header span{font-size:13px;color:var(--muted)}
+.fd-plus{width:32px;height:32px;border-radius:50%;background:rgba(255,179,92,.16);color:#ffb35c;font-size:20px;font-weight:700;line-height:1}
+.fd-it{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border-top:1px solid var(--line);text-align:start}
+.fd-it>div{flex:1;min-width:0;display:flex;flex-direction:column}.fd-it b{font-size:14px;font-weight:600}.fd-it small{font-size:12px;color:var(--muted)}.fd-it>span{font-weight:800}
+.fd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.fd-card{margin:10px 0;padding:14px;border-radius:20px;border:1px solid var(--line);background:var(--s1)}
+.fd-two .fd-card{margin:0;display:flex;flex-direction:column;gap:8px}
+.fd-card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.fd-card-h b{font-size:15px}.fd-card-h span{font-size:13px;color:var(--muted)}
+.fd-two .fd-card-h{margin:0}
+.fd-cups{display:flex;flex-wrap:wrap;gap:4px}.fd-cups i{width:13px;height:18px;border-radius:3px 3px 6px 6px;border:2px solid #4aa8e8;opacity:.45}.fd-cups i.on{background:#4aa8e8;opacity:1}
+.fd-wb{display:flex;gap:8px;margin-top:auto}.fd-wb button{flex:1;padding:8px;border-radius:12px;background:var(--s2);font-size:18px;font-weight:700}
+.fd-big{font-size:24px;font-weight:800}.fd-steps small{font-size:12px;color:var(--muted)}
+.fd-micro{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.fd-micro span{flex:1;min-width:90px;padding:9px 10px;border-radius:14px;background:var(--s1);border:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}.fd-micro b{display:block;color:var(--ink);font-size:14px;margin-top:2px}
+.fd-note{max-width:none;margin-top:12px}
+.fd-bk{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.fd-bk b{font-size:18px}
+.fd-x{width:36px;height:36px;border-radius:50%;background:var(--s2);font-size:15px;flex:none}
+.fd-h3{font-size:15px;margin:16px 0 6px}
+.fd-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin:6px 0;border-radius:14px;background:var(--s1);border:1px solid var(--line);text-align:start}
+.fd-row>div{flex:1;min-width:0;display:flex;flex-direction:column}.fd-row b{font-size:14px;font-weight:600}.fd-row small{font-size:12px;color:var(--muted)}
+.fd-row>span{display:flex;flex-direction:column;align-items:center;font-weight:800}.fd-row>span small{font-weight:500;font-size:10px}
+.fd-sv{display:flex;align-items:center;gap:6px}.fd-sv .fd-row{flex:1}.fd-del{width:32px;height:32px;border-radius:50%;color:var(--muted)}
 .fd-ta{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:16px}
+.fd-go{display:block;width:100%;margin-top:12px}
+.fd-danger{color:#ff6b7e}
+.fd-srch{display:flex;gap:8px;margin:8px 0}.fd-srch input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:16px}
+.fd-bigbtn{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);text-align:start}
+.fd-bigbtn i{font-style:normal;font-size:30px}.fd-bigbtn div{display:flex;flex-direction:column}.fd-bigbtn small{color:var(--muted);font-size:12px}
+.fd-or{display:flex;align-items:center;gap:10px;margin:16px 0 6px;color:var(--muted);font-size:13px}.fd-or:before,.fd-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.fd-empty{text-align:center;margin:18px 0}
+.fd-ideac{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.fd-ideac>i{font-style:normal;font-size:30px}.fd-ideac>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.fd-ideac b{font-size:15px}.fd-ideac small{font-size:12px;color:var(--muted)}.fd-ideac .btn{flex:none;padding:8px 12px}
+.fd-chips2{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.fd-chips2 span{padding:2px 7px;border-radius:999px;background:var(--s2);font-size:11px;font-weight:600}
 .fd-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.fd-chips button{padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px}.fd-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fd-name{width:100%;padding:12px 14px;margin:6px 0;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
 .fd-ed{padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--s1);margin:8px 0}.fd-ed-h{display:flex;gap:8px;margin-bottom:8px}.fd-ed-h input{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:15px;font-weight:600}.fd-ed-h button{width:34px;border-radius:10px;color:var(--muted)}
-.fd-ed-n{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fd-ed-n label{display:flex;flex-direction:column;gap:3px}.fd-ed-n small{font-size:11px;color:var(--muted)}.fd-ed-n input{width:100%;padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:14px;text-align:center}
-.fd-tot{display:flex;flex-direction:column;gap:2px;padding:12px 2px}.fd-tot b{font-size:16px}.fd-tot small{color:var(--muted);font-size:13px}
+.fd-ed-n{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fd-ed-n label{display:flex;flex-direction:column;gap:3px}.fd-ed-n small{font-size:11px;color:var(--muted)}.fd-ed-n input{width:100%;padding:8px 2px;border-radius:9px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:14px;text-align:center}
+.fd-hint{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.fd-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;padding:12px 6px;border-radius:18px;background:linear-gradient(160deg,#2a2018,#17181b);border:1px solid rgba(255,179,92,.18)}
+.fd-tot div{display:flex;flex-direction:column;align-items:center}.fd-tot b{font-size:19px;font-weight:800}.fd-tot small{font-size:11px;color:var(--muted)}
+.fd-savechk{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px}
+.fd-prev{width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:10px}
+.fd-busy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 0;color:var(--muted)}
+.fd-busy .dots,.fd-empty2 .dots{display:flex;gap:6px}.fd-busy .dots i,.fd-empty2 .dots i{width:9px;height:9px;border-radius:50%;background:var(--muted);animation:obDot 1s infinite}.fd-busy .dots i:nth-child(2),.fd-empty2 .dots i:nth-child(2){animation-delay:.15s}.fd-busy .dots i:nth-child(3),.fd-empty2 .dots i:nth-child(3){animation-delay:.3s}
+.fd-seg{display:flex;padding:4px;border-radius:14px;background:var(--s2);margin:6px 0 12px}.fd-seg button{flex:1;padding:9px 4px;border-radius:11px;font-size:13px;font-weight:700;color:var(--muted)}.fd-seg button[aria-pressed="true"]{background:var(--s1);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.fd-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fd-st{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}.fd-st i{font-style:normal;font-size:20px}.fd-st b{font-size:24px;font-weight:800}.fd-st small{font-size:12px;color:var(--muted)}
+.fd-chart{position:relative;display:flex;align-items:flex-end;gap:3px;height:140px;padding-bottom:18px}
+.fd-cb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.fd-cb i{display:block;width:100%;max-width:24px;border-radius:6px 6px 3px 3px}.fd-cb small{position:absolute;bottom:-17px;font-size:10px;color:var(--muted);white-space:nowrap}
+.fd-gl{position:absolute;inset-inline:0;border-top:1.5px dashed rgba(124,207,90,.8);margin-bottom:18px;pointer-events:none}.fd-gl span{position:absolute;inset-inline-end:0;top:-16px;font-size:10px;color:#7ccf5a;font-style:normal}
+.fd-mav{margin:8px 0}.fd-mac-h{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px}.fd-mac-h span{color:var(--muted)}
+.fd-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.fd-bar i{display:block;height:100%;border-radius:99px}
+.fd-wsvg{width:100%;height:130px;display:block}
+.fd-wrow{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0;font-size:13px}
+.fd-bmi{margin:12px 0}.fd-bmi-h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.fd-bmi-h span{color:var(--muted)}
+.fd-bmi-bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
+[dir=rtl] .fd-bmi-bar{background:linear-gradient(-90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
+.fd-bmi-bar i{position:absolute;top:-4px;width:18px;height:18px;margin-inline-start:-9px;border-radius:50%;background:#fff;border:3px solid #111}
+.fd-bmi-l{display:grid;grid-template-columns:14fr 26fr 20fr 40fr;margin-top:5px}.fd-bmi-l small{font-size:10px;color:var(--muted)}
+.fd-rchips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 6px;padding:2px 16px 8px;scrollbar-width:none}.fd-rchips::-webkit-scrollbar{display:none}
+.fd-rchips button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}.fd-rchips button[aria-pressed="true"]{background:#ffb35c;color:#1a1208;border-color:#ffb35c}
+.fd-rsec{margin:14px 0 4px}.fd-rsec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.fd-rsec-h b{font-size:17px}.fd-rsec-h button{font-size:13px;color:var(--muted)}
+.fd-rrow{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}.fd-rrow::-webkit-scrollbar{display:none}
+.fd-rrow .fd-rc{flex:none;width:150px;scroll-snap-align:start}
+.fd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.fd-rc{display:flex;flex-direction:column;gap:6px;text-align:start}
+.fd-rc-im{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fd-rc-im span{font-size:54px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}.fd-rc-im img{width:100%;height:100%;object-fit:cover}
+.fd-rc-t{position:absolute;bottom:8px;inset-inline-start:8px;padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.45);font-size:11px;font-style:normal;font-weight:700;color:#fff}
+.fd-rc-f{position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.45);color:#ffd36b;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:13px}
+.fd-rc b{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fd-imp{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;border-radius:22px;background:var(--s1);border:1px solid var(--line);text-align:center}
+.fd-imp-ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(140deg,#39b77a,#1d6e5a)}
+.fd-imp b{font-size:16px}.fd-imp small{font-size:13px;color:var(--muted)}
+.fd-empty2{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 10px;text-align:center;color:var(--muted)}
+.fd-rd-hero{position:relative;height:220px;margin:0 -16px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fd-rd-hero span{font-size:96px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}.fd-rd-hero img{width:100%;height:100%;object-fit:cover}
+.fd-rd-x{position:absolute;top:12px;inset-inline-start:16px;background:rgba(0,0,0,.4);color:#fff}
+.fd-rd-fav{position:absolute;top:12px;inset-inline-end:16px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.4);color:#fff;font-size:18px}.fd-rd-fav.on{color:#ffd36b}
+.fd-rd-t{font-size:22px;margin:14px 0 6px}
+.fd-rd-meta{display:flex;gap:12px;font-size:13px;color:var(--muted)}
+.fd-serv{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line)}.fd-serv div{display:flex;align-items:center;gap:14px}.fd-serv button{width:32px;height:32px;border-radius:50%;background:var(--s2);font-size:18px}.fd-serv b{font-size:17px;min-width:28px;text-align:center}
+.fd-ing{margin:0;padding-inline-start:20px;line-height:1.9}.fd-steps2{margin:0;padding-inline-start:22px;line-height:1.8}.fd-steps2 li{margin-bottom:6px}
+.fd-src{display:inline-block;margin:12px 0 0;font-size:14px;color:#7fd1ff}
+.fd-f{display:flex;flex-direction:column;gap:5px;margin:6px 0}.fd-f span{font-size:13px;color:var(--muted)}.fd-f div{display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--s2)}
+.fd-f input{flex:1;min-width:0;padding:11px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px}.fd-f em{font-style:normal;font-size:12px;color:var(--muted)}
+.fd-f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fd-f3>*{min-width:0}
+.fd-srch .btn{flex:none;width:auto;padding:0 20px;margin:0}
+.fd-tg{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.fd-tg:first-of-type{border-top:0}
+.fd-tg div{flex:1;display:flex;flex-direction:column}.fd-tg b{font-size:14px}.fd-tg small{font-size:12px;color:var(--muted)}
+.fd-tg input{position:absolute;opacity:0;pointer-events:none}.fd-tg i{flex:none;width:46px;height:28px;border-radius:99px;background:var(--s2);position:relative;transition:background .2s}
+.fd-tg i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.fd-tg input:checked+i{background:#39b77a}.fd-tg input:checked+i:after{transform:translateX(18px)}[dir=rtl] .fd-tg input:checked+i:after{transform:translateX(-18px)}
 </style>
 </head>
 <body>
@@ -2051,6 +2161,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 <section class="sheet" id="s-food" aria-label="سعراتي">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="food-h">سعراتي</h1><span style="width:42px"></span></header>
   <div class="body"><div id="food-body"></div></div>
+  <nav class="fd-tabs" id="fd-tabs" aria-label="سعراتي">
+    <button type="button" data-ft="today"><i>🏠</i><span id="fdt-1">اليوم</span></button>
+    <button type="button" data-ft="progress"><i>📈</i><span id="fdt-2">التقدم</span></button>
+    <button type="button" data-ft="recipes"><i>📖</i><span id="fdt-3">الوصفات</span></button>
+    <button type="button" data-ft="settings"><i>⚙️</i><span id="fdt-4">الإعدادات</span></button>
+  </nav>
 </section>
 <section class="sheet" id="s-med1" aria-label="الدواء">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="med1-h">الدواء</h1><span style="width:42px"></span></header>
@@ -5474,12 +5590,21 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     actAnim(root);
   }
 
-  // ---------- «سعراتي» (حامد 30 ديسمبر): صوّر وجبتك أو اكتب وش أكلت، وفزعة يحسب السعرات والماكروز. وفوقها ماء ووزن وأسبوعك ----------
-  let FOOD = null, foodDay = "", foodRev = null, foodBusy = false;
-  const MEAL_T = () => ({ breakfast: L("الفطور", "Breakfast"), lunch: L("الغداء", "Lunch"), dinner: L("العشاء", "Dinner"), snack: L("سناك", "Snack"), "": L("بدون وجبة", "Other") });
+  // ---------- «سعراتي» (حامد 30 ديسمبر): أربع صفحات (اليوم، التقدم، الوصفات، الإعدادات) ----------
+  let FOOD = null, foodDay = "", foodRev = null, foodBusy = false, FT = "today", FST = null, fRange = 7, FSAVED = null, fSrchT = 0, fdPickMeal = "";
+  const FREC = { tab: "lib", cat: "", q: "", lib: null, mine: null, open: null, pending: false, serv: 1 };
+  const MEAL_T = () => ({ breakfast: L("الفطور", "Breakfast"), lunch: L("الغداء", "Lunch"), dinner: L("العشاء", "Dinner"), snack: L("سناك", "Snacks"), "": L("بدون وجبة", "Other") });
   const MEAL_I = { breakfast: "🌅", lunch: "☀️", dinner: "🌙", snack: "🍎", "": "🍽" };
+  const RCATS = () => [["", L("الكل", "All")], ["fav", L("⭐ المفضلة", "⭐ Saved")], ["breakfast", L("فطور", "Breakfast")], ["lunch", L("غداء", "Lunch")],
+    ["dinner", L("عشاء", "Dinner")], ["dessert", L("حلا صحي", "Healthy dessert")], ["snack", L("سناك", "Snacks")], ["quick", L("جاهز في 10 دقائق", "Ready in 10 min")],
+    ["light", L("أقل من 400 سعرة", "Under 400 kcal")], ["protein", L("بروتين عالي", "High protein")]];
+  const RGRAD = { breakfast: "#f6b53b,#e9733a", lunch: "#e2513f,#9c2d4a", dinner: "#5a4bd6,#2a2f7a", dessert: "#e65a9a,#8f3bb8", snack: "#39b77a,#1d6e5a",
+    quick: "#2fa9d6,#1e5f9e", light: "#7ccf5a,#2f8f4a", protein: "#d9604a,#7a2a2a", "": "#5f6b7a,#2b313a" };
+  const fdS = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const fdD = s => new Date(s + "T12:00:00");
+  const fdN = v => Math.round(+v || 0);
   async function loadFood(day) {
-    try { FOOD = await api("/food/day" + (day ? "?day=" + day : "")); foodDay = FOOD.day; } catch (e) { if (!FOOD) FOOD = null; toast(errText(e)); }
+    try { FOOD = await api("/food/day" + (day ? "?day=" + day : "")); foodDay = FOOD.day; } catch (e) { toast(errText(e)); }
     drawFood(); rmFood();
   }
   function rmFood() {
@@ -5488,130 +5613,376 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     s.textContent = F && F.total.kcal ? (F.goal.kcal ? L(`${F.total.kcal} من ${F.goal.kcal} سعرة اليوم`, `${F.total.kcal} of ${F.goal.kcal} kcal today`) : L(`${F.total.kcal} سعرة اليوم`, `${F.total.kcal} kcal today`))
       : L("صوّر وجبتك، وفزعة يحسب سعراتها وبروتينها", "Snap your meal and Fazaa counts its calories and protein");
   }
-  function openFood() { if (needSignin()) return; foodRev = null; openSheet("s-food"); drawFood(); loadFood(""); }
-  function foodShift(n) { const d = new Date((foodDay || (FOOD && FOOD.today)) + "T12:00:00"); d.setDate(d.getDate() + n);
-    const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    if (FOOD && k > FOOD.today) return; foodRev = null; loadFood(k); }
-  function foodRing(v, g) {
-    const R = 54, C = 2 * Math.PI * R, p = g ? Math.min(1, v / g) : (v ? 1 : 0), over = g && v > g;
-    return `<svg viewBox="0 0 128 128" class="fd-ring"><circle cx="64" cy="64" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>
-      <circle cx="64" cy="64" r="${R}" fill="none" stroke="${over ? "#ff6b7e" : "#ffb35c"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 64 64)"/></svg>`;
-  }
-  function foodBar(lbl, v, g, col) {
-    const p = g ? Math.min(100, Math.round(v / g * 100)) : 0;
-    return `<div class="fd-mac"><div class="fd-mac-h"><b>${lbl}</b><span>${v}${g ? " / " + g : ""} ${L("غ", "g")}</span></div><div class="fd-bar"><i style="width:${p}%;background:${col}"></i></div></div>`;
+  function openFood() { if (needSignin()) return; foodRev = null; FT = "today"; openSheet("s-food"); drawFood(); loadFood(""); }
+  function fdTab(t) { FT = t; foodRev = null; FREC.open = null; drawFood(); const b = $("#s-food .body"); if (b) b.scrollTop = 0;
+    if (t === "progress") loadStats(); if (t === "recipes") loadRecipes(); }
+  function fdRing(v, g, R, sw, col) {
+    const C = 2 * Math.PI * R, p = g ? Math.min(1, v / g) : 0, sz = (R + sw) * 2, over = g && v > g;
+    return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" class="fd-ring"><circle cx="${sz / 2}" cy="${sz / 2}" r="${R}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="${sw}"/>
+      <circle cx="${sz / 2}" cy="${sz / 2}" r="${R}" fill="none" stroke="${over ? "#ff6b7e" : col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/></svg>`;
   }
   function bmiTxt(b) { return b < 18.5 ? L("نحافة", "Underweight") : b < 25 ? L("وزن طبيعي", "Healthy weight") : b < 30 ? L("وزن زائد", "Overweight") : L("سمنة", "Obesity"); }
   function drawFood() {
     const b = $("#food-body"); if (!b) return;
-    if (foodRev) return drawFoodReview(b);
+    const nav = $("#fd-tabs");
+    if (nav) { nav.hidden = !!foodRev || !!FREC.open; nav.querySelectorAll("[data-ft]").forEach(x => x.setAttribute("aria-current", x.dataset.ft === FT ? "page" : "false")); }
+    const h = $("#food-h"); if (h) h.textContent = { today: L("سعراتي", "My calories"), progress: L("التقدم", "Progress"), recipes: L("الوصفات", "Recipes"), settings: L("الإعدادات", "Settings") }[FT];
+    if (foodRev) return drawFoodRev(b);
+    if (FT === "progress") return drawProgress(b);
+    if (FT === "recipes") return FREC.open ? drawRecipe(b) : drawRecipes(b);
+    if (FT === "settings") return drawFoodSet(b);
+    drawToday(b);
+  }
+  // ===== اليوم =====
+  function drawToday(b) {
     const F = FOOD;
-    if (!F) { b.innerHTML = `<p class="sub">${L("لحظة…", "One moment…")}</p>`; return; }
-    const isToday = F.day === F.today, g = F.goal || {}, t = F.total;
-    const dayTxt = isToday ? L("اليوم", "Today") : fmtDay(new Date(F.day + "T12:00:00"));
+    if (!F) { b.innerHTML = `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>`; return; }
+    const g = F.goal || {}, t = F.total, isToday = F.day === F.today;
     const left = g.kcal ? g.kcal - t.kcal : null;
+    const strip = (F.week || []).map(d => { const dd = fdD(d.day), on = d.day === F.day;
+      return `<button type="button" class="fd-dc${on ? " on" : ""}" data-fday="${d.day}"><small>${dd.toLocaleDateString(EN ? "en" : "ar", { weekday: "short" })}</small>
+        <span class="fd-dcr">${fdRing(d.kcal, g.kcal || 2000, 15, 3, "#ffb35c")}<b>${dd.getDate()}</b></span></button>`; }).join("");
+    const mac = (lbl, v, gg, col) => `<div class="fd-m"><div class="fd-mr">${fdRing(v, gg, 22, 5, col)}<b>${fdN(v)}</b></div><span>${lbl}</span><small>${gg ? L(`من ${gg} غ`, `of ${gg} g`) : L("غ", "g")}</small></div>`;
     const groups = {}; (F.items || []).forEach(x => (groups[x.meal || ""] = groups[x.meal || ""] || []).push(x));
-    const meals = ["breakfast", "lunch", "dinner", "snack", ""].filter(m => groups[m]).map(m => {
-      const sum = groups[m].reduce((a, x) => a + x.kcal, 0);
-      return `<div class="fd-meal"><div class="fd-meal-h"><b>${MEAL_I[m]} ${MEAL_T()[m]}</b><span>${sum} ${L("سعرة", "kcal")}</span></div>${groups[m].map(x =>
-        `<div class="fd-it"><div><b dir="auto">${esc(x.name)}</b><small>${x.grams ? x.grams + L(" غ · ", " g · ") : ""}${L("بروتين", "P")} ${Math.round(x.protein)} · ${L("كارب", "C")} ${Math.round(x.carbs || 0)} · ${L("دهون", "F")} ${Math.round(x.fat || 0)}</small></div><span>${x.kcal}</span><button type="button" data-fdel="${x.id}" aria-label="${L("احذف", "Delete")}">✕</button></div>`).join("")}</div>`; }).join("");
-    const wk = F.week || [], mx = Math.max(g.kcal || 0, ...wk.map(d => d.kcal), 1);
-    const bars = wk.map(d => `<div class="fd-wd${d.day === F.day ? " on" : ""}"><i style="height:${Math.round(d.kcal / mx * 100)}%${g.kcal && d.kcal > g.kcal ? ";background:#ff6b7e" : ""}"></i><small>${new Date(d.day + "T12:00:00").toLocaleDateString(EN ? "en" : "ar", { weekday: "narrow" })}</small></div>`).join("");
-    const W = F.weights || [], last = W.length ? W[W.length - 1] : null, first = W.length > 1 ? W[0] : null;
-    const spark = W.length > 1 ? (() => { const ks = W.map(w => w.kg), lo = Math.min(...ks), hi = Math.max(...ks), r = hi - lo || 1;
-      return `<svg viewBox="0 0 200 40" class="fd-spark"><polyline fill="none" stroke="#7fd1ff" stroke-width="2.5" stroke-linejoin="round" points="${ks.map((k, i) => `${(i / (ks.length - 1) * 196 + 2).toFixed(1)},${(38 - (k - lo) / r * 34).toFixed(1)}`).join(" ")}"/></svg>`; })() : "";
+    const mealCard = m => { const its = groups[m] || [], sum = its.reduce((a, x) => a + x.kcal, 0);
+      return `<section class="fd-meal"><header><b>${MEAL_I[m]} ${MEAL_T()[m]}</b><span>${sum ? sum + " " + L("سعرة", "kcal") : ""}</span><button type="button" class="fd-plus" data-fadd="${m}" aria-label="${L("أضف", "Add")}">+</button></header>
+        ${its.map(x => `<button type="button" class="fd-it" data-fed="${x.id}"><div><b dir="auto">${esc(x.name)}</b><small>${x.grams ? x.grams + L(" غ · ", " g · ") : ""}${L("ب", "P")} ${fdN(x.protein)} · ${L("ك", "C")} ${fdN(x.carbs)} · ${L("د", "F")} ${fdN(x.fat)}</small></div><span>${x.kcal}</span></button>`).join("")}</section>`; };
+    const other = groups[""] ? mealCard("") : "";
     const cups = F.water || 0, cg = g.water || 8;
     b.innerHTML = `
-      <div class="fd-day"><button type="button" id="fd-prev" aria-label="${L("اليوم السابق", "Previous day")}">${EN ? "‹" : "›"}</button><b>${dayTxt}</b><button type="button" id="fd-next" ${isToday ? "disabled" : ""} aria-label="${L("اليوم التالي", "Next day")}">${EN ? "›" : "‹"}</button></div>
-      <div class="fd-hero t-orange"><div class="fd-ring-w">${foodRing(t.kcal, g.kcal)}<div class="fd-ring-t"><b>${t.kcal}</b><small>${L("سعرة", "kcal")}</small></div></div>
-        <div class="fd-hero-s"><b>${g.kcal ? (left >= 0 ? L(`باقي ${left} سعرة`, `${left} kcal left`) : L(`زيادة ${-left} سعرة`, `${-left} kcal over`)) : L("حدد هدفك اليومي", "Set your daily goal")}</b>
-          <small>${g.kcal ? L(`من هدفك ${g.kcal}`, `of your ${g.kcal} goal`) : L("ونقولك كم باقي لك كل يوم", "and we'll show what's left each day")}</small>
-          ${F.streak ? `<span class="fd-streak">🔥 ${L(`${F.streak} ${F.streak === 1 ? "يوم" : F.streak <= 10 ? "أيام" : "يوم"} ورا بعض`, `${F.streak}-day streak`)}</span>` : ""}</div></div>
-      <div class="fd-macs">${foodBar(L("بروتين", "Protein"), t.protein, g.protein, "#7fd1ff")}${foodBar(L("كارب", "Carbs"), t.carbs, g.carbs, "#ffd36b")}${foodBar(L("دهون", "Fat"), t.fat, g.fat, "#ff9fb4")}</div>
-      <div class="fd-add"><button type="button" class="btn btn-red" id="fd-snap">📷 ${L("صوّر وجبتك", "Snap your meal")}</button><button type="button" class="btn btn-ghost" id="fd-type">✍️ ${L("اكتب وش أكلت", "Type what you ate")}</button></div>
+      <div class="fd-strip">${strip}</div>
+      ${isToday ? "" : `<button type="button" class="fd-today" id="fd-gotoday">${L("رجوع لليوم", "Back to today")}</button>`}
+      <div class="fd-hero">
+        <div class="fd-hero-top"><div class="fd-hero-r">${fdRing(t.kcal, g.kcal, 58, 12, "#ffb35c")}<div class="fd-hero-c"><b>${g.kcal ? Math.abs(left) : t.kcal}</b><small>${g.kcal ? (left >= 0 ? L("باقي", "left") : L("زيادة", "over")) : L("سعرة", "kcal")}</small></div></div>
+          <div class="fd-hero-s"><div><small>${L("أكلت", "Eaten")}</small><b>${t.kcal}</b></div><div><small>${L("الهدف", "Goal")}</small><b>${g.kcal || "—"}</b></div>
+            ${F.streak ? `<span class="fd-streak">🔥 ${F.streak} ${L(F.streak === 1 ? "يوم" : F.streak <= 10 ? "أيام" : "يوم", F.streak === 1 ? "day" : "days")}</span>` : ""}</div></div>
+        <div class="fd-macs">${mac(L("بروتين", "Protein"), t.protein, g.protein, "#7fd1ff")}${mac(L("كارب", "Carbs"), t.carbs, g.carbs, "#ffd36b")}${mac(L("دهون", "Fat"), t.fat, g.fat, "#ff9fb4")}</div>
+        ${!g.kcal ? `<button type="button" class="fd-setgoal" id="fd-setgoal">🎯 ${L("حدد هدفك اليومي", "Set your daily goal")}</button>` : ""}
+      </div>
+      <div class="fd-acts">
+        <button type="button" data-fq="photo"><i>📷</i><span>${L("صوّر", "Snap")}</span></button>
+        <button type="button" data-fq="barcode"><i>🏷️</i><span>${L("باركود", "Barcode")}</span></button>
+        <button type="button" data-fq="text"><i>✍️</i><span>${L("اكتبها", "Describe")}</span></button>
+        <button type="button" data-fq="search"><i>🔎</i><span>${L("ابحث", "Search")}</span></button>
+      </div>
+      ${isToday ? `<button type="button" class="fd-idea" id="fd-idea"><i>✨</i><div><b>${L("وش آكل الحين؟", "What should I eat now?")}</b><small>${L("3 اقتراحات تناسب الباقي لك اليوم", "3 ideas that fit what's left today")}</small></div><em>›</em></button>` : ""}
+      ${["breakfast", "lunch", "dinner", "snack"].map(mealCard).join("")}${other}
+      <div class="fd-two">
+        <div class="fd-card fd-water"><div class="fd-card-h"><b>💧 ${L("الماء", "Water")}</b><span>${cups}/${cg}</span></div>
+          <div class="fd-cups">${Array.from({ length: Math.max(cg, cups) }, (_, i) => `<i class="${i < cups ? "on" : ""}"></i>`).join("")}</div>
+          <div class="fd-wb"><button type="button" data-fw="-1" aria-label="${L("أنقص كوب", "Remove a cup")}">−</button><button type="button" data-fw="1" aria-label="${L("أضف كوب", "Add a cup")}">+</button></div></div>
+        <div class="fd-card fd-steps"><div class="fd-card-h"><b>👟 ${L("الخطوات", "Steps")}</b></div>
+          ${F.steps != null ? `<b class="fd-big">${Number(F.steps).toLocaleString("en")}</b><small>${L("من الصحة", "from Health")}</small>` : `<small>${L("اربط الصحة من «نشاطك» وتطلع خطواتك هنا", "Connect Health in My activity to see your steps here")}</small>`}</div>
+      </div>
+      <div class="fd-micro"><span>${L("سكر", "Sugar")} <b>${fdN(t.sugar)} ${L("غ", "g")}</b></span><span>${L("ألياف", "Fiber")} <b>${fdN(t.fiber)} ${L("غ", "g")}</b></span><span>${L("صوديوم", "Sodium")} <b>${fdN(t.sodium)} ${L("ملغ", "mg")}</b></span></div>
       <input type="file" id="fd-file" accept="image/*" capture="environment" hidden>
-      ${meals || `<p class="sub" style="text-align:center;margin:18px 0">${isToday ? L("ما سجلت أكل اليوم. صوّر أول وجبة 👆", "Nothing logged today. Snap your first meal 👆") : L("ما فيه أكل مسجل بهاليوم.", "Nothing logged that day.")}</p>`}
-      <div class="fd-card"><div class="fd-card-h"><b>💧 ${L("الماء", "Water")}</b><span>${cups} / ${cg} ${L("أكواب", "cups")}</span></div>
-        <div class="fd-cups">${Array.from({ length: Math.max(cg, cups) }, (_, i) => `<i class="${i < cups ? "on" : ""}"></i>`).join("")}</div>
-        <div class="row2"><button type="button" class="btn btn-ghost" data-fw="-1">−</button><button type="button" class="btn btn-ghost" data-fw="1">+ ${L("كوب", "cup")}</button></div></div>
-      <div class="fd-card"><div class="fd-card-h"><b>📊 ${L("أسبوعك", "Your week")}</b><span>${L("متوسط", "Avg")} ${Math.round(wk.reduce((a, d) => a + d.kcal, 0) / Math.max(1, wk.filter(d => d.kcal).length))}</span></div><div class="fd-week">${bars}</div></div>
-      <div class="fd-card"><div class="fd-card-h"><b>⚖️ ${L("وزنك", "Your weight")}</b><span>${last ? last.kg + L(" كجم", " kg") : "—"}</span></div>
-        ${spark}${F.bmi ? `<p class="sub" style="margin:6px 0 0">${L("مؤشر كتلة الجسم", "BMI")} ${F.bmi} · ${bmiTxt(F.bmi)}</p>` : (last && !g.height_cm ? `<p class="sub" style="margin:6px 0 0">${L("أضف طولك في «أهدافك» ونحسب مؤشر كتلة الجسم.", "Add your height in Goals to see your BMI.")}</p>` : "")}
-        ${first && last ? `<p class="sub" style="margin:4px 0 0">${(last.kg - first.kg) <= 0 ? "⬇️" : "⬆️"} ${Math.abs(Math.round((last.kg - first.kg) * 10) / 10)} ${L("كجم من أول تسجيل", "kg since your first entry")}${g.target_kg ? L(` · هدفك ${g.target_kg}`, ` · target ${g.target_kg}`) : ""}</p>` : ""}
-        <button type="button" class="btn btn-ghost" id="fd-wt" style="margin-top:10px">${L("سجّل وزن اليوم", "Log today's weight")}</button></div>
-      <button type="button" class="btn btn-ghost" id="fd-goal" style="margin-top:12px">⚙️ ${L("أهدافك", "Your goals")}</button>
-      <p class="note" style="max-width:none">${L("الأرقام تقديرية من الصورة أو الوصف، وتقدر تعدّلها قبل الحفظ. للحالات الصحية الخاصة استشر مختص تغذية.", "Numbers are estimates from the photo or description, and you can edit them before saving. For medical diets, check with a dietitian.")}</p>`;
-    $("#fd-prev").onclick = () => foodShift(-1); $("#fd-next").onclick = () => foodShift(1);
-    $("#fd-snap").onclick = () => { const f = $("#fd-file"); f.value = ""; f.click(); };
-    $("#fd-file").onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return;
-      try { const b64 = await docImg(f, 1280, 0.82); foodAnalyze({ image_b64: b64, mime: "image/jpeg" }, URL.createObjectURL(f)); } catch { toast(L("ما قدرت أقرا الصورة", "Couldn't read the photo")); } };
-    $("#fd-type").onclick = () => { foodRev = { mode: "text", items: [], meal: "", text: "" }; drawFood(); };
-    b.querySelectorAll("[data-fdel]").forEach(x => x.onclick = async () => { x.disabled = true;
-      try { await api("/food/delete", { method: "POST", body: JSON.stringify({ id: +x.dataset.fdel }) }); loadFood(F.day); } catch (e) { x.disabled = false; toast(errText(e)); } });
+      <p class="note fd-note">${L("الأرقام تقديرية وتقدر تعدّلها. للحالات الصحية الخاصة استشر مختص تغذية.", "Numbers are estimates you can edit. For medical diets, check with a dietitian.")}</p>`;
+    b.querySelectorAll("[data-fday]").forEach(x => x.onclick = () => loadFood(x.dataset.fday));
+    const gt = $("#fd-gotoday"); if (gt) gt.onclick = () => loadFood("");
+    const sg = $("#fd-setgoal"); if (sg) sg.onclick = () => fdTab("settings");
+    b.querySelectorAll("[data-fadd]").forEach(x => x.onclick = () => { foodRev = { mode: "add", meal: x.dataset.fadd || "" }; drawFood(); if (!FSAVED) loadSaved(); });
+    b.querySelectorAll("[data-fq]").forEach(x => x.onclick = () => fdQuick(x.dataset.fq, ""));
+    b.querySelectorAll("[data-fed]").forEach(x => x.onclick = () => { const it = F.items.find(i => i.id === +x.dataset.fed); if (it) { foodRev = { mode: "edit", it: { ...it } }; drawFood(); } });
     b.querySelectorAll("[data-fw]").forEach(x => x.onclick = async () => {
       try { const r = await api("/food/water", { method: "POST", body: JSON.stringify({ day: F.day, delta: +x.dataset.fw }) }); F.water = r.cups; drawFood(); } catch (e) { toast(errText(e)); } });
-    $("#fd-wt").onclick = () => foodForm("weight");
-    $("#fd-goal").onclick = () => foodForm("goal");
+    const id = $("#fd-idea"); if (id) id.onclick = fdIdeas;
+    $("#fd-file").onchange = fdPhoto;
   }
-  async function foodAnalyze(payload, preview) {
+  function fdQuick(kind, meal) {
+    if (kind === "photo") { fdPickMeal = meal; const f = $("#fd-file"); if (f) { f.value = ""; f.click(); } return; }
+    foodRev = kind === "text" ? { mode: "text", meal, text: "" } : kind === "barcode" ? { mode: "barcode", meal, code: "" } : { mode: "search", meal, q: "", res: null };
+    drawFood();
+  }
+  async function fdPhoto(e) {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const meal = fdPickMeal || "";
+    try { const b64 = await docImg(f, 1280, 0.82); foodAnalyze({ image_b64: b64, mime: "image/jpeg" }, URL.createObjectURL(f), meal); } catch { foodRev = null; toast(L("ما قدرت أقرا الصورة", "Couldn't read the photo")); }
+  }
+  async function foodAnalyze(payload, preview, meal) {
     if (foodBusy) return; foodBusy = true;
-    foodRev = { mode: "busy", items: [], meal: "", preview: preview || "" }; drawFood();
+    foodRev = { mode: "busy", preview: preview || "", msg: L("فزعة يحلل وجبتك…", "Fazaa is reading your meal…") }; drawFood();
     try { const r = await api("/food/analyze", { method: "POST", body: JSON.stringify(payload) });
-      foodRev = { mode: "review", items: r.items || [], meal: r.meal || "", preview: preview || "", text: payload.text || "" };
-      if (!foodRev.items.length) { foodRev = payload.text ? { mode: "text", items: [], meal: "", text: payload.text } : null; toast(L("ما لقيت أكل واضح. جرّب صورة أقرب أو اكتب الوجبة.", "I couldn't see food clearly. Try a closer photo or type the meal.")); }
-    } catch (e) { foodRev = null; toast(e.message === "limit" ? L("وصلت حد تحليل الوجبات اليوم، جرّب بكرة", "You've reached today's meal analysis limit, try tomorrow") : errText(e)); }
+      foodRev = { mode: "review", items: r.items || [], meal: meal || r.meal || "", preview: preview || "" };
+      if (!foodRev.items.length) { foodRev = payload.text ? { mode: "text", meal, text: payload.text } : null; toast(L("ما لقيت أكل واضح. جرّب صورة أقرب أو اكتب الوجبة.", "I couldn't see food clearly. Try a closer photo or type the meal.")); }
+    } catch (e) { foodRev = null; toast(fdErr(e)); }
     foodBusy = false; drawFood();
   }
-  function drawFoodReview(b) {
-    const R = foodRev;
-    if (R.mode === "busy") { b.innerHTML = `${R.preview ? `<img class="fd-prev" src="${R.preview}" alt="">` : ""}<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span><p>${L("فزعة يحلل وجبتك…", "Fazaa is reading your meal…")}</p></div>`; return; }
-    if (R.mode === "text") {
-      b.innerHTML = `<h2 class="h2">${L("وش أكلت؟", "What did you eat?")}</h2><p class="sub">${L("اكتبها مثل ما تقولها، مثلاً: «صحن كبسة دجاج وسلطة وعلبة لبن»", "Write it like you'd say it, e.g. \"a plate of chicken kabsa, a salad and a laban\"")}</p>
-        <textarea id="fd-txt" rows="4" class="fd-ta" dir="auto">${esc(R.text || "")}</textarea>
-        <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-red" id="fd-go">${L("احسب", "Calculate")}</button><button type="button" class="btn btn-ghost" id="fd-x">${L("إلغاء", "Cancel")}</button></div>`;
-      setTimeout(() => { const t = $("#fd-txt"); if (t) t.focus(); }, 60);
-      $("#fd-go").onclick = () => { const v = $("#fd-txt").value.trim(); if (!v) return; foodAnalyze({ text: v }); };
-      $("#fd-x").onclick = () => { foodRev = null; drawFood(); }; return;
+  const fdErr = e => e.message === "limit" ? L("وصلت حد التحليل اليوم، جرّب بكرة", "You've reached today's analysis limit, try tomorrow") : errText(e);
+  async function loadSaved() { try { FSAVED = (await api("/food/saved")).saved || []; } catch { FSAVED = []; } if (foodRev && foodRev.mode === "add") drawFood(); }
+  async function fdIdeas() {
+    foodRev = { mode: "busy", msg: L("أدوّر لك على شي يناسب الباقي…", "Finding something that fits…") }; drawFood();
+    try { const r = await api("/food/suggest", { method: "POST", body: "{}" }); foodRev = { mode: "ideas", ideas: r.ideas || [], left: r.left || {} }; }
+    catch (e) { foodRev = null; toast(fdErr(e)); }
+    drawFood();
+  }
+  const fdBack = t => `<div class="fd-bk"><button type="button" class="fd-x" id="fd-x" aria-label="${L("رجوع", "Back")}">✕</button><b>${t}</b></div>`;
+  function fdItemRow(x, i, tap) {
+    return `<button type="button" class="fd-row" ${tap}="${i}"><div><b dir="auto">${esc(x.name)}</b><small>${x.grams ? x.grams + L(" غ · ", " g · ") : ""}${L("ب", "P")} ${fdN(x.protein_g)} · ${L("ك", "C")} ${fdN(x.carbs_g)} · ${L("د", "F")} ${fdN(x.fat_g)}</small></div><span>${x.kcal}<small>${L("سعرة", "kcal")}</small></span></button>`;
+  }
+  const fdBase = x => ({ ...x, _b: { grams: x.grams || 100, kcal: x.kcal, protein_g: x.protein_g, carbs_g: x.carbs_g, fat_g: x.fat_g, sugar_g: x.sugar_g || 0, fiber_g: x.fiber_g || 0, sodium_mg: x.sodium_mg || 0 } });
+  function drawFoodRev(b) {
+    const R = foodRev, meal = R.meal || "";
+    const done = () => { foodRev = null; drawFood(); };
+    if (R.mode === "busy") { b.innerHTML = `${R.preview ? `<img class="fd-prev" src="${R.preview}" alt="">` : ""}<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span><p>${R.msg}</p></div>`; return; }
+    if (R.mode === "add") {
+      b.innerHTML = `${fdBack(L(`أضف إلى ${MEAL_T()[meal]}`, `Add to ${MEAL_T()[meal]}`))}
+        <div class="fd-acts big">
+          <button type="button" data-fq="photo"><i>📷</i><span>${L("صوّر الوجبة", "Snap meal")}</span></button>
+          <button type="button" data-fq="barcode"><i>🏷️</i><span>${L("باركود", "Barcode")}</span></button>
+          <button type="button" data-fq="text"><i>✍️</i><span>${L("اكتبها", "Describe")}</span></button>
+          <button type="button" data-fq="search"><i>🔎</i><span>${L("ابحث", "Search")}</span></button></div>
+        ${FSAVED && FSAVED.length ? `<h3 class="fd-h3">⭐ ${L("وجباتي المحفوظة", "My saved meals")}</h3>${FSAVED.map((s, i) => `<div class="fd-sv"><button type="button" class="fd-row" data-fsv="${i}"><div><b dir="auto">${esc(s.name)}</b><small>${s.items.length} ${L("أصناف", "items")}</small></div><span>${s.kcal}<small>${L("سعرة", "kcal")}</small></span></button><button type="button" class="fd-del" data-fsvd="${s.id}" aria-label="${L("احذف", "Delete")}">✕</button></div>`).join("")}` : ""}
+        ${FOOD && FOOD.recent && FOOD.recent.length ? `<h3 class="fd-h3">🕘 ${L("أكلتها قريب", "Recently eaten")}</h3>${FOOD.recent.map((x, i) => fdItemRow(x, i, "data-frc")).join("")}` : ""}
+        <input type="file" id="fd-file" accept="image/*" capture="environment" hidden>`;
+      $("#fd-x").onclick = done; $("#fd-file").onchange = fdPhoto;
+      b.querySelectorAll("[data-fq]").forEach(x => x.onclick = () => fdQuick(x.dataset.fq, meal));
+      b.querySelectorAll("[data-fsv]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: FSAVED[+x.dataset.fsv].items.map(i => ({ ...i })), meal }; drawFood(); });
+      b.querySelectorAll("[data-fsvd]").forEach(x => x.onclick = async () => { try { await api("/food/saved/delete", { method: "POST", body: JSON.stringify({ id: +x.dataset.fsvd }) }); FSAVED = FSAVED.filter(s => s.id !== +x.dataset.fsvd); drawFood(); } catch (e) { toast(errText(e)); } });
+      b.querySelectorAll("[data-frc]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(FOOD.recent[+x.dataset.frc])], meal }; drawFood(); });
+      return;
     }
+    if (R.mode === "text") {
+      b.innerHTML = `${fdBack(L("وش أكلت؟", "What did you eat?"))}<p class="sub">${L("اكتبها مثل ما تقولها، مثلاً: «صحن كبسة دجاج وسلطة وعلبة لبن»", "Write it like you'd say it, e.g. \"a plate of chicken kabsa, a salad and a laban\"")}</p>
+        <textarea id="fd-txt" rows="4" class="fd-ta" dir="auto">${esc(R.text || "")}</textarea>
+        <button type="button" class="btn btn-red fd-go" id="fd-go">${L("احسب", "Calculate")}</button>`;
+      setTimeout(() => { const t = $("#fd-txt"); if (t) t.focus(); }, 60);
+      $("#fd-x").onclick = done;
+      $("#fd-go").onclick = () => { const v = $("#fd-txt").value.trim(); if (v) foodAnalyze({ text: v }, "", meal); };
+      return;
+    }
+    if (R.mode === "barcode") {
+      b.innerHTML = `${fdBack(L("الباركود", "Barcode"))}
+        <button type="button" class="fd-bigbtn" id="fd-bcp"><i>📷</i><div><b>${L("صوّر الباركود", "Photograph the barcode")}</b><small>${L("خل الأرقام اللي تحت الخطوط واضحة", "Keep the digits under the bars clear")}</small></div></button>
+        <div class="fd-or"><span>${L("أو اكتب الرقم", "or type the number")}</span></div>
+        <div class="fd-srch"><input id="fd-bc" inputmode="numeric" dir="ltr" placeholder="6281007…" value="${esc(R.code || "")}"><button type="button" class="btn btn-red" id="fd-bcg">${L("ابحث", "Look up")}</button></div>
+        <input type="file" id="fd-bcf" accept="image/*" capture="environment" hidden>`;
+      $("#fd-x").onclick = done;
+      const look = async payload => { foodRev = { mode: "busy", msg: L("أدوّر على المنتج…", "Looking up the product…"), meal }; drawFood();
+        try { const r = await api("/food/barcode", { method: "POST", body: JSON.stringify(payload) }); foodRev = { mode: "review", items: [fdBase(r.item)], meal }; }
+        catch (e) { foodRev = { mode: "barcode", meal, code: payload.code || "" }; toast(e.message === "notfound" ? L("ما لقيت هالمنتج. جرّب «ابحث» أو «اكتبها».", "Product not found. Try Search or Describe.") : e.message === "unread" ? L("ما انقرت الأرقام. قرّب الكاميرا أو اكتب الرقم.", "Couldn't read the digits. Move closer or type the number.") : fdErr(e)); }
+        drawFood(); };
+      $("#fd-bcg").onclick = () => { const v = $("#fd-bc").value.replace(/\D/g, ""); if (v.length >= 6) look({ code: v }); };
+      $("#fd-bcp").onclick = () => { const f = $("#fd-bcf"); f.value = ""; f.click(); };
+      $("#fd-bcf").onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { look({ image_b64: await docImg(f, 1600, 0.9), mime: "image/jpeg" }); } catch { toast(L("ما قدرت أقرا الصورة", "Couldn't read the photo")); } };
+      return;
+    }
+    if (R.mode === "search") {
+      const res = R.res;
+      b.innerHTML = `${fdBack(L("ابحث عن أكل أو منتج", "Search food or a product"))}
+        <div class="fd-srch"><input id="fd-q" dir="auto" placeholder="${L("مثلاً: شوفان، لبن المراعي، تمر", "e.g. oats, laban, dates")}" value="${esc(R.q || "")}"></div>
+        <div id="fd-res">${!res ? "" : res === "busy" ? `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>` :
+          (res.mine.length ? `<h3 class="fd-h3">${L("من أكلك", "From your log")}</h3>${res.mine.map((x, i) => fdItemRow(x, i, "data-fsm")).join("")}` : "") +
+          (res.products.length ? `<h3 class="fd-h3">${L("منتجات (لكل 100 غ)", "Products (per 100 g)")}</h3>${res.products.map((x, i) => fdItemRow(x, i, "data-fsp")).join("")}` : "") +
+          (!res.mine.length && !res.products.length ? `<p class="sub fd-empty">${L("ما لقيت شي. جرّب «اكتبها» وفزعة يحسبها.", "Nothing found. Try Describe and Fazaa will estimate it.")}</p>` : "")}</div>`;
+      $("#fd-x").onclick = done;
+      const q = $("#fd-q"); setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 60);
+      q.oninput = () => { R.q = q.value; clearTimeout(fSrchT); if (R.q.trim().length < 2) return;
+        fSrchT = setTimeout(async () => { R.res = "busy"; drawFood(); try { R.res = await api("/food/search?q=" + encodeURIComponent(R.q.trim())); } catch { R.res = { mine: [], products: [] }; } if (foodRev === R) drawFood(); }, 450); };
+      b.querySelectorAll("[data-fsm]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.mine[+x.dataset.fsm])], meal }; drawFood(); });
+      b.querySelectorAll("[data-fsp]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.products[+x.dataset.fsp])], meal }; drawFood(); });
+      return;
+    }
+    if (R.mode === "ideas") {
+      const lf = R.left || {};
+      b.innerHTML = `${fdBack(L("وش آكل الحين؟", "What should I eat now?"))}
+        <p class="sub">${L(`باقي لك تقريباً ${lf.kcal || 0} سعرة و${lf.protein || 0} غ بروتين.`, `About ${lf.kcal || 0} kcal and ${lf.protein || 0} g protein left.`)}</p>
+        ${(R.ideas || []).map((x, i) => `<div class="fd-ideac"><i>${esc(x.emoji || "🍽")}</i><div><b dir="auto">${esc(x.name)}</b><small dir="auto">${esc(x.why || "")}</small>
+          <div class="fd-chips2"><span>🔥 ${x.kcal}</span><span>${L("ب", "P")} ${fdN(x.protein_g)}</span><span>${L("ك", "C")} ${fdN(x.carbs_g)}</span><span>${L("د", "F")} ${fdN(x.fat_g)}</span></div></div>
+          <button type="button" class="btn btn-ghost" data-fidea="${i}">${L("سجّلها", "Log it")}</button></div>`).join("") || `<p class="sub">${L("ما طلع شي، جرّب مرة ثانية.", "Nothing came back, try again.")}</p>`}`;
+      $("#fd-x").onclick = done;
+      b.querySelectorAll("[data-fidea]").forEach(x => x.onclick = () => { const it = R.ideas[+x.dataset.fidea]; foodRev = { mode: "review", items: [fdBase(it)], meal: "" }; drawFood(); });
+      return;
+    }
+    if (R.mode === "edit") {
+      const it = R.it;
+      const nf = (k, l, v) => `<label><small>${l}</small><input type="number" inputmode="decimal" min="0" data-fe="${k}" value="${v ?? 0}"></label>`;
+      b.innerHTML = `${fdBack(L("عدّل الصنف", "Edit item"))}
+        <input class="fd-name" data-fe="name" value="${esc(it.name)}" dir="auto" aria-label="${L("الصنف", "Item")}">
+        <div class="fd-ed-n">${nf("kcal", L("سعرة", "kcal"), it.kcal)}${nf("protein_g", L("بروتين", "Protein"), fdN(it.protein))}${nf("carbs_g", L("كارب", "Carbs"), fdN(it.carbs))}${nf("fat_g", L("دهون", "Fat"), fdN(it.fat))}${nf("grams", L("جرام", "Grams"), it.grams)}</div>
+        <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${it.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
+        <button type="button" class="btn btn-red fd-go" id="fd-esave">${L("احفظ", "Save")}</button>
+        <button type="button" class="btn btn-ghost fd-go fd-danger" id="fd-edel">${L("احذف الصنف", "Delete item")}</button>`;
+      $("#fd-x").onclick = done;
+      b.querySelectorAll("[data-fm]").forEach(x => x.onclick = () => { it.meal = x.dataset.fm; b.querySelectorAll("[data-fm]").forEach(y => y.setAttribute("aria-pressed", y === x)); });
+      $("#fd-esave").onclick = async () => { const body = { id: it.id, meal: it.meal };
+        b.querySelectorAll("[data-fe]").forEach(x => body[x.dataset.fe] = x.dataset.fe === "name" ? x.value : (+x.value || 0));
+        try { await api("/food/edit", { method: "POST", body: JSON.stringify(body) }); foodRev = null; loadFood(foodDay); toast(L("تم الحفظ ✅", "Saved ✅")); } catch (e) { toast(errText(e)); } };
+      $("#fd-edel").onclick = async () => { try { await api("/food/delete", { method: "POST", body: JSON.stringify({ id: it.id }) }); foodRev = null; loadFood(foodDay); } catch (e) { toast(errText(e)); } };
+      return;
+    }
+    // review
     const tot = R.items.reduce((a, x) => ({ k: a.k + (+x.kcal || 0), p: a.p + (+x.protein_g || 0), c: a.c + (+x.carbs_g || 0), f: a.f + (+x.fat_g || 0) }), { k: 0, p: 0, c: 0, f: 0 });
-    b.innerHTML = `${R.preview ? `<img class="fd-prev" src="${R.preview}" alt="">` : ""}
-      <h2 class="h2">${L("راجع وجبتك", "Check your meal")}</h2><p class="sub">${L("عدّل أي رقم أو احذف صنف، وبعدها احفظ.", "Edit any number or remove an item, then save.")}</p>
+    b.innerHTML = `${fdBack(L("راجع وجبتك", "Check your meal"))}${R.preview ? `<img class="fd-prev" src="${R.preview}" alt="">` : ""}
+      <div class="fd-tot"><div><b>${Math.round(tot.k)}</b><small>${L("سعرة", "kcal")}</small></div><div><b>${fdN(tot.p)}</b><small>${L("بروتين", "Protein")}</small></div><div><b>${fdN(tot.c)}</b><small>${L("كارب", "Carbs")}</small></div><div><b>${fdN(tot.f)}</b><small>${L("دهون", "Fat")}</small></div></div>
       <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${R.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
       ${R.items.map((x, i) => `<div class="fd-ed"><div class="fd-ed-h"><input data-fi="${i}" data-k="name" value="${esc(x.name)}" dir="auto" aria-label="${L("الصنف", "Item")}"><button type="button" data-frm="${i}" aria-label="${L("احذف", "Delete")}">✕</button></div>
-        <div class="fd-ed-n">${[["kcal", L("سعرة", "kcal")], ["protein_g", L("بروتين", "Protein")], ["carbs_g", L("كارب", "Carbs")], ["fat_g", L("دهون", "Fat")], ["grams", L("جرام", "Grams")]].map(([k, l]) =>
-          `<label><small>${l}</small><input type="number" inputmode="decimal" min="0" data-fi="${i}" data-k="${k}" value="${x[k] ?? 0}"></label>`).join("")}</div></div>`).join("")}
-      <div class="fd-tot"><b>${L("المجموع", "Total")}: ${Math.round(tot.k)} ${L("سعرة", "kcal")}</b><small>${L("بروتين", "P")} ${Math.round(tot.p)} · ${L("كارب", "C")} ${Math.round(tot.c)} · ${L("دهون", "F")} ${Math.round(tot.f)} ${L("غ", "g")}</small></div>
-      <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-red" id="fd-save" ${R.items.length ? "" : "disabled"}>${L("احفظ", "Save")}</button><button type="button" class="btn btn-ghost" id="fd-x">${L("إلغاء", "Cancel")}</button></div>`;
+        <div class="fd-ed-n">${[["grams", L("جرام", "Grams")], ["kcal", L("سعرة", "kcal")], ["protein_g", L("بروتين", "Protein")], ["carbs_g", L("كارب", "Carbs")], ["fat_g", L("دهون", "Fat")]].map(([k, l]) =>
+          `<label><small>${l}</small><input type="number" inputmode="decimal" min="0" data-fi="${i}" data-k="${k}" value="${x[k] ?? 0}"></label>`).join("")}</div>
+        ${x._b ? `<small class="fd-hint">${L("غيّر الجرامات والأرقام تتعدل معها", "Change the grams and the numbers follow")}</small>` : ""}</div>`).join("")}
+      <label class="fd-savechk"><input type="checkbox" id="fd-svk" ${R.saveAs ? "checked" : ""}> ${L("احفظها في «وجباتي» عشان أسجلها بضغطة", "Save to My meals for one-tap logging")}</label>
+      ${R.saveAs ? `<input class="fd-name" id="fd-svn" dir="auto" placeholder="${L("اسم الوجبة، مثلاً: فطوري المعتاد", "Meal name, e.g. My usual breakfast")}" value="${esc(R.saveName || "")}">` : ""}
+      <button type="button" class="btn btn-red fd-go" id="fd-save" ${R.items.length ? "" : "disabled"}>${L("سجّلها", "Log it")}</button>`;
+    $("#fd-x").onclick = done;
     b.querySelectorAll("[data-fm]").forEach(x => x.onclick = () => { R.meal = x.dataset.fm; drawFood(); });
-    b.querySelectorAll("[data-fi]").forEach(x => x.onchange = () => { const it = R.items[+x.dataset.fi]; it[x.dataset.k] = x.dataset.k === "name" ? x.value : (+x.value || 0); drawFood(); });
+    b.querySelectorAll("[data-fi]").forEach(x => x.onchange = () => { const it = R.items[+x.dataset.fi], k = x.dataset.k;
+      if (k === "name") it.name = x.value;
+      else if (k === "grams" && it._b && it._b.grams) { const f = (+x.value || 0) / it._b.grams; it.grams = +x.value || 0;
+        ["kcal", "protein_g", "carbs_g", "fat_g", "sugar_g", "fiber_g", "sodium_mg"].forEach(q => it[q] = Math.round((it._b[q] || 0) * f * (q === "kcal" || q === "sodium_mg" ? 1 : 10)) / (q === "kcal" || q === "sodium_mg" ? 1 : 10)); }
+      else it[k] = +x.value || 0;
+      drawFood(); });
     b.querySelectorAll("[data-frm]").forEach(x => x.onclick = () => { R.items.splice(+x.dataset.frm, 1); drawFood(); });
-    $("#fd-x").onclick = () => { foodRev = null; drawFood(); };
+    $("#fd-svk").onchange = e => { R.saveAs = e.target.checked; drawFood(); };
+    const svn = $("#fd-svn"); if (svn) svn.oninput = () => R.saveName = svn.value;
     $("#fd-save").onclick = async () => { const s = $("#fd-save"); s.disabled = true;
-      try { const r = await api("/food/add", { method: "POST", body: JSON.stringify({ day: foodDay || (FOOD && FOOD.today), meal: R.meal, items: R.items }) });
-        FOOD = r.view; foodRev = null; drawFood(); rmFood(); toast(L("تم التسجيل ✅", "Logged ✅")); } catch (e) { s.disabled = false; toast(errText(e)); } };
+      const items = R.items.map(({ _b, ...x }) => x);
+      try { const r = await api("/food/add", { method: "POST", body: JSON.stringify({ day: foodDay || (FOOD && FOOD.today), meal: R.meal, items }) });
+        if (R.saveAs && (R.saveName || "").trim()) { try { await api("/food/saved", { method: "POST", body: JSON.stringify({ name: R.saveName.trim(), items }) }); FSAVED = null; } catch { } }
+        FOOD = r.view; foodRev = null; FT = "today"; drawFood(); rmFood(); toast(L("تم التسجيل ✅", "Logged ✅")); } catch (e) { s.disabled = false; toast(errText(e)); } };
   }
-  function foodForm(kind) {
-    const b = $("#food-body"), g = (FOOD && FOOD.goal) || {}, W = (FOOD && FOOD.weights) || [];
-    const f = (k, l, v, ph) => `<label class="field"><span>${l}</span><input type="number" inputmode="decimal" min="0" id="fg-${k}" value="${v || ""}" placeholder="${ph || ""}"></label>`;
-    b.innerHTML = kind === "weight"
-      ? `<h2 class="h2">${L("وزن اليوم", "Today's weight")}</h2>${f("kg", L("الوزن (كجم)", "Weight (kg)"), W.length ? W[W.length - 1].kg : "", "75")}
-         <div class="row2" style="margin-top:14px"><button type="button" class="btn btn-red" id="fg-save">${L("احفظ", "Save")}</button><button type="button" class="btn btn-ghost" id="fg-x">${L("إلغاء", "Cancel")}</button></div>`
-      : `<h2 class="h2">${L("أهدافك", "Your goals")}</h2><p class="sub">${L("كلها اختيارية. لو حطيت السعرات بس، نوزع البروتين والكارب والدهون لك تلقائياً.", "All optional. If you only set calories, we split protein, carbs and fat for you.")}</p>
-         ${f("kcal", L("السعرات باليوم", "Calories per day"), g.kcal, "2000")}
-         <div class="row2">${f("protein", L("بروتين (غ)", "Protein (g)"), g.auto ? "" : g.protein, g.protein || "")}${f("carbs", L("كارب (غ)", "Carbs (g)"), g.auto ? "" : g.carbs, g.carbs || "")}</div>
-         <div class="row2">${f("fat", L("دهون (غ)", "Fat (g)"), g.auto ? "" : g.fat, g.fat || "")}${f("water", L("أكواب الماء", "Cups of water"), g.water || 8, "8")}</div>
-         <div class="row2">${f("height_cm", L("طولك (سم)", "Height (cm)"), g.height_cm, "170")}${f("target_kg", L("الوزن المستهدف (كجم)", "Target weight (kg)"), g.target_kg, "")}</div>
-         <div class="row2" style="margin-top:14px"><button type="button" class="btn btn-red" id="fg-save">${L("احفظ", "Save")}</button><button type="button" class="btn btn-ghost" id="fg-x">${L("إلغاء", "Cancel")}</button></div>`;
-    $("#fg-x").onclick = () => drawFood();
+  // ===== التقدم =====
+  async function loadStats() { try { FST = await api("/food/stats?days=" + fRange); } catch (e) { toast(errText(e)); } if (FT === "progress") drawFood(); }
+  function drawProgress(b) {
+    const rg = [[7, L("أسبوع", "Week")], [30, L("شهر", "Month")], [90, L("3 شهور", "3 months")], [365, L("سنة", "Year")]];
+    const seg = `<div class="fd-seg">${rg.map(([v, l]) => `<button type="button" data-frg="${v}" aria-pressed="${fRange === v}">${l}</button>`).join("")}</div>`;
+    const S2 = FST;
+    if (!S2 || S2.range !== fRange) { b.innerHTML = seg + `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>`; fdSeg(b); return; }
+    const g = S2.goal || {}, days = S2.days;
+    const bucket = fRange > 31 ? (fRange > 120 ? 30 : 7) : 1;
+    const pts = []; for (let i = 0; i < days.length; i += bucket) { const ch = days.slice(i, i + bucket), lg = ch.filter(d => d.kcal);
+      pts.push({ day: ch[0].day, kcal: lg.length ? Math.round(lg.reduce((a, d) => a + d.kcal, 0) / lg.length) : 0, water: ch.reduce((a, d) => a + d.water, 0) / ch.length }); }
+    const mx = Math.max(g.kcal || 0, ...pts.map(p => p.kcal), 1);
+    const lbl = d => bucket === 1 ? (fRange === 7 ? fdD(d).toLocaleDateString(EN ? "en" : "ar", { weekday: "narrow" }) : fdD(d).getDate()) : fdD(d).toLocaleDateString(EN ? "en" : "ar", { month: "short" });
+    const bars = (arr, key, m, col, goal) => `<div class="fd-chart">${goal ? `<em class="fd-gl" style="bottom:${Math.round(goal / m * 100)}%"><span>${goal}</span></em>` : ""}${arr.map((p, i) =>
+      `<div class="fd-cb"><i style="height:${Math.max(2, Math.round(p[key] / m * 100))}%;background:${goal && p[key] > goal * 1.1 ? "#ff6b7e" : col};opacity:${p[key] ? 1 : .25}"></i><small>${arr.length <= 14 || i % Math.ceil(arr.length / 8) === 0 ? lbl(p.day) : ""}</small></div>`).join("")}</div>`;
+    const W = S2.weights || [], last = W.length ? W[W.length - 1] : (FOOD && FOOD.weights && FOOD.weights.length ? FOOD.weights[FOOD.weights.length - 1] : null);
+    let wchart = "";
+    if (W.length > 1) { const ks = W.map(w => w.kg), lo = Math.min(...ks, g.target_kg || 999), hi = Math.max(...ks), r = (hi - lo) || 1;
+      const xy = ks.map((k, i) => [(i / (ks.length - 1) * 300).toFixed(1), (110 - (k - lo) / r * 95).toFixed(1)]);
+      wchart = `<svg viewBox="-6 0 312 120" class="fd-wsvg"><defs><linearGradient id="fdwg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7fd1ff" stop-opacity=".35"/><stop offset="1" stop-color="#7fd1ff" stop-opacity="0"/></linearGradient></defs>
+        <path d="M${xy.map(p => p.join(",")).join(" L")} L300,120 L0,120Z" fill="url(#fdwg)"/><polyline fill="none" stroke="#7fd1ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${xy.map(p => p.join(",")).join(" ")}"/>
+        ${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#7fd1ff"/>`).join("")}${g.target_kg ? `<line x1="0" x2="300" y1="${(110 - (g.target_kg - lo) / r * 95).toFixed(1)}" y2="${(110 - (g.target_kg - lo) / r * 95).toFixed(1)}" stroke="#7ccf5a" stroke-dasharray="5 5" stroke-width="2"/>` : ""}</svg>`; }
+    const bmi = FOOD && FOOD.bmi, bpos = bmi ? Math.max(0, Math.min(100, (bmi - 15) / 25 * 100)) : 0;
+    const ch = W.length > 1 ? Math.round((W[W.length - 1].kg - W[0].kg) * 10) / 10 : null;
+    const stat = (v, l, i) => `<div class="fd-st"><i>${i}</i><b>${v}</b><small>${l}</small></div>`;
+    const mavg = (l, v, gg, col) => `<div class="fd-mav"><div class="fd-mac-h"><b>${l}</b><span>${v}${gg ? " / " + gg : ""} ${L("غ", "g")}</span></div><div class="fd-bar"><i style="width:${gg ? Math.min(100, Math.round(v / gg * 100)) : 0}%;background:${col}"></i></div></div>`;
+    const stepsDays = days.filter(d => d.steps != null);
+    b.innerHTML = seg + `
+      <div class="fd-stats">${stat(S2.avg.kcal || 0, L("متوسط السعرات", "Avg calories"), "🔥")}${stat(S2.logged, L("أيام سجّلت", "Days logged"), "📅")}${stat(S2.on_target, L("ضمن الهدف", "On target"), "🎯")}${stat(S2.best_streak, L("أطول سلسلة", "Best streak"), "🏆")}</div>
+      <div class="fd-card"><div class="fd-card-h"><b>🔥 ${L("السعرات", "Calories")}</b><span>${bucket === 1 ? L("باليوم", "per day") : L("متوسط", "average")}</span></div>${bars(pts, "kcal", mx, "#ffb35c", g.kcal)}</div>
+      <div class="fd-card"><div class="fd-card-h"><b>🥩 ${L("متوسط الماكروز", "Average macros")}</b></div>${mavg(L("بروتين", "Protein"), S2.avg.protein, g.protein, "#7fd1ff")}${mavg(L("كارب", "Carbs"), S2.avg.carbs, g.carbs, "#ffd36b")}${mavg(L("دهون", "Fat"), S2.avg.fat, g.fat, "#ff9fb4")}</div>
+      <div class="fd-card"><div class="fd-card-h"><b>⚖️ ${L("الوزن", "Weight")}</b><span>${last ? last.kg + L(" كجم", " kg") : "—"}</span></div>
+        ${wchart || `<p class="sub fd-empty">${L("سجّل وزنك أكثر من مرة ويطلع لك الرسم.", "Log your weight a few times to see the chart.")}</p>`}
+        <div class="fd-wrow">${ch != null ? `<span>${ch <= 0 ? "⬇️" : "⬆️"} ${Math.abs(ch)} ${L("كجم بهالمدة", "kg this period")}</span>` : ""}${g.target_kg ? `<span>🎯 ${L("الهدف", "Target")} ${g.target_kg}</span>` : ""}</div>
+        ${bmi ? `<div class="fd-bmi"><div class="fd-bmi-h"><b>${L("مؤشر كتلة الجسم", "BMI")} ${bmi}</b><span>${bmiTxt(bmi)}</span></div><div class="fd-bmi-bar"><i style="inset-inline-start:${bpos}%"></i></div>
+          <div class="fd-bmi-l"><small>${L("نحافة", "Under")}</small><small>${L("طبيعي", "Healthy")}</small><small>${L("زائد", "Over")}</small><small>${L("سمنة", "Obese")}</small></div></div>`
+          : `<p class="sub">${L("أضف طولك في «الإعدادات» ويطلع لك مؤشر كتلة الجسم.", "Add your height in Settings to see your BMI.")}</p>`}
+        <div class="fd-srch"><input id="fd-kg" type="number" inputmode="decimal" placeholder="${L("وزن اليوم (كجم)", "Today's weight (kg)")}"><button type="button" class="btn btn-red" id="fd-kgs">${L("سجّل", "Log")}</button></div></div>
+      <div class="fd-card"><div class="fd-card-h"><b>💧 ${L("الماء", "Water")}</b><span>${L("متوسط", "Avg")} ${S2.avg.water} ${L("أكواب", "cups")}</span></div>${bars(pts, "water", Math.max(g.water || 8, ...pts.map(p => p.water), 1), "#4aa8e8", 0)}</div>
+      ${stepsDays.length ? `<div class="fd-card"><div class="fd-card-h"><b>👟 ${L("الخطوات", "Steps")}</b><span>${L("متوسط", "Avg")} ${Math.round(stepsDays.reduce((a, d) => a + d.steps, 0) / stepsDays.length).toLocaleString("en")}</span></div></div>` : ""}`;
+    fdSeg(b);
+    $("#fd-kgs").onclick = async () => { const v = +$("#fd-kg").value; if (!v) return;
+      try { const r = await api("/food/weight", { method: "POST", body: JSON.stringify({ kg: v }) }); FOOD = r.view; toast(L("تم التسجيل ✅", "Logged ✅")); loadStats(); } catch (e) { toast(errText(e)); } };
+  }
+  function fdSeg(b) { b.querySelectorAll("[data-frg]").forEach(x => x.onclick = () => { fRange = +x.dataset.frg; drawFood(); loadStats(); }); }
+  // ===== الوصفات =====
+  async function loadRecipes() {
+    try { const [a, m] = await Promise.all([api("/food/recipes"), api("/food/recipes?mine=1")]); FREC.lib = a.recipes || []; FREC.pending = a.pending; FREC.mine = m.recipes || []; }
+    catch (e) { FREC.lib = FREC.lib || []; FREC.mine = FREC.mine || []; toast(errText(e)); }
+    if (FT === "recipes") drawFood();
+  }
+  const rCard = r => { const gr = RGRAD[r.cat] || RGRAD[(r.tags || [])[0]] || RGRAD[""];
+    return `<button type="button" class="fd-rc" data-rop="${r.id}"><div class="fd-rc-im" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(r.emoji || "🍽")}</span>`}
+      ${r.minutes ? `<em class="fd-rc-t">⏱ ${r.minutes}${L("د", "m")}</em>` : ""}${r.fav ? `<em class="fd-rc-f">★</em>` : ""}</div>
+      <b dir="auto">${esc(r.title)}</b><div class="fd-chips2"><span>🔥 ${r.kcal} ${L("سعرة", "kcal")}</span><span>💪 ${fdN(r.protein)} ${L("غ", "g")}</span></div></button>`; };
+  function drawRecipes(b) {
+    const F2 = FREC, list = F2.tab === "mine" ? F2.mine : F2.lib;
+    const top = `<div class="fd-srch"><input id="fd-rq" dir="auto" placeholder="${L("ابحث عن وصفة أو مكوّن", "Search a recipe or ingredient")}" value="${esc(F2.q)}"></div>
+      <div class="fd-seg"><button type="button" data-rtab="lib" aria-pressed="${F2.tab === "lib"}">${L("وصفات فزعة", "Fazaa recipes")}</button><button type="button" data-rtab="mine" aria-pressed="${F2.tab === "mine"}">${L("وصفاتي", "My recipes")}</button></div>`;
+    if (!list) { b.innerHTML = top + `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>`; fdRecBind(b); return; }
+    const q = F2.q.trim().toLowerCase();
+    const match = r => !q || r.title.toLowerCase().includes(q) || (r.ingredients || []).some(i => i.toLowerCase().includes(q));
+    let body = "";
+    if (F2.tab === "mine") {
+      const ms = list.filter(match);
+      body = `<div class="fd-imp"><div class="fd-imp-ic">🔗</div><b>${L("احفظ وصفات السوشل ميديا في مكان واحد", "Keep social media recipes in one place")}</b>
+        <small>${L("الصق رابط من تيك توك أو يوتيوب، أو الصق نص الوصفة من انستقرام، وفزعة يحولها لوصفة جاهزة للتسجيل.", "Paste a TikTok or YouTube link, or paste the recipe text from Instagram, and Fazaa turns it into a recipe ready to log.")}</small>
+        <textarea id="fd-imp" rows="3" class="fd-ta" dir="auto" placeholder="${L("الرابط أو نص الوصفة", "Link or recipe text")}"></textarea>
+        <button type="button" class="btn btn-red fd-go" id="fd-impgo">${L("أضف الوصفة", "Add recipe")}</button></div>
+        ${ms.length ? `<div class="fd-grid">${ms.map(rCard).join("")}</div>` : ""}`;
+    } else if (F2.pending && !list.length) {
+      body = `<div class="fd-empty2"><span class="dots"><i></i><i></i><i></i></span><p>${L("فزعة يجهز الوصفات لأول مرة، ارجع بعد شوي.", "Fazaa is preparing the recipes for the first time. Check back shortly.")}</p></div>`;
+      setTimeout(() => { if (FT === "recipes" && !FREC.open && FREC.pending) loadRecipes(); }, 20000);
+    } else {
+      const chips = `<div class="fd-rchips">${RCATS().map(([k, l]) => `<button type="button" data-rcat="${k}" aria-pressed="${F2.cat === k}">${l}</button>`).join("")}</div>`;
+      const all = list.filter(match);
+      if (!F2.cat && !q) {
+        body = chips + RCATS().slice(2).map(([k, l]) => { const rs = all.filter(r => r.cat === k || (r.tags || []).includes(k)); return rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b><button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button></div><div class="fd-rrow">${rs.slice(0, 10).map(rCard).join("")}</div></div>` : ""; }).join("");
+      } else {
+        const rs = F2.cat === "fav" ? [...all, ...(F2.mine || []).filter(match)].filter(r => r.fav) : all.filter(r => !F2.cat || r.cat === F2.cat || (r.tags || []).includes(F2.cat));
+        body = chips + (rs.length ? `<div class="fd-grid">${rs.map(rCard).join("")}</div>` : `<p class="sub fd-empty">${F2.cat === "fav" ? L("اضغط ★ على أي وصفة وتنحفظ هنا.", "Tap ★ on any recipe to save it here.") : L("ما فيه وصفات بهالبحث.", "No recipes match.")}</p>`);
+      }
+    }
+    b.innerHTML = top + body;
+    fdRecBind(b);
+  }
+  function fdRecBind(b) {
+    const q = $("#fd-rq"); if (q) q.oninput = () => { FREC.q = q.value; clearTimeout(fSrchT); fSrchT = setTimeout(() => { drawFood(); const n = $("#fd-rq"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 350); };
+    b.querySelectorAll("[data-rtab]").forEach(x => x.onclick = () => { FREC.tab = x.dataset.rtab; drawFood(); });
+    b.querySelectorAll("[data-rcat]").forEach(x => x.onclick = () => { FREC.cat = x.dataset.rcat; drawFood(); });
+    b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { const id = +x.dataset.rop; FREC.open = [...(FREC.lib || []), ...(FREC.mine || [])].find(r => r.id === id) || null; FREC.serv = 1; drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0; });
+    const ig = $("#fd-impgo"); if (ig) ig.onclick = async () => { const v = $("#fd-imp").value.trim(); if (!v) return; const isUrl = /^https?:\/\//i.test(v);
+      foodRev = { mode: "busy", msg: L("فزعة يقرا الوصفة…", "Fazaa is reading the recipe…") }; drawFood();
+      try { const r = await api("/food/recipe/import", { method: "POST", body: JSON.stringify(isUrl ? { url: v.split(/\s+/)[0], text: v.split(/\s+/).slice(1).join(" ") } : { text: v }) });
+        FREC.mine = [r.recipe, ...(FREC.mine || [])]; FREC.open = r.recipe; FREC.serv = 1; }
+      catch (e) { toast(e.message === "empty" ? L("ما لقيت وصفة في الرابط. الصق نص الوصفة نفسه.", "No recipe found in that link. Paste the recipe text instead.") : fdErr(e)); }
+      foodRev = null; drawFood(); };
+  }
+  function drawRecipe(b) {
+    const r = FREC.open, gr = RGRAD[r.cat] || RGRAD[(r.tags || [])[0]] || RGRAD[""], s = FREC.serv;
+    b.innerHTML = `<div class="fd-rd-hero" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc(r.emoji || "🍽")}</span>`}
+        <button type="button" class="fd-x fd-rd-x" id="fd-rdx" aria-label="${L("رجوع", "Back")}">✕</button><button type="button" class="fd-rd-fav${r.fav ? " on" : ""}" id="fd-rdf" aria-label="${L("المفضلة", "Favorite")}">★</button></div>
+      <h2 class="fd-rd-t" dir="auto">${esc(r.title)}</h2>
+      <div class="fd-rd-meta">${r.minutes ? `<span>⏱ ${r.minutes} ${L("دقيقة", "min")}</span>` : ""}<span>🍽 ${r.servings} ${L(r.servings === 1 ? "حصة" : "حصص", r.servings === 1 ? "serving" : "servings")}</span></div>
+      <div class="fd-tot"><div><b>${Math.round(r.kcal * s)}</b><small>${L("سعرة", "kcal")}</small></div><div><b>${fdN(r.protein * s)}</b><small>${L("بروتين", "Protein")}</small></div><div><b>${fdN(r.carbs * s)}</b><small>${L("كارب", "Carbs")}</small></div><div><b>${fdN(r.fat * s)}</b><small>${L("دهون", "Fat")}</small></div></div>
+      <div class="fd-serv"><span>${L("كم حصة أكلت؟", "Servings eaten")}</span><div><button type="button" data-fs="-0.5">−</button><b>${s}</b><button type="button" data-fs="0.5">+</button></div></div>
+      <h3 class="fd-h3">${L("المكونات", "Ingredients")}</h3><ul class="fd-ing">${(r.ingredients || []).map(i => `<li dir="auto">${esc(i)}</li>`).join("")}</ul>
+      <h3 class="fd-h3">${L("الطريقة", "Method")}</h3><ol class="fd-steps2">${(r.steps || []).map(i => `<li dir="auto">${esc(i)}</li>`).join("")}</ol>
+      ${r.source_url ? `<a class="fd-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">🔗 ${L("المقطع الأصلي", "Original video")}</a>` : ""}
+      <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${FREC.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
+      <button type="button" class="btn btn-red fd-go" id="fd-rlog">${L("سجّلها في يومي", "Log it today")}</button>
+      ${r.mine ? `<button type="button" class="btn btn-ghost fd-go fd-danger" id="fd-rdel">${L("احذف الوصفة", "Delete recipe")}</button>` : ""}`;
+    $("#fd-rdx").onclick = () => { FREC.open = null; drawFood(); };
+    b.querySelectorAll("[data-fs]").forEach(x => x.onclick = () => { FREC.serv = Math.max(0.5, Math.min(10, FREC.serv + +x.dataset.fs)); drawFood(); });
+    b.querySelectorAll("[data-fm]").forEach(x => x.onclick = () => { FREC.meal = x.dataset.fm; drawFood(); });
+    $("#fd-rdf").onclick = async () => { r.fav = !r.fav; drawFood(); try { await api("/food/recipe/fav", { method: "POST", body: JSON.stringify({ id: r.id, on: r.fav }) }); } catch (e) { r.fav = !r.fav; drawFood(); toast(errText(e)); } };
+    $("#fd-rlog").onclick = async () => { try { const x = await api("/food/recipe/log", { method: "POST", body: JSON.stringify({ id: r.id, servings: FREC.serv, meal: FREC.meal || "" }) });
+      FOOD = x.view; foodDay = FOOD.day; FREC.open = null; FT = "today"; drawFood(); rmFood(); toast(L("تم التسجيل ✅", "Logged ✅")); } catch (e) { toast(errText(e)); } };
+    const d = $("#fd-rdel"); if (d) d.onclick = async () => { try { await api("/food/recipe/delete", { method: "POST", body: JSON.stringify({ id: r.id }) }); FREC.mine = FREC.mine.filter(x => x.id !== r.id); FREC.open = null; drawFood(); } catch (e) { toast(errText(e)); } };
+  }
+  // ===== الإعدادات =====
+  function drawFoodSet(b) {
+    const g = (FOOD && FOOD.goal) || {};
+    const f = (k, l, v, ph, u) => `<label class="fd-f"><span>${l}</span><div><input type="number" inputmode="decimal" min="0" id="fg-${k}" value="${v || ""}" placeholder="${ph || ""}">${u ? `<em>${u}</em>` : ""}</div></label>`;
+    const tg = (k, l, s, on) => `<label class="fd-tg"><div><b>${l}</b><small>${s}</small></div><input type="checkbox" id="fg-${k}" ${on ? "checked" : ""}><i></i></label>`;
+    b.innerHTML = `
+      <div class="fd-card"><div class="fd-card-h"><b>🎯 ${L("هدفك اليومي", "Daily goal")}</b></div>
+        ${f("kcal", L("السعرات", "Calories"), g.kcal, "2000", L("سعرة", "kcal"))}
+        <p class="sub">${L("لو حطيت السعرات بس، نوزع البروتين والكارب والدهون لك تلقائياً (30٪ / 40٪ / 30٪).", "If you only set calories, we split protein, carbs and fat for you (30% / 40% / 30%).")}</p>
+        <div class="fd-f3">${f("protein", L("بروتين", "Protein"), g.auto ? "" : g.protein, g.protein || "", L("غ", "g"))}${f("carbs", L("كارب", "Carbs"), g.auto ? "" : g.carbs, g.carbs || "", L("غ", "g"))}${f("fat", L("دهون", "Fat"), g.auto ? "" : g.fat, g.fat || "", L("غ", "g"))}</div></div>
+      <div class="fd-card"><div class="fd-card-h"><b>🧍 ${L("جسمك", "Your body")}</b></div>
+        <div class="fd-f3">${f("height_cm", L("الطول", "Height"), g.height_cm, "170", L("سم", "cm"))}${f("target_kg", L("الوزن المستهدف", "Target weight"), g.target_kg, "", L("كجم", "kg"))}${f("water", L("أكواب الماء", "Water cups"), g.water || 8, "8", "")}</div></div>
+      <div class="fd-card"><div class="fd-card-h"><b>🔔 ${L("التذكيرات", "Reminders")}</b></div>
+        ${tg("remind", L("تذكير الوجبات", "Meal reminders"), L("الساعة 1:30 الظهر و8:30 الليل، لو ما سجّلت الغداء أو العشاء", "At 1:30 PM and 8:30 PM, if lunch or dinner isn't logged"), g.remind)}
+        ${tg("remind_water", L("تذكير الماء", "Water reminders"), L("العصر والمغرب، لو شربك أقل من المطلوب", "Afternoon and evening, if you're behind on water"), g.remind_water)}</div>
+      <button type="button" class="btn btn-red fd-go" id="fg-save">${L("احفظ", "Save")}</button>`;
     $("#fg-save").onclick = async () => { const v = k => { const e = $("#fg-" + k); return e && e.value !== "" ? +e.value : 0; };
-      try {
-        if (kind === "weight") { const r = await api("/food/weight", { method: "POST", body: JSON.stringify({ kg: v("kg") }) }); FOOD = r.view; }
-        else { await api("/food/goal", { method: "POST", body: JSON.stringify({ kcal: v("kcal"), protein: v("protein"), carbs: v("carbs"), fat: v("fat"), water: v("water") || 8, height_cm: v("height_cm"), target_kg: v("target_kg") }) }); await loadFood(foodDay); }
-        drawFood(); toast(L("تم الحفظ ✅", "Saved ✅"));
-      } catch (e) { toast(errText(e)); } };
+      try { await api("/food/goal", { method: "POST", body: JSON.stringify({ kcal: v("kcal"), protein: v("protein"), carbs: v("carbs"), fat: v("fat"), water: v("water") || 8,
+          height_cm: v("height_cm"), target_kg: v("target_kg"), remind: $("#fg-remind").checked ? 1 : 0, remind_water: $("#fg-remind_water").checked ? 1 : 0 }) });
+        await loadFood(foodDay); FST = null; toast(L("تم الحفظ ✅", "Saved ✅")); } catch (e) { toast(errText(e)); } };
   }
   $("#rm-food-b").onclick = openFood;
-  setTimeout(() => { if (S.token) api("/food/day").then(r => { FOOD = r; foodDay = r.day; rmFood(); }).catch(() => {}); }, 3500);
+  $$("#fd-tabs [data-ft]").forEach(x => x.onclick = () => fdTab(x.dataset.ft));
+  setTimeout(() => { if (S.token) api("/food/day").then(r => { if (!FOOD) { FOOD = r; foodDay = r.day; } rmFood(); }).catch(() => {}); }, 3500);
   // صفحة «تذكيراتي» (حامد 12 ديسمبر): ثلاث مربعات، كل واحد يفتح خياراته: موعد أو تذكير، صحتي، مستنداتي
   const docsGo = V(() => { go("papers"); papFrom = true; });
   const OPTS = {
@@ -5701,7 +6072,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { if (papRet) return papBack(); const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
-    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "My calories"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
+    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "My calories"], ["#fdt-1", "Today"], ["#fdt-2", "Progress"], ["#fdt-3", "Recipes"], ["#fdt-4", "Settings"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
      ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
@@ -9151,7 +9522,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v356".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v357".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -2109,6 +2109,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="msec" id="ms-priv">الخصوصية</p>
       <div class="menu">
         <button data-sheet="s-privacy"><span class="mi" style="background:var(--s2)"><svg><use href="#i-lock"/></svg></span><span class="lbl">الخصوصية وبياناتك</span><svg class="chev"><use href="#i-chev"/></svg></button>
+        <button id="src-btn" type="button"><span class="mi" style="background:var(--s2)">📚</span><span class="lbl" id="src-t">المصادر الصحية</span><svg class="chev"><use href="#i-chev"/></svg></button>
         <button id="delacct"><span class="mi" style="background:rgba(224,33,59,.15);color:#ff6b7e"><svg><use href="#i-trash"/></svg></span><span class="lbl" style="color:#ff6b7e">حذف الحساب</span><svg class="chev"><use href="#i-chev"/></svg></button>
       </div>
       <p class="note" style="text-align:center" id="madein">فزعة · صُنع في السعودية</p>
@@ -5919,7 +5920,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       </div>
       <div class="fd-micro"><span>${L("سكر", "Sugar")} <b>${fdN(t.sugar)} ${L("غ", "g")}</b></span><span>${L("ألياف", "Fiber")} <b>${fdN(t.fiber)} ${L("غ", "g")}</b></span><span>${L("صوديوم", "Sodium")} <b>${fdN(t.sodium)} ${L("ملغ", "mg")}</b></span></div>
       <input type="file" id="fd-file" accept="image/*" capture="environment" hidden>
-      <p class="note fd-note">${L("الأرقام تقديرية وتقدر تعدّلها. للحالات الصحية الخاصة استشر مختص تغذية.", "Numbers are estimates you can edit. For medical diets, check with a dietitian.")}</p>`;
+      <p class="note fd-note">${L("الأرقام تقديرية وتقدر تعدّلها. للحالات الصحية الخاصة استشر مختص تغذية.", "Numbers are estimates you can edit. For medical diets, check with a dietitian.")} <a href="${EN ? "https://ifazaa.com/en/sources.html" : "https://ifazaa.com/masadir.html"}" target="_blank" rel="noopener" style="text-decoration:underline">${L("المصادر", "Sources")}</a></p>`;
     b.querySelectorAll("[data-fday]").forEach(x => x.onclick = () => loadFood(x.dataset.fday));
     b.querySelectorAll("[data-flt]").forEach(x => x.onclick = () => { fdLeft = x.dataset.flt === "1"; try { localStorage.setItem("fd-left", fdLeft ? "1" : "0"); } catch { } drawFood(); });
     const gt = $("#fd-gotoday"); if (gt) gt.onclick = () => loadFood("");
@@ -6507,6 +6508,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     return false;
   };
   $$("#fd-tabs [data-ft]").forEach(x => x.onclick = () => fdTab(x.dataset.ft));
+  // حامد 31 ديسمبر: مصادر الحسابات الصحية (أبل تطلب المصادر لأي تطبيق يحسب أرقام صحية)
+  const SRC_URL = () => EN ? "https://ifazaa.com/en/sources.html" : "https://ifazaa.com/masadir.html";
+  $("#src-btn").onclick = () => { const a = document.createElement("a"); a.href = SRC_URL(); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); };
+  if (EN) $("#src-t").textContent = "Health sources";
   $("#bar-back").onclick = () => { const f = window.fzInner["s-food"]; if (!(f && f())) fdTab("today"); fdBarBack(); };
   if (EN) $("#bar-back").setAttribute("aria-label", "Back");
   // حامد 30 ديسمبر: «نشاطي» من داخل القسم يطلع بنفس شكله (العنوان والشريط تحت)
@@ -10072,7 +10077,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v375".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v376".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

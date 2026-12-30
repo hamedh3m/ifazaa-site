@@ -5683,7 +5683,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   document.addEventListener("visibilitychange", () => { if (document.hidden && nOpen) nSave(true); });
   setTimeout(() => { rmNotes(); if (S.token) api("/notes").then(r => { NOTES = r.notes || []; nCache(); rmNotes(); }).catch(() => {}); }, 3800);
   // ---------- «سعراتي» (حامد 30 ديسمبر): أربع صفحات (اليوم، التقدم، الوصفات، الإعدادات) ----------
-  let FOOD = null, foodDay = "", foodRev = null, foodBusy = false, FT = "today", FST = null, fRange = 7, FSAVED = null, fSrchT = 0, fdPickMeal = "", fMet = "kcal", fdLeft = true;
+  let FOOD = null, foodDay = "", foodRev = null, foodBusy = false, FT = "today", FST = null, fRange = 7, FSAVED = null, fSrchT = 0, fdPickMeal = "", fMet = "kcal", fdLeft = true, fdBooting = false;
   try { fdLeft = localStorage.getItem("fd-left") !== "0"; } catch { }
   const FREC = { tab: "lib", cat: "", q: "", lib: null, mine: null, open: null, pending: false, serv: 1 };
   const MEAL_T = () => ({ breakfast: L("الفطور", "Breakfast"), lunch: L("الغداء", "Lunch"), dinner: L("العشاء", "Dinner"), snack: L("سناك", "Snacks"), "": L("بدون وجبة", "Other") });
@@ -5708,7 +5708,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     s.textContent = F && F.total.kcal ? (F.goal.kcal ? L(`${F.total.kcal} من ${F.goal.kcal} سعرة اليوم`, `${F.total.kcal} of ${F.goal.kcal} kcal today`) : L(`${F.total.kcal} سعرة اليوم`, `${F.total.kcal} kcal today`))
       : L("صوّر وجبتك، وفزعة يحسب سعراتها وبروتينها", "Snap your meal and Fazaa counts its calories and protein");
   }
-  function openFood() { if (needSignin()) return; foodRev = null; FT = "today"; openSheet("s-food"); drawFood(); loadFood(""); }
+  function openFood() { if (needSignin()) return; foodRev = null; FT = "today";
+    // حامد 30 ديسمبر: كانت تطلع «اليوم» لحظة وبعدها تنقلب للأسئلة (اهتزاز). نقرر قبل ما نرسم
+    let skipped = false; try { skipped = localStorage.getItem("fd-skip-setup") === "1"; } catch { }
+    const today = fdS(new Date());
+    if (FOOD && FOOD.day !== today) FOOD = null;
+    if (FOOD && FOOD.goal && !FOOD.goal.setup && !skipped) { openSheet("s-food"); fdSetup(); loadFood(""); return; }
+    fdBooting = !FOOD; openSheet("s-food"); drawFood(); loadFood(""); }
   function fdTab(t) { FT = t; foodRev = null; FREC.open = null; drawFood(); const b = $("#s-food .body"); if (b) b.scrollTop = 0;
     if (t === "progress") loadStats(); if (t === "recipes") loadRecipes(); }
   function fdRing(v, g, R, sw, col) {
@@ -5720,7 +5726,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawFood() {
     const b = $("#food-body"); if (!b) return;
     const nav = $("#fd-tabs");
-    if (nav) { nav.hidden = !!foodRev || !!FREC.open; nav.querySelectorAll("[data-ft]").forEach(x => x.setAttribute("aria-current", x.dataset.ft === FT ? "page" : "false")); }
+    if (nav) { nav.hidden = !!foodRev || !!FREC.open || (FT === "today" && !FOOD); nav.querySelectorAll("[data-ft]").forEach(x => x.setAttribute("aria-current", x.dataset.ft === FT ? "page" : "false")); }
     const h = $("#food-h"); if (h) h.textContent = { today: L("سعراتي", "My calories"), progress: L("التقدم", "Progress"), recipes: L("الوصفات", "Recipes"), settings: L("الإعدادات", "Settings") }[FT];
     if (foodRev) return drawFoodRev(b);
     if (FT === "progress") return drawProgress(b);
@@ -9771,7 +9777,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v360".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v361".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

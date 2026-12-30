@@ -4977,7 +4977,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
   }
   const AG_SOON = new Set(["finance"]);   // المالية: قريباً (إلى أن تجهز صلاحية رسائل البنك)
-  $("#ag-tpl").innerHTML = Object.entries(AGK).filter(([k]) => !AG_SOON.has(k)).map(([k, v]) => AG_SOON.has(k)
+  const AG_HIDE = new Set(["nutrition"]);   // حامد 30 ديسمبر: التغذية صارت في «نشاطي وسعراتي»، تنشال من الطاقم
+  $("#ag-tpl").innerHTML = Object.entries(AGK).filter(([k]) => !AG_SOON.has(k) && !AG_HIDE.has(k)).map(([k, v]) => AG_SOON.has(k)
     ? `<button type="button" class="${v[3]} soon" disabled aria-disabled="true"><i>${v[0]}</i><b>${v[1]}</b><span>${L("قريباً", "Coming soon")}</span></button>`
     : `<button type="button" class="${v[3]}" data-agk="${k}"><i>${v[0]}</i><b>${v[1]}</b><span>${v[2]}</span></button>`).join("");
   syncTpl();
@@ -5023,7 +5024,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       [L("موجز الصباح", "Morning brief"), null, { k: "morning" }],
       [L("أخبار تهمك", "News for you"), null, { k: "news" }],
       [L("فريقك المفضل", "Your team"), null, { k: "team" }],
-      [L("التغذية", "Nutrition"), null, { k: "nutrition" }],
     ]],
   ];
   function ideaCrew(o) {
@@ -9842,7 +9842,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v363".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v364".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

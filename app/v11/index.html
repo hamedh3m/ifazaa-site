@@ -1980,7 +1980,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <div class="rm-pick">
         <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">رحلة، سيارتك، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
         <button type="button" class="t-violet" id="rm-act-b" hidden style="grid-column:1/-1;min-height:104px"><i>🏃</i><b id="rm-act-t">نشاطي</b><span id="rm-act-s">اربط الصحة والخطوات، وفزعة يقرأ يومك</span></button>
-        <button type="button" class="t-orange" id="rm-food-b" style="grid-column:1/-1;min-height:104px"><i>🥗</i><b id="rm-food-t">لياقة وغذاء</b><span id="rm-food-s">خطواتك ونشاطك، وصوّر وجبتك وفزعة يحسب سعراتها</span></button>
+        <button type="button" class="t-orange" id="rm-food-b" hidden style="display:none"><i>🥗</i><b id="rm-food-t">لياقة وغذاء</b><span id="rm-food-s">خطواتك ونشاطك، وصوّر وجبتك وفزعة يحسب سعراتها</span></button>
         <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">الصحة</b><span id="rm-health-s">أدويتك ومواعيدك الصحية</span></button>
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">المستندات</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
@@ -4973,7 +4973,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     });
   }
   const AG_SOON = new Set(["finance"]);   // المالية: قريباً (إلى أن تجهز صلاحية رسائل البنك)
-  const AG_HIDE = new Set(["nutrition"]);   // حامد 30 ديسمبر: التغذية صارت في «نشاطي وسعراتي»، تنشال من الطاقم
+  const AG_HIDE = new Set(["nutrition", "morning", "finance"]);      // حامد 31 ديسمبر: اللي له مكان في التطبيق ينشال من الطاقم (موجز يومك، مصاريفي، لياقة وغذاء)   // حامد 30 ديسمبر: التغذية صارت في «نشاطي وسعراتي»، تنشال من الطاقم
   $("#ag-tpl").innerHTML = Object.entries(AGK).filter(([k]) => !AG_SOON.has(k) && !AG_HIDE.has(k)).map(([k, v]) => AG_SOON.has(k)
     ? `<button type="button" class="${v[3]} soon" disabled aria-disabled="true"><i>${v[0]}</i><b>${v[1]}</b><span>${L("قريباً", "Coming soon")}</span></button>`
     : `<button type="button" class="${v[3]}" data-agk="${k}"><i>${v[0]}</i><b>${v[1]}</b><span>${v[2]}</span></button>`).join("");
@@ -5012,7 +5012,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       [L("موعد رحلتك", "Your flight"), L("أذكّرك قبل الرحلة بيوم، وقبل الإقلاع بثلاث ساعات.", "A reminder the day before and 3 hours before takeoff."), { say: L("عندي رحلة يوم ", "I have a flight on ") }],
     ]],
     ["☀️", L("يومك", "Your day"), "t-sand", [
-      [L("موجز الصباح", "Morning brief"), null, { k: "morning" }],
       [L("أخبار تهمك", "News for you"), null, { k: "news" }],
       [L("فريقك المفضل", "Your team"), null, { k: "team" }],
     ]],
@@ -5042,7 +5041,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // اقتراحات البداية في المحادثة: تطلع بس إلى أن يضيف أول موظف في طاقمه
   const STARTERS = [
-    [L("كل يوم · 7 صباحاً", "Every day · 7 AM"), L("موجز الصباح: مواعيدي والطقس والأخبار", "Morning brief: my plans, the weather and the news"), { k: "morning" }],
     [L("كل يوم · 8 صباحاً", "Every day · 8 AM"), L("أهم الأخبار عما أتابعه", "Top stories on what I follow"), { k: "news" }],
     [L("كل يوم · 10 صباحاً", "Every day · 10 AM"), L("تابع لي سعر منتج وعلّمني إذا نزل", "Watch a product's price and tell me when it drops"), { k: "price" }],
   ];
@@ -5919,7 +5917,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const fdErr = e => e.message === "limit" ? L("وصلت حد التحليل اليوم، جرّب بكرة", "You've reached today's analysis limit, try tomorrow") : errText(e);
   async function loadSaved() { try { FSAVED = (await api("/food/saved")).saved || []; } catch { FSAVED = []; } if (foodRev && foodRev.mode === "add") drawFood(); }
   async function fdIdeas(mode) {
-    foodRev = { mode: "busy", msg: L("أدوّر لك على شي يناسب الوقت والباقي…", "Finding something that fits the time and your day…") }; drawFood();
+    foodRev = { mode: "busy", msg: L("أدوّر لك على أكلة تناسب وقتك والسعرات الباقية لك اليوم…", "Finding a meal that fits the time and the calories you have left today…") }; drawFood();
     try { const r = await api("/food/suggest", { method: "POST", body: JSON.stringify({ mode: mode || "" }) }).catch(e => { if (fdLim(e)) e.shown = 1; throw e; }); foodRev = { mode: "ideas", ideas: r.ideas || [], left: r.left || {}, awake: mode === "awake" }; }
     catch (e) { foodRev = null; if (!e.shown) toast(fdErr(e)); }
     drawFood();
@@ -5979,7 +5977,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (!R.rec && !R.recOn && !R.busyT && !R.text) setTimeout(() => { const t = $("#fd-txt"); if (t && foodRev === R && !R.recOn) t.focus(); }, 60);
       $("#fd-txt").oninput = e => R.text = e.target.value;
       const mic = $("#fd-mic"); if (mic) mic.onclick = () => { if (fdFree()) { fdPaid("تسجيل الأكل بالصوت", "Logging food by voice"); return; } if (R.recOn && R.recObj) { try { R.recObj.stop(); } catch { } } else fdRec(R); };
-      if (R.rec && fdFree()) R.rec = false;
+      R.rec = false;      // حامد 31 ديسمبر: المايك ما يفتح لحاله، هو يضغط عليه
       if (R.rec) { R.rec = false; setTimeout(() => { if (foodRev === R) fdRec(R); }, 120); }
       $("#fd-x").onclick = () => { if (R.recObj && R.recOn) { R.cancel = true; try { R.recObj.stop(); } catch { } } done(); };
       $("#fd-go").onclick = () => { const v = $("#fd-txt").value.trim(); if (v) foodAnalyze({ text: v }, "", meal); };
@@ -9977,7 +9975,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v370".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v371".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1826,6 +1826,15 @@ html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 .fd-pst textarea:focus{outline:none}.fd-pst button{flex:none;padding:9px 14px;border-radius:12px;background:rgba(57,183,122,.16);color:#5fd49a;font-weight:700;font-size:14px}
 .fd-plat{display:flex;justify-content:center;gap:0}.fd-plat span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--s2);border:2px solid var(--s1);margin-inline-start:-6px;font-size:14px}
 .fd-pub{border-top:0!important;padding:4px 0}.fd-pub b{font-size:14px}
+.fd-crrow{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}.fd-crrow::-webkit-scrollbar{display:none}
+.fd-cr{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.fd-cr b{font-size:13px;line-height:1.3;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd-cr small{font-size:11.5px;color:var(--muted)}
+.fd-crav{display:grid;place-items:center;border-radius:50%;object-fit:cover;background:linear-gradient(140deg,#ffb35c,#e0213b);color:#fff;font-weight:800;border:2px solid var(--line);flex:none}
+.fd-crtop{display:flex;margin:4px 0}.fd-crh{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 14px}.fd-crh h2{font-size:22px;margin:0;text-align:center}
+.fd-crst{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;border:1px solid var(--line);background:var(--s1);margin-bottom:12px}.fd-crst div{display:flex;flex-direction:column;align-items:center;padding:14px 6px}.fd-crst div+div{border-inline-start:1px solid var(--line)}
+.fd-crst b{font-size:26px}.fd-crst small{font-size:12.5px;color:var(--muted)}
+.fd-by{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;padding:5px 12px 5px 6px;border-radius:99px;background:var(--s1);border:1px solid var(--line);font-size:13px;color:var(--muted)}.fd-by b{color:var(--ink)}
+.fd-pub:has(input:not(:checked))+.fd-pubn{display:none}
+.fd-slot{display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:10px 14px;border-radius:14px;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.25);font-size:13.5px}.fd-slot i{font-style:normal;font-size:20px}
 .fd-hk-on{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(57,183,122,.12);color:#5fd49a;font-size:13px}
 .sq-hk{display:flex;justify-content:center;margin:24px 0 6px}.sq-hk i{font-style:normal;font-size:44px;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:rgba(255,80,100,.14)}
 .ax-gc{display:flex;gap:8px;justify-content:center;margin:10px auto 0;max-width:320px}.ax-gc[hidden]{display:none}
@@ -5751,7 +5760,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (FOOD && FOOD.day !== today) FOOD = null;
     if (FOOD && FOOD.goal && !FOOD.goal.setup && !skipped) { openSheet("s-food"); fdSetup(); loadFood(""); return; }
     fdBooting = !FOOD; openSheet("s-food"); drawFood(); loadFood(""); }
-  function fdTab(t) { FT = t; foodRev = null; FREC.open = null; drawFood(); const b = $("#s-food .body"); if (b) b.scrollTop = 0;
+  function fdTab(t) { FT = t; foodRev = null; FREC.open = null; FREC.creator = null; drawFood(); const b = $("#s-food .body"); if (b) b.scrollTop = 0;
     if (t === "progress") loadStats(); if (t === "recipes") loadRecipes(); }
   function fdRing(v, g, R, sw, col) {
     const C = 2 * Math.PI * R, p = g ? Math.min(1, v / g) : 0, sz = (R + sw) * 2, over = g && v > g;
@@ -5890,9 +5899,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   const fdErr = e => e.message === "limit" ? L("وصلت حد التحليل اليوم، جرّب بكرة", "You've reached today's analysis limit, try tomorrow") : errText(e);
   async function loadSaved() { try { FSAVED = (await api("/food/saved")).saved || []; } catch { FSAVED = []; } if (foodRev && foodRev.mode === "add") drawFood(); }
-  async function fdIdeas() {
-    foodRev = { mode: "busy", msg: L("أدوّر لك على شي يناسب الباقي…", "Finding something that fits…") }; drawFood();
-    try { const r = await api("/food/suggest", { method: "POST", body: "{}" }); foodRev = { mode: "ideas", ideas: r.ideas || [], left: r.left || {} }; }
+  async function fdIdeas(mode) {
+    foodRev = { mode: "busy", msg: L("أدوّر لك على شي يناسب الوقت والباقي…", "Finding something that fits the time and your day…") }; drawFood();
+    try { const r = await api("/food/suggest", { method: "POST", body: JSON.stringify({ mode: mode || "" }) }); foodRev = { mode: "ideas", ideas: r.ideas || [], left: r.left || {}, awake: mode === "awake" }; }
     catch (e) { foodRev = null; toast(fdErr(e)); }
     drawFood();
   }
@@ -5992,11 +6001,17 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }
     if (R.mode === "ideas") {
       const lf = R.left || {};
+      const SLT = { breakfast: ["🌅", L("وقت الفطور: شي يشبّعك ويعطيك طاقة", "Breakfast time: something filling to start the day")], forenoon: ["☕", L("الضحى: سناك خفيف يمسكك للغداء", "Mid-morning: a light snack until lunch")],
+        lunch: ["☀️", L("وقت الغداء: أكبر وجبة باليوم", "Lunch time: your main meal")], afternoon: ["🍎", L("العصر: سناك خفيف قبل العشاء", "Afternoon: a light snack before dinner")],
+        dinner: ["🌙", L("وقت العشاء: أخف من الغداء", "Dinner time: lighter than lunch")], late: ["😴", R.awake ? L("سهران: سناك يشبّع بدون ما يثقّل", "Up late: a filling snack that won't weigh you down") : L("آخر الليل: شي خفيف يساعدك تنام", "Late night: something light that helps you sleep")] }[lf.slot];
       b.innerHTML = `${fdBack(L("وش آكل الحين؟", "What should I eat now?"))}
+        ${SLT ? `<div class="fd-slot"><i>${SLT[0]}</i><span>${SLT[1]}</span></div>` : ""}
         <p class="sub">${lf.nogoal ? L("ما حددت هدفك اليومي، فهذي اقتراحات لوجبة متوسطة. حدده من «الإعدادات» وتصير الاقتراحات على مقاسك.", "You haven't set a daily goal, so these are for an average meal. Set one in Settings for tailored ideas.") : L(`باقي لك اليوم تقريباً ${lf.kcal || 0} سعرة و${lf.protein || 0} غ بروتين.`, `About ${lf.kcal || 0} kcal and ${lf.protein || 0} g protein left today.`)}</p>
         ${(R.ideas || []).map((x, i) => `<div class="fd-ideac"><i>${esc(x.emoji || "🍽")}</i><div><b dir="auto">${esc(x.name)}</b><small dir="auto">${esc(x.why || "")}</small>
           <div class="fd-chips2"><span>🔥 ${x.kcal}</span><span>${L("ب", "P")} ${fdN(x.protein_g)}</span><span>${L("ك", "C")} ${fdN(x.carbs_g)}</span><span>${L("د", "F")} ${fdN(x.fat_g)}</span></div></div>
-          <button type="button" class="btn btn-ghost" data-fidea="${i}">${L("سجّلها", "Log it")}</button></div>`).join("") || `<p class="sub">${L("ما طلع شي، جرّب مرة ثانية.", "Nothing came back, try again.")}</p>`}`;
+          <button type="button" class="btn btn-ghost" data-fidea="${i}">${L("سجّلها", "Log it")}</button></div>`).join("") || `<p class="sub">${L("ما طلع شي، جرّب مرة ثانية.", "Nothing came back, try again.")}</p>`}
+        ${lf.slot === "late" ? `<button type="button" class="btn btn-ghost fd-go" id="fd-awake">${R.awake ? L("😴 بنام، اقترح لي شي خفيف", "😴 Going to sleep, suggest something light") : L("🦉 سهران وجوعان؟ اقترح شي يشبّع", "🦉 Up late and hungry? Suggest something filling")}</button>` : ""}`;
+      const aw = $("#fd-awake"); if (aw) aw.onclick = () => fdIdeas(R.awake ? "" : "awake");
       $("#fd-x").onclick = done;
       b.querySelectorAll("[data-fidea]").forEach(x => x.onclick = () => { const it = R.ideas[+x.dataset.fidea]; foodRev = { mode: "review", items: [fdBase(it)], meal: "" }; drawFood(); });
       return;
@@ -6190,9 +6205,31 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function fdSeg(b) { b.querySelectorAll("[data-frg]").forEach(x => x.onclick = () => { fRange = +x.dataset.frg; drawFood(); loadStats(); }); }
   // ===== الوصفات =====
   async function loadRecipes() {
-    try { const [a, m] = await Promise.all([api("/food/recipes"), api("/food/recipes?mine=1")]); FREC.lib = a.recipes || []; FREC.pending = a.pending; FREC.mine = m.recipes || []; }
+    try { const [a, m, cr] = await Promise.all([api("/food/recipes"), api("/food/recipes?mine=1"), api("/food/creators").catch(() => ({}))]); FREC.lib = a.recipes || []; FREC.pending = a.pending; FREC.mine = m.recipes || []; FREC.creators = cr.creators || []; }
     catch (e) { FREC.lib = FREC.lib || []; FREC.mine = FREC.mine || []; toast(errText(e)); }
     if (FT === "recipes") drawFood();
+  }
+  // حامد 30 ديسمبر: صنّاع الوصفات — الاسم وصورة الملف بس، بدون أي وسيلة تواصل
+  const crAv = (c, px) => c.avatar ? `<img class="fd-crav" style="width:${px}px;height:${px}px" src="${API}/food/creator/${esc(c.k)}.jpg" alt="" loading="lazy">`
+    : `<span class="fd-crav" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .42)}px">${esc(((c.name || "?").trim().charAt(0)) || "?")}</span>`;
+  const crRow = () => (FREC.creators || []).length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>👩‍🍳 ${L("صنّاع الوصفات", "Recipe makers")}</b></div><div class="fd-crrow">${FREC.creators.map(c => `<button type="button" class="fd-cr" data-crk="${esc(c.k)}">${crAv(c, 68)}<b dir="auto">${esc(c.name)}</b><small>${L(`${c.recipes} ${c.recipes === 1 ? "وصفة" : "وصفات"}`, `${c.recipes} recipe${c.recipes === 1 ? "" : "s"}`)}</small></button>`).join("")}</div></div>` : "";
+  async function openCreator(k) {
+    FREC.creator = "busy"; FREC.open = null; FREC.crSort = "new"; drawFood();
+    try { FREC.creator = await api("/food/creator?k=" + encodeURIComponent(k)); } catch (e) { FREC.creator = null; toast(errText(e)); }
+    drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0;
+  }
+  function drawCreator(b) {
+    const C = FREC.creator;
+    if (C === "busy") { b.innerHTML = `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>`; return; }
+    const srt = FREC.crSort || "new", rs = [...C.recipes].sort(srt === "pop" ? (a, x) => x.saves - a.saves : srt === "prot" ? (a, x) => x.protein - a.protein : (a, x) => x.id - a.id);
+    b.innerHTML = `<div class="fd-crtop"><button type="button" class="fd-x" id="fd-crx" aria-label="${L("رجوع", "Back")}">${EN ? "‹" : "›"}</button></div>
+      <div class="fd-crh">${crAv(C, 96)}<h2 dir="auto">${esc(C.name)}</h2></div>
+      <div class="fd-crst"><div><b>${C.count}</b><small>${L("وصفات في فزعة", "Recipes in Fazaa")}</small></div><div><b style="color:#5fd49a">${C.saves}</b><small>${L("مرة انحفظت", "Times saved")}</small></div></div>
+      <div class="fd-rchips">${[["new", L("الأحدث", "Newest")], ["pop", L("الأكثر حفظاً", "Most saved")], ["prot", L("بروتين عالي", "High protein")]].map(([k, l]) => `<button type="button" data-crs="${k}" aria-pressed="${srt === k}">${l}</button>`).join("")}</div>
+      <div class="fd-grid">${rs.map(rCard).join("")}</div>`;
+    $("#fd-crx").onclick = () => { FREC.creator = null; drawFood(); };
+    b.querySelectorAll("[data-crs]").forEach(x => x.onclick = () => { FREC.crSort = x.dataset.crs; drawFood(); });
+    b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { FREC.open = C.recipes.find(r => r.id === +x.dataset.rop) || null; FREC.serv = 1; drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0; });
   }
   const rCard = r => { const gr = RGRAD[r.cat] || RGRAD[(r.tags || [])[0]] || RGRAD[""];
     return `<button type="button" class="fd-rc" data-rop="${r.id}"><div class="fd-rc-im" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(r.emoji || "🍽")}</span>`}
@@ -6201,6 +6238,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <small class="fd-rc-n">🔥 <em>${r.kcal}</em> · ${L("ب", "P")} ${fdN(r.protein)} · ${L("ك", "C")} ${fdN(r.carbs)} · ${L("د", "F")} ${fdN(r.fat)}</small></button>`; };
   function fdFitKcal() { const F = FOOD; if (!F || !F.goal || !F.goal.kcal) return 500; return Math.max(150, F.goal.kcal - F.total.kcal); }
   function drawRecipes(b) {
+    if (FREC.creator) return drawCreator(b);
     const F2 = FREC, list = F2.tab === "mine" ? F2.mine : F2.lib;
     const top = `<div class="fd-srch"><input id="fd-rq" dir="auto" placeholder="${L("ابحث عن وصفة أو مكوّن", "Search a recipe or ingredient")}" value="${esc(F2.q)}"></div>
       <div class="fd-seg"><button type="button" data-rtab="lib" aria-pressed="${F2.tab === "lib"}">${L("وصفات فزعة", "Fazaa recipes")}</button><button type="button" data-rtab="mine" aria-pressed="${F2.tab === "mine"}">${L("وصفاتي", "My recipes")}</button></div>`;
@@ -6215,6 +6253,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <div class="fd-pst"><textarea id="fd-imp" rows="1" dir="auto" placeholder="${L("الصق رابط الوصفة هنا", "Paste the recipe link here")}"></textarea><button type="button" id="fd-paste">📋 ${L("لصق", "Paste")}</button></div>
         <div class="fd-plat" aria-hidden="true"><span>📸</span><span>🎵</span><span>▶️</span><span>🌐</span></div>
         <label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("بعد ما نراجعها تطلع في «وصفات فزعة» ويستفيد منها غيرك، بدون اسمك", "After a quick review it shows in Fazaa recipes for others, without your name")}</small></div><input type="checkbox" id="fd-pub"><i></i></label>
+        <label class="fd-tg fd-pub fd-pubn"><div><b>👤 ${L("اعرض اسمي وصورة ملفي", "Show my name and profile photo")}</b><small>${L("يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "Only your name and profile photo, no contact details")}</small></div><input type="checkbox" id="fd-pubn" checked><i></i></label>
         <button type="button" class="btn btn-red fd-go" id="fd-impgo">${L("إضافة", "Add")}</button></div>
         ${ms.length ? `<div class="fd-grid">${ms.map(rCard).join("")}</div>` : ""}`;
     } else if (F2.pending && !list.length) {
@@ -6226,7 +6265,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (!F2.cat && !q) {
         const pop = all.filter(r => r.saves > 0).sort((a, b) => b.saves - a.saves).slice(0, 10), fresh = [...all].sort((a, b) => b.id - a.id).slice(0, 10), fit = all.filter(r => r.kcal <= fdFitKcal()).slice(0, 10);
         const sec = (k, l, rs) => rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b>${k ? `<button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button>` : ""}</div><div class="fd-rrow">${rs.map(rCard).join("")}</div></div>` : "";
-        body = chips + sec("fit", L(`🎯 ضمن احتياجك (${fdFitKcal()} سعرة أو أقل)`, `🎯 Fits your day (${fdFitKcal()} kcal or less)`), fit) + sec("", L("🔥 الأكثر حفظاً", "🔥 Most saved"), pop) + sec("", L("✨ جديد", "✨ New"), fresh) + RCATS().slice(3).map(([k, l]) => { const rs = all.filter(r => r.cat === k || (r.tags || []).includes(k)); return rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b><button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button></div><div class="fd-rrow">${rs.slice(0, 10).map(rCard).join("")}</div></div>` : ""; }).join("");
+        body = chips + sec("fit", L(`🎯 ضمن احتياجك (${fdFitKcal()} سعرة أو أقل)`, `🎯 Fits your day (${fdFitKcal()} kcal or less)`), fit) + crRow() + sec("", L("🔥 الأكثر حفظاً", "🔥 Most saved"), pop) + sec("", L("✨ جديد", "✨ New"), fresh) + RCATS().slice(3).map(([k, l]) => { const rs = all.filter(r => r.cat === k || (r.tags || []).includes(k)); return rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b><button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button></div><div class="fd-rrow">${rs.slice(0, 10).map(rCard).join("")}</div></div>` : ""; }).join("");
       } else {
         const rs = F2.cat === "fav" ? [...all, ...(F2.mine || []).filter(match)].filter(r => r.fav) : F2.cat === "fit" ? all.filter(r => r.kcal <= fdFitKcal()).sort((a, b) => b.kcal - a.kcal) : all.filter(r => !F2.cat || r.cat === F2.cat || (r.tags || []).includes(F2.cat));
         body = chips + (rs.length ? `<div class="fd-grid">${rs.map(rCard).join("")}</div>` : `<p class="sub fd-empty">${F2.cat === "fav" ? L("اضغط ★ على أي وصفة وتنحفظ هنا.", "Tap ★ on any recipe to save it here.") : L("ما فيه وصفات بهالبحث.", "No recipes match.")}</p>`);
@@ -6238,6 +6277,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function fdRecBind(b) {
     const q = $("#fd-rq"); if (q) q.oninput = () => { FREC.q = q.value; clearTimeout(fSrchT); fSrchT = setTimeout(() => { drawFood(); const n = $("#fd-rq"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 350); };
     b.querySelectorAll("[data-rtab]").forEach(x => x.onclick = () => { FREC.tab = x.dataset.rtab; drawFood(); });
+    b.querySelectorAll("[data-crk]").forEach(x => x.onclick = () => openCreator(x.dataset.crk));
     b.querySelectorAll("[data-rcat]").forEach(x => x.onclick = () => {      // حامد 30 ديسمبر: الشريط ما يرجع لأوله لما تختار
       const ch = b.querySelector(".fd-rchips"), sl = ch ? ch.scrollLeft : 0, inBar = !!x.closest(".fd-rchips");
       FREC.cat = x.dataset.rcat; drawFood();
@@ -6250,9 +6290,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { const id = +x.dataset.rop; FREC.open = [...(FREC.lib || []), ...(FREC.mine || [])].find(r => r.id === id) || null; FREC.serv = 1; drawFood(); const s = $("#s-food .body"); if (s) s.scrollTop = 0; });
     const ps = $("#fd-paste"); if (ps) ps.onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { const ta = $("#fd-imp"); ta.value = t.trim(); ta.rows = t.length > 60 ? 3 : 1; } }
       catch { toast(L("اضغط مطوّل في الخانة واختر «لصق»", "Long-press the box and choose Paste")); $("#fd-imp").focus(); } };
-    const ig = $("#fd-impgo"); if (ig) ig.onclick = async () => { const v = $("#fd-imp").value.trim(); if (!v) return; const isUrl = /^https?:\/\//i.test(v); const pub = !!($("#fd-pub") || {}).checked;
+    const ig = $("#fd-impgo"); if (ig) ig.onclick = async () => { const v = $("#fd-imp").value.trim(); if (!v) return; const isUrl = /^https?:\/\//i.test(v); const pub = !!($("#fd-pub") || {}).checked, pubn = !!($("#fd-pubn") || {}).checked;
       foodRev = { mode: "busy", msg: L("فزعة يقرا الوصفة…", "Fazaa is reading the recipe…") }; drawFood();
-      try { const r = await api("/food/recipe/import", { method: "POST", body: JSON.stringify(Object.assign(isUrl ? { url: v.split(/\s+/)[0], text: v.split(/\s+/).slice(1).join(" ") } : { text: v }, { public: pub ? 1 : 0 })) });
+      try { const r = await api("/food/recipe/import", { method: "POST", body: JSON.stringify(Object.assign(isUrl ? { url: v.split(/\s+/)[0], text: v.split(/\s+/).slice(1).join(" ") } : { text: v }, { public: pub ? 1 : 0, show_name: pub && pubn ? 1 : 0 })) });
         if (pub) toast(L("تمت إضافتها ✅ وتطلع للكل بعد المراجعة", "Added ✅ It goes public after review"));
         FREC.mine = [r.recipe, ...(FREC.mine || [])]; FREC.open = r.recipe; FREC.serv = 1; }
       catch (e) { toast(e.message === "empty" ? L("ما لقيت وصفة في الرابط. الصق نص الوصفة نفسه.", "No recipe found in that link. Paste the recipe text instead.") : fdErr(e)); }
@@ -6264,6 +6304,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <button type="button" class="fd-x fd-rd-x" id="fd-rdx" aria-label="${L("رجوع", "Back")}">✕</button><button type="button" class="fd-rd-fav${r.fav ? " on" : ""}" id="fd-rdf" aria-label="${L("المفضلة", "Favorite")}">★</button></div>
       <h2 class="fd-rd-t" dir="auto">${esc(r.title)}</h2>
       <div class="fd-rd-meta">${r.minutes ? `<span>⏱ ${r.minutes} ${L("دقيقة", "min")}</span>` : ""}<span>🍽 ${r.servings} ${L(r.servings === 1 ? "حصة" : "حصص", r.servings === 1 ? "serving" : "servings")}</span></div>
+      ${r.author ? `<button type="button" class="fd-by" data-crk="${esc(r.author.k)}">${crAv(r.author, 28)}<span>${L("من", "By")} <b dir="auto">${esc(r.author.name)}</b></span></button>` : ""}
       <div class="fd-tot"><div><b>${Math.round(r.kcal * s)}</b><small>${L("سعرة", "kcal")}</small></div><div><b>${fdN(r.protein * s)}</b><small>${L("بروتين", "Protein")}</small></div><div><b>${fdN(r.carbs * s)}</b><small>${L("كارب", "Carbs")}</small></div><div><b>${fdN(r.fat * s)}</b><small>${L("دهون", "Fat")}</small></div></div>
       <div class="fd-serv"><span>${L("كم حصة أكلت؟", "Servings eaten")}</span><div><button type="button" data-fs="-0.5">−</button><b>${s}</b><button type="button" data-fs="0.5">+</button></div></div>
       <h3 class="fd-h3">${L("المكونات", "Ingredients")}</h3><ul class="fd-ing">${(r.ingredients || []).map(i => `<li dir="auto">${esc(i)}</li>`).join("")}</ul>
@@ -6272,13 +6313,18 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${FREC.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
       <button type="button" class="btn btn-red fd-go" id="fd-rlog">${L("سجّلها في يومي", "Log it today")}</button>
       ${r.mine ? `<label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${r.share === "approved" ? L("✅ تطلع للكل في «وصفات فزعة» بدون اسمك", "✅ Shared in Fazaa recipes, without your name") : r.share === "pending" ? L("⏳ تنتظر المراجعة، وبعدها تطلع للكل", "⏳ Waiting for review before it goes public") : r.share === "rejected" ? L("ما انقبلت للعامة، وباقية خاصة لك", "Not accepted for everyone; it stays private") : L("بعد المراجعة تطلع في «وصفات فزعة» بدون اسمك", "After review it shows in Fazaa recipes, without your name")}</small></div><input type="checkbox" id="fd-rpub" ${r.public ? "checked" : ""}><i></i></label>` : ""}
+      ${r.mine ? `<label class="fd-tg fd-pub fd-pubn"><div><b>👤 ${L("اعرض اسمي وصورة ملفي", "Show my name and profile photo")}</b><small>${L("يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "Only your name and profile photo, no contact details")}</small></div><input type="checkbox" id="fd-rpubn" ${r.show_name ? "checked" : ""}><i></i></label>` : ""}
       ${r.mine ? `<button type="button" class="btn btn-ghost fd-go fd-danger" id="fd-rdel">${L("احذف الوصفة", "Delete recipe")}</button>` : ""}`;
     $("#fd-rdx").onclick = () => { FREC.open = null; drawFood(); };
+    b.querySelectorAll("[data-crk]").forEach(x => x.onclick = () => openCreator(x.dataset.crk));
     b.querySelectorAll("[data-fs]").forEach(x => x.onclick = () => { FREC.serv = Math.max(0.5, Math.min(10, FREC.serv + +x.dataset.fs)); drawFood(); });
     b.querySelectorAll("[data-fm]").forEach(x => x.onclick = () => { FREC.meal = x.dataset.fm; drawFood(); });
     $("#fd-rdf").onclick = async () => { r.fav = !r.fav; drawFood(); try { await api("/food/recipe/fav", { method: "POST", body: JSON.stringify({ id: r.id, on: r.fav }) }); } catch (e) { r.fav = !r.fav; drawFood(); toast(errText(e)); } };
     $("#fd-rlog").onclick = async () => { try { const x = await api("/food/recipe/log", { method: "POST", body: JSON.stringify({ id: r.id, servings: FREC.serv, meal: FREC.meal || "" }) });
       FOOD = x.view; foodDay = FOOD.day; FREC.open = null; FT = "today"; drawFood(); rmFood(); toast(L("تم التسجيل ✅", "Logged ✅")); } catch (e) { toast(errText(e)); } };
+    const rpn = $("#fd-rpubn"); if (rpn) rpn.onchange = async () => { const on = rpn.checked;
+      try { await api("/food/recipe/public", { method: "POST", body: JSON.stringify({ id: r.id, on: r.public ? 1 : 0, show_name: on ? 1 : 0 }) }); r.show_name = on;
+        toast(on ? L("اسمك وصورتك يطلعون مع الوصفة", "Your name and photo show with the recipe") : L("الوصفة تطلع بدون اسمك", "The recipe shows without your name")); } catch (e) { rpn.checked = !on; toast(errText(e)); } };
     const rp = $("#fd-rpub"); if (rp) rp.onchange = async () => { const on = rp.checked;
       try { await api("/food/recipe/public", { method: "POST", body: JSON.stringify({ id: r.id, on: on ? 1 : 0 }) }); r.public = on; r.share = on ? (r.share === "approved" ? "approved" : "pending") : "private";
         toast(on ? (r.share === "approved" ? L("تطلع للكل 🌍", "Shared with everyone 🌍") : L("انرسلت للمراجعة ⏳ وتطلع للكل بعد الموافقة", "Sent for review ⏳ It goes public once approved")) : L("صارت خاصة لك 🔒", "Now private 🔒")); drawFood(); } catch (e) { rp.checked = !on; toast(errText(e)); } };
@@ -6334,6 +6380,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       foodRev = R.parent && R.parent.mode !== "busy" ? R.parent : null; fdLastRev = foodRev; drawFood(); return true;
     }
     if (FT === "recipes" && FREC.open) { FREC.open = null; drawFood(); return true; }
+    if (FT === "recipes" && FREC.creator) { FREC.creator = null; drawFood(); return true; }
     if (FT !== "today") { fdTab("today"); return true; }
     return false;
   };
@@ -9893,7 +9940,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v367".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v368".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

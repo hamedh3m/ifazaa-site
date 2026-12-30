@@ -1868,6 +1868,7 @@ html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 .fd-ing .t b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd-ing .t em{font-style:normal;font-weight:800;font-size:14px;flex:none}.fd-ing .m{display:flex;flex-wrap:wrap;gap:6px}
 .fd-ing .m i{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:9px}.fd-ing .m .k{background:rgba(255,122,69,.14)}.fd-ing .m .p{background:rgba(232,90,120,.14)}.fd-ing .m .c{background:rgba(90,140,255,.14)}.fd-ing .m .f{background:rgba(57,183,122,.14)}
 .fd-ed-ok{display:block;margin:10px auto 0;padding:8px 22px;border-radius:12px;background:var(--s3);font-weight:800;font-size:14px}
+.fd-goal{margin:12px 0 6px}.fd-goal-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.fd-goal-h b{font-size:15px}.fd-goal-h span{font-size:22px;font-weight:800;color:#7ccf5a}.fd-goal-l{display:flex;justify-content:space-between;margin-top:6px}.fd-goal-l small{font-size:12px;color:var(--muted)}
 .fd-imp2{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:var(--s1);border:1px solid var(--line)}.fd-imp2>b{font-size:17px}.fd-imp2>small{font-size:13px;color:var(--muted);line-height:1.6}
 .fd-pst{display:flex;align-items:center;gap:8px;padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--s2)}.fd-pst textarea{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;resize:none;padding:8px}
 .fd-pst textarea:focus{outline:none}.fd-pst button{flex:none;padding:9px 14px;border-radius:12px;background:rgba(57,183,122,.16);color:#5fd49a;font-weight:700;font-size:14px}
@@ -6293,35 +6294,42 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       : `<div class="fd-empty2"><i style="font-style:normal;font-size:34px">${M[1]}</i><p>${key === "steps" ? L("أضف خطواتك أو اربط الصحة وتطلع هنا.", "Add steps or connect Health to see them here.") : L("سجّل وجباتك وتطلع لك الأرقام هنا.", "Log your meals and your numbers show up here.")}</p></div>`;
     const W = S2.weights || [], allW = (FOOD && FOOD.weights) || [], last = allW.length ? allW[allW.length - 1] : (W.length ? W[W.length - 1] : null);
     let wchart = "";
-    if (W.length > 1) { const ks = W.map(w => w.kg), lo = Math.min(...ks, g.target_kg || 999), hi = Math.max(...ks, g.target_kg || 0), r = (hi - lo) || 1;
-      const xy = ks.map((k, i) => [(i / (ks.length - 1) * 300).toFixed(1), (110 - (k - lo) / r * 95).toFixed(1)]);
+    if (W.length >= 1) { const ks = W.map(w => w.kg), lo = Math.min(...ks, g.target_kg || 999), hi = Math.max(...ks, g.target_kg || 0), r = (hi - lo) || 1;
+      const xy = ks.map((k, i) => [(ks.length > 1 ? (EN ? i : ks.length - 1 - i) / (ks.length - 1) * 300 : 150).toFixed(1), (110 - (k - lo) / r * 95).toFixed(1)]);
       wchart = `<svg viewBox="-6 0 312 120" class="fd-wsvg"><defs><linearGradient id="fdwg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7fd1ff" stop-opacity=".35"/><stop offset="1" stop-color="#7fd1ff" stop-opacity="0"/></linearGradient></defs>
-        <path d="M${xy.map(p => p.join(",")).join(" L")} L300,120 L0,120Z" fill="url(#fdwg)"/><polyline fill="none" stroke="#7fd1ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${xy.map(p => p.join(",")).join(" ")}"/>
+        ${xy.length > 1 ? `<path d="M${xy.map(p => p.join(",")).join(" L")} L${xy[xy.length - 1][0]},120 L${xy[0][0]},120Z" fill="url(#fdwg)"/>` : ""}<polyline fill="none" stroke="#7fd1ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${xy.map(p => p.join(",")).join(" ")}"/>
         ${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#7fd1ff"/>`).join("")}${g.target_kg ? `<line x1="0" x2="300" y1="${(110 - (g.target_kg - lo) / r * 95).toFixed(1)}" y2="${(110 - (g.target_kg - lo) / r * 95).toFixed(1)}" stroke="#7ccf5a" stroke-dasharray="5 5" stroke-width="2"/>` : ""}</svg>`; }
-    const A = g.answers || {}, maint = A.aim === "maintain" && A.weight_kg, base = +A.weight_kg || 0;
     const bmi = FOOD && FOOD.bmi, bpos = bmi ? Math.max(0, Math.min(100, (bmi - 15) / 25 * 100)) : 0;
     const ch = W.length > 1 ? Math.round((W[W.length - 1].kg - W[0].kg) * 10) / 10 : null;
-    const stat = (v, l, i) => `<div class="fd-st"><i>${i}</i><b>${v}</b><small>${l}</small></div>`;
-    const mavg = (l, v, gg, col) => `<div class="fd-mav"><div class="fd-mac-h"><b>${l}</b><span>${v}${gg ? " / " + gg : ""} ${L("غ", "g")}</span></div><div class="fd-bar"><i style="width:${gg ? Math.min(100, Math.round(v / gg * 100)) : 0}%;background:${col}"></i></div></div>`;
-    b.innerHTML = seg + `
-      <div class="fd-stats">${stat(S2.avg.kcal || 0, L("متوسط السعرات", "Avg calories"), "🔥")}${stat(S2.logged, L("أيام سجّلت", "Days logged"), "📅")}${stat(S2.on_target, L("ضمن الهدف", "On target"), "🎯")}${stat(S2.best_streak, L("أطول سلسلة", "Best streak"), "🏆")}</div>
-      <div class="fd-card"><div class="fd-mets">${MET.map(m => `<button type="button" data-fmet="${m[0]}" aria-pressed="${m[0] === key}" aria-label="${m[2]}">${m[1]}</button>`).join("")}</div>
-        <div class="fd-card-h"><b style="color:${M[3]}">${M[2]}</b><span>${L("المتوسط", "Avg")} ${avg.toLocaleString("en")} ${M[5]}${goal ? L(` · الهدف ${goal.toLocaleString("en")}`, ` · goal ${goal.toLocaleString("en")}`) : ""}</span></div>${chart}</div>
-      <div class="fd-card"><div class="fd-card-h"><b>🥩 ${L("متوسط الماكروز", "Average macros")}</b></div>${mavg(L("بروتين", "Protein"), S2.avg.protein, g.protein, "#7fd1ff")}${mavg(L("كارب", "Carbs"), S2.avg.carbs, g.carbs, "#ffd36b")}${mavg(L("دهون", "Fat"), S2.avg.fat, g.fat, "#ff9fb4")}</div>
-      <div class="fd-card"><div class="fd-card-h"><b>⚖️ ${L("الوزن", "Weight")}</b><button type="button" class="fd-lnk" id="fd-wall">${L("عرض الكل", "See all")}</button></div>
+    const A = g.answers || {}, maint = A.aim === "maintain" && A.weight_kg, base = +A.weight_kg || 0;
+    const st0 = allW.length ? +allW[0].kg : W.length ? +W[0].kg : base;      // البداية: أول وزن سجّله
+    const tgt = +g.target_kg || 0, cur = last ? +last.kg : 0, span = st0 && tgt && !maint ? st0 - tgt : 0;
+    const gpct = span && cur ? Math.max(0, Math.min(100, Math.round((st0 - cur) / span * 100))) : null, gleft = tgt && cur ? Math.round(Math.abs(cur - tgt) * 10) / 10 : 0;
+    const wcard = `<div class="fd-card"><div class="fd-card-h"><b>⚖️ ${L("الوزن الحالي", "Current weight")}</b><button type="button" class="fd-lnk" id="fd-wall">${L("عرض الكل", "See all")}</button></div>
         <div class="fd-wnow"><b>${last ? last.kg : "—"}</b><small>${L("كجم", "kg")}</small></div>
-        ${wchart || `<p class="sub fd-empty">${W.length === 1 || allW.length === 1 ? L("وزنة وحدة بعد ويطلع لك رسم تقدمك.", "One more weigh-in unlocks your progress chart.") : L("سجّل وزنك ويطلع لك الرسم.", "Log your weight to see the chart.")}</p>`}
-        <div class="fd-wrow">${ch != null ? `<span>${ch <= 0 ? "⬇️" : "⬆️"} ${Math.abs(ch)} ${L("كجم بهالمدة", "kg this period")}</span>` : ""}${g.target_kg && !maint ? `<span>🎯 ${L("الهدف", "Target")} ${g.target_kg}</span>` : ""}
+        ${wchart || `<p class="sub fd-empty">${L("سجّل وزنك ويطلع لك الرسم على طول.", "Log your weight and the chart shows up right away.")}</p>`}
+        ${gpct != null ? `<div class="fd-goal"><div class="fd-goal-h"><b>${L("تقدمك نحو الهدف", "Progress to your goal")}</b><span>${gpct}%</span></div><div class="fd-bar"><i style="width:${Math.max(2, gpct)}%;background:#7ccf5a"></i></div>
+          <div class="fd-goal-l"><small>${L("البداية", "Start")} ${st0}</small><small>${gleft ? L(`باقي ${gleft} كجم`, `${gleft} kg to go`) : L("وصلت هدفك 🎉", "Goal reached 🎉")}</small><small>${L("الهدف", "Goal")} ${tgt}</small></div></div>` : ""}
+        <div class="fd-wrow">${ch != null ? `<span>${ch <= 0 ? "⬇️" : "⬆️"} ${Math.abs(ch)} ${L("كجم بهالمدة", "kg this period")}</span>` : ""}
           ${maint && last ? `<span>${Math.abs(last.kg - base) <= 2 ? "✅ " + L(`ضمن نطاقك (${base - 2} إلى ${base + 2} كجم)`, `Within your range (${base - 2}–${base + 2} kg)`) : "⚠️ " + L(`برا نطاقك (${base - 2} إلى ${base + 2} كجم)`, `Outside your range (${base - 2}–${base + 2} kg)`)}</span>` : ""}</div>
         ${bmi ? `<div class="fd-bmi"><div class="fd-bmi-h"><b>${L("مؤشر كتلة الجسم", "BMI")} ${bmi}</b><span>${bmiTxt(bmi)}</span></div><div class="fd-bmi-bar"><i style="inset-inline-start:${bpos}%"></i></div>
           <div class="fd-bmi-l"><small>${L("نحافة", "Under")}</small><small>${L("طبيعي", "Healthy")}</small><small>${L("زائد", "Over")}</small><small>${L("سمنة", "Obese")}</small></div></div>`
           : `<p class="sub">${L("أضف طولك من الأسئلة في «الإعدادات» ويطلع لك مؤشر كتلة الجسم.", "Add your height via the questions in Settings to see your BMI.")}</p>`}
-        <div class="fd-srch"><input id="fd-kg" type="number" inputmode="decimal" placeholder="${L("وزن اليوم (كجم)", "Today's weight (kg)")}"><button type="button" class="btn btn-red" id="fd-kgs">${L("سجّل", "Log")}</button></div></div>`;
+        <div class="fd-srch"><input id="fd-kg" type="number" inputmode="decimal" placeholder="${L("وزن اليوم (كجم)", "Today's weight (kg)")}"><button type="button" class="btn btn-red" id="fd-kgs">${L("+ سجّل", "+ Log")}</button></div></div>`;
+    const stat = (v, l, i) => `<div class="fd-st"><i>${i}</i><b>${v}</b><small>${l}</small></div>`;
+    const mavg = (l, v, gg, col) => `<div class="fd-mav"><div class="fd-mac-h"><b>${l}</b><span>${v}${gg ? " / " + gg : ""} ${L("غ", "g")}</span></div><div class="fd-bar"><i style="width:${gg ? Math.min(100, Math.round(v / gg * 100)) : 0}%;background:${col}"></i></div></div>`;
+    b.innerHTML = seg + wcard + `
+      <div class="fd-stats">${stat(S2.avg.kcal || 0, L("متوسط السعرات", "Avg calories"), "🔥")}${stat(S2.logged, L("أيام سجّلت", "Days logged"), "📅")}${stat(S2.on_target, L("ضمن الهدف", "On target"), "🎯")}${stat(S2.best_streak, L("أطول سلسلة", "Best streak"), "🏆")}</div>
+      <div class="fd-card"><div class="fd-mets">${MET.map(m => `<button type="button" data-fmet="${m[0]}" aria-pressed="${m[0] === key}" aria-label="${m[2]}">${m[1]}</button>`).join("")}</div>
+        <div class="fd-card-h"><b style="color:${M[3]}">${M[2]}</b><span>${L("المتوسط", "Avg")} ${avg.toLocaleString("en")} ${M[5]}${goal ? L(` · الهدف ${goal.toLocaleString("en")}`, ` · goal ${goal.toLocaleString("en")}`) : ""}</span></div>${chart}</div>
+      <div class="fd-card"><div class="fd-card-h"><b>🥩 ${L("متوسط الماكروز", "Average macros")}</b></div>${mavg(L("بروتين", "Protein"), S2.avg.protein, g.protein, "#7fd1ff")}${mavg(L("كارب", "Carbs"), S2.avg.carbs, g.carbs, "#ffd36b")}${mavg(L("دهون", "Fat"), S2.avg.fat, g.fat, "#ff9fb4")}</div>
+      `;
     fdSeg(b);
     b.querySelectorAll("[data-fmet]").forEach(x => x.onclick = () => { fMet = x.dataset.fmet; drawFood(); });
     $("#fd-wall").onclick = async () => { foodRev = { mode: "weights", list: null }; drawFood(); try { foodRev.list = (await api("/food/weights")).weights || []; } catch (e) { foodRev.list = []; toast(errText(e)); } drawFood(); };
     $("#fd-kgs").onclick = async () => { const v = +$("#fd-kg").value; if (!v) return;
-      try { const r = await api("/food/weight", { method: "POST", body: JSON.stringify({ kg: v }) }); FOOD = r.view; toast(L("تم التسجيل ✅", "Logged ✅")); loadStats(); } catch (e) { toast(errText(e)); } };
+      const same = last && Math.abs(+last.kg - v) < 0.05;
+      try { const r = await api("/food/weight", { method: "POST", body: JSON.stringify({ kg: v }) }); FOOD = r.view; toast(same ? L("✅ انحفظ. نفس وزنك آخر مرة، ثبات ممتاز", "✅ Saved. Same as last time, nice and steady") : L("تم التسجيل ✅", "Logged ✅")); loadStats(); } catch (e) { toast(errText(e)); } };
   }
   function fdSeg(b) { b.querySelectorAll("[data-frg]").forEach(x => x.onclick = () => { fRange = +x.dataset.frg; drawFood(); loadStats(); }); }
   // ===== الوصفات =====
@@ -10077,7 +10085,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v376".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v377".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

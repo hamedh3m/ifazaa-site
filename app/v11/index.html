@@ -1883,7 +1883,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 <div class="app">
   <header class="bar">
     <div class="brand"><button class="icon-btn" id="th-btn" type="button" aria-label="المحادثات"><svg><use href="#i-menu"/></svg></button><svg><use href="#logo"/></svg><span id="bar-title">فزعة</span></div>
-    <div class="bar-r"><button class="radar-btn" id="call-btn" type="button" aria-label="كلّم فزعة"><svg><use href="#i-phone"/></svg></button><button class="radar-btn" id="today-btn" type="button" hidden aria-label="يومك"><svg><use href="#i-sun"/></svg></button><button class="radar-btn" id="bell-btn" type="button" aria-label="التنبيهات"><svg><use href="#i-bell"/></svg><b id="bell-n" hidden></b></button><button class="radar-btn" id="radar-btn" type="button" aria-label="الرادار"><i class="sweep"></i><i class="ring"></i><i class="dot"></i><svg><use href="#i-radar"/></svg><b id="radar-n" hidden></b></button><button type="button" class="plan-chip" id="plan-chip" aria-label="الباقات">مجاني</button></div>
+    <div class="bar-r"><button class="radar-btn" id="call-btn" type="button" aria-label="كلّم فزعة"><svg><use href="#i-phone"/></svg></button><button class="radar-btn" id="today-btn" type="button" hidden aria-label="يومك"><svg><use href="#i-sun"/></svg></button><button class="radar-btn" id="note-btn" type="button" hidden aria-label="ملاحظاتي"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M15 4v4h4 M8 12h8 M8 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button class="radar-btn" id="bell-btn" type="button" aria-label="التنبيهات"><svg><use href="#i-bell"/></svg><b id="bell-n" hidden></b></button><button class="radar-btn" id="radar-btn" type="button" aria-label="الرادار"><i class="sweep"></i><i class="ring"></i><i class="dot"></i><svg><use href="#i-radar"/></svg><b id="radar-n" hidden></b></button><button type="button" class="plan-chip" id="plan-chip" aria-label="الباقات">مجاني</button></div>
   </header>
 
   <main class="views">
@@ -1948,7 +1948,6 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">رحلة، سيارتك، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
         <button type="button" class="t-violet" id="rm-act-b" style="grid-column:1/-1;min-height:104px"><i>🏃</i><b id="rm-act-t">نشاطي</b><span id="rm-act-s">اربط الصحة والخطوات، وفزعة يقرأ يومك</span></button>
         <button type="button" class="t-orange" id="rm-food-b" style="grid-column:1/-1;min-height:104px"><i>🥗</i><b id="rm-food-t">سعراتي</b><span id="rm-food-s">صوّر وجبتك، وفزعة يحسب سعراتها وبروتينها</span></button>
-        <button type="button" class="t-note" id="rm-note-b" style="grid-column:1/-1;min-height:96px"><i>📝</i><b id="rm-note-t">ملاحظاتي</b><span id="rm-note-s">اكتب ملاحظاتك وتلقاها دايم، حتى لو غيّرت جوالك</span></button>
         <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">صحتي</b><span id="rm-health-s">أدويتك ومواعيدك الصحية</span></button>
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
@@ -4037,7 +4036,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   function syncHead(v) {
     v = v || ($(".view.on") || {}).id?.slice(2) || "chat";
     const chat = v === "chat";
-    $("#th-btn").hidden = !chat; $("#call-btn").hidden = !chat;
+    $("#th-btn").hidden = !chat; $("#call-btn").hidden = !chat; const nb = $("#note-btn"); if (nb) nb.hidden = v !== "tasks";
     if (chat) $("#bar-title").textContent = S.thread ? thTitle(S.thread) : titles.chat;
   }
   function thMenu(id) {
@@ -5678,7 +5677,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (dl.dataset.sure !== "1") { dl.dataset.sure = "1"; dl.textContent = L("متأكد؟", "Sure?"); dl.classList.add("sure"); setTimeout(() => { if (dl.isConnected) { dl.dataset.sure = ""; dl.textContent = "🗑️"; dl.classList.remove("sure"); } }, 3000); return; }
       (async () => { try { clearTimeout(nSaveT); await api("/notes/delete", { method: "POST", body: JSON.stringify({ id: N.id }) }); NOTES = NOTES.filter(x => x.id !== N.id); nCache(); nOpen = null; drawNotes(); rmNotes(); toast(L("تم حذف الملاحظة", "Note deleted")); } catch (e) { toast(errText(e)); } })(); };
   }
-  $("#rm-note-b").onclick = openNotes;
+  $("#note-btn").onclick = openNotes;
   $("#nt-add").onclick = () => { nOpen = { id: 0, text: "", pinned: 0 }; drawNotes(); };
   document.addEventListener("visibilitychange", () => { if (document.hidden && nOpen) nSave(true); });
   setTimeout(() => { rmNotes(); if (S.token) api("/notes").then(r => { NOTES = r.notes || []; nCache(); rmNotes(); }).catch(() => {}); }, 3800);
@@ -6325,7 +6324,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { if (papRet) return papBack(); const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
-    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "My calories"], ["#rm-note-t", "My notes"], ["#notes-h", "My notes"], ["#fdt-1", "Today"], ["#fdt-2", "Progress"], ["#fdt-3", "Recipes"], ["#fdt-4", "Settings"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
+    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "My calories"], ["#notes-h", "My notes"], ["#fdt-1", "Today"], ["#fdt-2", "Progress"], ["#fdt-3", "Recipes"], ["#fdt-4", "Settings"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
      ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
@@ -9777,7 +9776,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v361".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v362".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

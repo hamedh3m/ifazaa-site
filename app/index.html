@@ -5641,8 +5641,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + (gaps ? `<p class="act-note">${healthDaysOK() ? L("اليوم الفاضي: ما سجّل تطبيق الصحة شيئاً ذلك اليوم.", "An empty day: the Health app recorded nothing that day.") : L("اليوم الفاضي: ما فتحت فزعة ذلك اليوم، فما وصلنا رقمه.", "An empty day: Fazaa wasn't opened that day, so its number didn't arrive.")}</p>` : "")
       + (rows ? `<p class="sec-t">${L("اليوم بالتفصيل", "Today in detail")}</p><div class="act-rows">${rows}</div>` : "")
       + actMonthHTML(D)
-      + `<button type="button" class="ax-ask" id="ax-ask"><span>💬</span><b>${L("اسأل فزعة عن نشاطك", "Ask Fazaa about your activity")}<small>${L("مثلاً: كيف كان نومي هالأسبوع؟", "e.g. How did I sleep this week?")}</small></b></button>`
-      + `<details class="ax-det"><summary>${L("وش هذا، وكيف يشتغل؟", "What is this and how does it work?")}</summary>${actHowHTML()}</details>`
+      + (S.healthOn ? `<button type="button" class="act-mg ax-del" data-axdel>${L("احذف بيانات الصحة من فزعة", "Delete my health data from Fazaa")}</button>` : "")      // حامد 31 ديسمبر: «اسأل فزعة» و«وش هذا» انشالوا
       + `<div class="act-disc">${L("نقارنك بأرقامك أنت بس، مو بأرقام طبية. لو لاحظت شي يقلقك، راجع طبيبك.", "We only compare you with your own numbers, not medical ranges. If something worries you, see your doctor.")}</div>`
       ;      // حامد 30 ديسمبر: «إدارة الربط» انشال، ما يطلع لو مربوط
     const axSync = n => { if (n) api("/food/goal", { method: "POST", body: JSON.stringify({ steps_goal: n }) }).then(() => { if (FOOD && FOOD.goal) FOOD.goal.steps_goal = n; }).catch(() => { }); };
@@ -5653,7 +5652,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       if (!n || n < 1000 || n > 50000) { toast(L("اكتب رقم بين 1,000 و 50,000", "Enter a number between 1,000 and 50,000")); $("#ax-gcn").focus(); return; }
       try { localStorage.setItem("fz-step-goal", n); } catch {} axSync(n); drawAct(); actRefreshCard(); };
     $$("#act-body [data-axr]").forEach(b => b.onclick = () => actRemind(ins[+b.dataset.axr].act.rem, b));
-    $("#ax-ask").onclick = () => { const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(() => { go("chat"); cardSay(L("كيف نشاطي ونومي هالأسبوع؟", "How are my activity and sleep this week?")); }, 120); };
+    const axk = $("#ax-ask"); if (axk) axk.onclick = () => { const n = SHS.length; closeSheets(); if (n) history.go(-n); setTimeout(() => { go("chat"); cardSay(L("كيف نشاطي ونومي هالأسبوع؟", "How are my activity and sleep this week?")); }, 120); };
     actAnim(body);
   }
   async function actDelete(b) {
@@ -5916,6 +5915,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     foodRev = { mode: "busy", preview: preview || "", msg: L("فزعة يحلل وجبتك…", "Fazaa is reading your meal…") }; drawFood();
     try { const r = await api("/food/analyze", { method: "POST", body: JSON.stringify(payload) });
       foodRev = { mode: "review", items: r.items || [], meal: meal || r.meal || "", preview: preview || "" };
+      if (foodRev.items.some(i => i.confidence === "low")) setTimeout(() => toast(L("بعض الكميات مو واضحة في الصورة، عدّل الجرامات لو تعرفها", "Some amounts aren't clear in the photo; adjust the grams if you know them")), 400);
       if (!foodRev.items.length) { foodRev = payload.text ? { mode: "text", meal, text: payload.text } : null; toast(L("ما لقيت أكل واضح. جرّب صورة أقرب أو اكتب الوجبة.", "I couldn't see food clearly. Try a closer photo or type the meal.")); }
     } catch (e) { foodRev = null; toast(fdErr(e)); }
     foodBusy = false; drawFood();
@@ -6014,16 +6014,21 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (R.mode === "barcode") {
       b.innerHTML = `${fdBack(L("الباركود", "Barcode"))}
         <button type="button" class="fd-bigbtn" id="fd-bcp"><i>📷</i><div><b>${L("صوّر باركود المنتج", "Snap the product barcode")}</b><small>${L("علبة أو كيس أو مشروب، وفزعة يجيب سعراته وقيمه الغذائية", "A can, pack or drink, and Fazaa fetches its calories and nutrition")}</small></div></button>
+        <button type="button" class="fd-bigbtn" id="fd-lbp"><i>📋</i><div><b>${L("صوّر جدول القيم الغذائية", "Snap the nutrition facts table")}</b><small>${L("لو المنتج ما طلع بالباركود: فزعة يقرا الأرقام المكتوبة على العلبة كما هي", "If the barcode isn't found: Fazaa reads the printed numbers as they are")}</small></div></button>
+        <p class="sub">${L("الباركود والجدول يعطونك أرقام المنتج المكتوبة عليه، وهي أدق شي، مو تقدير.", "The barcode and the table give the product's printed numbers, the most accurate option, not an estimate.")}</p>
         <div class="fd-or"><span>${L("أو اكتب الأرقام اللي تحت الباركود", "or type the digits under the barcode")}</span></div>
         <div class="fd-srch"><input id="fd-bc" inputmode="numeric" dir="ltr" placeholder="6281007…" value="${esc(R.code || "")}"><button type="button" class="btn btn-red" id="fd-bcg">${L("ابحث", "Look up")}</button></div>
-        <input type="file" id="fd-bcf" accept="image/*" capture="environment" hidden>`;
+        <input type="file" id="fd-bcf" accept="image/*" capture="environment" hidden><input type="file" id="fd-lbf" accept="image/*" capture="environment" hidden>`;
       $("#fd-x").onclick = done;
       const look = async payload => { foodRev = { mode: "busy", msg: L("أدوّر على المنتج…", "Looking up the product…"), meal }; drawFood();
         try { const r = await api("/food/barcode", { method: "POST", body: JSON.stringify(payload) }); foodRev = { mode: "review", items: [fdBase(r.item)], meal }; }
-        catch (e) { foodRev = { mode: "barcode", meal, code: payload.code || "" }; toast(e.message === "notfound" ? L("ما لقيت هالمنتج. جرّب «ابحث» أو «اكتبها».", "Product not found. Try Search or Describe.") : e.message === "unread" ? L("ما انقرت الأرقام. قرّب الكاميرا أو اكتب الرقم.", "Couldn't read the digits. Move closer or type the number.") : fdErr(e)); }
+        catch (e) { foodRev = { mode: "barcode", meal, code: payload.code || "" }; toast(e.message === "notfound" ? L("هالمنتج مو موجود في قاعدة المنتجات. صوّر جدول القيم الغذائية على العلبة.", "Product not in the database. Snap the nutrition facts table on the pack.") : e.message === "unread" ? L("ما انقرت الأرقام. قرّب الكاميرا أو اكتب الرقم.", "Couldn't read the digits. Move closer or type the number.") : fdErr(e)); }
         drawFood(); };
       $("#fd-bcg").onclick = () => { const v = $("#fd-bc").value.replace(/\D/g, ""); if (v.length >= 6) look({ code: v }); };
       $("#fd-bcp").onclick = () => { const f = $("#fd-bcf"); f.value = ""; f.click(); };
+      $("#fd-lbp").onclick = () => { const f = $("#fd-lbf"); f.value = ""; f.click(); };
+      $("#fd-lbf").onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return;
+        try { foodAnalyze({ image_b64: await docImg(f, 1600, 0.9), mime: "image/jpeg", label: 1 }, URL.createObjectURL(f), meal); } catch { toast(L("ما قدرت أقرا الصورة", "Couldn't read the photo")); } };
       $("#fd-bcf").onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; try { look({ image_b64: await docImg(f, 1600, 0.9), mime: "image/jpeg" }); } catch { toast(L("ما قدرت أقرا الصورة", "Couldn't read the photo")); } };
       return;
     }
@@ -6033,15 +6038,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <div class="fd-srch"><input id="fd-q" dir="auto" placeholder="${L("مثلاً: شوفان، لبن المراعي، تمر", "e.g. oats, laban, dates")}" value="${esc(R.q || "")}"></div>
         <div id="fd-res">${!res ? `<p class="sub">${L("اكتب اسم الأكل أو المنتج، وفزعة يطلع لك سعراته من أكلك السابق ومن منتجات السوق.", "Type a food or product name, and Fazaa finds its calories from your past meals and store products.")}</p>`
           + (FOOD && FOOD.recent && FOOD.recent.length ? `<h3 class="fd-h3">🕘 ${L("أكلتها قريب", "Recently eaten")}</h3>${FOOD.recent.map((x, i) => fdItemRow(x, i, "data-fsr")).join("")}` : "") : res === "busy" ? `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>` :
+          ((res.basic || []).length ? `<h3 class="fd-h3">🍽 ${L("أكل معروف (أرقام من جداول التغذية)", "Common foods (from nutrition tables)")}</h3>${res.basic.map((x, i) => fdItemRow(x, i, "data-fsb")).join("")}` : "") +
           (res.mine.length ? `<h3 class="fd-h3">${L("من أكلك", "From your log")}</h3>${res.mine.map((x, i) => fdItemRow(x, i, "data-fsm")).join("")}` : "") +
           (res.products.length ? `<h3 class="fd-h3">${L("منتجات (لكل 100 غ)", "Products (per 100 g)")}</h3>${res.products.map((x, i) => fdItemRow(x, i, "data-fsp")).join("")}` : "") +
-          (!res.mine.length && !res.products.length ? `<p class="sub fd-empty">${L("ما لقيت شي. جرّب «اكتبها» وفزعة يحسبها.", "Nothing found. Try Describe and Fazaa will estimate it.")}</p>` : "")}</div>`;
+          (!res.mine.length && !res.products.length && !(res.basic || []).length ? `<p class="sub fd-empty">${L("ما لقيت هالصنف في الجداول ولا المنتجات.", "Not in the tables or products.")}</p>` : "")
+          + `<button type="button" class="btn btn-ghost fd-go" id="fd-sai">✨ ${L(`احسب «${esc(R.q || "")}» بفزعة`, `Have Fazaa estimate «${esc(R.q || "")}»`)}</button>`}</div>`;
       $("#fd-x").onclick = done;
       const q = $("#fd-q"); setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 60);
       q.oninput = () => { R.q = q.value; clearTimeout(fSrchT); if (R.q.trim().length < 2) return;
         fSrchT = setTimeout(async () => { R.res = "busy"; drawFood(); try { R.res = await api("/food/search?q=" + encodeURIComponent(R.q.trim())); } catch { R.res = { mine: [], products: [] }; } if (foodRev === R) drawFood(); }, 450); };
       b.querySelectorAll("[data-fsm]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.mine[+x.dataset.fsm])], meal }; drawFood(); });
       b.querySelectorAll("[data-fsp]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.products[+x.dataset.fsp])], meal }; drawFood(); });
+      b.querySelectorAll("[data-fsb]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(res.basic[+x.dataset.fsb])], meal }; drawFood(); });
+      const sai = $("#fd-sai"); if (sai) sai.onclick = () => foodAnalyze({ text: R.q || "" }, "", meal);
       b.querySelectorAll("[data-fsr]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(FOOD.recent[+x.dataset.fsr])], meal }; drawFood(); });
       return;
     }
@@ -7453,7 +7462,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     { v: 230, key: "v:tasks", s: "#rm-health", t: L("جديد في الصحة: «نشاطك» 🏃", "New in Health: Your activity 🏃"), b: L("فزعة يقرأ خطواتك ونومك من تطبيق الصحة، ويقارنك بنفسك، ويتوقع يومك. افتح «الصحة» وجرّبه.", "Fazaa reads your steps and sleep from the Health app, compares you with yourself and predicts your day. Open Health and try it.") },
     { v: 230, key: "s-remopts", s: "#act-open|.ax-off", t: L("«نشاطك»: فزعة يقرأ يومك ✦", "Your activity: Fazaa reads your day ✦"), b: L("الحلقة تبيّن خطواتك مقابل هدفك، و«قراءة فزعة» تتوقع آخر يومك وتقترح خطوتك التالية. اضغط عليها لكل التفاصيل.", "The ring shows your steps against your goal, and Fazaa's read predicts your day and suggests your next step. Tap it for all the details.") },
     { v: 230, key: "s-act", s: ".ax-ins .ax-act|.ax-ins", t: L("زر يتصرف ⏰", "A button that acts ⏰"), b: L("اضغط «ذكّرني» ويتسجل التذكير مباشرة، بدون كتابة.", "Tap Remind me and the reminder is saved at once, nothing to type.") },
-    { v: 231, key: "s-act", s: ".ax-mo|.ax-det", t: L("قارن شهراً بشهر 📈", "Compare month to month 📈"), b: L("نحفظ أرقامك 12 شهراً، فيقارن فزعة هذا الشهر بالشهر الماضي: الخطوات والنوم والنبض والوزن. وتقدر تحذفها متى ما تريد من «وش هذا، وكيف يشتغل؟».", "We keep your numbers for 12 months, so Fazaa compares this month with last month: steps, sleep, heart rate and weight. Delete them any time from What is this and how does it work?") },
+    { v: 231, key: "s-act", s: ".ax-mo|.ax-det", t: L("قارن شهراً بشهر 📈", "Compare month to month 📈"), b: L("نحفظ أرقامك 12 شهراً، فيقارن فزعة هذا الشهر بالشهر الماضي: الخطوات والنوم والنبض والوزن. وتقدر تحذفها متى ما تريد من زر «احذف بيانات الصحة» تحت.", "We keep your numbers for 12 months, so Fazaa compares this month with last month: steps, sleep, heart rate and weight. Delete them any time with the «Delete my health data» button below.") },
     { v: 230, key: "s-act", s: ".ax-goals", t: L("هدفك أنت تختاره 🎯", "You pick your goal 🎯"), b: L("«تلقائي» يتعلّم من معدلك، أو اختر رقماً يناسبك.", "Auto learns from your average, or pick a number that suits you.") }] : []),
     { v: 366, key: "v:tasks", s: "#rm-food-b", t: L("جديد: لياقة وغذاء 🥗", "New: Fitness & food 🥗"), b: L("صوّر وجبتك وفزعة يحسب سعراتها، وتابع خطواتك وماءك ووزنك، ووصفات تناسب هدفك. أول ما تدخل يسألك كم سؤال ويسوي لك خطتك.", "Snap a meal and Fazaa counts its calories, track your steps, water and weight, and find recipes that fit your goal. A few quick questions build your plan.") },
     { v: 366, key: "v:tasks", s: "#note-btn", t: L("ملاحظاتي 📝", "My notes 📝"), b: L("اكتب ملاحظاتك هنا، وتلقاها في حسابك حتى لو غيّرت جوالك.", "Write your notes here; they stay in your account even if you change phones.") },
@@ -9984,7 +9993,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v368".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v369".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

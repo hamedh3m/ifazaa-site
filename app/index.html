@@ -1792,6 +1792,22 @@ html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 .fd-tg input{position:absolute;opacity:0;pointer-events:none}.fd-tg i{flex:none;width:46px;height:28px;border-radius:99px;background:var(--s2);position:relative;transition:background .2s}
 .fd-tg i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .fd-tg input:checked+i{background:#39b77a}.fd-tg input:checked+i:after{transform:translateX(18px)}[dir=rtl] .fd-tg input:checked+i:after{transform:translateX(-18px)}
+
+.t-note{background:radial-gradient(120% 90% at 85% 0%,#8a6a10,#241b04 70%)}
+.nt-add{font-size:20px}
+.nt-srch input{background:var(--s1)}
+.nt-h{font-size:14px;color:var(--muted);margin:16px 4px 6px;font-weight:700}
+.nt-grp{border-radius:18px;background:var(--s1);border:1px solid var(--line);overflow:hidden}
+.nt-row{display:flex;flex-direction:column;gap:3px;width:100%;padding:12px 14px;text-align:start;border-top:1px solid var(--line)}.nt-row:first-child{border-top:0}
+.nt-row b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-row span{display:flex;gap:8px;font-size:13px;color:var(--muted);min-width:0}.nt-row em{font-style:normal;flex:none;color:var(--ink);opacity:.75}.nt-row small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:50px 20px;text-align:center}.nt-empty i{font-style:normal;font-size:44px}.nt-empty b{font-size:17px}.nt-empty small{color:var(--muted);font-size:14px;line-height:1.6}
+.nt-count{text-align:center;font-size:12px;color:var(--muted);margin:14px 0}
+.nt-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 0 10px;background:var(--bg)}
+.nt-back{font-size:16px;font-weight:700;color:#f0b429;padding:6px 0}
+.nt-bar small{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.nt-acts{display:flex;gap:4px}.nt-acts button{min-width:38px;height:38px;padding:0 8px;border-radius:12px;background:var(--s1);font-size:16px}.nt-acts button.on{background:rgba(240,180,41,.22)}.nt-acts button.sure{background:#e2513f;color:#fff;font-size:13px;font-weight:700}
+.nt-text{width:100%;min-height:60vh;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;line-height:1.7;resize:none;outline:none;padding:4px 2px}
 </style>
 </head>
 <body>
@@ -1932,6 +1948,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
         <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">رحلة، سيارتك، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
         <button type="button" class="t-violet" id="rm-act-b" style="grid-column:1/-1;min-height:104px"><i>🏃</i><b id="rm-act-t">نشاطي</b><span id="rm-act-s">اربط الصحة والخطوات، وفزعة يقرأ يومك</span></button>
         <button type="button" class="t-orange" id="rm-food-b" style="grid-column:1/-1;min-height:104px"><i>🥗</i><b id="rm-food-t">سعراتي</b><span id="rm-food-s">صوّر وجبتك، وفزعة يحسب سعراتها وبروتينها</span></button>
+        <button type="button" class="t-note" id="rm-note-b" style="grid-column:1/-1;min-height:96px"><i>📝</i><b id="rm-note-t">نوتة</b><span id="rm-note-s">اكتب ملاحظاتك وتلقاها دايم، حتى لو غيّرت جوالك</span></button>
         <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">صحتي</b><span id="rm-health-s">أدويتك ومواعيدك الصحية</span></button>
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
@@ -2157,6 +2174,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
 <section class="sheet" id="s-act" aria-label="نشاطك">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="act-h">نشاطك</h1><span style="width:42px"></span></header>
   <div class="body"><div id="act-body"></div></div>
+</section>
+<section class="sheet" id="s-notes" aria-label="نوتة">
+  <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="notes-h">نوتة</h1><button type="button" class="icon-btn nt-add" id="nt-add" aria-label="ملاحظة جديدة">✏️</button></header>
+  <div class="body"><div id="notes-body"></div></div>
 </section>
 <section class="sheet" id="s-food" aria-label="سعراتي">
   <header class="bar"><button class="icon-btn" data-close aria-label="رجوع"><svg><use href="#i-back"/></svg></button><h1 id="food-h">سعراتي</h1><span style="width:42px"></span></header>
@@ -5590,6 +5611,83 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     actAnim(root);
   }
 
+  // ---------- «نوتة» (حامد 30 ديسمبر): ملاحظات مثل نوت الآيفون، محفوظة بالحساب ----------
+  let NOTES = null, nQ = "", nOpen = null, nSaveT = 0, nBusy = false;
+  try { NOTES = JSON.parse(localStorage.getItem("fz_notes_cache") || "null"); } catch { NOTES = null; }
+  const nCache = () => { try { localStorage.setItem("fz_notes_cache", JSON.stringify((NOTES || []).slice(0, 300))); } catch { } };
+  async function loadNotes() {
+    try { NOTES = (await api("/notes")).notes || []; nCache(); } catch (e) { if (!NOTES) NOTES = []; toast(errText(e)); }
+    if (!nOpen) drawNotes(); rmNotes();
+  }
+  function rmNotes() { const s = $("#rm-note-s"); if (!s) return;
+    s.textContent = NOTES && NOTES.length ? L(`${NOTES.length} ${NOTES.length === 1 ? "ملاحظة" : NOTES.length <= 10 ? "ملاحظات" : "ملاحظة"}`, `${NOTES.length} ${NOTES.length === 1 ? "note" : "notes"}`)
+      : L("اكتب ملاحظاتك وتلقاها دايم، حتى لو غيّرت جوالك", "Write your notes and find them anytime, even on a new phone"); }
+  function openNotes() { if (needSignin()) return; nOpen = null; nQ = ""; openSheet("s-notes"); drawNotes(); loadNotes(); }
+  const nWhen = iso => { const d = new Date(iso), now = new Date(), days = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+    return days === 0 ? d.toLocaleTimeString(EN ? "en" : "ar", { hour: "numeric", minute: "2-digit" }) : days === 1 ? L("أمس", "Yesterday")
+      : days < 7 ? d.toLocaleDateString(EN ? "en" : "ar", { weekday: "long" }) : d.toLocaleDateString(EN ? "en" : "ar", { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }); };
+  function nGroup(n) { if (n.pinned) return "pin"; const days = Math.floor((new Date(new Date().toDateString()) - new Date(new Date(n.updated).toDateString())) / 864e5);
+    return days <= 0 ? "today" : days < 7 ? "week" : days < 30 ? "month" : "old"; }
+  function drawNotes() {
+    const b = $("#notes-body"); if (!b) return;
+    const add = $("#nt-add"); if (add) add.style.visibility = nOpen ? "hidden" : "";
+    if (nOpen) return drawNote(b);
+    if (!NOTES) { b.innerHTML = `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>`; return; }
+    const q = nQ.trim().toLowerCase(), list = q ? NOTES.filter(n => (n.text || "").toLowerCase().includes(q)) : NOTES;
+    const G = [["pin", L("📌 المثبتة", "📌 Pinned")], ["today", L("اليوم", "Today")], ["week", L("آخر 7 أيام", "Previous 7 days")], ["month", L("آخر 30 يوم", "Previous 30 days")], ["old", L("أقدم", "Older")]];
+    const row = n => `<button type="button" class="nt-row" data-nop="${n.id}"><b dir="auto">${esc(n.title || L("ملاحظة جديدة", "New note"))}</b><span><em>${nWhen(n.updated)}</em><small dir="auto">${esc(n.preview || L("بدون نص إضافي", "No additional text"))}</small></span></button>`;
+    b.innerHTML = `<div class="fd-srch nt-srch"><input id="nt-q" type="search" dir="auto" placeholder="${L("ابحث في ملاحظاتك", "Search your notes")}" value="${esc(nQ)}"></div>
+      ${list.length ? G.map(([k, l]) => { const g = list.filter(n => nGroup(n) === k); return g.length ? `<h3 class="nt-h">${l}</h3><div class="nt-grp">${g.map(row).join("")}</div>` : ""; }).join("")
+        : `<div class="nt-empty"><i>📝</i><b>${q ? L("ما لقيت شي", "No matches") : L("ما عندك ملاحظات للحين", "No notes yet")}</b><small>${q ? "" : L("اضغط ✏️ واكتب أي شي: قائمة بقالة، فكرة، رقم، مقاس… وتلقاه هنا دايم. واللي تطلب من فزعة يحفظه يطلع هنا بعد.", "Tap ✏️ and write anything: a shopping list, an idea, a number, a size… It stays here. Notes you ask Fazaa to save show up here too.")}</small></div>`}
+      <p class="nt-count">${NOTES.length ? L(`${NOTES.length} ملاحظة`, `${NOTES.length} notes`) : ""}</p>`;
+    const qi = $("#nt-q"); qi.oninput = () => { nQ = qi.value; clearTimeout(nSaveT); nSaveT = setTimeout(() => { drawNotes(); const n = $("#nt-q"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+    b.querySelectorAll("[data-nop]").forEach(x => x.onclick = () => { const n = NOTES.find(y => y.id === +x.dataset.nop); if (n) { nOpen = { ...n }; drawNotes(); } });
+  }
+  async function nSave(now) {
+    clearTimeout(nSaveT);
+    const N = nOpen; if (!N) return;
+    const t = $("#nt-text"); if (t) N.text = t.value;
+    const txt = (N.text || "").trim();
+    if (!N.dirty) return;
+    if (!txt) return;
+    const go = async () => { if (nBusy) { nSaveT = setTimeout(go, 400); return; } nBusy = true; N.dirty = false;
+      try { const r = N.id ? await api("/notes/update", { method: "POST", body: JSON.stringify({ id: N.id, text: N.text }) }) : await api("/notes", { method: "POST", body: JSON.stringify({ text: N.text }) });
+        N.id = r.note.id; N.updated = r.note.updated; NOTES = [r.note, ...(NOTES || []).filter(x => x.id !== r.note.id)]; nCache(); rmNotes();
+        const st = $("#nt-st"); if (st) st.textContent = L("تم الحفظ", "Saved"); }
+      catch (e) { N.dirty = true; const st = $("#nt-st"); if (st) st.textContent = L("ما تم الحفظ، بحاول مرة ثانية", "Not saved, will retry"); }
+      nBusy = false; };
+    if (now) await go(); else nSaveT = setTimeout(go, 700);
+  }
+  async function nClose() {
+    const N = nOpen; await nSave(true);
+    if (N && N.id && !(($("#nt-text") || {}).value ?? N.text).trim()) {       // فضّاها: تنحذف
+      try { await api("/notes/delete", { method: "POST", body: JSON.stringify({ id: N.id }) }); NOTES = NOTES.filter(x => x.id !== N.id); nCache(); } catch { } }
+    nOpen = null; drawNotes(); rmNotes();
+  }
+  function drawNote(b) {
+    const N = nOpen;
+    b.innerHTML = `<div class="nt-bar"><button type="button" class="nt-back" id="nt-back">${L("› الملاحظات", "‹ Notes")}</button><small id="nt-st">${N.id ? nWhen(N.updated || new Date().toISOString()) : ""}</small>
+        <span class="nt-acts">${N.id ? `<button type="button" id="nt-pin" aria-label="${N.pinned ? L("إلغاء التثبيت", "Unpin") : L("ثبّت", "Pin")}" class="${N.pinned ? "on" : ""}">📌</button>` : ""}
+        ${navigator.share ? `<button type="button" id="nt-share" aria-label="${L("شارك", "Share")}">📤</button>` : `<button type="button" id="nt-copy" aria-label="${L("انسخ", "Copy")}">📋</button>`}
+        ${N.id ? `<button type="button" id="nt-del" aria-label="${L("احذف", "Delete")}">🗑️</button>` : ""}</span></div>
+      <textarea id="nt-text" class="nt-text" dir="auto" placeholder="${L("اكتب… السطر الأول يصير العنوان", "Write… the first line becomes the title")}">${esc(N.text || "")}</textarea>`;
+    const t = $("#nt-text");
+    const fit = () => { t.style.height = "auto"; t.style.height = Math.max(window.innerHeight * .6, t.scrollHeight) + "px"; };
+    fit(); if (!N.id) setTimeout(() => t.focus(), 80);
+    t.oninput = () => { N.text = t.value; N.dirty = true; fit(); const st = $("#nt-st"); if (st) st.textContent = L("يحفظ…", "Saving…"); nSave(false); };
+    $("#nt-back").onclick = nClose;
+    const pin = $("#nt-pin"); if (pin) pin.onclick = async () => { N.pinned = N.pinned ? 0 : 1; pin.classList.toggle("on", !!N.pinned);
+      try { const r = await api("/notes/update", { method: "POST", body: JSON.stringify({ id: N.id, pinned: !!N.pinned }) }); NOTES = NOTES.map(x => x.id === N.id ? r.note : x); nCache(); toast(N.pinned ? L("تم التثبيت 📌", "Pinned 📌") : L("تم إلغاء التثبيت", "Unpinned")); } catch (e) { toast(errText(e)); } };
+    const sh = $("#nt-share"); if (sh) sh.onclick = () => navigator.share({ text: t.value }).catch(() => {});
+    const cp = $("#nt-copy"); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(t.value); toast(L("تم النسخ", "Copied")); } catch { } };
+    const dl = $("#nt-del"); if (dl) dl.onclick = () => {
+      if (dl.dataset.sure !== "1") { dl.dataset.sure = "1"; dl.textContent = L("متأكد؟", "Sure?"); dl.classList.add("sure"); setTimeout(() => { if (dl.isConnected) { dl.dataset.sure = ""; dl.textContent = "🗑️"; dl.classList.remove("sure"); } }, 3000); return; }
+      (async () => { try { clearTimeout(nSaveT); await api("/notes/delete", { method: "POST", body: JSON.stringify({ id: N.id }) }); NOTES = NOTES.filter(x => x.id !== N.id); nCache(); nOpen = null; drawNotes(); rmNotes(); toast(L("تم حذف الملاحظة", "Note deleted")); } catch (e) { toast(errText(e)); } })(); };
+  }
+  $("#rm-note-b").onclick = openNotes;
+  $("#nt-add").onclick = () => { nOpen = { id: 0, text: "", pinned: 0 }; drawNotes(); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && nOpen) nSave(true); });
+  setTimeout(() => { rmNotes(); if (S.token) api("/notes").then(r => { NOTES = r.notes || []; nCache(); rmNotes(); }).catch(() => {}); }, 3800);
   // ---------- «سعراتي» (حامد 30 ديسمبر): أربع صفحات (اليوم، التقدم، الوصفات، الإعدادات) ----------
   let FOOD = null, foodDay = "", foodRev = null, foodBusy = false, FT = "today", FST = null, fRange = 7, FSAVED = null, fSrchT = 0, fdPickMeal = "";
   const FREC = { tab: "lib", cat: "", q: "", lib: null, mine: null, open: null, pending: false, serv: 1 };
@@ -6072,7 +6170,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { if (papRet) return papBack(); const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
-    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "My calories"], ["#fdt-1", "Today"], ["#fdt-2", "Progress"], ["#fdt-3", "Recipes"], ["#fdt-4", "Settings"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
+    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "My calories"], ["#rm-note-t", "Notes"], ["#notes-h", "Notes"], ["#fdt-1", "Today"], ["#fdt-2", "Progress"], ["#fdt-3", "Recipes"], ["#fdt-4", "Settings"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
      ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
@@ -9522,7 +9620,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v357".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v358".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

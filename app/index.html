@@ -1666,7 +1666,7 @@ html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 #s-food .body{padding-bottom:calc(var(--bot) + 110px)}
 .fd-tabs{position:absolute;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(28,30,34,.92);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:3}
 .fd-tabs[hidden]{display:none}
-.fd-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:20px;font-size:11px;font-weight:600;color:var(--muted)}
+.fd-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:20px;font-size:10.5px;white-space:nowrap;font-weight:600;color:var(--muted)}
 .fd-tabs button i{font-style:normal;font-size:19px;line-height:1}
 .fd-tabs button[aria-current="page"]{background:rgba(255,179,92,.16);color:#ffb35c}
 .fd-strip{display:flex;gap:6px;margin:2px 0 10px}
@@ -1986,8 +1986,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
       <p class="sub" id="rm-sub">مواعيدك وتذكيراتك في مكان واحد.</p>
       <div class="rm-pick">
         <button type="button" class="t-blue" id="rm-appt" style="grid-column:1/-1;min-height:104px"><i>📅</i><b id="rm-appt-t">موعد أو تذكير</b><span id="rm-appt-s">رحلة، سيارتك، مناسبات، أو أي شيء تبي أذكّرك فيه</span></button>
-        <button type="button" class="t-violet" id="rm-act-b" style="grid-column:1/-1;min-height:104px"><i>🏃</i><b id="rm-act-t">نشاطي</b><span id="rm-act-s">اربط الصحة والخطوات، وفزعة يقرأ يومك</span></button>
-        <button type="button" class="t-orange" id="rm-food-b" style="grid-column:1/-1;min-height:104px"><i>🥗</i><b id="rm-food-t">سعراتي</b><span id="rm-food-s">صوّر وجبتك، وفزعة يحسب سعراتها وبروتينها</span></button>
+        <button type="button" class="t-violet" id="rm-act-b" hidden style="grid-column:1/-1;min-height:104px"><i>🏃</i><b id="rm-act-t">نشاطي</b><span id="rm-act-s">اربط الصحة والخطوات، وفزعة يقرأ يومك</span></button>
+        <button type="button" class="t-orange" id="rm-food-b" style="grid-column:1/-1;min-height:104px"><i>🥗</i><b id="rm-food-t">نشاطي وسعراتي</b><span id="rm-food-s">صوّر وجبتك، وفزعة يحسب سعراتها وبروتينها</span></button>
         <button type="button" class="t-green" id="rm-health"><i>💚</i><b id="rm-health-t">صحتي</b><span id="rm-health-s">أدويتك ومواعيدك الصحية</span></button>
         <button type="button" class="t-sand" id="rm-docs"><i>📄</i><b id="rm-docs-t">مستنداتي</b><span id="rm-docs-s">الهوية والجواز والرخصة والاستمارة، قبل انتهائها</span></button>
       </div>
@@ -2224,6 +2224,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <nav class="fd-tabs" id="fd-tabs" aria-label="سعراتي">
     <button type="button" data-ft="today"><i>🏠</i><span id="fdt-1">اليوم</span></button>
     <button type="button" data-ft="progress"><i>📈</i><span id="fdt-2">التقدم</span></button>
+    <button type="button" data-ftact><i>🏃</i><span id="fdt-5">نشاطي</span></button>
     <button type="button" data-ft="recipes"><i>📖</i><span id="fdt-3">الوصفات</span></button>
     <button type="button" data-ft="settings"><i>⚙️</i><span id="fdt-4">الإعدادات</span></button>
   </nav>
@@ -2630,9 +2631,12 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     bar.querySelector(".vb-edit").onclick = () => { viewLock(box, false, o); if (o.onEdit) o.onEdit(); }; };
   const closeSheets = () => { SHS.length = 0; $$(".sheet.on").forEach(s => s.classList.remove("on")); };
   $$("[data-sheet]").forEach(b => b.addEventListener("click", () => openSheet(b.dataset.sheet)));
-  $$("[data-close]").forEach(b => b.addEventListener("click", () => history.back()));
+  $$("[data-close]").forEach(b => b.addEventListener("click", () => { const sh = b.closest(".sheet"); if (sh && SHS[SHS.length - 1] === sh.id && innerBack()) return; history.back(); }));
+  window.fzInner = {};       // حامد 30 ديسمبر: رجوع داخل الصفحة (خطوة لورا) قبل ما تنقفل. كل صفحة ترجّع true لو رجعت خطوة
+  const innerBack = () => { const id = SHS[SHS.length - 1]; const f = id && window.fzInner[id]; try { return !!(f && f()); } catch { return false; } };
   window.fzBack = () => {
     try {
+      if (innerBack()) return true;
       const tip = document.querySelector(".fztip"); if (tip) { tip.remove(); return true; }
       const th = document.getElementById("threads"); if (th && !th.hidden && !th.classList.contains("out")) { const x = th.querySelector("[data-close], .th-close"); if (x) { x.click(); return true; } }
       if (SHS.length || (history.state && history.state.sheet)) { history.back(); return true; }
@@ -5724,11 +5728,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       (async () => { try { clearTimeout(nSaveT); await api("/notes/delete", { method: "POST", body: JSON.stringify({ id: N.id }) }); NOTES = NOTES.filter(x => x.id !== N.id); nCache(); nOpen = null; drawNotes(); rmNotes(); toast(L("تم حذف الملاحظة", "Note deleted")); } catch (e) { toast(errText(e)); } })(); };
   }
   $("#note-btn").onclick = openNotes;
+  window.fzInner["s-notes"] = () => { if (nOpen) { nClose(); return true; } return false; };
   $("#nt-add").onclick = () => { nOpen = { id: 0, text: "", pinned: 0 }; drawNotes(); };
   document.addEventListener("visibilitychange", () => { if (document.hidden && nOpen) nSave(true); });
   setTimeout(() => { rmNotes(); if (S.token) api("/notes").then(r => { NOTES = r.notes || []; nCache(); rmNotes(); }).catch(() => {}); }, 3800);
   // ---------- «سعراتي» (حامد 30 ديسمبر): أربع صفحات (اليوم، التقدم، الوصفات، الإعدادات) ----------
-  let FOOD = null, foodDay = "", foodRev = null, foodBusy = false, FT = "today", FST = null, fRange = 7, FSAVED = null, fSrchT = 0, fdPickMeal = "", fMet = "kcal", fdLeft = true, fdBooting = false;
+  let FOOD = null, foodDay = "", foodRev = null, foodBusy = false, FT = "today", FST = null, fRange = 7, FSAVED = null, fSrchT = 0, fdPickMeal = "", fMet = "kcal", fdLeft = true, fdBooting = false, fdLastRev = null;
   try { fdLeft = localStorage.getItem("fd-left") !== "0"; } catch { }
   const FREC = { tab: "lib", cat: "", q: "", lib: null, mine: null, open: null, pending: false, serv: 1 };
   const MEAL_T = () => ({ breakfast: L("الفطور", "Breakfast"), lunch: L("الغداء", "Lunch"), dinner: L("العشاء", "Dinner"), snack: L("سناك", "Snacks"), "": L("بدون وجبة", "Other") });
@@ -5772,7 +5777,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const b = $("#food-body"); if (!b) return;
     const nav = $("#fd-tabs");
     if (nav) { nav.hidden = !!foodRev || !!FREC.open || (FT === "today" && !FOOD); nav.querySelectorAll("[data-ft]").forEach(x => x.setAttribute("aria-current", x.dataset.ft === FT ? "page" : "false")); }
-    const h = $("#food-h"); if (h) h.textContent = { today: L("سعراتي", "My calories"), progress: L("التقدم", "Progress"), recipes: L("الوصفات", "Recipes"), settings: L("الإعدادات", "Settings") }[FT];
+    const h = $("#food-h"); if (h) h.textContent = { today: L("نشاطي وسعراتي", "Activity & calories"), progress: L("التقدم", "Progress"), recipes: L("الوصفات", "Recipes"), settings: L("الإعدادات", "Settings") }[FT];
+    if (foodRev && foodRev.mode !== "busy") { if (fdLastRev && fdLastRev !== foodRev && !foodRev.parent && foodRev.mode !== "setup" && fdLastRev.mode !== "pick") foodRev.parent = fdLastRev; fdLastRev = foodRev; }
+    if (!foodRev) fdLastRev = null;
     if (foodRev) return drawFoodRev(b);
     if (FT === "progress") return drawProgress(b);
     if (FT === "recipes") return FREC.open ? drawRecipe(b) : drawRecipes(b);
@@ -5823,7 +5830,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <div class="fd-card fd-water"><div class="fd-card-h"><b>💧 ${L("الماء", "Water")}</b><span>${(cups * 0.25).toFixed(cups % 4 ? 2 : 0).replace(/0$/, "")}/${(cg * 0.25).toFixed(cg % 4 ? 2 : 0).replace(/0$/, "")} ${L("لتر", "L")}</span></div>
           <div class="fd-cups">${Array.from({ length: Math.max(cg, cups) }, (_, i) => `<i class="${i < cups ? "on" : ""}"></i>`).join("")}</div>
           <div class="fd-wb"><button type="button" data-fw="-1" aria-label="${L("أنقص كوب", "Remove a cup")}">−</button><button type="button" data-fw="1" aria-label="${L("أضف كوب", "Add a cup")}">+</button></div></div>
-        <div class="fd-card fd-steps"><div class="fd-card-h"><b>👟 ${L("الخطوات", "Steps")}</b><span>${Math.round(Math.min(100, st / sg * 100))}%</span></div>
+        <div class="fd-card fd-steps"><div class="fd-card-h"><b role="button" tabindex="0" id="fd-stt">👟 ${L("الخطوات", "Steps")} ›</b><span>${Math.round(Math.min(100, st / sg * 100))}%</span></div>
           <b class="fd-big">${Number(st).toLocaleString("en")}</b><small>${L(`من ${sg.toLocaleString("en")}`, `of ${sg.toLocaleString("en")}`)}</small>
           <div class="fd-bar"><i style="width:${Math.min(100, st / sg * 100)}%;background:#a98bff"></i></div>
           <div class="fd-wb"><button type="button" id="fd-stp" aria-label="${L("أضف خطوات", "Add steps")}">+ ${L("أضف", "Add")}</button>${F.steps_manual || F.steps == null ? `<button type="button" id="fd-health" aria-label="${L("اربط الصحة", "Connect Health")}">❤️</button>` : ""}</div></div>
@@ -5841,7 +5848,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     b.querySelectorAll("[data-fw]").forEach(x => x.onclick = async () => {
       try { const r = await api("/food/water", { method: "POST", body: JSON.stringify({ day: F.day, delta: +x.dataset.fw }) }); F.water = r.cups; drawFood(); } catch (e) { toast(errText(e)); } });
     $("#fd-stp").onclick = () => { foodRev = { mode: "steps" }; drawFood(); };
-    const fh = $("#fd-health"); if (fh) fh.onclick = () => { try { if (typeof drawAct === "function") { actMode = ""; openSheet("s-act"); drawAct(); loadAct(() => drawAct()); } } catch { } };
+    $("#fd-stt").onclick = () => { const a = $("#rm-act-b"); if (a) a.click(); };
+    const fh = $("#fd-health"); if (fh) fh.onclick = () => { const a = $("#rm-act-b"); if (a) a.click(); };
     const id = $("#fd-idea"); if (id) id.onclick = fdIdeas;
     $("#fd-file").onchange = fdPhoto;
   }
@@ -5903,7 +5911,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawFoodRev(b) {
     const R = foodRev, meal = R.meal || "";
     if (R.mode === "setup") return fdSetupDraw(b);
-    const done = () => { foodRev = null; drawFood(); };
+    const done = () => { foodRev = R.parent && R.parent.mode !== "busy" ? R.parent : null; fdLastRev = foodRev; drawFood(); };
     if (R.mode === "busy") { b.innerHTML = `${R.preview ? `<img class="fd-prev" src="${R.preview}" alt="">` : ""}<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span><p>${R.msg}</p></div>`; return; }
     if (R.mode === "add") {
       b.innerHTML = `${fdBack(L(`أضف إلى ${MEAL_T()[meal]}`, `Add to ${MEAL_T()[meal]}`))}
@@ -6271,7 +6279,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ${tg("remind_water", L("تذكير الماء", "Water reminders"), L("العصر والمغرب، لو شربك أقل من المطلوب", "Afternoon and evening, if you're behind on water"), g.remind_water)}</div>
       <button type="button" class="btn btn-red fd-go" id="fg-save">${L("احفظ", "Save")}</button>`;
     $("#fg-quiz").onclick = () => fdSetup(g.answers);
-    $("#fg-health").onclick = () => { try { actMode = ""; openSheet("s-act"); drawAct(); loadAct(() => drawAct()); } catch { } };
+    $("#fg-health").onclick = () => { const a = $("#rm-act-b"); if (a) a.click(); };
     $("#fg-save").onclick = async () => { const v = k => { const e = $("#fg-" + k); return e && e.value !== "" ? +e.value : 0; };
       try { await api("/food/goal", { method: "POST", body: JSON.stringify({ kcal: v("kcal"), protein: v("protein"), carbs: v("carbs"), fat: v("fat"), water: v("water") || 8,
           height_cm: v("height_cm"), target_kg: v("target_kg"), remind: $("#fg-remind").checked ? 1 : 0, remind_water: $("#fg-remind_water").checked ? 1 : 0,
@@ -6279,7 +6287,21 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         await loadFood(foodDay); FST = null; toast(L("تم الحفظ ✅", "Saved ✅")); } catch (e) { toast(errText(e)); } };
   }
   $("#rm-food-b").onclick = openFood;
+  window.fzInner["s-food"] = () => {
+    if (foodRev) {
+      const R = foodRev;
+      if (R.recObj && R.recOn) { R.cancel = true; try { R.recObj.stop(); } catch { } }
+      if (R.mode === "busy") return true;
+      if (R.mode === "setup") { if (R.plan) { R.plan = null; R.step = Math.max(0, SQ().filter(q => !(q.skip && q.skip(R.a))).length - 1); } else if (R.step > 0) R.step--; else foodRev = null; drawFood(); return true; }
+      foodRev = R.parent && R.parent.mode !== "busy" ? R.parent : null; fdLastRev = foodRev; drawFood(); return true;
+    }
+    if (FT === "recipes" && FREC.open) { FREC.open = null; drawFood(); return true; }
+    if (FT !== "today") { fdTab("today"); return true; }
+    return false;
+  };
   $$("#fd-tabs [data-ft]").forEach(x => x.onclick = () => fdTab(x.dataset.ft));
+  const fdAct = () => { const b = $("#rm-act-b"); if (b) b.click(); };
+  $$("#fd-tabs [data-ftact]").forEach(x => x.onclick = fdAct);
   setTimeout(() => { if (S.token) api("/food/day").then(r => { if (!FOOD) { FOOD = r; foodDay = r.day; } rmFood(); }).catch(() => {}); }, 3500);
   // صفحة «تذكيراتي» (حامد 12 ديسمبر): ثلاث مربعات، كل واحد يفتح خياراته: موعد أو تذكير، صحتي، مستنداتي
   const docsGo = V(() => { go("papers"); papFrom = true; });
@@ -6370,7 +6392,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (EN) $("#ag-runall-t").textContent = "Refresh all";
   $("#pap-back").onclick = () => { if (papRet) return papBack(); const back = papFrom; papFrom = false; go("tasks"); if (back) setTimeout(() => openOpts("appt"), 60); };
   if (EN) {
-    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "My calories"], ["#notes-h", "My notes"], ["#fdt-1", "Today"], ["#fdt-2", "Progress"], ["#fdt-3", "Recipes"], ["#fdt-4", "Settings"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
+    [["#tab-rm", "Reminders"], ["#rm-h", "My reminders"], ["#rm-sub", "Your appointments and reminders in one place."], ["#rm-appt-t", "Appointment or reminder"], ["#rm-appt-s", "A flight, your car, special days, or anything to be reminded of"], ["#rm-act-t", "My activity"], ["#rm-food-t", "Activity & calories"], ["#notes-h", "My notes"], ["#fdt-1", "Today"], ["#fdt-5", "Activity"], ["#fdt-2", "Progress"], ["#fdt-3", "Recipes"], ["#fdt-4", "Settings"], ["#rm-food-s", "Snap your meal and Fazaa counts its calories and protein"], ["#food-h", "My calories"], ["#rm-health-t", "My health"], ["#rm-health-s", "Your medicines and health appointments"], ["#rm-docs-t", "My documents"], ["#rm-docs-s", "ID, passport, licence and registration, before they expire"],
      ["#pap-back-t", "My reminders"], ["#ap-l-d", "Day"], ["#ap-l-p", "Place name"], ["#ap-l-m", "Notes (optional)"], ["#ap-l-loc", "Map link"], ["#ap-l-h", "Time"], ["#ap-l-e", "Ends at (optional)"], ["#ap-l-dur", "Duration"], ["#ap-l-b", "Remind me"], ["#bp-t", "Remind me"], ["#bp-sub", "You can pick more than one"], ["#bp-x", "Cancel"], ["#bp-ok", "Done"], ["#ap-l-r", "Repeats"],
      ["#ro-h", "Reminder"], ["#ro-sub", "What should I remind you about?"]].forEach(([q, t]) => { $(q).textContent = t; });
     $("#ap-place").placeholder = "e.g. The clinic"; $("#ap-memo").placeholder = "e.g. Bring your old X-rays"; $("#ap-loc").placeholder = "Paste from Google Maps";
@@ -9820,7 +9842,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v362".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v363".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -5589,8 +5589,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + `<button type="button" class="ax-ask" id="ax-ask"><span>💬</span><b>${L("اسأل فزعة عن نشاطك", "Ask Fazaa about your activity")}<small>${L("مثلاً: كيف كان نومي هالأسبوع؟", "e.g. How did I sleep this week?")}</small></b></button>`
       + `<details class="ax-det"><summary>${L("وش هذا، وكيف يشتغل؟", "What is this and how does it work?")}</summary>${actHowHTML()}</details>`
       + `<div class="act-disc">${L("نقارنك بأرقامك أنت بس، مو بأرقام طبية. لو لاحظت شي يقلقك، راجع طبيبك.", "We only compare you with your own numbers, not medical ranges. If something worries you, see your doctor.")}</div>`
-      + `<button type="button" class="act-mg" id="act-mg">${L("إدارة الربط", "Manage link")}</button>`;
-    $("#act-mg").onclick = () => toast(L("مربوط ✅ تقدر تعدّل الصلاحيات من تطبيق الصحة ← المشاركة ← التطبيقات ← فزعة", "Linked ✅ change permissions in Health → Sharing → Apps → Fazaa"));
+      ;      // حامد 30 ديسمبر: «إدارة الربط» انشال، ما يطلع لو مربوط
     const axSync = n => { if (n) api("/food/goal", { method: "POST", body: JSON.stringify({ steps_goal: n }) }).then(() => { if (FOOD && FOOD.goal) FOOD.goal.steps_goal = n; }).catch(() => { }); };
     $$("#act-body [data-axg]").forEach(b => b.onclick = () => {
       if (b.dataset.axg === "c") { const g = $("#ax-gc"); g.hidden = false; const i = $("#ax-gcn"); i.focus(); i.select(); return; }
@@ -6215,7 +6214,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <small>${L("الصق رابط الوصفة أو نصها، وفزعة يحسب سعراتها وقيمها الغذائية.", "Paste the recipe link or text, and Fazaa works out its calories and nutrition.")}</small>
         <div class="fd-pst"><textarea id="fd-imp" rows="1" dir="auto" placeholder="${L("الصق رابط الوصفة هنا", "Paste the recipe link here")}"></textarea><button type="button" id="fd-paste">📋 ${L("لصق", "Paste")}</button></div>
         <div class="fd-plat" aria-hidden="true"><span>📸</span><span>🎵</span><span>▶️</span><span>🌐</span></div>
-        <label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("تطلع في «وصفات فزعة» ويستفيد منها غيرك، بدون اسمك", "It shows in Fazaa recipes for others, without your name")}</small></div><input type="checkbox" id="fd-pub"><i></i></label>
+        <label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("بعد ما نراجعها تطلع في «وصفات فزعة» ويستفيد منها غيرك، بدون اسمك", "After a quick review it shows in Fazaa recipes for others, without your name")}</small></div><input type="checkbox" id="fd-pub"><i></i></label>
         <button type="button" class="btn btn-red fd-go" id="fd-impgo">${L("إضافة", "Add")}</button></div>
         ${ms.length ? `<div class="fd-grid">${ms.map(rCard).join("")}</div>` : ""}`;
     } else if (F2.pending && !list.length) {
@@ -6254,7 +6253,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const ig = $("#fd-impgo"); if (ig) ig.onclick = async () => { const v = $("#fd-imp").value.trim(); if (!v) return; const isUrl = /^https?:\/\//i.test(v); const pub = !!($("#fd-pub") || {}).checked;
       foodRev = { mode: "busy", msg: L("فزعة يقرا الوصفة…", "Fazaa is reading the recipe…") }; drawFood();
       try { const r = await api("/food/recipe/import", { method: "POST", body: JSON.stringify(Object.assign(isUrl ? { url: v.split(/\s+/)[0], text: v.split(/\s+/).slice(1).join(" ") } : { text: v }, { public: pub ? 1 : 0 })) });
-        if (pub) toast(L("تمت إضافتها، وصارت تطلع للكل 🌍", "Added and shared with everyone 🌍"));
+        if (pub) toast(L("تمت إضافتها ✅ وتطلع للكل بعد المراجعة", "Added ✅ It goes public after review"));
         FREC.mine = [r.recipe, ...(FREC.mine || [])]; FREC.open = r.recipe; FREC.serv = 1; }
       catch (e) { toast(e.message === "empty" ? L("ما لقيت وصفة في الرابط. الصق نص الوصفة نفسه.", "No recipe found in that link. Paste the recipe text instead.") : fdErr(e)); }
       foodRev = null; drawFood(); };
@@ -6272,7 +6271,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${r.source_url ? `<a class="fd-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">🔗 ${L("المقطع الأصلي", "Original video")}</a>` : ""}
       <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${FREC.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
       <button type="button" class="btn btn-red fd-go" id="fd-rlog">${L("سجّلها في يومي", "Log it today")}</button>
-      ${r.mine ? `<label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("تطلع في «وصفات فزعة» بدون اسمك", "Shows in Fazaa recipes, without your name")}</small></div><input type="checkbox" id="fd-rpub" ${r.public ? "checked" : ""}><i></i></label>` : ""}
+      ${r.mine ? `<label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${r.share === "approved" ? L("✅ تطلع للكل في «وصفات فزعة» بدون اسمك", "✅ Shared in Fazaa recipes, without your name") : r.share === "pending" ? L("⏳ تنتظر المراجعة، وبعدها تطلع للكل", "⏳ Waiting for review before it goes public") : r.share === "rejected" ? L("ما انقبلت للعامة، وباقية خاصة لك", "Not accepted for everyone; it stays private") : L("بعد المراجعة تطلع في «وصفات فزعة» بدون اسمك", "After review it shows in Fazaa recipes, without your name")}</small></div><input type="checkbox" id="fd-rpub" ${r.public ? "checked" : ""}><i></i></label>` : ""}
       ${r.mine ? `<button type="button" class="btn btn-ghost fd-go fd-danger" id="fd-rdel">${L("احذف الوصفة", "Delete recipe")}</button>` : ""}`;
     $("#fd-rdx").onclick = () => { FREC.open = null; drawFood(); };
     b.querySelectorAll("[data-fs]").forEach(x => x.onclick = () => { FREC.serv = Math.max(0.5, Math.min(10, FREC.serv + +x.dataset.fs)); drawFood(); });
@@ -6281,8 +6280,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#fd-rlog").onclick = async () => { try { const x = await api("/food/recipe/log", { method: "POST", body: JSON.stringify({ id: r.id, servings: FREC.serv, meal: FREC.meal || "" }) });
       FOOD = x.view; foodDay = FOOD.day; FREC.open = null; FT = "today"; drawFood(); rmFood(); toast(L("تم التسجيل ✅", "Logged ✅")); } catch (e) { toast(errText(e)); } };
     const rp = $("#fd-rpub"); if (rp) rp.onchange = async () => { const on = rp.checked;
-      try { await api("/food/recipe/public", { method: "POST", body: JSON.stringify({ id: r.id, on: on ? 1 : 0 }) }); r.public = on;
-        toast(on ? L("صارت تطلع للكل 🌍", "Shared with everyone 🌍") : L("صارت خاصة لك 🔒", "Now private 🔒")); } catch (e) { rp.checked = !on; toast(errText(e)); } };
+      try { await api("/food/recipe/public", { method: "POST", body: JSON.stringify({ id: r.id, on: on ? 1 : 0 }) }); r.public = on; r.share = on ? (r.share === "approved" ? "approved" : "pending") : "private";
+        toast(on ? (r.share === "approved" ? L("تطلع للكل 🌍", "Shared with everyone 🌍") : L("انرسلت للمراجعة ⏳ وتطلع للكل بعد الموافقة", "Sent for review ⏳ It goes public once approved")) : L("صارت خاصة لك 🔒", "Now private 🔒")); drawFood(); } catch (e) { rp.checked = !on; toast(errText(e)); } };
     const d = $("#fd-rdel"); if (d) d.onclick = async () => { try { await api("/food/recipe/delete", { method: "POST", body: JSON.stringify({ id: r.id }) }); FREC.mine = FREC.mine.filter(x => x.id !== r.id); FREC.open = null; drawFood(); } catch (e) { toast(errText(e)); } };
   }
   // ===== الإعدادات =====
@@ -6342,7 +6341,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // حامد 30 ديسمبر: «نشاطي» من داخل القسم يطلع بنفس شكله (العنوان والشريط تحت)
   const actDecor = on => { const sh = $("#s-act"), nv = $("#act-tabs"); if (!sh || !nv) return;
     sh.classList.toggle("fd-in", on); nv.hidden = !on;
-    if (on) { nv.innerHTML = $("#fd-tabs").innerHTML; nv.querySelectorAll("button").forEach(x => { const a = x.hasAttribute("data-ftact"); x.setAttribute("aria-pressed", a);
+    if (on) { nv.innerHTML = $("#fd-tabs").innerHTML; nv.querySelectorAll("button").forEach(x => { const a = x.hasAttribute("data-ftact"); if (a) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current");
         x.onclick = a ? null : () => { const c = $("#s-act [data-close]"); if (c) c.click(); setTimeout(() => fdTab(x.dataset.ft), 80); }; });
       const h = $("#act-h"); if (h && h.textContent === L("نشاطك", "Your activity")) h.textContent = L("نشاطي", "My activity"); } };
   $("#rm-act-b").addEventListener("click", () => actDecor(false));
@@ -9894,7 +9893,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v366".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v367".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

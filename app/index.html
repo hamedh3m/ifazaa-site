@@ -9458,7 +9458,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     else if (mine === "prime") { h = L("أضف أحد أفراد عائلتك معك", "Bring someone you love along"); s = L("إيليت يضاعف رسائلك، ويعطي فرد من عائلتك فزعة كامل بنفس الاشتراك.", "Elite doubles your messages and gives a family member the full Fazaa on the same plan."); }
     else {
       const m = it("msgs"), r = it("reminders"), c = it("crew"), g = it("images"), E = planPick === "elite", P = T[planPick];
-      if (pct(m) >= 70) { h = L("رسائلك قاربت على النفاد", "You're running out of messages"); s = E ? L("مع إيليت تصبح 600 رسالة بالشهر، لك ولفرد من عائلتك.", "Elite gives you 600 messages a month, for you and a family member.") : L("مع برايم تصير 300 رسالة بالشهر، ثلاث أضعاف اللي عندك.", "Prime gives you 300 messages a month, three times what you have."); why = L("رسائلك", "your messages"); }
+      if (pct(m) >= 70) { h = L("رسائلك قاربت على النفاد", "You're running out of messages"); s = E ? L("مع إيليت تصبح 700 رسالة بالشهر، لك ولفرد من عائلتك.", "Elite gives you 700 messages a month, for you and a family member.") : L("مع برايم تصير 300 رسالة بالشهر، ثلاث أضعاف اللي عندك.", "Prime gives you 300 messages a month, three times what you have."); why = L("رسائلك", "your messages"); }
       else if (pct(r) >= 70) { h = L("تذكيراتك قاربت على النفاد", "You're running out of reminders"); s = L(`مع ${P} سجّل مواعيدك وتذكيراتك بلا حد، وما يفوتك شيء.`, `With ${P}, add unlimited appointments and reminders.`); why = L("تذكيراتك", "your reminders"); }
       else if (c && c.limit && c.used >= c.limit) { h = L("طاقمك مكتمل", "Your crew is full"); s = L(`مع ${P} يصير عندك ${E ? 8 : 4} موظفين يتابعون لك الأسعار والأخبار ليل ونهار.`, `${P} gives you ${E ? 8 : 4} crew members tracking prices and news around the clock.`); why = L("طاقمك", "your crew"); }
       else if (pct(g) >= 70) { h = L("صورك قاربت على النفاد", "You're running out of images"); s = L(`مع ${P} ${E ? 40 : 20} صورة بالشهر، يصممها لك فزعة أو يعدّلها.`, `${P} gives you ${E ? 40 : 20} images a month, designed or edited by Fazaa.`); why = L("صورك", "your images"); }
@@ -9491,11 +9491,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["web", L("تصميم موقعين إلكترونيين لمشروعك", "2 websites designed and built for your business"), L("يبنيها لك فزعة بالكلام", "Built by Fazaa from a conversation")],
         ["fit", L("لياقة وغذاء كاملة", "Full Fitness & food"), L("25 صورة وجبة باليوم، وسجّل أكلك بالصوت، واحفظ وصفات تيك توك ويوتيوب، وأوقات تذكير بكيفك", "25 meal photos a day, log food by voice, save TikTok and YouTube recipes, and set your own reminder times")]],
       elite: [["fam", L("شارك أحد أفراد عائلتك", "Share with a family member"), ""],
-        ["msg", L("600 رسالة بالشهر", "600 messages a month"), ""],
+        ["msg", L("700 رسالة بالشهر", "700 messages a month"), ""],
         ["crew", L("طاقم من 8 موظفين", "A crew of 8"), L("وإذا معك أحد من عائلتك: 4 لك و4 له", "With a family member: 4 for you and 4 for them")],
         ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
         ["web", L("تصميم 4 مواقع إلكترونية لمشروعك", "4 websites designed and built for your business"), ""],
-        ["fit", L("40 صورة وجبة باليوم", "40 meal photos a day"), L("ولفرد من عائلتك مثلها", "And the same for a family member")],
+        ["fit", L("صور وجبات بلا حد", "Unlimited meal photos"), L("لك ولفرد من عائلتك", "For you and a family member")],
         ["star", L("وكل ما في برايم", "And everything in Prime"), L("تذكيرات بلا حد، وتصميم مواقع إلكترونية لمشروعك، وغيرها", "Unlimited reminders, websites and more")]],
     };
     cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`
@@ -9515,10 +9515,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const all = $("#plans-all");
     if (all) {
       const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`;
-      const R = [[L("الرسائل بالشهر", "Messages a month"), "50", "300", L("600 مشتركة", "600 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
+      const R = [[L("الرسائل بالشهر", "Messages a month"), "50", "300", L("700 مشتركة", "700 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
         [L("تصميم الصور بالشهر", "Designed images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), "2", "4", "8"],
         [L("تصميم وإنشاء مواقع إلكترونية", "Website design and build"), "1", "2", "4"], [L("فرد من العائلة", "A family member"), N, N, Y],
-        [L("صور الوجبات باليوم", "Meal photos a day"), "3", "25", "40"], [L("«وش آكل الحين»", "“What to eat now”"), L("مرة باليوم", "Once a day"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
+        [L("صور الوجبات باليوم", "Meal photos a day"), "3", "25", L("بلا حد", "Unlimited")], [L("«وش آكل الحين»", "“What to eat now”"), L("مرة باليوم", "Once a day"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
         [L("تسجيل الأكل بالصوت", "Log food by voice"), N, Y, Y], [L("حفظ وصفات السوشل ميديا", "Save social media recipes"), N, Y, Y],
         [L("الكتابة والبحث والباركود", "Writing, search and barcode"), Y, Y, Y], [L("ربط التقويم والإيميل والتطبيقات", "Calendar, email and apps"), Y, Y, Y],
         [L("المستندات والأدوية", "Documents and medicines"), Y, Y, Y], [L("الأماكن المحفوظة والطوارئ", "Saved places and emergency"), Y, Y, Y]];
@@ -10175,7 +10175,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v381".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v382".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

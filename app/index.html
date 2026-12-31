@@ -1919,6 +1919,8 @@ html .qs3 select,html .qs3 .cur-sel{pointer-events:none!important}html .qs3 .wse
 .mz-eqs{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
 html #v-food .fd-seg button{min-height:36px;padding:6px 8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}      /* حامد 31 ديسمبر: نفس مقاس أزرار التطبيق، سطر واحد */
 html body.kb #v-food{padding-bottom:0!important}html body.kb #v-food>.body{padding-bottom:40px!important}      /* حامد 31 ديسمبر: الصفحة أصلاً تقصر بطول الكيبورد (--app-h)، فالمسافة الزايدة كانت تخلي نص الشاشة أسود */
+[dir=ltr] #bar-back svg{transform:scaleX(-1)}      /* حامد 31 ديسمبر: سهم الرجوع في الإنجليزي كان مقلوب */
+html .fd-rc-t,html .fd-rd-ai{inset-inline-start:auto;right:8px;left:auto}      /* الوقت يمين دايماً، شعار فزعة في الصورة يسار تحت */
 .qsm-bg{position:fixed;inset:0;z-index:9998;background:transparent}
 .qsm{position:fixed;z-index:9999;min-width:150px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--s1) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:qsmIn .14s ease-out;transform-origin:top center}
 .qsm button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--ink);text-align:start}
@@ -10286,7 +10288,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v410".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v411".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

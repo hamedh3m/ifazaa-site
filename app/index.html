@@ -1967,6 +1967,8 @@ html .fd-rc-t,html .fd-rd-ai{inset-inline-start:auto;right:8px;left:auto}      /
 .fdwg .fdwg-g button b{font-size:18px;padding:0}.fdwg .fd-go{justify-content:center;background:#e0213b;color:#fff;border:0;min-height:50px}.fdwg-g button small{font-size:11px;color:var(--muted)}
 .fdwg .fdwg-g button[aria-pressed="true"]{border-color:#4aa8e8;background:rgba(74,168,232,.14)}
 .fdwg-c input{width:100%;height:100%;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
+.ag-lockb{display:flex;flex-direction:column;gap:4px;padding:14px 16px;margin-bottom:10px;border-radius:18px;background:rgba(245,177,76,.1);border:1px solid rgba(245,177,76,.35)}.ag-lockb b{font-size:15px}.ag-lockb small{font-size:13px;color:var(--muted);line-height:1.6}
+.qsm-sym{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 5px;margin-inline-end:6px;border-radius:7px;background:var(--s2);font-style:normal;font-weight:800;font-size:13px;color:var(--ink);vertical-align:middle}.qsm-sym .sar{width:.95em;height:1em}
 .qsm-bg{position:fixed;inset:0;z-index:9998;background:transparent}
 .qsm{position:fixed;z-index:9999;min-width:150px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--s1) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:qsmIn .14s ease-out;transform-origin:top center}
 .qsm button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--ink);text-align:start}
@@ -2127,7 +2129,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <div id="ag-main">
       <h2 class="h2" id="ag-h2">يشتغلون عنك وأنت مرتاح</h2>
       <p class="sub" id="ag-sub">يتابعون لك ويراسلونك فقط لما يلقون شيء يهمك.</p>
-      <p class="how" id="ag-how"><span id="ag-ex">مثال: «نبهني إذا نزل سعر آيفون 17»</span><em class="pl" id="ag-pl" style="display:none!important">المجاني: 2 · برايم: 4 بالطاقم · إيليت: 8</em></p>
+      <p class="how" id="ag-how"><span id="ag-ex">مثال: «نبهني إذا نزل سعر آيفون 17»</span><em class="pl" id="ag-pl" style="display:none!important">برايم: 4 بالطاقم · إيليت: 8</em></p>
       <button type="button" class="btn btn-ghost" id="ag-runall" hidden style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span id="ag-runall-t">حدّث الكل</span></button>
       <button type="button" class="ideas-btn" id="ideas-btn" style="display:none"><i>💡</i><span><b id="ideas-btn-t">أفكار جاهزة</b><small id="ideas-btn-s">أسعار، طيران، أخبار، وفريقك</small></span><em id="ideas-btn-a">‹</em></button>
       <div class="agl" id="ag-list"></div>
@@ -2670,6 +2672,10 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // حامد 17 ديسمبر: المستخدم يختار عملته من «حسابي». كل شي ينحفظ بالريال ويطلع له بعملته (عملات سعرها ثابت بس)
   const CURS = { SAR: [1, "ريال", "SAR"], USD: [3.75, "دولار", "USD"], AED: [3.75 / 3.6725, "درهم", "AED"], BHD: [3.75 / 0.376, "دينار بحريني", "BHD"], QAR: [3.75 / 3.64, "ريال قطري", "QAR"], OMR: [3.75 / 0.3845, "ريال عماني", "OMR"], JOD: [3.75 / 0.709, "دينار أردني", "JOD"] };
   let CUR = (() => { try { const c = localStorage.getItem("fz-cur"); return CURS[c] ? c : "SAR"; } catch { return "SAR"; } })();
+  // حامد 31 ديسمبر: قائمة العملة = رمز العملة واسم الدولة بس
+  const CUR_SYM = { SAR: "", USD: "$", AED: "د.إ", BHD: "د.ب", QAR: "ر.ق", OMR: "ر.ع", JOD: "د.أ" };
+  const CUR_CTRY = { SAR: ["السعودية", "Saudi Arabia"], USD: ["أمريكا", "United States"], AED: ["الإمارات", "UAE"], BHD: ["البحرين", "Bahrain"], QAR: ["قطر", "Qatar"], OMR: ["عُمان", "Oman"], JOD: ["الأردن", "Jordan"] };
+  const curLabel = c => `<i class="qsm-sym" dir="rtl">${c === "SAR" ? SARSYM : CUR_SYM[c] || c}</i> ${L(CUR_CTRY[c][0], CUR_CTRY[c][1])}`;
   const curSym = c => c === "SAR" ? SARSYM : c === "USD" ? "$" : (EN ? c : CURS[c][1]);
   let SYM = curSym(CUR);
   const toCur = v => (+v || 0) / CURS[CUR][0];
@@ -2723,7 +2729,9 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   }
   const closeSheetsSafe = () => $$(".sheet.on").forEach(x => x.classList.remove("on"));
   var SHS = [], papFrom = false, papRet = "";
+  var VIEW_RET = null;      // حامد 31 ديسمبر: لو جيت لصفحة من صفحة فرعية (مثل «اشتراكك»)، سهم الرجوع يرجعك لها
   const go = (v, force) => {
+    if (!VIEW_RET || VIEW_RET.v !== v) VIEW_RET = null;
     if (SHS && SHS.length) closeSheets();
     if (v !== "papers") { papFrom = false; papRet = ""; }
     if (!force && GATED_VIEWS.has(v) && needSignin()) return;
@@ -4940,10 +4948,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     try { await api(`/agents/${id}/${a.pinned ? "unpin" : "pin"}`, { method: "POST" }); toast(a.pinned ? L("تم إلغاء التثبيت", "Unpinned") : L("ثبّته في الأعلى 📌", "Pinned to top 📌")); await loadAgents(); }
     catch (e) { toast(e.message === "pin_limit" ? L("تقدر تثبّت 3 فقط. ألغِ تثبيت وحدة أولاً.", "You can pin up to 3. Unpin one first.") : errText(e)); }
   }
-  const paidKindMsg = () => PLAT === "android"   // الأندرويد: بدون دعوة للشراء
+  // حامد 31 ديسمبر: «طاقم عملي» باشتراك بس. المجاني يشوفه ومقفل، ويقوله يشترك (الأندرويد بدون دعوة للشراء)
+  var AG_LOCK = false;
+  const crewFreeMsg = () => PLAT === "android"
+    ? L("«طاقم عملي» في باقتي برايم وإيليت.", "“My crew” is part of Prime and Elite.")
+    : L("«طاقم عملي» في باقتي برايم وإيليت. تقدر تشترك عشان تستخدم هالخدمة من «حسابي» بعدها «الباقات».", "“My crew” is part of Prime and Elite. Subscribe to use it from Account, then Plans.");
+  const paidKindMsg = () => AG_LOCK ? crewFreeMsg() : PLAT === "android"   // الأندرويد: بدون دعوة للشراء
     ? L("متابعة الأسعار والرحلات ميزة في باقتي برايم وإيليت.", "Price and flight tracking is a Prime and Elite feature.")
     : L("متابعة الأسعار والرحلات ميزة في باقتي برايم وإيليت. تقدر تشترك من «حسابي» بعدها «الباقات».", "Price and flight tracking is a Prime and Elite feature. Subscribe from Account, then Plans.");
-  const crewLimitMsg = () => myTier === "free"
+  const crewLimitMsg = () => AG_LOCK ? crewFreeMsg() : myTier === "free"
     ? L("الباقة المجانية فيها موظفين في طاقم عملي. احذف واحد منهم أو وقّفه حتى تضيف غيره، أو اشترك في باقة أعلى: 4 موظفين في برايم، أو 8 في إيليت، من «حسابي» بعدها «الباقات».",
         "The free plan includes 2 crew members. Remove or pause one to add another, or subscribe to a higher plan: 4 crew members with Prime or 8 with Elite, from Account, then Plans.")
     : myTier === "prime"
@@ -4967,8 +4980,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function drawAgents() {
     { const rb = $("#ag-runall"); if (rb) rb.hidden = true; }   // حامد 13 ديسمبر: التحديث تلقائي، والتحديث اليدوي موجود في بطاقة كل موظف (↻)
     { const hw = $("#ag-how"); if (hw) hw.hidden = AG.length > 0; }
-    $("#ag-list").innerHTML = AG.length ? AG.map(a => agCard(a, false)).join("")
-      : `<p class="note">${L("طاقمك فاضي، اختر من تحت.", "Your crew is empty. Pick one below.")}</p>`;
+    $("#ag-list").innerHTML = (AG_LOCK ? `<div class="ag-lockb"><b>🔒 ${L("طاقم عملي في برايم وإيليت", "My crew is in Prime and Elite")}</b><small>${AG.length ? L("موظفينك محفوظين، ويرجعون يشتغلون لحالهم لو اشتركت.", "Your crew is saved and starts working again if you subscribe.") : crewFreeMsg()}</small></div>` : "")
+      + (AG.length ? AG.map(a => agCard(a, false)).join("")
+      : AG_LOCK ? "" : `<p class="note">${L("طاقمك فاضي، اختر من تحت.", "Your crew is empty. Pick one below.")}</p>`);
     agWatchFresh();
     // الضغط على مربع يفتحه فوق الكل والباقي يتغبّش، والضغط على نفس البطاقة أو أي مكان ثاني يرجّعها
     let pop = $("#ag-pop");
@@ -4999,7 +5013,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   let agLoaded = false;
   let agWant = 0;   // بطاقة لازم تنفتح أول ما يوصل الطاقم (من ضغطة تنبيه)
-  async function loadAgents() { try { const r = await api("/agents"); AG = r.agents || []; AG_RULES = r.every || AG_RULES; AG_PAID = new Set(r.paid_kinds || []); agLoaded = true; } catch {}
+  async function loadAgents() { try { const r = await api("/agents"); AG = r.agents || []; AG_RULES = r.every || AG_RULES; AG_LOCK = r.limit === 0; AG_PAID = new Set(AG_LOCK ? Object.keys(AGK) : (r.paid_kinds || [])); agLoaded = true; } catch {}
     if (agWant && AG.some(a => a.id === agWant)) { agOpen = agWant; agMarkSeen(agWant); } agWant = 0;
     drawAgents(); syncBusy(); drawStarters(); }
   // ضغطة تنبيه من موظف في الطاقم: يفتح «طاقم عملي» وبطاقة الموظف نفسه (مو المحادثة)
@@ -5104,7 +5118,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $$("#ag-tpl [data-agk]").forEach(b => {
       const k = b.dataset.agk, paid = AG_PAID.has(k), full = !paid && !AG_UNCAPPED.has(k) && AG.filter(a => a.kind === k).length >= AG_PER_KIND;
       b.disabled = full; b.classList.toggle("full", full); b.classList.toggle("lock", paid); b.setAttribute("aria-disabled", full ? "true" : "false");
-      b.querySelector("span").textContent = paid ? L("باشتراك برايم أو إيليت", "With Prime or Elite") : full ? L(`وصلت الحد (${AR(AG_PER_KIND)})`, `Limit reached (${AG_PER_KIND})`) : AGK[k][2];
+      b.querySelector("span").textContent = paid ? (AG_LOCK && PLAT === "android" ? L("في برايم وإيليت", "In Prime and Elite") : L("باشتراك برايم أو إيليت", "With Prime or Elite")) : full ? L(`وصلت الحد (${AR(AG_PER_KIND)})`, `Limit reached (${AG_PER_KIND})`) : AGK[k][2];
     });
   }
   const AG_SOON = new Set(["finance"]);   // المالية: قريباً (إلى أن تجهز صلاحية رسائل البنك)
@@ -5302,7 +5316,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   $("#th-agents").onclick = () => { closeThreads(); go("crew"); };
   if (EN) {
-    [["#tab-food", "Fitness"], ["#ag-h2", "Working for you while you rest"], ["#ag-sub", "They keep watch and only message you when something matters."], ["#ag-ex", "For example: “Tell me if the iPhone 17 price drops”"], ["#ag-pl", "Free: 2 · Prime: 4 crew members · Elite: 8"], ["#ag-add-t", "Add to your crew"],
+    [["#tab-food", "Fitness"], ["#ag-h2", "Working for you while you rest"], ["#ag-sub", "They keep watch and only message you when something matters."], ["#ag-ex", "For example: “Tell me if the iPhone 17 price drops”"], ["#ag-pl", "Prime: 4 crew members · Elite: 8"], ["#ag-add-t", "Add to your crew"],
      ["#agf-every-l", "How often should it check?"], ["#agf-at-l", "Starting at"], ["#agf-day-l", "Which day?"], ["#agf-top-t", "Back"], ["#agf-go", "Add to crew"], ["#th-ag-t", "Your crew"]].forEach(([q, t]) => { $(q).textContent = t; });
   }
 
@@ -5973,6 +5987,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // حامد 31 ديسمبر: زر رجوع فوق داخل «لياقة وغذاء» (التبويبات والصفحات اللي داخلها)
   function fdBarBack() { const bb = $("#bar-back"); if (!bb) return; const on = $("#v-food").classList.contains("on");
+    if (VIEW_RET && $("#v-" + VIEW_RET.v) && $("#v-" + VIEW_RET.v).classList.contains("on")) { bb.hidden = false; return; }
     bb.hidden = !(on && (foodRev || (FT === "recipes" && (FREC.open || FREC.creator)))); }      // حامد 31 ديسمبر: صفحات الشريط (التقدم، نشاطي، الوصفات، الإعدادات) بدون رجوع، الشريط يكفي
   function drawFood0() {
     if (fdActIn) return;      // نشاطي مفتوح داخل القسم
@@ -6212,7 +6227,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const fdUp = msg => { toast(msg); if (PLAT !== "android") setTimeout(() => openSheet("s-plans"), 900); };
   const fdPaid = (ar, en) => fdUp(PLAT === "android" ? L(ar, en) : L(ar + " في برايم وإيليت", en + " is in Prime and Elite"));
   const fdLim = e => { const k = e && e.info && e.info.kind;
-    if (e.message === "rate" && k === "photo") { fdUp(e.info.tier === "free" ? L(`خلصت صور اليوم (${e.info.cap} في المجاني)، وتقدر تكتب وجبتك. برايم 25 صورة وإيليت 40`, `You've used today's ${e.info.cap} free photos; you can still type your meal. Prime has 25, Elite 40`) : L(`خلصت صور اليوم (${e.info.cap})، وترجع بكرة`, `You've used today's ${e.info.cap} photos, back tomorrow`)); return true; }
+    if (e.message === "rate" && k === "photo") { fdUp(e.info.tier === "free" ? L(`خلصت صور اليوم (${e.info.cap} في المجاني)، وتقدر تكتب وجبتك. برايم 5 صور وإيليت 20`, `You've used today's ${e.info.cap} free photos; you can still type your meal. Prime has 5, Elite 20`) : L(`خلصت صور اليوم (${e.info.cap})، وترجع بكرة`, `You've used today's ${e.info.cap} photos, back tomorrow`)); return true; }
     if (e.message === "rate" && k === "suggest") { fdUp(L("«وش آكل الحين» مرة باليوم في المجاني، ومفتوحة في برايم وإيليت", "“What to eat now” is once a day on Free, unlimited in Prime and Elite")); return true; }
     if (e.message === "prime") { fdPaid("حفظ الوصفات من السوشل ميديا", "Saving recipes from social media"); return true; }
     return false; };
@@ -6783,7 +6798,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const SRC_URL = () => EN ? "https://ifazaa.com/en/sources.html" : "https://ifazaa.com/masadir.html";
   $("#src-btn").onclick = () => { const a = document.createElement("a"); a.href = SRC_URL(); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); };
   if (EN) $("#src-t").textContent = "Health sources";
-  $("#bar-back").onclick = () => { const f = window.fzInner["s-food"]; if (!(f && f())) fdTab("today"); fdBarBack(); };
+  $("#bar-back").onclick = () => { if (VIEW_RET && $("#v-" + VIEW_RET.v) && $("#v-" + VIEW_RET.v).classList.contains("on")) { const r = VIEW_RET; VIEW_RET = null; r.back(); return; } const f = window.fzInner["s-food"]; if (!(f && f())) fdTab("today"); fdBarBack(); };
   if (EN) $("#bar-back").setAttribute("aria-label", "Back");
   // حامد 30 ديسمبر: «نشاطي» من داخل القسم يطلع بنفس شكله (العنوان والشريط تحت)
   const actDecor = on => { const sh = $("#s-act"), nv = $("#act-tabs"); if (!sh || !nv) return;
@@ -7296,7 +7311,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }));
     $$("#pf-usage [data-lim]").forEach(b => b.onclick = e => {
       const g = e.target.closest("[data-limgo]");
-      if (g) { history.back(); setTimeout(() => g.dataset.limgo === "crew" ? go("crew") : g.dataset.limgo === "sites" ? (openSheet("s-sites"), drawSites()) : openSheet("s-plans"), 250); return; }
+      if (g) {      // حامد 31 ديسمبر: الرجوع يرجعك لـ«اشتراكك» نفسه
+        if (g.dataset.limgo === "crew") { history.back(); setTimeout(() => { VIEW_RET = { v: "crew", back: () => { go("me"); setTimeout(() => { openSheet("s-limits"); drawUsage(); }, 60); } }; go("crew"); }, 250); return; }
+        if (g.dataset.limgo === "sites") { openSheet("s-sites"); drawSites(); return; }
+        openSheet("s-plans"); return; }
       if (b.classList.contains("nod")) return;
       const o = !b.classList.contains("open"); b.classList.toggle("open", o); b.setAttribute("aria-expanded", o);
     });
@@ -9665,13 +9683,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["img", L("20 صورة بالشهر", "20 images a month"), L("يصممها لك فزعة أو يعدّلها، أو لموقعك", "Designed or edited by Fazaa, or for your website")],
         ["mail", L("يقرأ بريدك الإلكتروني ويلخّصه", "Reads and sums up your email"), L("Gmail: يبحث لك ويلخّص المهم", "Gmail: finds and summarizes what matters")],
         ["web", L("تصميم موقعين إلكترونيين لمشروعك", "2 websites designed and built for your business"), L("يبنيها لك فزعة بالكلام", "Built by Fazaa from a conversation")],
-        ["fit", L("لياقة وغذاء كاملة", "Full Fitness & food"), L("25 صورة وجبة باليوم، وسجّل أكلك بالصوت، واحفظ وصفات تيك توك ويوتيوب، وأوقات تذكير بكيفك", "25 meal photos a day, log food by voice, save TikTok and YouTube recipes, and set your own reminder times")]],
+        ["fit", L("لياقة وغذاء كاملة", "Full Fitness & food"), L("5 صور وجبات باليوم، وسجّل أكلك بالصوت، واحفظ وصفات تيك توك ويوتيوب", "5 meal photos a day, log food by voice, and save TikTok and YouTube recipes")]],
       elite: [["fam", L("شارك أحد أفراد عائلتك", "Share with a family member"), ""],
         ["msg", L("700 رسالة بالشهر", "700 messages a month"), ""],
         ["crew", L("طاقم من 8 موظفين", "A crew of 8"), L("وإذا معك أحد من عائلتك: 4 لك و4 له", "With a family member: 4 for you and 4 for them")],
         ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
         ["web", L("تصميم 4 مواقع إلكترونية لمشروعك", "4 websites designed and built for your business"), ""],
-        ["fit", L("صور وجبات بلا حد", "Unlimited meal photos"), L("لك ولفرد من عائلتك", "For you and a family member")],
+        ["fit", L("20 صورة وجبة باليوم", "20 meal photos a day"), L("لك ولفرد من عائلتك", "For you and a family member")],
         ["star", L("وكل ما في برايم", "And everything in Prime"), L("تذكيرات بلا حد، وتصميم مواقع إلكترونية لمشروعك، وغيرها", "Unlimited reminders, websites and more")]],
     };
     cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`
@@ -9692,9 +9710,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (all) {
       const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`, S2n = `<span class="n">${L("قريباً", "Soon")}</span>`;
       const R = [[L("الرسائل بالشهر", "Messages a month"), "50", "300", L("700 مشتركة", "700 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
-        [L("المكالمة الصوتية مع فزعة", "Voice calls with Fazaa"), S2n, S2n, S2n], [L("تصميم الصور بالشهر", "Designed images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), "2", "4", "8"],
+        [L("المكالمة الصوتية مع فزعة", "Voice calls with Fazaa"), S2n, S2n, S2n], [L("تصميم الصور بالشهر", "Designed images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), N, "4", "8"],
         [L("تصميم وإنشاء مواقع إلكترونية", "Website design and build"), "1", "2", "4"], [L("فرد من العائلة", "A family member"), N, N, Y],
-        [L("صور الوجبات باليوم", "Meal photos a day"), "3", "25", L("بلا حد", "Unlimited")], [L("«وش آكل الحين»", "“What to eat now”"), L("مرة باليوم", "Once a day"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
+        [L("صور الوجبات باليوم", "Meal photos a day"), "1", "5", "20"], [L("«وش آكل الحين»", "“What to eat now”"), L("مرة باليوم", "Once a day"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
         [L("تسجيل الأكل بالصوت", "Log food by voice"), N, Y, Y], [L("حفظ وصفات السوشل ميديا", "Save social media recipes"), N, Y, Y],
         [L("الكتابة والبحث والباركود", "Writing, search and barcode"), Y, Y, Y], [L("ربط التقويم والإيميل والتطبيقات", "Calendar, email and apps"), Y, Y, Y],
         [L("المستندات والأدوية", "Documents and medicines"), Y, Y, Y], [L("الأماكن المحفوظة والطوارئ", "Saved places and emergency"), Y, Y, Y]];
@@ -9934,8 +9952,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // ---------- العملة (حامد 17 ديسمبر) ----------
   function syncCur() { try { if (MONEY && MONEY.currency && setCur(MONEY.currency)) curRow(); } catch {} }
   function curRow() { const sel = $("#cur-sel"); if (!sel) return; $("#cur-l").textContent = L("العملة", "Currency"); sel.setAttribute("aria-label", L("العملة", "Currency"));
-    sel.innerHTML = Object.entries(CURS).map(([c, v]) => `<option value="${c}"${c === CUR ? " selected" : ""}>${EN ? c : v[1] + " (" + c + ")"}</option>`).join("");
-    const v = $("#cur-v"); if (v) v.innerHTML = CUR === "SAR" ? `${SARSYM} ${L("ريال", "SAR")}` : EN ? CUR : CURS[CUR][1]; }
+    sel.innerHTML = Object.entries(CURS).map(([c, v]) => `<option value="${c}"${c === CUR ? " selected" : ""}>${L(CUR_CTRY[c][0], CUR_CTRY[c][1])}</option>`).join("");
+    const v = $("#cur-v"); if (v) v.innerHTML = curLabel(CUR); }
   curRow();
 
   // ---------- المظهر واللغة والعملة في سطر واحد (حامد 18 ديسمبر) ----------
@@ -9950,7 +9968,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       card.setAttribute("role", "button"); card.tabIndex = 0;
       const open = () => { document.querySelectorAll(".qsm,.qsm-bg").forEach(x => x.remove());
         const r = card.getBoundingClientRect(), bg = document.createElement("div"), m = document.createElement("div"); bg.className = "qsm-bg"; m.className = "qsm"; m.setAttribute("role", "menu");
-        m.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="menuitemradio" aria-checked="${i === sel.selectedIndex}" class="${i === sel.selectedIndex ? "on" : ""}" data-i="${i}"><span>${sel.id === "cur-sel" && o.value === "SAR" ? SARSYM + " " : ""}${esc(o.text)}</span></button>`).join("");
+        m.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="menuitemradio" aria-checked="${i === sel.selectedIndex}" class="${i === sel.selectedIndex ? "on" : ""}" data-i="${i}"><span>${sel.id === "cur-sel" && CUR_CTRY[o.value] ? curLabel(o.value) : esc(o.text)}</span></button>`).join("");
         document.body.append(bg, m);
         const w = Math.max(r.width, 160), vw = innerWidth, h = m.offsetHeight, below = r.bottom + 6 + h < innerHeight - 10;
         m.style.width = w + "px"; m.style.left = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2)) + "px";
@@ -10368,7 +10386,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v415".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v416".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

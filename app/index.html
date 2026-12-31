@@ -3040,7 +3040,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   try { const KB = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Keyboard; if (KB && KB.setAccessoryBarVisible) KB.setAccessoryBarVisible({ isVisible: false }).catch(() => {}); } catch {}
   // الكيبورد مفتوح: نخفي شريط التنقل تحت عشان المحادثة تاخذ المساحة كلها
   const typing = el => el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)));
-  document.addEventListener("focusin", e => { if (typing(e.target)) { document.body.classList.add("kb"); if (e.target === inp) setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 250); } });
+  // حامد 31 ديسمبر: التركيز من الكود (بدون لمسة) ما يطلع كيبورد في الآيفون، وكان «kb» يعلق ويخفي الشريط اللي تحت. لو ما طلع كيبورد فعلاً نشيلها
+  document.addEventListener("focusin", e => { if (typing(e.target)) { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) setTimeout(() => { if (!window.__kbOn && document.body.classList.contains("kb")) { document.body.classList.remove("kb"); } }, 900); document.body.classList.add("kb"); if (e.target === inp) setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 250); } });
   document.addEventListener("focusout", () => setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove("kb"); }, 60));
 
   // حامد 18 ديسمبر: الكيبورد كان يطلع لحاله في كل مكان. في الجوال الخانة ما تاخذ التركيز إلا لو ضغطها المستخدم بنفسه
@@ -3099,8 +3100,8 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     // حامد 13 ديسمبر: في الوضع الفاتح كان يطلع أسود ورا زوايا الكيبورد (خلفية التطبيق الأصلي لما الصفحة تنضغط).
     // نخلي الصفحة بطولها، ونرفع المحادثة بنفسنا بطول الكيبورد (fitH)، فيطلع لون التطبيق ورا الكيبورد.
     try { if (KB4.setResizeMode) KB4.setResizeMode({ mode: "none" }); } catch {}
-    KB4.addListener("keyboardWillShow", info => { kbH = +(info && info.keyboardHeight) || 0; fitH(); if (document.activeElement === inp) toEnd(); else showField(); });
-    KB4.addListener("keyboardWillHide", () => { kbH = 0; document.documentElement.style.setProperty("--app-h", Math.round(fullH) + "px"); });
+    KB4.addListener("keyboardWillShow", info => { window.__kbOn = 1; document.body.classList.add("kb"); kbH = +(info && info.keyboardHeight) || 0; fitH(); if (document.activeElement === inp) toEnd(); else showField(); });
+    KB4.addListener("keyboardWillHide", () => { window.__kbOn = 0; setTimeout(() => { if (!window.__kbOn) document.body.classList.remove("kb"); }, 80); kbH = 0; document.documentElement.style.setProperty("--app-h", Math.round(fullH) + "px"); });
   } } catch {}
   try { document.querySelectorAll(".app, .views, #v-chat").forEach(el => el.addEventListener("scroll", () => { if (el.scrollTop && !document.body.classList.contains("kb")) el.scrollTop = 0; }, { passive: true })); addEventListener("scroll", () => { if (scrollY && !document.body.classList.contains("kb")) scrollTo(0, 0); }, { passive: true }); } catch {}
   fitH(); addEventListener("resize", fitH); try { visualViewport && visualViewport.addEventListener("resize", fitH); } catch {}
@@ -10336,7 +10337,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v413".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v414".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

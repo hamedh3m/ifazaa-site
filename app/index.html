@@ -1742,7 +1742,7 @@ html.light #v-food .fd-tabs{background:var(--s2);box-shadow:none}
 .fd-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;padding:12px 6px;border-radius:18px;background:linear-gradient(160deg,#2a2018,#17181b);border:1px solid rgba(255,179,92,.18)}
 .fd-tot div{display:flex;flex-direction:column;align-items:center}.fd-tot b{font-size:19px;font-weight:800}.fd-tot small{font-size:11px;color:var(--muted)}
 .fd-savechk{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px}
-.fd-prev{width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:10px}
+.fd-prev{width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:10px}#v-food img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fd-prev{pointer-events:none}
 .fd-busy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 0;color:var(--muted)}
 .fd-busy .dots,.fd-empty2 .dots{display:flex;gap:6px}.fd-busy .dots i,.fd-empty2 .dots i{width:9px;height:9px;border-radius:50%;background:var(--muted);animation:obDot 1s infinite}.fd-busy .dots i:nth-child(2),.fd-empty2 .dots i:nth-child(2){animation-delay:.15s}.fd-busy .dots i:nth-child(3),.fd-empty2 .dots i:nth-child(3){animation-delay:.3s}
 .fd-seg{display:flex;padding:4px;border-radius:14px;background:var(--s2);margin:6px 0 12px}.fd-seg button{flex:1;padding:9px 4px;border-radius:11px;font-size:13px;font-weight:700;color:var(--muted)}.fd-seg button[aria-pressed="true"]{background:var(--s1);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -10237,7 +10237,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v392".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v393".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

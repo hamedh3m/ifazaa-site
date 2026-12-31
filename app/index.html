@@ -1944,7 +1944,7 @@ html .past-btn,html .mz-lk{display:flex;align-items:center;gap:12px;min-height:6
 html .mz-lk .t,html .past-btn b{flex:1;font-size:15px;font-weight:700;line-height:1.35}html .mz-lk .t small,html .past-btn b small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
 html .mz-lk .i,html .past-btn>span:first-child{font-size:22px;flex:none;width:28px;text-align:center}
 html .fd-card,html .fd-meal,html .fd-ins,html .fd-guard,html .act,html .fd-ingl,html .fd-serv,html .fd-ideac{border-radius:20px}
-html .qs3{gap:8px!important}html .qs3 .qs{position:relative;flex-direction:row!important;align-items:center;gap:8px!important;padding:8px 10px!important;min-height:54px;border-radius:16px!important}html .qs3 .qi{font-size:18px;line-height:1;flex:none}html .qs3 .qt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}html .qs3 .qt small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv .sar{width:.8em;height:.85em;vertical-align:-.08em}html .qs3 .qc{width:14px;height:14px;flex:none;color:var(--muted)}html .qs3 select,html .qs3 .cur-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;cursor:pointer;font-size:16px!important}html .qs3 .qh{display:none!important}</style>
+html .qs3{gap:8px!important}html .qs3 .qs{position:relative;flex-direction:row!important;align-items:center;gap:8px!important;padding:8px 10px!important;min-height:54px;border-radius:16px!important}html .qs3 .qi{font-size:18px;line-height:1;flex:none}html .qs3 .qt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}html .qs3 .qt small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv .sar{width:.8em;height:.85em;vertical-align:-.08em}html .qs3 .qc{width:14px;height:14px;flex:none;color:var(--muted)}html .qs3 select,html .qs3 .cur-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;cursor:pointer;font-size:16px!important}html .qs3 .qh{display:none!important}.fd-gal{display:block;margin:8px auto 2px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}</style>
 </head>
 <body>
 <!-- شاشة الفتح: شعار فزعة و«من تطوير نابيكس». تطلع كل ما ينفتح التطبيق من جديد، أو لما يرجع له من الخلفية بعد غيبة أكثر من ساعتين. 2.2 ثانية، وبعدها الشعار يكبر كأنك تدخل فيه (0.5 ثانية) = 2.7 ثانية (حامد 13 ديسمبر) -->
@@ -6002,6 +6002,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <button type="button" data-fq="barcode"><i>🏷️</i><span>${L("باركود", "Barcode")}</span></button>
         <button type="button" data-fq="search"><i>🔎</i><span>${L("ابحث", "Search")}</span></button>
       </div>
+      <button type="button" class="fd-gal" data-fq="gallery">🖼️ ${L("أو اختر صورة من الصور", "Or pick a photo from your library")}</button>
       ${usual.length ? `<div class="fd-usual"><small>🕘 ${L("المعتاد", "Usual")}</small>${usual.map((x, i) => `<button type="button" data-fus="${i}"><b dir="auto">${esc(x.name)}</b><em>${x.kcal}</em></button>`).join("")}</div>` : ""}
       ${guard ? `<div class="fd-guard"><i>🔥</i><div><b>${L(`سلسلتك ${F.streak} يوم`, `Your streak: ${F.streak} days`)}</b><small>${L("سجّل أي شي اليوم وتكمل. ولو فاتك يوم، عندك يومين راحة بالشهر ما تقطعها.", "Log anything today to keep it. Miss a day? You get 2 rest days a month.")}</small></div><button type="button" class="btn btn-ghost" id="fd-guard">${L("سجّل", "Log")}</button></div>` : ""}
       ${ins}
@@ -6018,7 +6019,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           <div class="fd-bar"><i style="width:${Math.min(100, st / sg * 100)}%;background:#a98bff"></i></div>
           <div class="fd-wb"><button type="button" id="fd-stp" aria-label="${L("أضف خطوات", "Add steps")}">+ ${L("أضف", "Add")}</button>${F.steps_manual || F.steps == null ? `<button type="button" id="fd-health" aria-label="${L("اربط الصحة", "Connect Health")}">❤️</button>` : ""}</div></div>
       </div>
-      <input type="file" id="fd-file" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fd-file" accept="image/*" capture="environment" hidden><input type="file" id="fd-gal" accept="image/*" hidden>
       ${(F.items || []).length ? `<p class="fd-swh">${L("اسحب الصنف يمين يحذفه، ويسار يكرره", "Swipe an item right to delete, left to repeat")}</p>` : ""}
       <p class="note fd-note">${L("الأرقام تقديرية وتقدر تعدّلها. للحالات الصحية الخاصة استشر مختص تغذية.", "Numbers are estimates you can edit. For medical diets, check with a dietitian.")} <a href="${EN ? "https://ifazaa.com/en/sources.html" : "https://ifazaa.com/masadir.html"}" target="_blank" rel="noopener" style="text-decoration:underline">${L("المصادر", "Sources")}</a></p>`;
     b.querySelectorAll("[data-fday]").forEach(x => x.onclick = () => loadFood(x.dataset.fday));
@@ -6047,10 +6048,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const id = $("#fd-idea"); if (id) id.onclick = fdIdeas;
     b.querySelectorAll("[data-fus]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(F.recent[+x.dataset.fus])], meal: mealNow() }; drawFood(); });
     const gd = $("#fd-guard"); if (gd) gd.onclick = () => { foodRev = { mode: "add", meal: mealNow() }; drawFood(); if (!FSAVED) loadSaved(); };
-    $("#fd-file").onchange = fdPhoto;
+    $("#fd-file").onchange = fdPhoto; { const g = $("#fd-gal"); if (g) g.onchange = fdPhoto; }
   }
   function fdQuick(kind, meal) {
-    if (kind === "photo") { fdPickMeal = meal; const f = $("#fd-file"); if (f) { f.value = ""; f.click(); } return; }
+    if (kind === "photo" || kind === "gallery") { fdPickMeal = meal; const f = $(kind === "gallery" ? "#fd-gal" : "#fd-file"); if (f) { f.value = ""; f.click(); } return; }
     foodRev = kind === "voice" ? { mode: "text", meal, text: "", rec: true } : kind === "text" ? { mode: "text", meal, text: "" } : kind === "barcode" ? { mode: "barcode", meal, code: "" } : { mode: "search", meal, q: "", res: null };
     drawFood();
   }
@@ -6138,10 +6139,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           <button type="button" data-fq="barcode"><i>🏷️</i><span>${L("باركود", "Barcode")}</span></button>
           <button type="button" data-fq="voice"><i>🎤</i><span>${L("قولها أو اكتبها", "Say or type")}</span></button>
           <button type="button" data-fq="search"><i>🔎</i><span>${L("ابحث", "Search")}</span></button></div>
+        <button type="button" class="fd-gal" data-fq="gallery">🖼️ ${L("أو اختر صورة من الصور", "Or pick a photo from your library")}</button>
         ${FSAVED && FSAVED.length ? `<h3 class="fd-h3">⭐ ${L("وجباتي المحفوظة", "My saved meals")}</h3>${FSAVED.map((s, i) => `<div class="fd-sv"><button type="button" class="fd-row" data-fsv="${i}"><div><b dir="auto">${esc(s.name)}</b><small>${s.items.length} ${L("أصناف", "items")}</small></div><span>${s.kcal}<small>${L("سعرة", "kcal")}</small></span></button><button type="button" class="fd-del" data-fsvd="${s.id}" aria-label="${L("احذف", "Delete")}">✕</button></div>`).join("")}` : ""}
         ${FOOD && FOOD.recent && FOOD.recent.length ? `<h3 class="fd-h3">🕘 ${L("أكلتها قريب", "Recently eaten")}</h3>${FOOD.recent.map((x, i) => fdItemRow(x, i, "data-frc")).join("")}` : ""}
-        <input type="file" id="fd-file" accept="image/*" capture="environment" hidden>`;
-      $("#fd-x").onclick = done; $("#fd-file").onchange = fdPhoto;
+        <input type="file" id="fd-file" accept="image/*" capture="environment" hidden><input type="file" id="fd-gal" accept="image/*" hidden>`;
+      $("#fd-x").onclick = done; $("#fd-file").onchange = fdPhoto; $("#fd-gal").onchange = fdPhoto;
       b.querySelectorAll("[data-fq]").forEach(x => x.onclick = () => fdQuick(x.dataset.fq, meal));
       b.querySelectorAll("[data-fsv]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: FSAVED[+x.dataset.fsv].items.map(i => ({ ...i })), meal }; drawFood(); });
       b.querySelectorAll("[data-fsvd]").forEach(x => x.onclick = async () => { try { await api("/food/saved/delete", { method: "POST", body: JSON.stringify({ id: +x.dataset.fsvd }) }); FSAVED = FSAVED.filter(s => s.id !== +x.dataset.fsvd); drawFood(); } catch (e) { toast(errText(e)); } });
@@ -10239,7 +10241,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v395".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v396".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

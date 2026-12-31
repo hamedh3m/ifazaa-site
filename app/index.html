@@ -1944,7 +1944,7 @@ html .past-btn,html .mz-lk{display:flex;align-items:center;gap:12px;min-height:6
 html .mz-lk .t,html .past-btn b{flex:1;font-size:15px;font-weight:700;line-height:1.35}html .mz-lk .t small,html .past-btn b small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px}
 html .mz-lk .i,html .past-btn>span:first-child{font-size:22px;flex:none;width:28px;text-align:center}
 html .fd-card,html .fd-meal,html .fd-ins,html .fd-guard,html .act,html .fd-ingl,html .fd-serv,html .fd-ideac{border-radius:20px}
-html .qs3{gap:8px!important}html .qs3 .qs{position:relative;flex-direction:row!important;align-items:center;gap:8px!important;padding:8px 10px!important;min-height:54px;border-radius:16px!important}html .qs3 .qi{font-size:18px;line-height:1;flex:none}html .qs3 .qt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}html .qs3 .qt small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv .sar{width:.8em;height:.85em;vertical-align:-.08em}html .qs3 .qc{width:14px;height:14px;flex:none;color:var(--muted)}html .qs3 select,html .qs3 .cur-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;cursor:pointer;font-size:16px!important}html .qs3 .qh{display:none!important}.fd-gal{display:block;margin:8px auto 2px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}</style>
+html .qs3{gap:8px!important}html .qs3 .qs{position:relative;flex-direction:row!important;align-items:center;gap:8px!important;padding:8px 10px!important;min-height:54px;border-radius:16px!important}html .qs3 .qi{font-size:18px;line-height:1;flex:none}html .qs3 .qt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}html .qs3 .qt small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv .sar{width:.8em;height:.85em;vertical-align:-.08em}html .qs3 .qc{width:14px;height:14px;flex:none;color:var(--muted)}html .qs3 select,html .qs3 .cur-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;cursor:pointer;font-size:16px!important}html .qs3 .qh{display:none!important}.fdcam{position:fixed;inset:0;z-index:9500;background:#000;color:#fff}.fdcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fdcam-frame{position:absolute;left:8%;right:8%;top:22%;aspect-ratio:1;border:2px solid rgba(255,255,255,.7);border-radius:28px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}.fdcam-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px}.fdcam-top span{font-size:15px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6)}.fdcam-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;flex:none}.fdcam-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:20px 32px calc(env(safe-area-inset-bottom,0px) + 28px)}.fdcam-gal{width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#fff;font:inherit}.fdcam-gal svg{width:44px;height:44px;padding:9px;border-radius:14px;background:rgba(255,255,255,.18)}.fdcam-gal small{font-size:12px;font-weight:600}.fdcam-shot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:none;padding:5px}.fdcam-shot i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .1s}.fdcam-shot:active i{transform:scale(.88)}.fdcam-sp{width:64px}.fdcam.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:fdflash .3s forwards}@keyframes fdflash{to{opacity:0}}</style>
 </head>
 <body>
 <!-- شاشة الفتح: شعار فزعة و«من تطوير نابيكس». تطلع كل ما ينفتح التطبيق من جديد، أو لما يرجع له من الخلفية بعد غيبة أكثر من ساعتين. 2.2 ثانية، وبعدها الشعار يكبر كأنك تدخل فيه (0.5 ثانية) = 2.7 ثانية (حامد 13 ديسمبر) -->
@@ -6002,7 +6002,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <button type="button" data-fq="barcode"><i>🏷️</i><span>${L("باركود", "Barcode")}</span></button>
         <button type="button" data-fq="search"><i>🔎</i><span>${L("ابحث", "Search")}</span></button>
       </div>
-      <button type="button" class="fd-gal" data-fq="gallery">🖼️ ${L("أو اختر صورة من الصور", "Or pick a photo from your library")}</button>
       ${usual.length ? `<div class="fd-usual"><small>🕘 ${L("المعتاد", "Usual")}</small>${usual.map((x, i) => `<button type="button" data-fus="${i}"><b dir="auto">${esc(x.name)}</b><em>${x.kcal}</em></button>`).join("")}</div>` : ""}
       ${guard ? `<div class="fd-guard"><i>🔥</i><div><b>${L(`سلسلتك ${F.streak} يوم`, `Your streak: ${F.streak} days`)}</b><small>${L("سجّل أي شي اليوم وتكمل. ولو فاتك يوم، عندك يومين راحة بالشهر ما تقطعها.", "Log anything today to keep it. Miss a day? You get 2 rest days a month.")}</small></div><button type="button" class="btn btn-ghost" id="fd-guard">${L("سجّل", "Log")}</button></div>` : ""}
       ${ins}
@@ -6050,8 +6049,37 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const gd = $("#fd-guard"); if (gd) gd.onclick = () => { foodRev = { mode: "add", meal: mealNow() }; drawFood(); if (!FSAVED) loadSaved(); };
     $("#fd-file").onchange = fdPhoto; { const g = $("#fd-gal"); if (g) g.onchange = fdPhoto; }
   }
+
+  // حامد 31 ديسمبر: الكاميرا داخل التطبيق، وزر الصور داخلها مثل التطبيقات الثانية. لو الكاميرا ما فتحت نرجع لكاميرا الجوال
+  async function fdCam(meal) {
+    fdPickMeal = meal;
+    const fallback = () => { const f = $("#fd-file"); if (f) { f.value = ""; f.click(); } };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fallback();
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }); }
+    catch { return fallback(); }
+    const o = document.createElement("div"); o.className = "fdcam"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+    o.innerHTML = `<video playsinline autoplay muted></video><div class="fdcam-frame"></div>
+      <div class="fdcam-top"><button type="button" class="fdcam-x" aria-label="${L("إغلاق", "Close")}">✕</button><span>${L("خل الصحن كامل داخل الإطار", "Fit the whole plate in the frame")}</span></div>
+      <div class="fdcam-bar"><button type="button" class="fdcam-gal" aria-label="${L("اختر من الصور", "Pick from photos")}"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><small>${L("الصور", "Photos")}</small></button>
+      <button type="button" class="fdcam-shot" aria-label="${L("صوّر", "Take photo")}"><i></i></button><span class="fdcam-sp"></span></div>`;
+    document.body.appendChild(o);
+    const v = o.querySelector("video"); v.srcObject = stream;
+    const close = () => { try { stream.getTracks().forEach(t => t.stop()); } catch {} o.remove(); };
+    o.querySelector(".fdcam-x").onclick = close;
+    o.querySelector(".fdcam-gal").onclick = () => { close(); const g = $("#fd-gal"); if (g) { g.value = ""; g.click(); } };
+    o.querySelector(".fdcam-shot").onclick = () => {
+      if (!v.videoWidth) return;
+      const c = document.createElement("canvas"); const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+      c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      o.classList.add("flash");
+      c.toBlob(b => { close(); if (b) fdPhoto({ target: { files: [new File([b], "meal.jpg", { type: "image/jpeg" })] } }); }, "image/jpeg", 0.88);
+    };
+  }
   function fdQuick(kind, meal) {
-    if (kind === "photo" || kind === "gallery") { fdPickMeal = meal; const f = $(kind === "gallery" ? "#fd-gal" : "#fd-file"); if (f) { f.value = ""; f.click(); } return; }
+    if (kind === "photo") return fdCam(meal);
+    if (kind === "gallery") { fdPickMeal = meal; const f = $("#fd-gal"); if (f) { f.value = ""; f.click(); } return; }
     foodRev = kind === "voice" ? { mode: "text", meal, text: "", rec: true } : kind === "text" ? { mode: "text", meal, text: "" } : kind === "barcode" ? { mode: "barcode", meal, code: "" } : { mode: "search", meal, q: "", res: null };
     drawFood();
   }
@@ -6139,8 +6167,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
           <button type="button" data-fq="barcode"><i>🏷️</i><span>${L("باركود", "Barcode")}</span></button>
           <button type="button" data-fq="voice"><i>🎤</i><span>${L("قولها أو اكتبها", "Say or type")}</span></button>
           <button type="button" data-fq="search"><i>🔎</i><span>${L("ابحث", "Search")}</span></button></div>
-        <button type="button" class="fd-gal" data-fq="gallery">🖼️ ${L("أو اختر صورة من الصور", "Or pick a photo from your library")}</button>
-        ${FSAVED && FSAVED.length ? `<h3 class="fd-h3">⭐ ${L("وجباتي المحفوظة", "My saved meals")}</h3>${FSAVED.map((s, i) => `<div class="fd-sv"><button type="button" class="fd-row" data-fsv="${i}"><div><b dir="auto">${esc(s.name)}</b><small>${s.items.length} ${L("أصناف", "items")}</small></div><span>${s.kcal}<small>${L("سعرة", "kcal")}</small></span></button><button type="button" class="fd-del" data-fsvd="${s.id}" aria-label="${L("احذف", "Delete")}">✕</button></div>`).join("")}` : ""}
+          ${FSAVED && FSAVED.length ? `<h3 class="fd-h3">⭐ ${L("وجباتي المحفوظة", "My saved meals")}</h3>${FSAVED.map((s, i) => `<div class="fd-sv"><button type="button" class="fd-row" data-fsv="${i}"><div><b dir="auto">${esc(s.name)}</b><small>${s.items.length} ${L("أصناف", "items")}</small></div><span>${s.kcal}<small>${L("سعرة", "kcal")}</small></span></button><button type="button" class="fd-del" data-fsvd="${s.id}" aria-label="${L("احذف", "Delete")}">✕</button></div>`).join("")}` : ""}
         ${FOOD && FOOD.recent && FOOD.recent.length ? `<h3 class="fd-h3">🕘 ${L("أكلتها قريب", "Recently eaten")}</h3>${FOOD.recent.map((x, i) => fdItemRow(x, i, "data-frc")).join("")}` : ""}
         <input type="file" id="fd-file" accept="image/*" capture="environment" hidden><input type="file" id="fd-gal" accept="image/*" hidden>`;
       $("#fd-x").onclick = done; $("#fd-file").onchange = fdPhoto; $("#fd-gal").onchange = fdPhoto;
@@ -10241,7 +10268,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v396".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v397".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

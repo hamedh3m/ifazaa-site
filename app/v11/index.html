@@ -9514,9 +9514,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     // المقارنة الكاملة (عند الطلب)
     const all = $("#plans-all");
     if (all) {
-      const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`;
+      const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`, S2n = `<span class="n">${L("قريباً", "Soon")}</span>`;
       const R = [[L("الرسائل بالشهر", "Messages a month"), "50", "300", L("700 مشتركة", "700 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
-        [L("تصميم الصور بالشهر", "Designed images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), "2", "4", "8"],
+        [L("المكالمة الصوتية مع فزعة", "Voice calls with Fazaa"), S2n, S2n, S2n], [L("تصميم الصور بالشهر", "Designed images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), "2", "4", "8"],
         [L("تصميم وإنشاء مواقع إلكترونية", "Website design and build"), "1", "2", "4"], [L("فرد من العائلة", "A family member"), N, N, Y],
         [L("صور الوجبات باليوم", "Meal photos a day"), "3", "25", L("بلا حد", "Unlimited")], [L("«وش آكل الحين»", "“What to eat now”"), L("مرة باليوم", "Once a day"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
         [L("تسجيل الأكل بالصوت", "Log food by voice"), N, Y, Y], [L("حفظ وصفات السوشل ميديا", "Save social media recipes"), N, Y, Y],
@@ -10175,7 +10175,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v382".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v383".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

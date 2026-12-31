@@ -21,25 +21,21 @@ a.lnk{color:#fff;opacity:.85;font-size:14px}
 <div class="box">
   <div class="ic" aria-hidden="true">ف</div>
   <h1>فزعة يفزع لك</h1>
-  <p id="msg">نفتح لك فزعة في App Store…</p>
+  <p id="msg">نفتح لك فزعة في المتجر…</p>
   <a class="btn" id="ios" href="https://apps.apple.com/sa/app/id6835963098">حمّله من App Store</a>
+  <a class="btn" id="gp" href="https://play.google.com/store/apps/details?id=com.ifazaa.app">حمّله من Google Play</a>
   <a class="lnk" id="web" href="/app/">أو استخدمه من المتصفح الحين</a>
-  <div class="en"><span id="enmsg">Opening Fazaa on the App Store…</span><br><a class="lnk" href="https://apps.apple.com/sa/app/id6835963098">Get it on the App Store</a> · <a class="lnk" href="/app/">Use it in your browser</a></div>
+  <div class="en"><span id="enmsg">Opening Fazaa in your app store…</span><br><a class="lnk" href="https://apps.apple.com/sa/app/id6835963098">App Store</a> · <a class="lnk" href="https://play.google.com/store/apps/details?id=com.ifazaa.app">Google Play</a> · <a class="lnk" href="/app/">Use it in your browser</a></div>
 </div>
 <script>
 (function(){
   var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
-  // آيفون وآيباد: نروح للمتجر على طول. الأندرويد: التطبيق لسه في الاختبار المغلق عند قوقل، فنعطيه نسخة المتصفح.
+  // آيفون وآيباد: App Store. أندرويد: Google Play (منشور من 31 ديسمبر 2026). غيرهم: الزرين.
   if (ios) { location.replace("https://apps.apple.com/sa/app/id6835963098"); return; }
-  if (android) {
-    document.getElementById("msg").textContent = "نسخة الأندرويد قريب في Google Play. الحين تقدر تستخدم فزعة من المتصفح.";
-    document.getElementById("enmsg").textContent = "The Android app is coming soon. You can use Fazaa in your browser now.";
-    var w = document.getElementById("web"); w.className = "btn"; w.textContent = "افتح فزعة في المتصفح";
-  } else {
-    document.getElementById("msg").textContent = "فزعة على الآيفون والآيباد من App Store، أو من المتصفح.";
-    document.getElementById("enmsg").textContent = "Fazaa is on iPhone and iPad via the App Store, or in your browser.";
-  }
+  if (android) { location.replace("https://play.google.com/store/apps/details?id=com.ifazaa.app"); return; }
+  document.getElementById("msg").textContent = "فزعة في App Store وGoogle Play، أو من المتصفح.";
+  document.getElementById("enmsg").textContent = "Fazaa is on the App Store and Google Play, or in your browser.";
 })();
 </script>
 </body>

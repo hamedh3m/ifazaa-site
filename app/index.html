@@ -1921,6 +1921,12 @@ html #v-food .fd-seg button{min-height:36px;padding:6px 8px;font-size:14px;white
 html body.kb .view#v-food:not(#v-chat),html body.kb .view#s-act:not(#v-chat){padding-bottom:0!important}html body.kb .view#v-food:not(#v-chat)>.body{padding-bottom:40px!important}      /* حامد 31 ديسمبر: الصفحة أصلاً تقصر بطول الكيبورد (--app-h)، فالمسافة الزايدة كانت تخلي نص الشاشة أسود */
 [dir=ltr] #bar-back svg{transform:scaleX(-1)}      /* حامد 31 ديسمبر: سهم الرجوع في الإنجليزي كان مقلوب */
 html .fd-rc-t,html .fd-rd-ai{inset-inline-start:auto;right:8px;left:auto}      /* الوقت يمين دايماً، شعار فزعة في الصورة يسار تحت */
+.fdwg-s{display:block;font-size:12.5px;color:var(--muted);margin:-4px 0 10px;text-align:center}
+.fdwg-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.fdwg .fdwg-g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:8px 4px;border-radius:14px;background:var(--s2);border:1.5px solid transparent;text-align:center}
+.fdwg .fdwg-g button b{font-size:18px;padding:0}.fdwg .fd-go{justify-content:center;background:#e0213b;color:#fff;border:0;min-height:50px}.fdwg-g button small{font-size:11px;color:var(--muted)}
+.fdwg .fdwg-g button[aria-pressed="true"]{border-color:#4aa8e8;background:rgba(74,168,232,.14)}
+.fdwg-c input{width:100%;height:100%;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
 .qsm-bg{position:fixed;inset:0;z-index:9998;background:transparent}
 .qsm{position:fixed;z-index:9999;min-width:150px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--s1) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:qsmIn .14s ease-out;transform-origin:top center}
 .qsm button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--ink);text-align:start}
@@ -5985,7 +5991,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${isToday ? `<button type="button" class="fd-idea" id="fd-idea"><i>✨</i><div><b>${L("وش آكل الحين؟", "What should I eat now?")}</b><small>${L("3 اقتراحات تناسب الباقي لك اليوم", "3 ideas that fit what's left today")}</small></div><em>›</em></button>` : ""}
       ${(fdRam() ? ["breakfast", "dinner", "snack"].concat(groups.lunch ? ["lunch"] : []) : ["breakfast", "lunch", "dinner", "snack"]).map(mealCard).join("")}${other}
       <div class="fd-two">
-        <div class="fd-card fd-water"><div class="fd-card-h"><b>💧 ${L("الماء", "Water")}</b><span>${+(cups * 0.25).toFixed(2)}/${+(cg * 0.25).toFixed(2)} ${L("لتر", "L")}</span></div>
+        <div class="fd-card fd-water"><div class="fd-card-h"><b role="button" tabindex="0" id="fd-wgo">💧 ${L("الماء", "Water")} ›</b><span>${+(cups * 0.25).toFixed(2)}/${+(cg * 0.25).toFixed(2)} ${L("لتر", "L")}</span></div>
           <div class="fd-cups">${Array.from({ length: cg }, (_, i) => `<i role="button" tabindex="0" data-fwc="${i + 1}" aria-label="${L(`${i + 1} أكواب`, `${i + 1} cups`)}" class="${i < cups ? "on" : ""}"></i>`).join("")}${cups > cg ? `<em>+${cups - cg}</em>` : ""}</div>
           <small class="fd-cupn">${L("الكوب = 250 مل", "1 cup = 250 ml")}</small>
           ${cups >= cg ? `<small class="fd-wdone">🎉 ${L("وصلت هدفك اليوم", "Goal reached today")}</small>` : ""}
@@ -6020,6 +6026,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       } catch (e) { toast(errText(e)); } });
     $("#fd-stp").onclick = () => { foodRev = { mode: "steps" }; drawFood(); };
     $("#fd-stt").onclick = () => fdAct();
+    { const wg = $("#fd-wgo"); if (wg) wg.onclick = () => fdWaterGoal(); }
     const fh = $("#fd-health"); if (fh) fh.onclick = () => fdHealth();
     const id = $("#fd-idea"); if (id) id.onclick = fdIdeas;
     b.querySelectorAll("[data-fus]").forEach(x => x.onclick = () => { foodRev = { mode: "review", items: [fdBase(F.recent[+x.dataset.fus])], meal: mealNow() }; drawFood(); });
@@ -6060,6 +6067,30 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
       o.classList.add("flash");
       c.toBlob(b => { close(); if (b) opt.onFile(new File([b], "photo.jpg", { type: "image/jpeg" })); }, "image/jpeg", 0.9);
+    };
+  }
+  // حامد 31 ديسمبر: المستخدم يختار كم كوب يبي باليوم لو ما يبي رقمنا
+  function fdWaterGoal() {
+    const cur = (FOOD && FOOD.goal && FOOD.goal.water) || 8;
+    const o = document.createElement("div"); o.className = "fdpick fdwg"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+    const opts = [6, 8, 10, 12, 14];
+    o.innerHTML = `<div class="fdpick-c"><b>💧 ${L("كم كوب تبي تشرب باليوم؟", "How many cups a day?")}</b>
+      <small class="fdwg-s">${L("الكوب 250 مل. حالياً", "1 cup = 250 ml. Now")} ${cur} ${L("أكواب", "cups")} (${+(cur * .25).toFixed(2)} ${L("لتر", "L")})</small>
+      <div class="fdwg-g">${opts.map(n => `<button type="button" data-wg="${n}" aria-pressed="${n === cur}"><b>${n}</b><small>${+(n * .25).toFixed(2)} ${L("لتر", "L")}</small></button>`).join("")}
+        <label class="fdwg-c"><input type="number" inputmode="numeric" min="1" max="30" id="fdwg-n" placeholder="${L("رقم ثاني", "Other")}" value="${opts.includes(cur) ? "" : cur}"></label></div>
+      <button type="button" class="btn btn-red fd-go" id="fdwg-ok">${L("احفظ", "Save")}</button>
+      <button type="button" class="fdpick-x">${L("إلغاء", "Cancel")}</button></div>`;
+    document.body.appendChild(o);
+    let pick = cur;
+    const close = () => o.remove();
+    o.onclick = e => { if (e.target === o) close(); };
+    o.querySelector(".fdpick-x").onclick = close;
+    o.querySelectorAll("[data-wg]").forEach(b => b.onclick = () => { pick = +b.dataset.wg; o.querySelector("#fdwg-n").value = ""; o.querySelectorAll("[data-wg]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+    o.querySelector("#fdwg-n").oninput = e => { o.querySelectorAll("[data-wg]").forEach(x => x.setAttribute("aria-pressed", "false")); pick = Math.round(+e.target.value) || 0; };
+    o.querySelector("#fdwg-ok").onclick = async () => {
+      if (!pick || pick < 1 || pick > 30) { toast(L("اختر رقم بين 1 و 30", "Pick a number from 1 to 30")); return; }
+      try { await api("/food/goal", { method: "POST", body: JSON.stringify({ water: pick }) }); if (FOOD && FOOD.goal) FOOD.goal.water = pick; close(); drawFood();
+        toast(L(`تم ✅ هدفك ${pick} أكواب باليوم`, `Done ✅ ${pick} cups a day`)); } catch (e) { toast(errText(e)); }
     };
   }
   function fdPickSheet(opt) {
@@ -10293,7 +10324,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v414".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v415".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

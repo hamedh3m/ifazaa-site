@@ -1,5 +1,5 @@
 // فزعة: يخزن ملفات التطبيق عشان يفتح بسرعة وبدون نت
-const CACHE = "fazaa-app-v379";
+const CACHE = "fazaa-app-v380";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-en.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -14,6 +14,9 @@ self.addEventListener("fetch", e => {
     // الصفحة: من النت أول، ولو ما فيه نت من المخزن
     e.respondWith(fetch(e.request, { cache: "no-cache" }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match("./"))));
+  } else if (url.host === "api.ifazaa.com" && url.pathname.includes("/food/img/")) {
+    // صور الوصفات ما تتغير (اسمها عشوائي): من الجوال أول، والنت أول مرة بس. مخزنها ما ينمسح مع التحديثات
+    e.respondWith(caches.open("fz-img").then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok || res.type === "opaque") c.put(e.request, res.clone()); return res; }))));
   } else if (url.host.includes("fonts.g")) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return res; })));
   }

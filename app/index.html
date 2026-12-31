@@ -1192,6 +1192,7 @@ html.i18n-wait body{visibility:hidden}
 @keyframes aurA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18%,10%) scale(1.15)}}
 @keyframes aurB{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-16%,14%) scale(.9)}}
 .pw{--o3:#5b2bd9}.pw.t-elite{--o3:#3d2c9e}
+html.light .aur i{mix-blend-mode:normal;filter:blur(70px)}html.light .aur i:nth-child(1){opacity:.22}html.light .aur i:nth-child(2){opacity:.3}html.light .aur i:nth-child(3){opacity:.12}html.light .aur::after{opacity:.05}
 .orb{position:relative;width:200px;height:200px;margin:4px auto 14px;display:grid;place-items:center}
 .orb .rg{position:absolute;border-radius:50%;border:1px solid rgba(var(--wrgb),.09)}
 .orb .rg:nth-child(1){inset:0;animation:orbS 14s linear infinite}
@@ -1663,7 +1664,9 @@ html.light .m.bot b,html.light .steps b,html.light .stp>p b,html.light .stp.sw .
 /* حامد 22 ديسمبر: آيفون Duo، عمود الجزيرة والحالة على اليمين. الصفحة كلها (حتى النوافذ الثابتة) تنحصر يسار العمود: transform يخلي body هو حاوية position:fixed */
 html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 
-#s-food .body{padding-bottom:calc(var(--bot) + 110px)}#v-food{padding:0;overflow:hidden}#v-food.on{display:flex;flex-direction:column}#v-food>.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 16px 110px}@media (min-width:700px){#v-food>.body{padding:12px max(24px,calc((100% - 820px)/2)) 120px}#v-food .fd-tabs{max-width:620px;margin-inline:auto}}#v-food .fd-tabs{bottom:12px}
+#s-food .body{padding-bottom:calc(var(--bot) + 110px)}#v-food{padding:0;overflow:hidden}#v-food.on{display:flex;flex-direction:column}#v-food>.body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 16px 110px}@media (min-width:700px){#v-food>.body{padding:12px max(24px,calc((100% - 820px)/2)) 120px}#v-food .fd-tabs{max-width:620px;margin-inline:auto}}#v-food .fd-tabs{position:static;order:-1;flex:none;margin:4px 16px 2px;padding:4px;border-radius:16px;background:var(--s2);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#v-food .fd-tabs button{padding:6px 0;border-radius:12px;font-size:11px;gap:1px}#v-food .fd-tabs button i{font-size:16px}#v-food>.body{padding-bottom:28px}
+html.light #v-food .fd-tabs{background:var(--s2);box-shadow:none}
 .fd-tabs{position:absolute;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(28,30,34,.92);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:3}
 .fd-tabs[hidden]{display:none}
 .fd-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:20px;font-size:10.5px;white-space:nowrap;font-weight:600;color:var(--muted)}
@@ -1775,6 +1778,11 @@ html.light .fd-tabs{background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(
 html.light .fd-rc-n em,html.light .fd-usual button em{color:#d9731a}
 html.light .fd-idea{background:linear-gradient(120deg,rgba(124,92,255,.12),rgba(60,160,255,.07))}
 html.light .fd-rd-ai{background:rgba(0,0,0,.5)}
+/* حامد 31 ديسمبر: نقاط المكونات كانت طالعة برا المربع */
+.fd-ingl{list-style:none;margin:8px 0 14px;padding:6px 16px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}.fd-ingl li{display:flex;gap:10px;align-items:baseline;padding:9px 0;font-size:15px;line-height:1.6;border-bottom:1px solid var(--line)}.fd-ingl li:last-child{border-bottom:0}
+.fd-ingl li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#ffb35c;transform:translateY(-2px)}html.light .fd-ingl li::before{background:#f08a24}
+.fd-rc-im img{opacity:0;transition:opacity .25s}.fd-rc-im img.in{opacity:1}
+.fd-ins{flex-wrap:wrap}.fd-ins div{flex:1 1 180px}.fd-ins .btn{width:auto;flex:none;min-height:40px;padding:0 16px;margin-inline-start:auto}
 .fd-bmi{margin:12px 0}.fd-bmi-h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.fd-bmi-h span{color:var(--muted)}
 .fd-bmi-bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
 [dir=rtl] .fd-bmi-bar{background:linear-gradient(-90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
@@ -5680,9 +5688,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       + `<div class="act-disc">${L("نقارنك بأرقامك أنت بس، مو بأرقام طبية. لو لاحظت شي يقلقك، راجع طبيبك.", "We only compare you with your own numbers, not medical ranges. If something worries you, see your doctor.")}</div>`
       ;      // حامد 30 ديسمبر: «إدارة الربط» انشال، ما يطلع لو مربوط
     const axSync = n => { if (n) api("/food/goal", { method: "POST", body: JSON.stringify({ steps_goal: n }) }).then(() => { if (FOOD && FOOD.goal) FOOD.goal.steps_goal = n; }).catch(() => { }); };
+    try { if (!localStorage.getItem("fz-step-goal") && FOOD && FOOD.goal && FOOD.goal.steps_goal !== G.n) axSync(G.n); } catch { }      // «تلقائي»: السيرفر ياخذ نفس الرقم
     $$("#act-body [data-axg]").forEach(b => b.onclick = () => {
       if (b.dataset.axg === "c") { const g = $("#ax-gc"); g.hidden = false; const i = $("#ax-gcn"); i.focus(); i.select(); return; }
-      try { const n = +b.dataset.axg; if (n) localStorage.setItem("fz-step-goal", n); else localStorage.removeItem("fz-step-goal"); axSync(n); } catch {} drawAct(); actRefreshCard(); });
+      try { const n = +b.dataset.axg; if (n) localStorage.setItem("fz-step-goal", n); else localStorage.removeItem("fz-step-goal"); axSync(n || actGoal(D).n); } catch {} drawAct(); actRefreshCard(); });
     const gcs = $("#ax-gcs"); if (gcs) gcs.onclick = () => { const n = Math.round(+$("#ax-gcn").value);
       if (!n || n < 1000 || n > 50000) { toast(L("اكتب رقم بين 1,000 و 50,000", "Enter a number between 1,000 and 50,000")); $("#ax-gcn").focus(); return; }
       try { localStorage.setItem("fz-step-goal", n); } catch {} axSync(n); drawAct(); actRefreshCard(); };
@@ -5815,7 +5824,10 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   let FOOD = null, foodDay = "", foodRev = null, foodBusy = false, FT = "today", FST = null, fRange = 7, FSAVED = null, fSrchT = 0, fdPickMeal = "", fMet = "kcal", fdLeft = true, fdBooting = false, fdLastRev = null;
   try { fdLeft = localStorage.getItem("fd-left") !== "0"; } catch { }
   const FREC = { tab: "lib", cat: "", q: "", lib: null, mine: null, open: null, pending: false, serv: 1 };
-  const MEAL_T = () => ({ breakfast: L("الفطور", "Breakfast"), lunch: L("الغداء", "Lunch"), dinner: L("العشاء", "Dinner"), snack: L("سناك", "Snacks"), "": L("بدون وجبة", "Other") });
+  // وضع رمضان (لجنة المنتج 31 ديسمبر): يشتغل لحاله في شهر رمضان (تقويم أم القرى)، و«مو صايم اليوم» يوقفه لليوم بس
+  const fdRam = () => { try { if (window.FD_RAM != null) return !!window.FD_RAM; const m = +new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric" }).format(new Date()); return m === 9 && localStorage.getItem("fd-noram") !== new Date().toDateString(); } catch { return false; } };
+  const MEAL_T = () => fdRam() ? { breakfast: L("السحور", "Suhoor"), lunch: L("الغداء", "Lunch"), dinner: L("الفطور", "Iftar"), snack: L("بين الفطور والسحور", "Between meals"), "": L("بدون وجبة", "Other") }
+    : { breakfast: L("الفطور", "Breakfast"), lunch: L("الغداء", "Lunch"), dinner: L("العشاء", "Dinner"), snack: L("سناك", "Snacks"), "": L("بدون وجبة", "Other") };
   const MEAL_I = { breakfast: "🌅", lunch: "☀️", dinner: "🌙", snack: "🍎", "": "🍽" };
   const RCATS = () => [["", L("الكل", "All")], ["fit", L("🎯 ضمن احتياجك", "🎯 Fits your day")], ["fav", L("⭐ المفضلة", "⭐ Saved")], ["breakfast", L("فطور", "Breakfast")], ["lunch", L("غداء", "Lunch")],
     ["dinner", L("عشاء", "Dinner")], ["dessert", L("حلا صحي", "Healthy dessert")], ["snack", L("سناك", "Snacks")], ["quick", L("جاهز في 10 دقائق", "Ready in 10 min")],
@@ -5864,10 +5876,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // جملة فزعة الذكية تحت التحية: وش الأهم الحين (بدون محادثة)
   function fdSmart(F, left, cups, cg, hr) {
     const g = F.goal || {}, t = F.total || {}, its = F.items || [], pl = g.protein ? Math.round(g.protein - (t.protein || 0)) : 0, want = Math.round(cg * Math.min(1, Math.max(0, (hr - 8) / 13)));
-    if (!its.length && hr < 11) return L("ابدأ يومك بفطور فيه بروتين 🍳 يشبعك للظهر", "Start with a protein breakfast 🍳 to stay full");
+    if (fdRam()) { if (hr >= 6 && hr < 17) return L("رمضان كريم 🌙 الفطور المغرب، وسجّل وجبتك بعده", "Ramadan Kareem 🌙 Log your iftar after sunset");
+      if (hr >= 17 && cups < Math.round(cg / 2)) return L(`💧 اشرب بين الفطور والسحور: ${cupsAr(cups)} من ${cg}`, `💧 Drink between iftar and suhoor: ${cups} of ${cg}`); }
+    else if (!its.length && hr < 11) return L("ابدأ يومك بفطور فيه بروتين 🍳 يشبعك للظهر", "Start with a protein breakfast 🍳 to stay full");
     if (left != null && left < 0) return L(`تعديت هدفك بـ ${-left} سعرة. عادي، يوم ويعدي 👍`, `${-left} kcal over today. That's fine, tomorrow's a new day 👍`);
     if (left != null && left <= 150 && its.length) return L("قربت توصل هدفك اليوم، كفو 👏", "Almost at today's goal 👏");
-    if (cups < want - 1) return L(`الماء متأخر شوي: ${cupsAr(cups)} من ${cg}. اشرب كوب الحين 💧`, `Water's behind: ${cups} of ${cg}. Have a cup now 💧`);
+    if (!fdRam() && cups < want - 1) return L(`الماء متأخر شوي: ${cupsAr(cups)} من ${cg}. اشرب كوب الحين 💧`, `Water's behind: ${cups} of ${cg}. Have a cup now 💧`);
     if (pl >= 30 && hr >= 14) return L(`باقي لك ${pl} غ بروتين، خلّه في وجبتك الجاية 🍗`, `${pl} g protein left, make it your next meal 🍗`);
     return left != null ? L(`باقي لك ${left} سعرة اليوم`, `${left} kcal left today`) : L("هذا يومك", "Here's your day");
   }
@@ -5955,7 +5969,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${guard ? `<div class="fd-guard"><i>🔥</i><div><b>${L(`سلسلتك ${F.streak} يوم`, `Your streak: ${F.streak} days`)}</b><small>${L("سجّل أي شي اليوم وتكمل. ولو فاتك يوم، عندك يومين راحة بالشهر ما تقطعها.", "Log anything today to keep it. Miss a day? You get 2 rest days a month.")}</small></div><button type="button" class="btn btn-ghost" id="fd-guard">${L("سجّل", "Log")}</button></div>` : ""}
       ${ins}
       ${isToday ? `<button type="button" class="fd-idea" id="fd-idea"><i>✨</i><div><b>${L("وش آكل الحين؟", "What should I eat now?")}</b><small>${L("3 اقتراحات تناسب الباقي لك اليوم", "3 ideas that fit what's left today")}</small></div><em>›</em></button>` : ""}
-      ${["breakfast", "lunch", "dinner", "snack"].map(mealCard).join("")}${other}
+      ${(fdRam() ? ["breakfast", "dinner", "snack"].concat(groups.lunch ? ["lunch"] : []) : ["breakfast", "lunch", "dinner", "snack"]).map(mealCard).join("")}${other}
       <div class="fd-two">
         <div class="fd-card fd-water"><div class="fd-card-h"><b>💧 ${L("الماء", "Water")}</b><span>${+(cups * 0.25).toFixed(2)}/${+(cg * 0.25).toFixed(2)} ${L("لتر", "L")}</span></div>
           <div class="fd-cups">${Array.from({ length: cg }, (_, i) => `<i class="${i < cups ? "on" : ""}"></i>`).join("")}${cups > cg ? `<em>+${cups - cg}</em>` : ""}</div>
@@ -6040,7 +6054,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const arN = (n, one, two, few) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + " " + few : n + " " + one;
   const cupsAr = n => arN(n, "كوب", "كوبين", "أكواب"), servAr = n => arN(n, "حصة", "حصتين", "حصص"), weeksAr = n => arN(n, "أسبوع", "أسبوعين", "أسابيع");
   // الوجبة حسب الوقت (نفس السيرفر): بعد 12 الليل سناك
-  const mealNow = () => { const h = new Date().getHours(); return h < 4 || h >= 22 ? "snack" : h < 11 ? "breakfast" : h < 16 ? "lunch" : "dinner"; };
+  const mealNow = () => { const h = new Date().getHours(); if (fdRam()) return h >= 2 && h < 6 ? "breakfast" : h >= 17 && h < 21 ? "dinner" : "snack";
+    return h < 4 || h >= 22 ? "snack" : h < 11 ? "breakfast" : h < 16 ? "lunch" : "dinner"; };
   const fdMacTxt = (p, c, f) => `🍗 ${fdN(p)}${L("غ", "g")} · 🌾 ${fdN(c)}${L("غ", "g")} · 🥑 ${fdN(f)}${L("غ", "g")}`;
   // حامد 31 ديسمبر: المشاركة خيارين واضحين: بدون اسمي أو باسمي وصورتي
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pn]"); if (!b) return; const g = b.closest(".fd-pn"), inp = g && g.querySelector("input");
@@ -6058,7 +6073,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function loadSaved() { try { FSAVED = (await api("/food/saved")).saved || []; } catch { FSAVED = []; } if (foodRev && foodRev.mode === "add") drawFood(); }
   async function fdIdeas(mode) {
     foodRev = { mode: "busy", msg: L("أدوّر لك على أكلة تناسب وقتك والسعرات الباقية لك اليوم…", "Finding a meal that fits the time and the calories you have left today…") }; drawFood();
-    try { const r = await api("/food/suggest", { method: "POST", body: JSON.stringify({ mode: mode || "" }) }).catch(e => { if (fdLim(e)) e.shown = 1; throw e; }); foodRev = { mode: "ideas", ideas: r.ideas || [], left: r.left || {}, awake: mode === "awake" }; }
+    try { const r = await api("/food/suggest", { method: "POST", body: JSON.stringify({ mode: mode || (fdRam() ? "ramadan" : "") }) }).catch(e => { if (fdLim(e)) e.shown = 1; throw e; }); foodRev = { mode: "ideas", ideas: r.ideas || [], left: r.left || {}, awake: mode === "awake" }; }
     catch (e) { foodRev = null; if (!e.shown) toast(fdErr(e)); }
     drawFood();
   }
@@ -6172,16 +6187,19 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const lf = R.left || {};
       const SLT = { breakfast: ["🌅", L("وقت الفطور: شي يشبّعك ويعطيك طاقة", "Breakfast time: something filling to start the day")], forenoon: ["☕", L("الضحى: سناك خفيف يمسكك للغداء", "Mid-morning: a light snack until lunch")],
         lunch: ["☀️", L("وقت الغداء: أكبر وجبة باليوم", "Lunch time: your main meal")], afternoon: ["🍎", L("العصر: سناك خفيف قبل العشاء", "Afternoon: a light snack before dinner")],
-        dinner: ["🌙", L("وقت العشاء: أخف من الغداء", "Dinner time: lighter than lunch")], late: ["😴", R.awake ? L("سهران: سناك يشبّع بدون ما يثقّل", "Up late: a filling snack that won't weigh you down") : L("آخر الليل: شي خفيف يساعدك تنام", "Late night: something light that helps you sleep")] }[lf.slot];
+        dinner: ["🌙", L("وقت العشاء: أخف من الغداء", "Dinner time: lighter than lunch")], suhoor: ["🌅", L("السحور: شي يشبّعك ويمسكك طول الصيام", "Suhoor: something to carry you through the fast")],
+        iftar: ["🌙", L("الفطور: ابدأ بتمر وماء، وبعدها طبق متوسط", "Iftar: start with dates and water, then a moderate plate")], between: ["💧", L("بين الفطور والسحور: سناك خفيف وماء", "Between iftar and suhoor: a light snack and water")], late: ["😴", R.awake ? L("سهران: سناك يشبّع بدون ما يثقّل", "Up late: a filling snack that won't weigh you down") : L("آخر الليل: شي خفيف يساعدك تنام", "Late night: something light that helps you sleep")] }[lf.slot];
       b.innerHTML = `${fdBack(L("وش آكل الحين؟", "What should I eat now?"))}
         ${SLT ? `<div class="fd-slot"><i>${SLT[0]}</i><span>${SLT[1]}</span></div>` : ""}
         <p class="sub">${lf.nogoal ? L("ما حددت هدفك اليومي، فهذي اقتراحات لوجبة متوسطة. حدده من «الإعدادات» وتصير الاقتراحات على مقاسك.", "You haven't set a daily goal, so these are for an average meal. Set one in Settings for tailored ideas.") : L(`باقي لك اليوم تقريباً ${lf.kcal || 0} سعرة و${lf.protein || 0} غ بروتين.`, `About ${lf.kcal || 0} kcal and ${lf.protein || 0} g protein left today.`)}</p>
+        ${lf.fasting ? `<div class="fd-ins"><i>🌙</i><div><b>${L("صومك مقبول", "Fasting now")}</b><small>${L("وقت الصيام ما نقترح أكل. نرجع لك وقت الفطور، وبين الفطور والسحور لا تنسى الماء.", "No meal ideas while you fast. Come back at iftar, and drink water between iftar and suhoor.")}</small></div><button type="button" class="btn btn-ghost" id="fd-noram">${L("مو صايم اليوم", "Not fasting today")}</button></div>` : ""}
         ${lf.done ? `<div class="fd-ins"><i>👏</i><div><b>${L("وصلت هدفك اليوم", "You've hit today's goal")}</b><small>${L("لو جعت: خضار، أو لبن خفيف، أو كوب شاي بدون سكر.", "If you're hungry: vegetables, a light laban, or tea without sugar.")}</small></div></div>` : ""}
-        ${lf.done ? "" : (R.ideas || []).map((x, i) => `<div class="fd-ideac"><i>${esc(x.emoji || "🍽")}</i><div><b dir="auto">${esc(x.name)}</b><small dir="auto">${esc(x.why || "")}</small>
+        ${lf.done || lf.fasting ? "" : (R.ideas || []).map((x, i) => `<div class="fd-ideac"><i>${esc(x.emoji || "🍽")}</i><div><b dir="auto">${esc(x.name)}</b><small dir="auto">${esc(x.why || "")}</small>
           <div class="fd-chips2"><span>🔥 ${x.kcal}</span><span>🍗 ${fdN(x.protein_g)}${L("غ", "g")}</span><span>🌾 ${fdN(x.carbs_g)}${L("غ", "g")}</span><span>🥑 ${fdN(x.fat_g)}${L("غ", "g")}</span></div></div>
           <button type="button" class="btn btn-ghost" data-fidea="${i}">${L("سجّلها", "Log it")}</button></div>`).join("") || `<p class="sub">${L("ما طلع شي، جرّب مرة ثانية.", "Nothing came back, try again.")}</p>`}
         ${lf.slot === "late" ? `<button type="button" class="btn btn-ghost fd-go" id="fd-awake">${R.awake ? L("😴 بنام، اقترح لي شي خفيف", "😴 Going to sleep, suggest something light") : L("🦉 سهران وجوعان؟ اقترح شي يشبّع", "🦉 Up late and hungry? Suggest something filling")}</button>` : ""}`;
       const aw = $("#fd-awake"); if (aw) aw.onclick = () => fdIdeas(R.awake ? "" : "awake");
+      const nr = $("#fd-noram"); if (nr) nr.onclick = () => { try { localStorage.setItem("fd-noram", new Date().toDateString()); } catch { } fdIdeas("normal"); };
       $("#fd-x").onclick = done;
       b.querySelectorAll("[data-fidea]").forEach(x => x.onclick = () => { const it = R.ideas[+x.dataset.fidea]; foodRev = { mode: "review", items: [fdBase(it)], meal: mealNow() }; drawFood(); });
       return;
@@ -6407,7 +6425,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function fdSeg(b) { b.querySelectorAll("[data-frg]").forEach(x => x.onclick = () => { fRange = +x.dataset.frg; drawFood(); loadStats(); }); }
   // ===== الوصفات =====
   async function loadRecipes() {
-    try { const [a, m, cr] = await Promise.all([api("/food/recipes"), api("/food/recipes?mine=1"), api("/food/creators").catch(() => ({}))]); FREC.lib = a.recipes || []; FREC.pending = a.pending; FREC.mine = m.recipes || []; FREC.creators = cr.creators || []; }
+    try { const [a, m, cr] = await Promise.all([api("/food/recipes"), api("/food/recipes?mine=1"), api("/food/creators").catch(() => ({}))]); FREC.lib = a.recipes || []; fdWarm(FREC.lib); FREC.pending = a.pending; FREC.mine = m.recipes || []; FREC.creators = cr.creators || []; }
     catch (e) { FREC.lib = FREC.lib || []; FREC.mine = FREC.mine || []; toast(errText(e)); }
     if (FT === "recipes") drawFood();
   }
@@ -6433,8 +6451,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     b.querySelectorAll("[data-crs]").forEach(x => x.onclick = () => { FREC.crSort = x.dataset.crs; drawFood(); });
     b.querySelectorAll("[data-rop]").forEach(x => x.onclick = () => { FREC.open = C.recipes.find(r => r.id === +x.dataset.rop) || null; FREC.serv = 1; drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0; });
   }
+  const fdSmall = u => /\/food\/img\/[A-Za-z0-9]+\.jpg$/.test(u) ? u + "?w=360" : u;
+  var fdWarmed = 0;
+  function fdWarm(list) {      // حامد 31 ديسمبر: الصور تنحفظ في الجوال، فأول مرة بس تنحمّل
+    if (fdWarmed || !list || !list.length) return; fdWarmed = 1;
+    const urls = list.map(r => r.thumb).filter(Boolean).map(fdSmall).slice(0, 160);
+    const go = () => urls.forEach((u, i) => setTimeout(() => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.src = u; }, i * 60));
+    (window.requestIdleCallback || (f => setTimeout(f, 1500)))(go);
+  }
   const rCard = r => { const gr = RGRAD[r.cat] || RGRAD[(r.tags || [])[0]] || RGRAD[""];
-    return `<button type="button" class="fd-rc" data-rop="${r.id}"><div class="fd-rc-im" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(r.emoji || "🍽")}</span>`}
+    return `<button type="button" class="fd-rc" data-rop="${r.id}"><div class="fd-rc-im" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(fdSmall(r.thumb))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('in')">` : `<span>${esc(r.emoji || "🍽")}</span>`}
       ${r.minutes ? `<em class="fd-rc-t">⏱ ${r.minutes}${L("د", "m")}</em>` : ""}${r.fav ? `<em class="fd-rc-f">★</em>` : ""}</div>
       <b dir="auto">${esc(r.title)}</b><small class="fd-rc-m">${L(servAr(r.servings), `${r.servings} serving${r.servings === 1 ? "" : "s"}`)} · ${{ easy: L("سهلة", "Easy"), medium: L("متوسطة", "Medium"), hard: L("تحتاج خبرة", "Advanced") }[r.difficulty || "easy"]}</small>
       <small class="fd-rc-n">🔥 <em>${r.kcal}</em> ${L("للحصة", "/serving")} · 🍗 ${fdN(r.protein)}${L("غ", "g")}</small></button>`; };
@@ -6510,7 +6536,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${r.author ? `<button type="button" class="fd-by" data-crk="${esc(r.author.k)}">${crAv(r.author, 28)}<span>${L("من", "By")} <b dir="auto">${esc(r.author.name)}</b></span></button>` : ""}
       <div class="fd-tot"><div><b>${Math.round(r.kcal * s)}</b><small>${L("سعرة", "kcal")}</small></div><div><b>${fdN(r.protein * s)}</b><small>${L("بروتين", "Protein")}</small></div><div><b>${fdN(r.carbs * s)}</b><small>${L("كارب", "Carbs")}</small></div><div><b>${fdN(r.fat * s)}</b><small>${L("دهون", "Fat")}</small></div></div>
       <div class="fd-serv"><span>${L("كم حصة أكلت؟", "Servings eaten")}</span><div><button type="button" data-fs="-0.5">−</button><b>${s}</b><button type="button" data-fs="0.5">+</button></div></div>
-      <h3 class="fd-h3">${L("المكونات", "Ingredients")}</h3><ul class="fd-ing">${(r.ingredients || []).map(i => `<li dir="auto">${esc(i)}</li>`).join("")}</ul>
+      <h3 class="fd-h3">${L("المكونات", "Ingredients")}</h3><ul class="fd-ingl">${(r.ingredients || []).map(i => `<li dir="auto"><span>${esc(i)}</span></li>`).join("")}</ul>
       <h3 class="fd-h3">${L("الطريقة", "Method")}</h3><ol class="fd-steps2">${(r.steps || []).map(i => `<li dir="auto">${esc(i)}</li>`).join("")}</ol>
       ${r.source_url ? `<a class="fd-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">🔗 ${L("المقطع الأصلي", "Original video")}</a>` : ""}
       <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${FREC.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
@@ -9481,7 +9507,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ["crew", L("طاقم من 8 موظفين", "A crew of 8"), L("وإذا معك أحد من عائلتك: 4 لك و4 له", "With a family member: 4 for you and 4 for them")],
         ["img", L("40 صورة بالشهر", "40 images a month"), L("تصميم وتعديل وصور لمواقعك", "Designs, edits and website images")],
         ["web", L("4 مواقع لمشروعك", "4 websites for your business"), ""],
-        ["fit", L("40 صورة وجبة باليوم", "40 meal photos a day"), L("وشارك وصفاتك مع الكل باسمك", "And share your recipes with everyone under your name")],
+        ["fit", L("40 صورة وجبة باليوم", "40 meal photos a day"), L("ولفرد من عائلتك مثلها", "And the same for a family member")],
         ["star", L("وكل ما في برايم", "And everything in Prime"), L("تذكيرات بلا حد، ومواقع لمشروعك، وغيرها", "Unlimited reminders, websites and more")]],
     };
     cmp.innerHTML = `<ul class="pw-ben pw t-${planPick}">` + B[planPick].map(([k, a, b]) => `<li>${pwIc(k)}<div><b>${a}</b>${b ? `<small>${b}</small>` : ""}</div></li>`).join("") + `</ul>`
@@ -9502,9 +9528,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (all) {
       const Y = `<span class="y" aria-label="${L("موجود", "Included")}">✓</span>`, N = `<span class="n">—</span>`;
       const R = [[L("الرسائل بالشهر", "Messages a month"), "50", "300", L("600 مشتركة", "600 shared")], [L("المواعيد والتذكيرات", "Appointments and reminders"), L("10 بالشهر", "10/mo"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
-        [L("المكالمات الصوتية", "Voice calls"), L("محدودة", "Limited"), Y, Y], [L("الصور بالشهر", "Images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), "2", "4", "8"],
+        [L("مكالمات التذكير بالشهر", "Reminder calls a month"), "4", "20", L("40 مشتركة", "40 shared")], [L("تصميم الصور بالشهر", "Designed images a month"), "3", "20", "40"], [L("طاقم عملي", "My crew"), "2", "4", "8"],
         [L("المواقع", "Websites"), "1", "2", "4"], [L("فرد من العائلة", "A family member"), N, N, Y],
-        [L("الكتابة والبحث وحساب السعرات", "Writing, search and calories"), Y, Y, Y], [L("ربط التقويم والإيميل والتطبيقات", "Calendar, email and apps"), Y, Y, Y],
+        [L("صور الوجبات باليوم", "Meal photos a day"), "3", "25", "40"], [L("«وش آكل الحين»", "“What to eat now”"), L("مرة باليوم", "Once a day"), L("بلا حد", "Unlimited"), L("بلا حد", "Unlimited")],
+        [L("تسجيل الأكل بالصوت", "Log food by voice"), N, Y, Y], [L("حفظ وصفات السوشل ميديا", "Save social media recipes"), N, Y, Y],
+        [L("الكتابة والبحث والباركود", "Writing, search and barcode"), Y, Y, Y], [L("ربط التقويم والإيميل والتطبيقات", "Calendar, email and apps"), Y, Y, Y],
         [L("المستندات والأدوية", "Documents and medicines"), Y, Y, Y], [L("الأماكن المحفوظة والطوارئ", "Saved places and emergency"), Y, Y, Y]];
       const ci = { free: 1, prime: 2, elite: 3 }[mine];
       const was = all.querySelector("details") && all.querySelector("details").open;
@@ -10159,7 +10187,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v379".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v380".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

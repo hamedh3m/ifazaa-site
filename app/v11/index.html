@@ -8430,6 +8430,41 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const sync = async () => { try { if (want()) { if (!wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } } else if (wl) { const w = wl; wl = null; await w.release(); } } catch { wl = null; } };
     new MutationObserver(sync).observe(sh, { attributes: true, attributeFilter: ["class"] });
     document.addEventListener("visibilitychange", sync); })();
+  // حامد 1 يناير 2027: احتفال السنة الجديدة (بالونات)، يطلع مرة وحدة لكل مستخدم إلى 7 يناير، بعد ما يخلص التعريف
+  (() => { try { if (localStorage.getItem("fz-ny2027") || Date.now() > Date.UTC(2027, 0, 7, 21)) return; } catch { return; }
+    let tries = 0;
+    const ready = () => { const o = document.getElementById("onb"); return (!o || o.hidden) && !document.querySelector(".sheet.on") && document.visibilityState === "visible"; };
+    const wait = () => { if (ready()) return show(); if (++tries < 90) setTimeout(wait, 2000); };
+    setTimeout(wait, 1500);
+    function show() { try { localStorage.setItem("fz-ny2027", "1"); } catch {}
+      const lt = document.documentElement.classList.contains("light"), ov = document.createElement("div");
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", L("سنة سعيدة 2027", "Happy New Year 2027"));
+      ov.style.cssText = "position:fixed;inset:0;z-index:99999;opacity:0;transition:opacity .4s;display:flex;align-items:center;justify-content:center;background:" + (lt ? "linear-gradient(180deg,rgba(255,248,236,.995),rgba(255,236,214,.995))" : "linear-gradient(180deg,rgba(22,18,40,.995),rgba(40,22,30,.995))");
+      ov.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>'
+        + '<div style="position:relative;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;animation:fzNyPop .8s cubic-bezier(.2,1.5,.4,1) both">'
+        + '<div dir="ltr" style="font-weight:900;font-size:clamp(72px,26vw,120px);letter-spacing:-3px;line-height:1;background:linear-gradient(135deg,#ff5a5f,#ffb347 50%,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent">2027</div>'
+        + '<div style="font-size:24px;font-weight:800;color:' + (lt ? "#16161a" : "#fff") + '">' + L("سنة سعيدة 🎈", "Happy New Year 🎈") + '</div>'
+        + (EN ? '' : '<div dir="ltr" style="font-size:16px;font-weight:600;opacity:.8;color:' + (lt ? "#16161a" : "#fff") + '">Happy New Year</div>')
+        + '<div style="margin-top:14px;font-size:13px;opacity:.6;color:' + (lt ? "#16161a" : "#fff") + '">' + L("— فريق فزعة", "— The Fazaa team") + '</div></div>'
+        + '<button type="button" style="position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 28px;border-radius:24px;border:0;font:inherit;font-weight:700;font-size:16px;background:' + (lt ? "#16161a;color:#fff" : "#fff;color:#16161a") + '">' + L("يلا نبدأ", "Let's go") + '</button>';
+      if (!document.getElementById("fz-ny-k")) { const st = document.createElement("style"); st.id = "fz-ny-k"; st.textContent = "@keyframes fzNyPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}"; document.head.appendChild(st); }
+      document.body.appendChild(ov); requestAnimationFrame(() => ov.style.opacity = "1");
+      const c = ov.querySelector("canvas"), d = devicePixelRatio || 1, w = innerWidth, h = innerHeight; c.width = w * d; c.height = h * d; const x = c.getContext("2d"); x.scale(d, d);
+      const R = (a, b) => a + Math.random() * (b - a), cols = ["#ff5a5f", "#ffb347", "#7c5cff", "#2ec4b6", "#ff7eb6", "#4d96ff"];
+      const lane = () => Math.random() < .5 ? R(8, w * .24) : R(w * .76, w - 8);   // على الأطراف، عشان ما تغطي الكلام
+      const bs = Array.from({ length: 18 }, () => ({ x: lane(), y: h + R(20, 360), r: R(18, 28), v: R(1.3, 2.6), s: R(0, 6), c: cols[Math.random() * cols.length | 0] }));
+      let raf = 0, done = false; const t0 = performance.now();
+      const draw = t => { x.clearRect(0, 0, w, h); const tt = t - t0;
+        for (const b of bs) { b.y -= b.v; const bx = b.x + Math.sin(tt / 600 + b.s) * 8;
+          x.strokeStyle = lt ? "rgba(0,0,0,.25)" : "rgba(255,255,255,.3)"; x.lineWidth = 1; x.beginPath(); x.moveTo(bx, b.y + b.r * 1.2); x.quadraticCurveTo(bx + 6, b.y + b.r * 2, bx, b.y + b.r * 2.8); x.stroke();
+          x.fillStyle = b.c; x.beginPath(); x.ellipse(bx, b.y, b.r * .85, b.r * 1.1, 0, 0, 7); x.fill();
+          x.beginPath(); x.moveTo(bx - 4, b.y + b.r * 1.15); x.lineTo(bx + 4, b.y + b.r * 1.15); x.lineTo(bx, b.y + b.r * 1.05); x.fill();
+          x.fillStyle = "rgba(255,255,255,.45)"; x.beginPath(); x.ellipse(bx - b.r * .3, b.y - b.r * .4, b.r * .18, b.r * .3, -.5, 0, 7); x.fill();
+          if (b.y < -70) { b.y = h + R(20, 140); b.x = lane(); } }
+        raf = requestAnimationFrame(draw); };
+      raf = requestAnimationFrame(draw);
+      const close = () => { if (done) return; done = true; ov.style.opacity = "0"; setTimeout(() => { cancelAnimationFrame(raf); ov.remove(); }, 450); };
+      ov.querySelector("button").onclick = close; setTimeout(close, 6000); } })();
   // قيد البلوت (حامد 20 ديسمبر): صفحة لحالها، والصوت يتحول لنص من هنا (نفس /transcribe)
   $("#me-qaid").onclick = () => { const f = $("#qaid-f"); if (!f.dataset.on) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:var(--bot)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove();
     f.src = "/app/qaid/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : ""); f.dataset.on = "1"; } openSheet("s-qaid"); };
@@ -10365,7 +10400,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v418".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v419".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

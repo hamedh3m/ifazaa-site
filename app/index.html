@@ -2294,7 +2294,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   <iframe id="baloot-f" title="بلوت فزعة" style="flex:1;width:100%;border:0;background:#0b0b0e" allow="autoplay"></iframe>
 </section>
 <section class="sheet" id="s-qaid" aria-label="قيد البلوت" style="background:var(--bg);padding:0">
-  <iframe id="qaid-f" title="قيد البلوت" style="flex:1;width:100%;border:0;background:var(--bg)" allow="autoplay"></iframe>
+  <iframe id="qaid-f" title="قيد البلوت" style="flex:1;width:100%;border:0;background:var(--bg)" allow="autoplay; screen-wake-lock"></iframe>
 </section>
 <section class="sheet" id="s-lammah" aria-label="لمّح" style="background:#0a0f24;padding:0">
   <iframe id="lammah-f" title="لمّح" style="flex:1;width:100%;border:0;background:#0a0f24" allow="autoplay"></iframe>
@@ -8468,6 +8468,12 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   // «لمّح»: تنلعب من التطبيق بس، فناخذ تذكرة من السيرفر (لازم يكون مسجّل دخول) ونحطها في الرابط. code = كود غرفة من دعوة (يبدأ بـ L)
   async function openLammah(code) { const f = $("#lammah-f"); if (!f.dataset.on || code || Date.now() - (+f.dataset.at || 0) > 6 * 3600e3) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:var(--bot)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove(); let t = ""; try { t = (await api("/lammah/pass")).t || ""; } catch {} const h = new URLSearchParams(); if (t) h.set("t", t); if (code) h.set("j", code); const url = "/app/lammah/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : "") + "#" + h; try { f.contentWindow.location.replace(url); } catch { f.src = url; } f.dataset.on = "1"; f.dataset.at = Date.now(); } openSheet("s-lammah"); }
   $("#me-lammah").onclick = () => openLammah("");
+  // حامد 1 يناير 2027: قيد البلوت ما يخلي الشاشة تطفي وهو مفتوح (Wake Lock، ويرجع يطلبه لو رجعت للتطبيق)
+  (() => { const sh = document.getElementById("s-qaid"); if (!sh || !("wakeLock" in navigator)) return; let wl = null;
+    const want = () => sh.classList.contains("on") && document.visibilityState === "visible";
+    const sync = async () => { try { if (want()) { if (!wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } } else if (wl) { const w = wl; wl = null; await w.release(); } } catch { wl = null; } };
+    new MutationObserver(sync).observe(sh, { attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("visibilitychange", sync); })();
   // قيد البلوت (حامد 20 ديسمبر): صفحة لحالها، والصوت يتحول لنص من هنا (نفس /transcribe)
   $("#me-qaid").onclick = () => { const f = $("#qaid-f"); if (!f.dataset.on) { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:var(--bot)"; document.body.appendChild(pr); const cs = getComputedStyle(pr), sat = parseFloat(cs.paddingTop) || 0, sab = parseFloat(cs.paddingBottom) || 0; pr.remove();
     f.src = "/app/qaid/?sat=" + sat + "&sab=" + sab + (EN ? "&lang=en" : ""); f.dataset.on = "1"; } openSheet("s-qaid"); };
@@ -10403,7 +10409,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v417".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v418".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

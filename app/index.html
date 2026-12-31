@@ -6655,10 +6655,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         ${S.healthOn ? `<div class="fd-hk-on">✅ ${L("الصحة مربوطة، وخطواتك ونشاطك يوصلون تلقائياً", "Health is connected; your steps and activity sync automatically")}</div>`
           : `<button type="button" class="btn btn-ghost fd-go" id="fg-health">❤️ ${L("ربط الصحة (الخطوات والنشاط)", "Connect Health (steps and activity)")}</button>`}</div>
       <div class="fd-card"><div class="fd-card-h"><b>🔔 ${L("التذكيرات", "Reminders")}</b></div>
-        ${tg("remind", L("تذكير الوجبات", "Meal reminders"), L("لو ما سجّلت الغداء أو العشاء", "If lunch or dinner isn't logged"), g.remind)}
-        <div class="fd-times">${tm("lunch", L("الغداء", "Lunch"))}${tm("dinner", L("العشاء", "Dinner"))}</div>
-        ${tg("remind_water", L("تذكير الماء", "Water reminders"), L("لو شربك أقل من المطلوب", "If you're behind on water"), g.remind_water)}
-        <div class="fd-times">${tm("water1", L("التذكير الأول", "First"))}${tm("water2", L("التذكير الثاني", "Second"))}</div></div>
+        ${tg("remind", L("تذكير الوجبات", "Meal reminders"), L("1:30 الظهر و8:30 الليل، لو ما سجّلت الغداء أو العشاء", "1:30 PM and 8:30 PM, if lunch or dinner isn't logged"), g.remind)}
+        ${tg("remind_water", L("تذكير الماء", "Water reminders"), L("4 العصر و7 المغرب، لو شربك أقل من المطلوب", "4 PM and 7 PM, if you're behind on water"), g.remind_water)}</div>
       <button type="button" class="btn btn-red fd-go" id="fg-save">${L("احفظ", "Save")}</button>`;
     $("#fg-quiz").onclick = () => fdSetup(g.answers);
     const fgh = $("#fg-health"); if (fgh) fgh.onclick = async () => { if (await fdHealth()) drawFood(); };
@@ -6667,7 +6665,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       const g0 = (FOOD && FOOD.goal) || {}, kOnly = v("kcal") !== (g0.kcal || 0) && ["protein", "carbs", "fat"].every(k => v(k) === (g0[k] || 0)), mv = k => kOnly ? 0 : v(k);      // لجنة المراجعة
       try { await api("/food/goal", { method: "POST", body: JSON.stringify({ kcal: v("kcal"), protein: mv("protein"), carbs: mv("carbs"), fat: mv("fat"), water: v("water") || 8,
           height_cm: v("height_cm"), target_kg: v("target_kg"), remind: $("#fg-remind").checked ? 1 : 0, remind_water: $("#fg-remind_water").checked ? 1 : 0,
-          week_start: +$("#fg-week_start").value, remind_at: Object.fromEntries(["lunch", "dinner", "water1", "water2"].map(k => [k, ($("#fgt-" + k) || {}).value || RA[k]])) }) });
+          week_start: +$("#fg-week_start").value }) });
         await loadFood(foodDay); FST = null; toast(L("تم الحفظ ✅", "Saved ✅")); } catch (e) { toast(errText(e)); } };
   }
   $("#rm-food-b").onclick = openFood;
@@ -10261,7 +10259,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v403".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v404".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

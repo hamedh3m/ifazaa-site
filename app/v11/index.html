@@ -1855,6 +1855,15 @@ body:has(#bar-back:not([hidden])) #v-food .fd-bk .fd-x,body:has(#bar-back:not([h
 .fd-times{display:flex;gap:8px;padding:0 0 8px}.fd-tg:has(input:not(:checked))+.fd-times{display:none}
 .fd-times label{flex:1;display:flex;flex-direction:column;gap:4px}.fd-times span{font-size:11.5px;color:var(--muted)}
 .fd-times input{width:100%;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:14px}
+/* حامد 31 ديسمبر: التذكيرات مرتبة وأصغر — كل وقت سطر: الاسم يمين والوقت حبة صغيرة يسار، وما يطلع برا الكرت */
+.fd-set .fd-card{overflow:hidden}
+.fd-set .fd-times{flex-direction:column;gap:0;margin:0 0 8px;padding:2px 12px;border-radius:12px;background:var(--s2)}
+.fd-set .fd-times label{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;min-width:0}
+.fd-set .fd-times label+label{border-top:1px solid var(--line)}
+.fd-set .fd-times span{font-size:13px;color:var(--ink)}
+.fd-set .fd-times input{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;flex:none;width:96px;max-width:96px;min-width:0;height:32px;padding:0 8px;border-radius:9px;background:var(--bg);font-size:13.5px;font-weight:600;text-align:center;line-height:32px}
+.fd-set .fd-times input::-webkit-date-and-time-value{text-align:center;margin:0}
+.fd-set .fd-times .fd-tlock em{font-size:13px}
 #s-act.fd-in .body{padding-bottom:calc(var(--bot) + 110px)}
 .fd-two,.fd-wb button,.fd-tabs,.fd-tabs *,.mz-chips button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fd-wb button{touch-action:manipulation}
 .fd-cups em{font-style:normal;font-size:12px;font-weight:700;color:#4aa8e8;align-self:center;margin-inline-start:4px}.fd-wdone{display:block;font-size:12px;color:#5fd49a;margin-top:6px}
@@ -6522,9 +6531,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function fdFitKcal() { const F = FOOD; if (!F || !F.goal || !F.goal.kcal) return 500; return Math.max(150, Math.min(F.goal.kcal - F.total.kcal, Math.round(F.goal.kcal * .35))); }
   function drawRecipes(b) {
     if (FREC.creator) return drawCreator(b);
-    const F2 = FREC, list = F2.tab === "mine" ? F2.mine : F2.lib;
+    const F2 = FREC, list = F2.tab === "mine" ? F2.mine : F2.lib && F2.lib.filter(r => F2.tab === "com" ? r.community : !r.community);
     const top = `<div class="fd-srch"><input id="fd-rq" dir="auto" placeholder="${L("ابحث عن وصفة أو مكوّن", "Search a recipe or ingredient")}" value="${esc(F2.q)}"></div>
-      <div class="fd-seg"><button type="button" data-rtab="lib" aria-pressed="${F2.tab === "lib"}">${L("وصفات فزعة", "Fazaa recipes")}</button><button type="button" data-rtab="mine" aria-pressed="${F2.tab === "mine"}">${L("وصفاتي", "My recipes")}</button></div>`;
+      <div class="fd-seg"><button type="button" data-rtab="lib" aria-pressed="${F2.tab === "lib"}">${L("وصفات فزعة", "Fazaa recipes")}</button><button type="button" data-rtab="com" aria-pressed="${F2.tab === "com"}">${L("وصفات المشتركين", "Community")}</button><button type="button" data-rtab="mine" aria-pressed="${F2.tab === "mine"}">${L("وصفاتي", "My recipes")}</button></div>`;
     if (!list) { b.innerHTML = top + `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>`; fdRecBind(b); return; }
     const q = F2.q.trim().toLowerCase();
     const match = r => !q || r.title.toLowerCase().includes(q) || (r.ingredients || []).some(i => i.toLowerCase().includes(q));
@@ -6535,7 +6544,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <small>${L("الصق رابط الوصفة أو نصها، وفزعة يحسب سعراتها وقيمها الغذائية.", "Paste the recipe link or text, and Fazaa works out its calories and nutrition.")}</small>
         <div class="fd-pst"><textarea id="fd-imp" rows="1" dir="auto" placeholder="${L("الصق رابط الوصفة هنا", "Paste the recipe link here")}"></textarea><button type="button" id="fd-paste">📋 ${L("لصق", "Paste")}</button></div>
         <div class="fd-plat" aria-hidden="true"><span>📸</span><span>🎵</span><span>▶️</span><span>🌐</span></div>
-        <label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("بعد ما نراجعها تطلع في «وصفات فزعة» ويستفيد منها غيرك", "After a quick review it shows in Fazaa recipes for others")}</small></div><input type="checkbox" id="fd-pub"><i></i></label>
+        <label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${L("بعد ما نراجعها تطلع في «وصفات المشتركين» ويستفيد منها غيرك", "After a quick review it shows in Community recipes for others")}</small></div><input type="checkbox" id="fd-pub"><i></i></label>
         <div class="fd-pn fd-pubn" role="radiogroup" aria-label="${L("المشاركة", "Sharing")}"><button type="button" data-pn="0" aria-pressed="${false ? "false" : "true"}">🙈 ${L("بدون اسمي", "Without my name")}</button><button type="button" data-pn="1" aria-pressed="${false ? "true" : "false"}">👤 ${L("باسمي وصورتي", "With my name and photo")}</button><input type="checkbox" id="fd-pubn" ${false ? "checked" : ""} hidden><small>${L("لو اخترت اسمك: يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "With your name: only your name and profile photo, no contact details")}</small></div>
         <button type="button" class="btn btn-red fd-go" id="fd-impgo">${L("إضافة", "Add")}</button></div>
         ${ms.length ? `<div class="fd-grid">${ms.map(rCard).join("")}</div>` : ""}`;
@@ -6549,12 +6558,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const pop = all.filter(r => r.saves > 0).sort((a, b) => b.saves - a.saves).slice(0, 10), fresh = [...all].sort((a, b) => b.id - a.id).slice(0, 10), fit = all.filter(r => r.kcal <= fdFitKcal()).slice(0, 10);
         { const seen = new Set(fit.map(r => r.id)); pop.splice(0, pop.length, ...pop.filter(r => !seen.has(r.id))); pop.forEach(r => seen.add(r.id)); fresh.splice(0, fresh.length, ...fresh.filter(r => !seen.has(r.id))); }
         const sec = (k, l, rs) => rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b>${k ? `<button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button>` : ""}</div><div class="fd-rrow">${rs.map(rCard).join("")}</div></div>` : "";
-        body = chips + sec("fit", L("🎯 مناسب احتياجك", "🎯 Fits your needs"), fit) + crRow() + sec("", L("🔥 الأكثر حفظاً", "🔥 Most saved"), pop) + sec("", L("✨ جديد", "✨ New"), fresh) + RCATS().slice(3).map(([k, l]) => { const rs = all.filter(r => r.cat === k || (r.tags || []).includes(k)); return rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b><button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button></div><div class="fd-rrow">${rs.slice(0, 10).map(rCard).join("")}</div></div>` : ""; }).join("");
+        body = chips + sec("fit", L("🎯 مناسب احتياجك", "🎯 Fits your needs"), fit) + (F2.tab === "com" ? crRow() : "") + sec("", L("🔥 الأكثر حفظاً", "🔥 Most saved"), pop) + sec("", L("✨ جديد", "✨ New"), fresh) + RCATS().slice(3).map(([k, l]) => { const rs = all.filter(r => r.cat === k || (r.tags || []).includes(k)); return rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b><button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button></div><div class="fd-rrow">${rs.slice(0, 10).map(rCard).join("")}</div></div>` : ""; }).join("");
       } else {
         const rs = F2.cat === "fav" ? [...all, ...(F2.mine || []).filter(match)].filter(r => r.fav) : F2.cat === "fit" ? all.filter(r => r.kcal <= fdFitKcal()).sort((a, b) => b.kcal - a.kcal) : all.filter(r => !F2.cat || r.cat === F2.cat || (r.tags || []).includes(F2.cat));
         body = chips + (rs.length ? `<div class="fd-grid">${rs.map(rCard).join("")}</div>` : `<p class="sub fd-empty">${F2.cat === "fav" ? L("اضغط ★ على أي وصفة وتنحفظ هنا.", "Tap ★ on any recipe to save it here.") : L("ما فيه وصفات بهالبحث.", "No recipes match.")}</p>`);
       }
     }
+    if (F2.tab === "com" && list && !list.length) body = `<p class="sub fd-empty">${L("لسا ما فيه وصفات من المشتركين. شارك وصفتك من «وصفاتي» وتطلع هنا بعد المراجعة.", "No community recipes yet. Share yours from My recipes and it shows here after review.")}</p>`;
     b.innerHTML = top + body;
     fdRecBind(b);
   }
@@ -6592,7 +6602,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <button type="button" class="fd-x fd-rd-x" id="fd-rdx" aria-label="${L("رجوع", "Back")}">✕</button><button type="button" class="fd-rd-fav${r.fav ? " on" : ""}" id="fd-rdf" aria-label="${L("المفضلة", "Favorite")}">★</button></div>
       <h2 class="fd-rd-t" dir="auto">${esc(r.title)}</h2>
       <div class="fd-rd-meta">${r.minutes ? `<span>⏱ ${r.minutes} ${L("دقيقة", "min")}</span>` : ""}<span>🍽 ${L(r.servings > 1 ? `الوصفة تكفي ${r.servings} أشخاص` : "الوصفة لشخص واحد", r.servings > 1 ? `Serves ${r.servings}` : "Serves 1")}</span></div>
-      ${r.author ? `<button type="button" class="fd-by" data-crk="${esc(r.author.k)}">${crAv(r.author, 28)}<span>${L("من", "By")} <b dir="auto">${esc(r.author.name)}</b></span></button>` : ""}
+      ${r.author ? (r.author.anon ? `<div class="fd-by">${crAv(r.author, 28)}<span>${L("من", "By")} <b dir="auto">${esc(r.author.name)}</b></span></div>` : `<button type="button" class="fd-by" data-crk="${esc(r.author.k)}">${crAv(r.author, 28)}<span>${L("من", "By")} <b dir="auto">${esc(r.author.name)}</b></span></button>`) : ""}
       <p class="fd-totl">${s === 1 ? L("أرقام صحن شخص واحد (حصة)", "Numbers for one serving") : L(`أرقام ${s} حصة`, `Numbers for ${s} servings`)}</p>
       <div class="fd-tot"><div><b>${Math.round(r.kcal * s)}</b><small>${L("سعرة", "kcal")}</small></div><div><b>${fdN(r.protein * s)}</b><small>${L("بروتين", "Protein")}</small></div><div><b>${fdN(r.carbs * s)}</b><small>${L("كارب", "Carbs")}</small></div><div><b>${fdN(r.fat * s)}</b><small>${L("دهون", "Fat")}</small></div></div>
       <div class="fd-serv"><span>${L("كم حصة أكلت؟", "Servings eaten")}<small>${L("الحصة = صحن شخص واحد، والأرقام فوق تتغير معها", "1 serving = one person's plate; the numbers above update")}</small></span><div><button type="button" data-fs="-0.5">−</button><b>${s}</b><button type="button" data-fs="0.5">+</button></div></div>
@@ -6601,7 +6611,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       ${r.source_url ? `<a class="fd-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">🔗 ${L("المقطع الأصلي", "Original video")}</a>` : ""}
       <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${FREC.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
       <button type="button" class="btn btn-red fd-go" id="fd-rlog">${L("سجّلها في يومي", "Log it today")}</button>
-      ${r.mine ? `<label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${r.share === "approved" ? (r.show_name ? L("✅ تطلع للكل في «وصفات فزعة» باسمك", "✅ Shared in Fazaa recipes, with your name") : L("✅ تطلع للكل في «وصفات فزعة» بدون اسمك", "✅ Shared in Fazaa recipes, without your name")) : r.share === "pending" ? L("⏳ تنتظر المراجعة، وبعدها تطلع للكل", "⏳ Waiting for review before it goes public") : r.share === "rejected" ? L("ما انقبلت للعامة، وباقية خاصة لك", "Not accepted for everyone; it stays private") : L("بعد المراجعة تطلع في «وصفات فزعة»", "After review it shows in Fazaa recipes")}</small></div><input type="checkbox" id="fd-rpub" ${r.public ? "checked" : ""}><i></i></label>` : ""}
+      ${r.mine ? `<label class="fd-tg fd-pub"><div><b>🌍 ${L("شاركها مع الكل", "Share with everyone")}</b><small>${r.share === "approved" ? (r.show_name ? L("✅ تطلع للكل في «وصفات المشتركين» باسمك", "✅ Shared in Community recipes, with your name") : L("✅ تطلع للكل في «وصفات المشتركين» باسم «مشترك فزعة»", "✅ Shared in Community recipes as a Fazaa member")) : r.share === "pending" ? L("⏳ تنتظر المراجعة، وبعدها تطلع للكل", "⏳ Waiting for review before it goes public") : r.share === "rejected" ? L("ما انقبلت للعامة، وباقية خاصة لك", "Not accepted for everyone; it stays private") : L("بعد المراجعة تطلع في «وصفات المشتركين»", "After review it shows in Community recipes")}</small></div><input type="checkbox" id="fd-rpub" ${r.public ? "checked" : ""}><i></i></label>` : ""}
       ${r.mine ? `<div class="fd-pn fd-pubn" role="radiogroup" aria-label="${L("المشاركة", "Sharing")}"><button type="button" data-pn="0" aria-pressed="${r.show_name ? "false" : "true"}">🙈 ${L("بدون اسمي", "Without my name")}</button><button type="button" data-pn="1" aria-pressed="${r.show_name ? "true" : "false"}">👤 ${L("باسمي وصورتي", "With my name and photo")}</button><input type="checkbox" id="fd-rpubn" ${r.show_name ? "checked" : ""} hidden><small>${L("لو اخترت اسمك: يطلع اسمك وصورة ملفك بس، بدون أي وسيلة تواصل", "With your name: only your name and profile photo, no contact details")}</small></div>` : ""}
       ${r.mine ? `<button type="button" class="btn btn-ghost fd-go fd-danger" id="fd-rdel">${L("احذف الوصفة", "Delete recipe")}</button>` : ""}`;
     $("#fd-rdx").onclick = () => { FREC.open = null; drawFood(); };
@@ -10251,7 +10261,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v402".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v403".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

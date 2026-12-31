@@ -6,11 +6,11 @@ function init(root,opt){
   var EN=opt.en!=null?!!opt.en:(document.documentElement.lang||'ar').slice(0,2)==='en';
   var T=EN?{ep:'Episode',next:'Next episode in',soon:'Coming soon',new:'New',seen:'Watched',
       count:function(a,b){return a?'You watched '+a+' of '+b:'Start with episode 1 and watch them in order 🍿'},all:'You watched every episode 👏',
-      nextIn:'The next one drops in',get:'Get Fazaa',back:'Back',prev:'Previous',nxt:'Next',close:'Close',share:'Share',
+      nextIn:'The next one drops in',get:'Get Fazaa',cont:'Continue watching',start:'Start here',play:'Watch',back:'Back',prev:'Previous',nxt:'Next',close:'Close',share:'Share',
       day:function(d){return d+(d==1?' day ':' days ')},none:'Episode 1 drops in'}
     :{ep:'الحلقة',next:'الحلقة الجاية بعد',soon:'قريباً',new:'جديد',seen:'شفتها',
       count:function(a,b){return a?'شفت '+a+' من '+b:'ابدأ من الحلقة 1 وتابعها بالترتيب 🍿'},all:'شفت كل الحلقات 👏',
-      nextIn:'الحلقة الجاية تنزل بعد',get:'نزّل فزعة',back:'رجوع',prev:'السابقة',nxt:'التالية',close:'إغلاق',share:'شارك',
+      nextIn:'الحلقة الجاية تنزل بعد',get:'نزّل فزعة',cont:'كمّل من هنا',start:'ابدأ من هنا',play:'شغّل',back:'رجوع',prev:'السابقة',nxt:'التالية',close:'إغلاق',share:'شارك',
       day:function(d){return d==1?'يوم و ':d==2?'يومين و ':d+' أيام و '},none:'الحلقة 1 تنزل بعد'};
   var q=location.search.match(/[?&]epsnow=([^&]+)/);
   var off=q?(Date.parse(decodeURIComponent(q[1]))-Date.now()):0;
@@ -33,7 +33,29 @@ function init(root,opt){
     all.forEach(function(e){if(Date.parse(e.at)<=t)out.push(e);else if(!up||e.n<up.n)up=e});
     out.sort(function(a,b){return a.n-b.n});
   }
+  var CHEV='<svg class="epl-ch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(EN?'M9 6l6 6-6 6':'M15 6l-6 6 6 6')+'"/></svg>';
+  function pic(e,lock){return '<span class="epl-pic"><img src="/media/eps/'+e.slug+'.jpg?v=2" alt="" loading="lazy">'+(lock?'<i class="epl-lk">🔒</i>':'<i class="epl-play"></i>')+'</span>'}
+  function renderList(){
+    split();var h='',c=out.filter(function(e){return seen[e.n]}).length,nx=null;
+    for(var k=0;k<out.length;k++)if(!seen[out[k].n]){nx=out[k];break}
+    var pct=out.length?Math.round(c/out.length*100):0;
+    meta.innerHTML=out.length?'<span class="epl-pr"><b>'+(c===out.length?T.all:T.count(c,out.length))+'</b><i><s style="width:'+pct+'%"></s></i></span>':(up?T.none+' '+left(Date.parse(up.at)-now()):'');
+    meta.toggleAttribute('data-live',!out.length&&!!up);
+    if(nx)h+='<button class="epl-hero" type="button" data-n="'+nx.n+'">'+pic(nx)+'<span class="epl-tx"><small>'+(c?T.cont:T.start)+'</small><b>'+esc(title(nx))+'</b><span class="epl-who">'+T.ep+' '+nx.n+' · '+esc(who(nx))+'</span><span class="epl-go">▶ '+T.play+'</span></span></button>';
+    h+='<div class="epl-list">';
+    out.forEach(function(e){
+      var isNew=!seen[e.n]&&now()-Date.parse(e.at)<172800000;
+      h+='<button class="epl" type="button" data-n="'+e.n+'">'+pic(e)+'<span class="epl-tx"><small>'+T.ep+' '+e.n+' · '+esc(who(e))+'</small><b>'+esc(title(e))+'</b>'+
+        (isNew?'<span class="epl-st epl-new">'+T.new+'</span>':seen[e.n]?'<span class="epl-st epl-seen">✓ '+T.seen+'</span>':'')+'</span>'+CHEV+'</button>';
+    });
+    if(up)h+='<div class="epl epl--lock">'+pic(up,1)+'<span class="epl-tx"><small>'+T.ep+' '+up.n+'</small><b>'+T.soon+'</b><span class="epl-cd" data-cd="'+up.at+'">'+left(Date.parse(up.at)-now())+'</span></span></div>';
+    h+='</div>';
+    row.innerHTML=h;
+    if(timer)clearInterval(timer);
+    if(up)timer=setInterval(tick,1000);
+  }
   function render(){
+    if(APP)return renderList();
     split();var h='';
     if(up){
       h+='<div class="ep ep--lock"><div class="ep-pic"><img src="/media/eps/'+up.slug+'.jpg?v=2" alt="" loading="lazy"><span class="ep-lockic">🔒</span>'+

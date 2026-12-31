@@ -1917,6 +1917,7 @@ html .qs3{gap:8px!important}html .qs3 .qs{position:relative;flex-direction:row!i
 html .qs3 select,html .qs3 .cur-sel{pointer-events:none!important}html .qs3 .wsel{display:none!important}html .qs3 .qs{cursor:pointer;-webkit-tap-highlight-color:transparent}html .qs3 .qs:active{transform:scale(.98)}
 /* حامد 31 ديسمبر: قائمة صغيرة تطلع تحت المربع نفسه، مو صفحة كبيرة */
 .mz-eqs{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+html #v-food .fd-seg button{min-height:36px;padding:6px 8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}      /* حامد 31 ديسمبر: نفس مقاس أزرار التطبيق، سطر واحد */
 .qsm-bg{position:fixed;inset:0;z-index:9998;background:transparent}
 .qsm{position:fixed;z-index:9999;min-width:150px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--s1) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:qsmIn .14s ease-out;transform-origin:top center}
 .qsm button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--ink);text-align:start}
@@ -6542,7 +6543,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (FREC.creator) return drawCreator(b);
     const F2 = FREC, list = F2.tab === "mine" ? F2.mine : F2.lib && F2.lib.filter(r => F2.tab === "com" ? r.community : !r.community);
     const top = `<div class="fd-srch"><input id="fd-rq" dir="auto" placeholder="${L("ابحث عن وصفة أو مكوّن", "Search a recipe or ingredient")}" value="${esc(F2.q)}"></div>
-      <div class="fd-seg"><button type="button" data-rtab="lib" aria-pressed="${F2.tab === "lib"}">${L("وصفات فزعة", "Fazaa recipes")}</button><button type="button" data-rtab="com" aria-pressed="${F2.tab === "com"}">${L("وصفات المشتركين", "Community")}</button><button type="button" data-rtab="mine" aria-pressed="${F2.tab === "mine"}">${L("وصفاتي", "My recipes")}</button></div>`;
+      <div class="fd-seg"><button type="button" data-rtab="lib" aria-pressed="${F2.tab === "lib"}">${L("وصفات فزعة", "Fazaa recipes")}</button><button type="button" data-rtab="com" aria-pressed="${F2.tab === "com"}">${L("المشتركين", "Community")}</button><button type="button" data-rtab="mine" aria-pressed="${F2.tab === "mine"}">${L("وصفاتي", "My recipes")}</button></div>`;
     if (!list) { b.innerHTML = top + `<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span></div>`; fdRecBind(b); return; }
     const q = F2.q.trim().toLowerCase();
     const match = r => !q || r.title.toLowerCase().includes(q) || (r.ingredients || []).some(i => i.toLowerCase().includes(q));
@@ -10284,7 +10285,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v408".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v409".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

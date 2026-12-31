@@ -5670,14 +5670,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <p class="ax-goalwhy">${L("هدفك", "Your goal")}: <b>${actNum(G.n)}</b> · ${G.why}</p>
       <div class="mz-chips ax-goals" role="group" aria-label="${L("هدف الخطوات", "Step goal")}">${[0, 5000, 7000, 10000].map(n => `<button type="button" data-axg="${n}" aria-pressed="${goalSel === n}">${n ? actNum(n) : L("تلقائي", "Auto")}</button>`).join("")}<button type="button" data-axg="c" aria-pressed="${!!goalSel && ![5000, 7000, 10000].includes(goalSel)}">✏️ ${goalSel && ![5000, 7000, 10000].includes(goalSel) ? actNum(goalSel) : L("رقم ثاني", "Other")}</button></div>
       <div class="ax-gc" id="ax-gc" hidden><input type="number" inputmode="numeric" min="1000" max="50000" step="500" id="ax-gcn" placeholder="${L("مثلاً 8000", "e.g. 8000")}" value="${goalSel || ""}"><button type="button" class="btn btn-red" id="ax-gcs">${L("احفظ", "Save")}</button></div>
-      <p class="sec-t">${L("✦ قراءات فزعة", "✦ Fazaa's reads")}</p>
-      <div class="ax-ins">${ins.map((x, i) => `<div class="ax-in c-${x.c}"><i>${x.ic}</i><div><p>${x.t}</p>${x.act ? `<button type="button" class="ax-act" data-axr="${i}">⏰ ${x.act.lab}</button>` : ""}</div></div>`).join("")}</div>
       ${wk.length >= 2 ? `<div class="ax-wk"><div><small>${L("خطوات الأسبوع", "Steps this week")}</small><b>${actNum(tot)}</b></div><div><small>${L("معدلك باليوم", "Daily average")}</small><b>${actNum(sAvgAll)}</b></div><div><small>${L("أيام الهدف", "Goal days")}</small><b>${wk.filter(d => d.steps >= G.n).length}/${wk.length}</b></div></div>` : ""}
       <p class="sec-t">${L("آخر 7 أيام", "The last 7 days")}</p>` + c1 + c2
       + (gaps ? `<p class="act-note">${healthDaysOK() ? L("اليوم الفاضي: ما سجّل تطبيق الصحة شي ذاك اليوم.", "An empty day: the Health app recorded nothing that day.") : L("اليوم الفاضي: ما فتحت فزعة ذلك اليوم، فما وصلنا رقمه.", "An empty day: Fazaa wasn't opened that day, so its number didn't arrive.")}</p>` : "")
       + (rows ? `<p class="sec-t">${L("اليوم بالتفصيل", "Today in detail")}</p><div class="act-rows">${rows}</div>` : "")
       + actMonthHTML(D)
       // حامد 31 ديسمبر: «اسأل فزعة» و«وش هذا» وزر الحذف انشالوا من هنا، والحذف صار في «لياقة وغذاء» ← الإعدادات
+      // حامد 31 ديسمبر: المعلومات أول، وقراءات فزعة تحت
+      + (ins.length ? `<p class="sec-t">${L("✦ قراءات فزعة", "✦ Fazaa's reads")}</p>
+      <div class="ax-ins">${ins.map((x, i) => `<div class="ax-in c-${x.c}"><i>${x.ic}</i><div><p>${x.t}</p>${x.act ? `<button type="button" class="ax-act" data-axr="${i}">⏰ ${x.act.lab}</button>` : ""}</div></div>`).join("")}</div>` : "")
       + `<div class="act-disc">${L("نقارنك بأرقامك أنت بس، مو بأرقام طبية. لو لاحظت شي يقلقك، راجع طبيبك.", "We only compare you with your own numbers, not medical ranges. If something worries you, see your doctor.")}</div>`
       ;      // حامد 30 ديسمبر: «إدارة الربط» انشال، ما يطلع لو مربوط
     const axSync = n => { if (n) api("/food/goal", { method: "POST", body: JSON.stringify({ steps_goal: n }) }).then(() => { if (FOOD && FOOD.goal) FOOD.goal.steps_goal = n; }).catch(() => { }); };
@@ -10283,7 +10284,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v407".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v408".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

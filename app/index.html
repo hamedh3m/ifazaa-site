@@ -6624,11 +6624,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       }
     }
     if (F2.tab === "com" && list && !list.length) body = `<p class="sub fd-empty">${L("لسا ما فيه وصفات من المشتركين. شارك وصفتك من «وصفاتي» وتطلع هنا بعد المراجعة.", "No community recipes yet. Share yours from My recipes and it shows here after review.")}</p>`;
-    b.innerHTML = top + body;
+    // حامد 31 ديسمبر: البحث كان يعيد رسم الصفحة كلها فالكيبورد ينزل بعد حرفين. الحين نغيّر النتائج بس وخانة البحث تبقى نفسها
+    const rb0 = b.querySelector("#fd-rbody");
+    if (F2._qOnly && rb0 && b.querySelector("#fd-rq")) { F2._qOnly = 0; rb0.innerHTML = body; fdRecBind(b); return; }
+    F2._qOnly = 0;
+    b.innerHTML = top + `<div id="fd-rbody">${body}</div>`;
     fdRecBind(b);
   }
   function fdRecBind(b) {
-    const q = $("#fd-rq"); if (q) q.oninput = () => { FREC.q = q.value; clearTimeout(fSrchT); fSrchT = setTimeout(() => { drawFood(); const n = $("#fd-rq"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 350); };
+    const q = $("#fd-rq"); if (q) q.oninput = () => { FREC.q = q.value; clearTimeout(fSrchT); fSrchT = setTimeout(() => { if (document.activeElement === q && FT === "recipes" && !FREC.open && !FREC.creator) { FREC._qOnly = 1; drawRecipes(b); } else drawFood(); }, 300); };
     b.querySelectorAll("[data-rtab]").forEach(x => x.onclick = () => { FREC.tab = x.dataset.rtab; drawFood(); });
     b.querySelectorAll("[data-crk]").forEach(x => x.onclick = () => openCreator(x.dataset.crk));
     b.querySelectorAll("[data-rcat]").forEach(x => x.onclick = () => {      // حامد 30 ديسمبر: الشريط ما يرجع لأوله لما تختار
@@ -10332,7 +10336,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v412".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v413".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

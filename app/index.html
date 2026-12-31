@@ -1956,6 +1956,7 @@ html .fd-card,html .fd-meal,html .fd-ins,html .fd-guard,html .act,html .fd-ingl,
 html .qs3{gap:8px!important}html .qs3 .qs{position:relative;flex-direction:row!important;align-items:center;gap:8px!important;padding:8px 10px!important;min-height:54px;border-radius:16px!important}html .qs3 .qi{font-size:18px;line-height:1;flex:none}html .qs3 .qt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}html .qs3 .qt small{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html .qs3 .qv .sar{width:.8em;height:.85em;vertical-align:-.08em}html .qs3 .qc{width:14px;height:14px;flex:none;color:var(--muted)}html .qs3 select,html .qs3 .cur-sel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;cursor:pointer;font-size:16px!important}html .qs3 .qh{display:none!important}
 html .qs3 select,html .qs3 .cur-sel{pointer-events:none!important}html .qs3 .wsel{display:none!important}html .qs3 .qs{cursor:pointer;-webkit-tap-highlight-color:transparent}html .qs3 .qs:active{transform:scale(.98)}
 /* حامد 31 ديسمبر: قائمة صغيرة تطلع تحت المربع نفسه، مو صفحة كبيرة */
+.mz-eqs{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
 .qsm-bg{position:fixed;inset:0;z-index:9998;background:transparent}
 .qsm{position:fixed;z-index:9999;min-width:150px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--s1) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:qsmIn .14s ease-out;transform-origin:top center}
 .qsm button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--ink);text-align:start}
@@ -8124,12 +8125,13 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         if (dd <= 0) return L(`بهذا المعدل فلوسك خلصت أو قربت تخلص، ولسا باقي أيام ${d.payday ? "على راتبك" : "على نهاية الشهر"}. خفّف صرفك هالأيام قد ما تقدر.`, `At this pace your money is gone or nearly gone, with days still left before ${bf}. Spend as little as you can these days.`);
         const when = dd === 1 ? L("بكرة", "tomorrow") : fmtDate(ro);
         return L(`بهذا المعدل فلوسك بتخلص تقريباً <b style="color:#f5a524">${when}</b>، قبل ${bf}. خفّف صرفك شوي عشان توصل ${to} ومعك فلوس.`, `At this pace your money runs out around <b style="color:#f5a524">${when}</b>, before ${bf}. Spend a little less to reach ${to} with money left.`); })()) : "";
-    const mLeft = d && MONEY.budget ? (MONEY.budget + (d.extra || 0)) - v.total - sp.total : 0, broke = !!d && !!MONEY.budget && mLeft < 0;
+    const vLeft = v.left != null ? v.left : v.total;      // حامد 31 ديسمبر: الالتزام المدفوع موجود في مصروفاتك، فنخصم اللي ما انسدد بس (لا ينحسب مرتين)
+    const mLeft = d && MONEY.budget ? (MONEY.budget + (d.extra || 0)) - vLeft - sp.total : 0, broke = !!d && !!MONEY.budget && mLeft < 0;
     const hero = d ? `<section class="mz-card mz-hero"><div class="mz-hl">${broke ? L("صرفت أكثر من دخلك هذا الشهر بمبلغ", "You've spent more than this month's income by") : over ? L("تجاوزت حدّك اليوم بمبلغ", "Over today's limit by") : L("تقدر تصرف اليوم", "You can spend today")}</div>
       <div class="mz-big"><b>${AR(Math.round(toCur(broke ? -mLeft : over ? d.spent_today - d.today : d.left_today)).toLocaleString("en"))}</b><span>${SYM}</span></div>
       <div class="mz-exp">${broke ? (d.payday ? L(`باقي ${nDays(d.days_left)} على راتبك. خفّف صرفك قد ما تقدر.`, `${nDays(d.days_left)} left until payday. Spend as little as you can.`) : L("خفّف صرفك قد ما تقدر، باقي أيام على نهاية الشهر.", "Spend as little as you can until month end.")) : over ? L("خفّف صرفك بكرة شوي عشان ترجع لخطتك.", "Go a little easier tomorrow and you're back on track") : d.payday ? L(`ويبقى معك ما يكفيك حتى راتبك بعد ${nDays(d.days_left)}`, `and still have enough until payday in ${nDays(d.days_left)}`) : L("ويبقى معك ما يكفيك حتى نهاية الشهر", "and still have enough until month end")}</div>
       <div class="mz-bar"><i style="width:${broke ? 100 : pct}%;background:${broke || over ? "#e0213b" : pct >= 80 ? "#f5a524" : "#3ecf8e"}"></i></div>
-      <div class="mz-cap">${broke ? L(`صرفت اليوم ${SARd(d.spent_today)}`, `Spent today ${SARd(d.spent_today)}`) : L(`صرفت ${SARd(d.spent_today)} من حدّك اليومي ${SARd(Math.round(d.today))}`, `Spent ${SARd(d.spent_today)} of today's ${SARd(Math.round(d.today))}`)}</div>
+      <div class="mz-cap">${broke ? L(`دخلك ${SARd(Math.round(MONEY.budget + (d.extra || 0)))} · صرفت ${SARd(Math.round(sp.total))}${vLeft ? ` · التزامات باقية ${SARd(Math.round(vLeft))}` : ""}`, `Income ${SARd(Math.round(MONEY.budget + (d.extra || 0)))} · spent ${SARd(Math.round(sp.total))}${vLeft ? ` · commitments left ${SARd(Math.round(vLeft))}` : ""}`) : L(`صرفت ${SARd(d.spent_today)} من حدّك اليومي ${SARd(Math.round(d.today))}`, `Spent ${SARd(d.spent_today)} of today's ${SARd(Math.round(d.today))}`)}</div>
       ${fcLine && !broke ? `<div class="mz-fc">${fcLine}<br><button type="button" class="mz-link" id="mo-fz-ask">${L("اسأل فزعة ›", "Ask Fazaa ›")}</button></div>` : ""}</section>` : tiles;
     const rvCard = uc.count ? `<div class="mz-rv" id="mz-rvcard"><div style="flex:1;min-width:0"><b>${L(`${AR(uc.count)} ${uc.count === 1 ? "عملية" : uc.count <= 10 ? "عمليات" : "عملية"} ما نعرف وش نوعها`, `${uc.count} ${uc.count === 1 ? "purchase" : "purchases"} with no type yet`)}</b><small>${L("قل لنا: أكل ولا بنزين ولا مشتريات؟ عشان تعرف فلوسك وين تروح", "Tell us: food, fuel or shopping? So you can see where your money goes")}</small></div><button type="button" class="mz-pill" id="mz-rv">${L("حدّد نوعها", "Set types")}</button></div>` : "";
     // حامد 15 ديسمبر: المسترجع ما ينخصم من صرف الشهر إلا لو قال «اخصمه» (ممكن الشراء كان في شهر قبل)
@@ -8138,9 +8140,9 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const income = (MONEY.budget || 0) + (d && d.extra || 0);
     const eq = `<div class="mz-st"><h3>${esc(mon)}</h3><small>${L("دخلك بعد خصم التزاماتك ومصروفاتك", "Income minus commitments and spending")}</small></div>
       <div class="mz-card mz-eq">${MONEY.budget ? `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b>${SARd(Math.round(income))}</b></div>` : `<div role="button" tabindex="0" id="mz-inc"><span>${L("دخلك", "Income")}</span><b class="mz-add">${L("أضفه", "Add it")}</b></div>`}
-      <div role="button" tabindex="0" data-mztab="bills"><span>${L("التزاماتك", "Commitments")}</span><b dir="ltr">${v.total ? "−" + SARd(Math.round(v.total)) : "0"}</b></div>
+      <div role="button" tabindex="0" data-mztab="bills"><span>${L("التزاماتك", "Commitments")}${v.paid ? `<small class="mz-eqs">${L("اللي ما انسددت، المسددة داخل مصروفاتك", "Unpaid only; paid ones are in Spent")}</small>` : ""}</span><b dir="ltr">${vLeft ? "−" + SARd(Math.round(vLeft)) : "0"}</b></div>
       <div role="button" tabindex="0" data-mztab="tx"><span>${L("مصروفاتك", "Spent")}</span><b dir="ltr">${sp.total ? "−" + SARd(Math.round(sp.total)) : "0"}</b></div>
-      ${MONEY.budget ? `<div class="tot"><span>${L("الباقي لك", "Left for you")}</span><b style="color:${income - v.total - sp.total < 0 ? "#f5a524" : "#3ecf8e"}">${SARd(Math.round(income - v.total - sp.total))}</b></div>` : ""}</div>`;
+      ${MONEY.budget ? `<div class="tot"><span>${L("الباقي لك", "Left for you")}</span><b style="color:${income - vLeft - sp.total < 0 ? "#f5a524" : "#3ecf8e"}">${SARd(Math.round(income - vLeft - sp.total))}</b></div>` : ""}</div>`;
     const catAll = Object.entries(sp.by_category || {}), catSumAll = catAll.reduce((a, [, x]) => a + x, 0) || 1;
     const known = catAll.filter(([k]) => k !== UNC), ucPct = Math.round((sp.by_category || {})[UNC] / catSumAll * 100) || 0;
     const shownC = moneyCatAll ? known : known.slice(0, 3);
@@ -10325,7 +10327,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v406".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v407".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

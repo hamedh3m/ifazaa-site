@@ -6069,14 +6069,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     const v = o.querySelector("video"); v.srcObject = stream;
     const close = () => { try { stream.getTracks().forEach(t => t.stop()); } catch {} o.remove(); };
     o.querySelector(".fdcam-x").onclick = close;
-    // الصور تنفتح فوق الكاميرا، ولو قفلها بدون ما يختار يرجع لنفس الكاميرا. التطبيق 1.9 وفوق: ألبوم الصور مباشرة (FazaaPhotos)
-    o.querySelector(".fdcam-gal").onclick = async () => {
-      const PH = typeof NP !== "undefined" && NP && NP.FazaaPhotos;
-      if (PH) {
-        try { const r = await PH.pick(); if (r && r.data) { const bin = atob(r.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-          close(); fdPhoto({ target: { files: [new File([u], "meal.jpg", { type: "image/jpeg" })] } }); } } catch {}
-        return;
-      }
+    // حامد 31 ديسمبر: الخيارات الثلاث (ألبوم، تصوير، ملف) تبقى مثل ما هي، بس تنفتح فوق الكاميرا. لو قفلها بدون اختيار يرجع لنفس الكاميرا
+    o.querySelector(".fdcam-gal").onclick = () => {
       const g = $("#fd-gal"); if (!g) return;
       g.value = ""; g.addEventListener("change", () => { if (g.files && g.files.length) close(); }, { once: true }); g.click();
     };
@@ -10292,7 +10286,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v399".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v400".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

@@ -1743,12 +1743,14 @@ html.light .fd-rd-ai{background:rgba(0,0,0,.5)}
 .fd-ingl li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#ffb35c;transform:translateY(-2px)}html.light .fd-ingl li::before{background:#f08a24}
 .fd-rc-im img{opacity:0;transition:opacity .25s}.fd-rc-im img.in{opacity:1}
 .fd-ins{flex-wrap:wrap}.fd-ins div{flex:1 1 180px}.fd-ins .btn{width:auto;flex:none;min-height:40px;padding:0 16px;margin-inline-start:auto}
-body:has(#bar-back:not([hidden])) #v-food .fd-bk .fd-x{display:none}
+body:has(#bar-back:not([hidden])) #v-food .fd-bk .fd-x,body:has(#bar-back:not([hidden])) #v-food .fd-rd-x{display:none}
 .fd-swh{text-align:center;font-size:12px;color:var(--muted);margin:6px 0 0}
 .fd-rc-ok{position:absolute;bottom:6px;inset-inline-start:6px;font-style:normal;font-size:11px;font-weight:700;background:rgba(57,183,122,.92);color:#fff;border-radius:8px;padding:2px 7px}
 .fd-burst{position:fixed;left:50%;top:40%;width:0;height:0;z-index:9999;pointer-events:none}.fd-burst i{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--c);animation:fdBu 1.1s ease-out forwards;transform:rotate(var(--a)) translateY(0)}
 @keyframes fdBu{to{transform:rotate(var(--a)) translateY(-140px) rotate(200deg);opacity:0}}
 .fd-wsvg text{fill:var(--ink)}
+.fd-serv span small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.fd-totl{margin:12px 0 -4px;font-size:13px;color:var(--muted)}
 .fd-bmi{margin:12px 0}.fd-bmi-h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.fd-bmi-h span{color:var(--muted)}
 .fd-bmi-bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
 [dir=rtl] .fd-bmi-bar{background:linear-gradient(-90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
@@ -6447,7 +6449,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   const rCard = r => { const gr = RGRAD[r.cat] || RGRAD[(r.tags || [])[0]] || RGRAD[""];
     return `<button type="button" class="fd-rc" data-rop="${r.id}"><div class="fd-rc-im" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(fdSmall(r.thumb))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('in')">` : `<span>${esc(r.emoji || "🍽")}</span>`}
       ${r.minutes ? `<em class="fd-rc-t">⏱ ${r.minutes}${L("د", "m")}</em>` : ""}${r.fav ? `<em class="fd-rc-f">★</em>` : ""}</div>
-      <b dir="auto">${esc(r.title)}</b><small class="fd-rc-m">${L(servAr(r.servings), `${r.servings} serving${r.servings === 1 ? "" : "s"}`)} · ${{ easy: L("سهلة", "Easy"), medium: L("متوسطة", "Medium"), hard: L("تحتاج خبرة", "Advanced") }[r.difficulty || "easy"]}</small>
+      <b dir="auto">${esc(r.title)}</b><small class="fd-rc-m">${L(r.servings > 1 ? `تكفي ${r.servings}` : "لشخص", `Serves ${r.servings}`)} · ${{ easy: L("سهلة", "Easy"), medium: L("متوسطة", "Medium"), hard: L("تحتاج خبرة", "Advanced") }[r.difficulty || "easy"]}</small>
       <small class="fd-rc-n">🔥 <em>${r.kcal}</em> ${L("للحصة", "/serving")} · 🍗 ${fdN(r.protein)}${L("غ", "g")}</small></button>`; };
   // حامد 31 ديسمبر: «يناسب احتياجك» = يناسب وجبة وحدة (ثلث يومك تقريباً) وما يتعدى الباقي لك، مو كل شي أقل من باقي اليوم
   function fdFitKcal() { const F = FOOD; if (!F || !F.goal || !F.goal.kcal) return 500; return Math.max(150, Math.min(F.goal.kcal - F.total.kcal, Math.round(F.goal.kcal * .35))); }
@@ -6519,10 +6521,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     b.innerHTML = `<div class="fd-rd-hero" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" referrerpolicy="no-referrer">${/\/food\/img\//.test(r.thumb) ? `<em class="fd-rd-ai">${L("صورة توضيحية", "Illustrative photo")}</em>` : ""}` : `<span>${esc(r.emoji || "🍽")}</span>`}
         <button type="button" class="fd-x fd-rd-x" id="fd-rdx" aria-label="${L("رجوع", "Back")}">✕</button><button type="button" class="fd-rd-fav${r.fav ? " on" : ""}" id="fd-rdf" aria-label="${L("المفضلة", "Favorite")}">★</button></div>
       <h2 class="fd-rd-t" dir="auto">${esc(r.title)}</h2>
-      <div class="fd-rd-meta">${r.minutes ? `<span>⏱ ${r.minutes} ${L("دقيقة", "min")}</span>` : ""}<span>🍽 ${L(servAr(r.servings), `${r.servings} serving${r.servings === 1 ? "" : "s"}`)}</span><span>🔥 ${r.kcal} ${L("سعرة للحصة", "kcal per serving")}</span></div>
+      <div class="fd-rd-meta">${r.minutes ? `<span>⏱ ${r.minutes} ${L("دقيقة", "min")}</span>` : ""}<span>🍽 ${L(r.servings > 1 ? `الوصفة تكفي ${r.servings} أشخاص` : "الوصفة لشخص واحد", r.servings > 1 ? `Serves ${r.servings}` : "Serves 1")}</span></div>
       ${r.author ? `<button type="button" class="fd-by" data-crk="${esc(r.author.k)}">${crAv(r.author, 28)}<span>${L("من", "By")} <b dir="auto">${esc(r.author.name)}</b></span></button>` : ""}
+      <p class="fd-totl">${s === 1 ? L("أرقام صحن شخص واحد (حصة)", "Numbers for one serving") : L(`أرقام ${s} حصة`, `Numbers for ${s} servings`)}</p>
       <div class="fd-tot"><div><b>${Math.round(r.kcal * s)}</b><small>${L("سعرة", "kcal")}</small></div><div><b>${fdN(r.protein * s)}</b><small>${L("بروتين", "Protein")}</small></div><div><b>${fdN(r.carbs * s)}</b><small>${L("كارب", "Carbs")}</small></div><div><b>${fdN(r.fat * s)}</b><small>${L("دهون", "Fat")}</small></div></div>
-      <div class="fd-serv"><span>${L("كم حصة أكلت؟", "Servings eaten")}</span><div><button type="button" data-fs="-0.5">−</button><b>${s}</b><button type="button" data-fs="0.5">+</button></div></div>
+      <div class="fd-serv"><span>${L("كم حصة أكلت؟", "Servings eaten")}<small>${L("الحصة = صحن شخص واحد، والأرقام فوق تتغير معها", "1 serving = one person's plate; the numbers above update")}</small></span><div><button type="button" data-fs="-0.5">−</button><b>${s}</b><button type="button" data-fs="0.5">+</button></div></div>
       <h3 class="fd-h3">${L("المكونات", "Ingredients")}</h3><ul class="fd-ingl">${(r.ingredients || []).map(i => `<li dir="auto"><span>${esc(i)}</span></li>`).join("")}</ul>
       <h3 class="fd-h3">${L("الطريقة", "Method")}</h3><ol class="fd-steps2">${(r.steps || []).map(i => `<li dir="auto">${esc(i)}</li>`).join("")}</ol>
       ${r.source_url ? `<a class="fd-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">🔗 ${L("المقطع الأصلي", "Original video")}</a>` : ""}
@@ -10176,7 +10179,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v386".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v387".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

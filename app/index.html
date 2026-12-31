@@ -1762,6 +1762,19 @@ html.ipc .sheet,html.ipc .fv,html.ipc #imgv{padding-right:var(--rail,86px)}
 .fd-cupn{display:block;font-size:12px;color:var(--muted);margin-top:4px}.fd-low{color:#f6b53b!important}.fd-fc{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.6}
 .fd-stick{position:sticky;bottom:12px;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.35)}.fd-por{margin-bottom:4px}
 .fd-rd-ai{position:absolute;bottom:8px;inset-inline-start:8px;font-style:normal;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:2px 8px}
+/* حامد 31 ديسمبر: «لياقة وغذاء» في الوضع النهاري: بطاقات فاتحة دافية بدل الغامقة، والنص والحلقات تبان */
+html.light .fd-hero,html.light .sq-plan,html.light .fd-tot{background:radial-gradient(120% 140% at 100% 0,rgba(255,150,60,.2),transparent 60%),linear-gradient(160deg,#fff6ec,#ffffff);border-color:rgba(230,140,50,.28);box-shadow:0 6px 20px rgba(120,70,20,.07)}
+html.light .fd-ring circle:first-child{stroke:rgba(20,20,22,.09)}
+html.light .fd-ring circle[stroke="#ffb35c"]{stroke:#f08a24}html.light .fd-ring circle[stroke="#7fd1ff"]{stroke:#2b8fd6}html.light .fd-ring circle[stroke="#ffd36b"]{stroke:#e0a400}html.light .fd-ring circle[stroke="#ff9fb4"]{stroke:#e0567a}html.light .fd-ring circle[stroke="#ff6b7e"]{stroke:#e03a52}
+html.light .sq-mac b[style*="#7fd1ff"]{color:#2b8fd6!important}html.light .sq-mac b[style*="#ffd36b"]{color:#c48f00!important}html.light .sq-mac b[style*="#ff9fb4"]{color:#d24a6e!important}
+html.light .fd-macs,html.light .sq-mac{border-top-color:rgba(20,20,22,.08)}
+html.light .fd-lt{background:rgba(20,20,22,.06)}html.light .fd-lt button{color:var(--muted)}html.light .fd-lt button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+html.light .fd-streak,html.light .fd-setgoal{background:rgba(20,20,22,.06)}
+html.light .fd-fire{background:rgba(240,138,36,.12);color:#d9731a}
+html.light .fd-tabs{background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(0,0,0,.1)}html.light .fd-tabs button[aria-current="page"]{background:rgba(240,138,36,.14);color:#d9731a}
+html.light .fd-rc-n em,html.light .fd-usual button em{color:#d9731a}
+html.light .fd-idea{background:linear-gradient(120deg,rgba(124,92,255,.12),rgba(60,160,255,.07))}
+html.light .fd-rd-ai{background:rgba(0,0,0,.5)}
 .fd-bmi{margin:12px 0}.fd-bmi-h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.fd-bmi-h span{color:var(--muted)}
 .fd-bmi-bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
 [dir=rtl] .fd-bmi-bar{background:linear-gradient(-90deg,#4aa8e8 0 14%,#39b77a 14% 40%,#f6b53b 40% 60%,#e2513f 60%)}
@@ -10146,7 +10159,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v378".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v379".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

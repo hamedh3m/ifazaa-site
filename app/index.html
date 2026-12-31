@@ -6492,10 +6492,11 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   const rCard = r => { const gr = RGRAD[r.cat] || RGRAD[(r.tags || [])[0]] || RGRAD[""];
     return `<button type="button" class="fd-rc" data-rop="${r.id}"><div class="fd-rc-im" style="background:linear-gradient(140deg,${gr})">${r.thumb ? `<img src="${esc(fdSmall(r.thumb))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('in')">` : `<span>${esc(r.emoji || "🍽")}</span>`}
-      ${r.minutes ? `<em class="fd-rc-t">⏱ ${r.minutes}${L("د", "m")}</em>` : ""}${r.fav ? `<em class="fd-rc-f">★</em>` : ""}${FOOD && FOOD.goal && FOOD.goal.kcal && r.kcal <= fdFitKcal() ? `<em class="fd-rc-ok">✓ ${L("يناسب باقيك", "Fits today")}</em>` : ""}</div>
+      ${r.minutes ? `<em class="fd-rc-t">⏱ ${r.minutes}${L("د", "m")}</em>` : ""}${r.fav ? `<em class="fd-rc-f">★</em>` : ""}</div>
       <b dir="auto">${esc(r.title)}</b><small class="fd-rc-m">${L(servAr(r.servings), `${r.servings} serving${r.servings === 1 ? "" : "s"}`)} · ${{ easy: L("سهلة", "Easy"), medium: L("متوسطة", "Medium"), hard: L("تحتاج خبرة", "Advanced") }[r.difficulty || "easy"]}</small>
       <small class="fd-rc-n">🔥 <em>${r.kcal}</em> ${L("للحصة", "/serving")} · 🍗 ${fdN(r.protein)}${L("غ", "g")}</small></button>`; };
-  function fdFitKcal() { const F = FOOD; if (!F || !F.goal || !F.goal.kcal) return 500; return Math.max(150, F.goal.kcal - F.total.kcal); }
+  // حامد 31 ديسمبر: «يناسب احتياجك» = يناسب وجبة وحدة (ثلث يومك تقريباً) وما يتعدى الباقي لك، مو كل شي أقل من باقي اليوم
+  function fdFitKcal() { const F = FOOD; if (!F || !F.goal || !F.goal.kcal) return 500; return Math.max(150, Math.min(F.goal.kcal - F.total.kcal, Math.round(F.goal.kcal * .35))); }
   function drawRecipes(b) {
     if (FREC.creator) return drawCreator(b);
     const F2 = FREC, list = F2.tab === "mine" ? F2.mine : F2.lib;
@@ -6525,7 +6526,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         const pop = all.filter(r => r.saves > 0).sort((a, b) => b.saves - a.saves).slice(0, 10), fresh = [...all].sort((a, b) => b.id - a.id).slice(0, 10), fit = all.filter(r => r.kcal <= fdFitKcal()).slice(0, 10);
         { const seen = new Set(fit.map(r => r.id)); pop.splice(0, pop.length, ...pop.filter(r => !seen.has(r.id))); pop.forEach(r => seen.add(r.id)); fresh.splice(0, fresh.length, ...fresh.filter(r => !seen.has(r.id))); }
         const sec = (k, l, rs) => rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b>${k ? `<button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button>` : ""}</div><div class="fd-rrow">${rs.map(rCard).join("")}</div></div>` : "";
-        body = chips + sec("fit", L(`🎯 ضمن احتياجك (${fdFitKcal()} سعرة أو أقل)`, `🎯 Fits your day (${fdFitKcal()} kcal or less)`), fit) + crRow() + sec("", L("🔥 الأكثر حفظاً", "🔥 Most saved"), pop) + sec("", L("✨ جديد", "✨ New"), fresh) + RCATS().slice(3).map(([k, l]) => { const rs = all.filter(r => r.cat === k || (r.tags || []).includes(k)); return rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b><button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button></div><div class="fd-rrow">${rs.slice(0, 10).map(rCard).join("")}</div></div>` : ""; }).join("");
+        body = chips + sec("fit", L(`🎯 يناسب احتياجك لوجبة (${fdFitKcal()} سعرة أو أقل)`, `🎯 Fits your needs for a meal (${fdFitKcal()} kcal or less)`), fit) + crRow() + sec("", L("🔥 الأكثر حفظاً", "🔥 Most saved"), pop) + sec("", L("✨ جديد", "✨ New"), fresh) + RCATS().slice(3).map(([k, l]) => { const rs = all.filter(r => r.cat === k || (r.tags || []).includes(k)); return rs.length ? `<div class="fd-rsec"><div class="fd-rsec-h"><b>${l}</b><button type="button" data-rcat="${k}">${L("الكل", "All")} ›</button></div><div class="fd-rrow">${rs.slice(0, 10).map(rCard).join("")}</div></div>` : ""; }).join("");
       } else {
         const rs = F2.cat === "fav" ? [...all, ...(F2.mine || []).filter(match)].filter(r => r.fav) : F2.cat === "fit" ? all.filter(r => r.kcal <= fdFitKcal()).sort((a, b) => b.kcal - a.kcal) : all.filter(r => !F2.cat || r.cat === F2.cat || (r.tags || []).includes(F2.cat));
         body = chips + (rs.length ? `<div class="fd-grid">${rs.map(rCard).join("")}</div>` : `<p class="sub fd-empty">${F2.cat === "fav" ? L("اضغط ★ على أي وصفة وتنحفظ هنا.", "Tap ★ on any recipe to save it here.") : L("ما فيه وصفات بهالبحث.", "No recipes match.")}</p>`);
@@ -10219,7 +10220,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v383".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v384".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

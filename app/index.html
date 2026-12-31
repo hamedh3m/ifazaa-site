@@ -1969,6 +1969,7 @@ html .fd-rc-t,html .fd-rd-ai{inset-inline-start:auto;right:8px;left:auto}      /
 .fdwg-c input{width:100%;height:100%;min-height:52px;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
 .ag-lockb{display:flex;flex-direction:column;gap:4px;padding:14px 16px;margin-bottom:10px;border-radius:18px;background:rgba(245,177,76,.1);border:1px solid rgba(245,177,76,.35)}.ag-lockb b{font-size:15px}.ag-lockb small{font-size:13px;color:var(--muted);line-height:1.6}
 .qsm-sym{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 5px;margin-inline-end:6px;border-radius:7px;background:var(--s2);font-style:normal;font-weight:800;font-size:13px;color:var(--ink);vertical-align:middle}.qsm-sym .sar{width:.95em;height:1em}
+.fd-fix{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px;padding:12px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}.fd-fix b{font-size:14px}.fd-fix small{font-size:12px;color:var(--muted);line-height:1.6}.fd-fix .fd-pst textarea{max-height:120px}
 .qsm-bg{position:fixed;inset:0;z-index:9998;background:transparent}
 .qsm{position:fixed;z-index:9999;min-width:150px;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--s1) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:qsmIn .14s ease-out;transform-origin:top center}
 .qsm button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--ink);text-align:start}
@@ -6182,7 +6183,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (foodBusy) return; foodBusy = true;
     foodRev = { mode: "busy", preview: preview || "", msg: L("فزعة يحلل وجبتك…", "Fazaa is reading your meal…") }; drawFood();
     try { const r = await api("/food/analyze", { method: "POST", body: JSON.stringify(payload) }).catch(e => { if (fdLim(e)) e.shown = 1; throw e; });
-      foodRev = { mode: "review", items: (r.items || []).map(fdBase), meal: meal || r.meal || "", preview: preview || "" };
+      foodRev = { mode: "review", items: (r.items || []).map(fdBase), meal: meal || r.meal || "", preview: preview || "", img: payload.image_b64 || "", mime: payload.mime || "", label: !!payload.label };
       if (foodRev.items.some(i => i.confidence === "low")) setTimeout(() => toast(L("بعض الكميات مو واضحة في الصورة، عدّل الجرامات لو تعرفها", "Some amounts aren't clear in the photo; adjust the grams if you know them")), 400);
       if (!foodRev.items.length) { foodRev = payload.text ? { mode: "text", meal, text: payload.text } : null; toast(L("ما لقيت أكل واضح. جرّب صورة أقرب أو اكتب الوجبة.", "I couldn't see food clearly. Try a closer photo or type the meal.")); }
     } catch (e) { foodRev = null; if (!e.shown) toast(fdErr(e)); }
@@ -6399,13 +6400,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <div class="f"><i>🥑</i><span><b>${fdN(tot.f)}</b> ${L("غ", "g")}</span><small>${L("الدهون", "Fat")}</small></div></div>
       <div class="fd-chips">${["breakfast", "lunch", "dinner", "snack"].map(m => `<button type="button" data-fm="${m}" aria-pressed="${R.meal === m}">${MEAL_I[m]} ${MEAL_T()[m]}</button>`).join("")}</div>
       <div class="fd-chips fd-por">${[[.5, L("نص حصة", "½ portion")], [1, L("حصة", "1 portion")], [1.5, L("حصة ونص", "1½")], [2, L("حصتين", "2 portions")]].map(([v, l]) => `<button type="button" data-fpo="${v}" aria-pressed="${(R.por || 1) === v}">${l}</button>`).join("")}</div>
-      <h3 class="fd-h3">${L("المكونات", "Ingredients")} <small class="fd-mt-n">${L("اضغط على أي صنف وعدّله", "Tap an item to edit it")}</small></h3>
+      <h3 class="fd-h3">${L("المكونات", "Ingredients")} <small class="fd-mt-n">${L("تأكد من الأرقام، واضغط أي صنف تعدّله", "Check the numbers; tap an item to edit it")}</small></h3>
       ${R.items.map((x, i) => R.open !== i ? `<button type="button" class="fd-ing" data-fop="${i}"><span class="t"><b dir="auto">${esc(x.name)}</b><em>${fdN(x.grams)} ${L("غ", "g")}</em>${x.confidence === "low" ? `<em class="fd-low">⚠️ ${L("تقديري", "Rough")}</em>` : ""}</span>
         <span class="m"><i class="k">🔥 ${Math.round(+x.kcal || 0)}</i><i class="p">🍗 ${fdN(x.protein_g)}${L("غ", "g")}</i><i class="f">🥑 ${fdN(x.fat_g)}${L("غ", "g")}</i><i class="c">🌾 ${fdN(x.carbs_g)}${L("غ", "g")}</i></span></button>`
         : `<div class="fd-ed"><div class="fd-ed-h"><input data-fi="${i}" data-k="name" value="${esc(x.name)}" dir="auto" aria-label="${L("الصنف", "Item")}"><button type="button" data-frm="${i}" aria-label="${L("احذف", "Delete")}">✕</button></div>
         <div class="fd-ed-n">${[["grams", L("جرام", "Grams")], ["kcal", L("سعرة", "kcal")], ["protein_g", L("بروتين", "Protein")], ["carbs_g", L("كارب", "Carbs")], ["fat_g", L("دهون", "Fat")]].map(([k, l]) =>
           `<label><small>${l}</small><input type="number" inputmode="decimal" min="0" data-fi="${i}" data-k="${k}" value="${x[k] ?? 0}"></label>`).join("")}</div>
         ${x._b ? `<small class="fd-hint">${L("غيّر الجرامات والأرقام تتعدل معها", "Change the grams and the numbers follow")}</small>` : ""}<button type="button" class="fd-ed-ok" data-fop="-1">${L("تم", "Done")}</button></div>`).join("")}
+      <div class="fd-fix"><b>✏️ ${L("فاته شي أو الكمية غلط؟", "Missed something or wrong amount?")}</b><small>${L("اكتب وفزعة يعدّل الأرقام. مثلاً: «الرز كوبين» أو «فيه صلصة طحينة»", "Type it and Fazaa updates the numbers, e.g. “2 cups of rice” or “there's tahini sauce”")}</small>
+        <div class="fd-pst"><textarea id="fd-fixt" rows="1" dir="auto" placeholder="${L("اكتب الكمية أو المكوّن", "Type the amount or ingredient")}">${esc(R.fix || "")}</textarea><button type="button" id="fd-fixgo">${L("حدّث", "Update")}</button></div></div>
       <label class="fd-savechk"><input type="checkbox" id="fd-svk" ${R.saveAs ? "checked" : ""}> ${L("احفظها في «وجباتي» عشان أسجلها بضغطة", "Save to My meals for one-tap logging")}</label>
       ${R.saveAs ? `<input class="fd-name" id="fd-svn" dir="auto" placeholder="${L("اسم الوجبة، مثلاً: فطوري المعتاد", "Meal name, e.g. My usual breakfast")}" value="${esc(R.saveName || "")}">` : ""}
       <button type="button" class="btn btn-red fd-go fd-stick" id="fd-save" ${R.items.length ? "" : "disabled"}>${L("سجّلها", "Log it")}</button>`;
@@ -6425,6 +6428,20 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       haptic(); drawFood(); });
     b.querySelectorAll("[data-fop]").forEach(x => x.onclick = () => { const i = +x.dataset.fop; R.open = i < 0 ? null : i; drawFood(); });
     $("#fd-svk").onchange = e => { R.saveAs = e.target.checked; drawFood(); };
+    { const ft = $("#fd-fixt"); if (ft) ft.oninput = () => { R.fix = ft.value; ft.style.height = "auto"; ft.style.height = Math.min(120, ft.scrollHeight) + "px"; }; }
+    $("#fd-fixgo").onclick = async () => {      // حامد 31 ديسمبر: يكتب الناقص أو يصحح الكمية، ونعيد الحساب على نفس الصورة
+      const t = (R.fix || "").trim(); if (!t) { toast(L("اكتب وش فاته أو الكمية الصح أول", "Type what was missed or the right amount first")); $("#fd-fixt").focus(); return; }
+      if (foodBusy) return; foodBusy = true; const keep = R;
+      foodRev = { mode: "busy", preview: R.preview || "", msg: L("فزعة يعدّل الأرقام…", "Fazaa is updating the numbers…") }; drawFood();
+      try { const body = { text: t, refine: 1, prev: keep.items.map(x => ({ name: x.name, grams: x.grams, kcal: x.kcal })) };
+        if (keep.img) Object.assign(body, { image_b64: keep.img, mime: keep.mime || "image/jpeg", label: keep.label ? 1 : 0 });
+        const r = await api("/food/analyze", { method: "POST", body: JSON.stringify(body) }).catch(e => { if (fdLim(e)) e.shown = 1; throw e; });
+        const items = (r.items || []).map(fdBase);
+        foodRev = Object.assign(keep, items.length ? { items, por: 1, open: null, fix: "" } : {});
+        if (!items.length) toast(L("ما قدرت أعدّلها، جرّب تكتبها بطريقة ثانية", "Couldn't update it; try wording it differently"));
+        else toast(L("تم التعديل ✅ تأكد من الأرقام وسجّلها", "Updated ✅ check the numbers and log it"));
+      } catch (e) { foodRev = keep; if (!e.shown) toast(fdErr(e)); }
+      foodBusy = false; drawFood(); };
     const svn = $("#fd-svn"); if (svn) svn.oninput = () => R.saveName = svn.value;
     $("#fd-save").onclick = async () => { const s = $("#fd-save"); s.disabled = true;
       const items = R.items.map(({ _b, ...x }) => x);
@@ -10386,7 +10403,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v416".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v417".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

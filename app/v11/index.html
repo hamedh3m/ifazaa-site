@@ -6424,6 +6424,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   function fdSetup(prefill) { foodRev = { mode: "setup", step: 0, a: { pace: "normal", ...(prefill || {}) } }; drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0; }
   function fdSetupDraw(b) {
     const R = foodRev, steps = SQ().filter(q => !(q.skip && q.skip(R.a))), q = steps[R.step], a = R.a;
+    if (a.sex === "male" && a.health === "pregnant") delete a.health;   // حامد 1 يناير: الذكر ما ينسأل عن الحمل
     if (!q) { if (fdNeedH() && !R.hDone) return fdHealthStep(b, steps.length); return fdPlanDraw(b); }
     const pct = Math.round(R.step / (steps.length + (fdNeedH() ? 1 : 0)) * 100);
     const optBtn = (k, [v, ic, l, sub]) => `<button type="button" class="sq-o" data-sqk="${k}" data-sqv="${v}" aria-pressed="${a[k] === v}"><i>${ic}</i><span><b>${l}</b>${sub ? `<small>${sub}</small>` : ""}</span></button>`;
@@ -6432,7 +6433,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
       <h2 class="sq-t">${q.t}</h2>${q.s ? `<p class="sub">${q.s}</p>` : ""}
       ${q.nums ? `<div class="sq-ns">${q.nums.map(numF).join("")}</div>` : ""}
       ${q.k2 ? `<h3 class="sq-t2">${q.t2}</h3>` : ""}
-      ${q.opts ? `<div class="sq-os">${q.opts.filter(o => !(q.k2 === "pace" && a.aim === "gain" && o[0] === "fast") && !(q.k === "diet" && a.health && a.health !== "none" && (o[0] === "keto" || o[0] === "high_protein"))).map(o => optBtn(q.k2 || q.k, o)).join("")}</div>` : ""}
+      ${q.opts ? `<div class="sq-os">${q.opts.filter(o => !(q.k2 === "pace" && a.aim === "gain" && o[0] === "fast") && !(q.k === "diet" && a.health && a.health !== "none" && (o[0] === "keto" || o[0] === "high_protein")) && !(q.k === "health" && a.sex === "male" && o[0] === "pregnant")).map(o => optBtn(q.k2 || q.k, o)).join("")}</div>` : ""}
       ${q.nums ? `<button type="button" class="btn btn-red fd-go" id="sq-next">${L("التالي", "Next")}</button>` : ""}`;
     const next = () => { R.step++; drawFood(); const s = $("#v-food .body"); if (s) s.scrollTop = 0; };
     $("#sq-back").onclick = () => { if (R.step) { R.step--; drawFood(); } else { foodRev = null; drawFood(); } };
@@ -10400,7 +10401,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v419".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v420".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

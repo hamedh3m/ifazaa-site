@@ -1742,7 +1742,7 @@ html.light #v-food .fd-tabs{background:var(--s2);box-shadow:none}
 .fd-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;padding:12px 6px;border-radius:18px;background:linear-gradient(160deg,#2a2018,#17181b);border:1px solid rgba(255,179,92,.18)}
 .fd-tot div{display:flex;flex-direction:column;align-items:center}.fd-tot b{font-size:19px;font-weight:800}.fd-tot small{font-size:11px;color:var(--muted)}
 .fd-savechk{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px}
-.fd-prev{width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:10px}#v-food img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fd-prev{pointer-events:none}
+.fd-prev{width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:10px}.fd-tips{margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:rgba(245,177,76,.12);border:1px solid rgba(245,177,76,.38)}.fd-tips b{display:block;font-size:14px;color:#c98a1c}.fd-tips ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px;line-height:1.7;opacity:.85}.fd-notet{display:block;width:100%;min-height:92px;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--s1);color:inherit;font:inherit;font-size:16px;resize:none}.fd-fix[hidden]{display:none!important}#v-food img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fd-prev{pointer-events:none}
 .fd-busy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 0;color:var(--muted)}
 .fd-busy .dots,.fd-empty2 .dots{display:flex;gap:6px}.fd-busy .dots i,.fd-empty2 .dots i{width:9px;height:9px;border-radius:50%;background:var(--muted);animation:obDot 1s infinite}.fd-busy .dots i:nth-child(2),.fd-empty2 .dots i:nth-child(2){animation-delay:.15s}.fd-busy .dots i:nth-child(3),.fd-empty2 .dots i:nth-child(3){animation-delay:.3s}
 .fd-seg{display:flex;padding:4px;border-radius:14px;background:var(--s2);margin:6px 0 12px}.fd-seg button{flex:1;padding:9px 4px;border-radius:11px;font-size:13px;font-weight:700;color:var(--muted)}.fd-seg button[aria-pressed="true"]{background:var(--s1);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -6178,7 +6178,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   async function fdPhoto(e) {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     const meal = fdPickMeal || "";
-    try { const b64 = await docImg(f, 1280, 0.82); foodAnalyze({ image_b64: b64, mime: "image/jpeg" }, URL.createObjectURL(f), meal); } catch { foodRev = null; toast(L("ما قدرت أقرا الصورة", "Couldn't read the photo")); }
+    // حامد 1 يناير 2027: مثل كالي. الصورة فوق، ويكتب ملاحظاته (الكمية، المطعم، طريقة الطبخ) قبل ما نحسب
+    try { const b64 = await docImg(f, 1280, 0.82); foodRev = { mode: "note", b64, preview: URL.createObjectURL(f), meal, note: "" }; drawFood(); } catch { foodRev = null; toast(L("ما قدرت أقرا الصورة", "Couldn't read the photo")); }
   }
   async function foodAnalyze(payload, preview, meal) {
     if (foodBusy) return; foodBusy = true;
@@ -6252,6 +6253,16 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (R.mode === "setup") return fdSetupDraw(b);
     const done = () => { foodRev = R.parent && R.parent.mode !== "busy" ? R.parent : null; fdLastRev = foodRev; drawFood(); };
     if (R.mode === "busy") { b.innerHTML = `${R.preview ? `<img class="fd-prev" src="${R.preview}" alt="">` : ""}<div class="fd-busy"><span class="dots"><i></i><i></i><i></i></span><p>${R.msg}</p></div>`; return; }
+    if (R.mode === "note") {
+      b.innerHTML = `${fdBack(L("📸 ملاحظات على الوجبة", "📸 Notes on your meal"))}<p class="sub">${L("ساعدنا نحسب وجبتك بدقة أكثر. اختياري.", "Help us read your meal more accurately. Optional.")}</p>
+        <img class="fd-prev" src="${R.preview}" alt="">
+        <div class="fd-tips"><b>💡 ${L("عشان تطلع الأرقام أدق", "For more accurate numbers")}</b><ul><li>${L("اكتب الكمية أو الحصة (مثل: نص طبق، قطعتين، كوب رز)", "Say the amount or portion (e.g. half a plate, two pieces, a cup of rice)")}</li><li>${L("اكتب اسم المطعم أو طريقة الطبخ لو تعرفها", "Say the restaurant or how it was cooked if you know")}</li></ul></div>
+        <textarea id="fd-note" class="fd-notet" rows="3" dir="auto" placeholder="${L("الكمية، المطعم، طريقة الطبخ…", "Amount, restaurant, cooking method…")}">${esc(R.note || "")}</textarea>
+        <button type="button" class="btn btn-red fd-go" id="fd-notego">${L("احسب السعرات", "Count the calories")}</button>`;
+      $("#fd-x").onclick = done;
+      const nt = $("#fd-note"); nt.oninput = () => { R.note = nt.value; };
+      $("#fd-notego").onclick = () => { const p = { image_b64: R.b64, mime: "image/jpeg" }; const t = (R.note || "").trim(); if (t) p.text = t; foodAnalyze(p, R.preview, R.meal); };
+      return; }
     if (R.mode === "add") {
       b.innerHTML = `${fdBack(L(`أضف إلى ${MEAL_T()[meal]}`, `Add to ${MEAL_T()[meal]}`))}
         <div class="fd-acts big">
@@ -6408,7 +6419,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
         <div class="fd-ed-n">${[["grams", L("جرام", "Grams")], ["kcal", L("سعرة", "kcal")], ["protein_g", L("بروتين", "Protein")], ["carbs_g", L("كارب", "Carbs")], ["fat_g", L("دهون", "Fat")]].map(([k, l]) =>
           `<label><small>${l}</small><input type="number" inputmode="decimal" min="0" data-fi="${i}" data-k="${k}" value="${x[k] ?? 0}"></label>`).join("")}</div>
         ${x._b ? `<small class="fd-hint">${L("غيّر الجرامات والأرقام تتعدل معها", "Change the grams and the numbers follow")}</small>` : ""}<button type="button" class="fd-ed-ok" data-fop="-1">${L("تم", "Done")}</button></div>`).join("")}
-      <div class="fd-fix"><b>✏️ ${L("فاته شي أو الكمية غلط؟", "Missed something or wrong amount?")}</b><small>${L("اكتب وفزعة يعدّل الأرقام. مثلاً: «الرز كوبين» أو «فيه صلصة طحينة»", "Type it and Fazaa updates the numbers, e.g. “2 cups of rice” or “there's tahini sauce”")}</small>
+      <div class="fd-fix" hidden><b>✏️ ${L("فاته شي أو الكمية غلط؟", "Missed something or wrong amount?")}</b><small>${L("اكتب وفزعة يعدّل الأرقام. مثلاً: «الرز كوبين» أو «فيه صلصة طحينة»", "Type it and Fazaa updates the numbers, e.g. “2 cups of rice” or “there's tahini sauce”")}</small>
         <div class="fd-pst"><textarea id="fd-fixt" rows="1" dir="auto" placeholder="${L("اكتب الكمية أو المكوّن", "Type the amount or ingredient")}">${esc(R.fix || "")}</textarea><button type="button" id="fd-fixgo">${L("حدّث", "Update")}</button></div></div>
       <label class="fd-savechk"><input type="checkbox" id="fd-svk" ${R.saveAs ? "checked" : ""}> ${L("احفظها في «وجباتي» عشان أسجلها بضغطة", "Save to My meals for one-tap logging")}</label>
       ${R.saveAs ? `<input class="fd-name" id="fd-svn" dir="auto" placeholder="${L("اسم الوجبة، مثلاً: فطوري المعتاد", "Meal name, e.g. My usual breakfast")}" value="${esc(R.saveName || "")}">` : ""}
@@ -10453,7 +10464,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v422".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v423".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

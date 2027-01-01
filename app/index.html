@@ -6495,10 +6495,15 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   }
   // حامد 30 ديسمبر: آخر سؤال يطلب صلاحية الصحة (لو التطبيق يقدر وما هو مربوط)
   const fdNeedH = () => !!FH && !S.healthOn;
+  // حامد 1 يناير: داخل التطبيق والإضافة مو موجودة (نسخة قديمة) = نقول له يجيه مع التحديث، مو «اربط من التطبيق» وهو داخله
+  function hSoon(t) { if (!NATIVE || FH) return false;
+    ask(t, PLAT === "android" ? L("ربط الصحة (Health Connect) يوصلك مع تحديث فزعة الجاي من Google Play.", "Health Connect linking arrives with the next Fazaa update on Google Play.")
+      : L("حدّث فزعة من App Store عشان تربط صحة أبل.", "Update Fazaa from the App Store to link Apple Health."), L("تمام", "OK")); return true; }
   async function fdHealth() {
     if (needSignin()) return false;
     if (S.healthOn) { toast(L("الصحة مربوطة ✅", "Health is connected ✅")); return true; }
     if (FH) { const ok = await healthConnect(); if (ok) setTimeout(() => { try { loadFood(foodDay); } catch { } }, 2500); return ok; }
+    if (hSoon(L("ربط الصحة", "Connect Health"))) return false;
     ask(L("ربط الصحة", "Connect Health"), L("الربط من تطبيق فزعة على جوالك: افتح «لياقة وغذاء» ← الإعدادات ← ربط الصحة.", "Connect from the Fazaa app on your phone: open «Fitness & food» → Settings → Connect Health."), L("تمام", "OK"));
     return false;
   }
@@ -6915,6 +6920,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     if (actOn() && S.healthOn) { actMode = ""; openSheet("s-act"); drawAct(); loadAct(() => { if ($("#s-act").classList.contains("on")) drawAct(); rmAct(); }); return; }
     const t = L("اربط نشاطك", "Link your activity");
     if (FH) { if (await ask(t, L("عشان فزعة يقرأ خطواتك ونومك ونبضك، اربط «الصحة والخطوات». تقدر تربطها في أي وقت من حسابي ← ربط التطبيقات.", "So Fazaa can read your steps, sleep and heart rate, link «Health & steps». You can do it any time from Account → Connect apps."), L("ودّني للربط", "Take me there"))) openSheet("s-connect"); return; }
+    if (hSoon(t)) return;
     ask(t, L("الربط من تطبيق فزعة على جوالك: من حسابي ← ربط التطبيقات ← الصحة والخطوات.", "Link from the Fazaa app on your phone: Account → Connect apps → Health & steps."), L("تمام", "OK")); };
   try { rmAct(); } catch {}
   $("#rm-docs").onclick = () => { if (!needSignin()) openOpts("docs", true); };
@@ -10445,7 +10451,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v420".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v421".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

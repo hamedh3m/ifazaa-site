@@ -2717,15 +2717,16 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
   // تطبيق الآيفون والأندرويد: الدخول اختياري (شرط أبل 5.1.1، ونفس الشي لقوقل)، فالضيف يستخدم كل الميزات. الموقع يبقى يطلب الدخول.
   const guestOK = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && ["ios", "android"].includes(Capacitor.getPlatform())); } catch { return false; } };
   // حامد 20 ديسمبر: ولا ميزة مخفية أو تطلب دخول (حتى في الموقع). الدخول اختياري، ويبقى شرط بس للاشتراك من الموقع
-  const canUse = () => true;
+  // حامد 1 يناير 2027: الضيف (بدون دخول بقوقل أو أبل) يستخدم المحادثة بس، وأي شي ثاني يطلب الدخول. بياناته تنتقل لحسابه أول ما يدخل
+  const canUse = () => signedIn();
   const canBuy = () => signedIn() || guestOK();
-  const GATED_VIEWS = new Set(["crew", "today", "tasks", "papers"]);
+  const GATED_VIEWS = new Set(["crew", "today", "tasks", "papers", "money", "food"]);
   const GATED_SHEETS = new Set(["s-connect", "s-family", "s-papers", "s-meds", "s-care", "s-invite", "s-threads"]);
   function needSignin(why, buy) {
     if (buy ? canBuy() : canUse()) return false;
     closeSheetsSafe(); go("me", true);
     setTimeout(() => { const g = $("#g-in"); if (!g) return; g.scrollIntoView({ behavior: "smooth", block: "center" }); g.classList.add("pulse"); setTimeout(() => g.classList.remove("pulse"), 1800); }, 250);
-    toast(noApple(why || L("سجّل دخولك بقوقل أو أبل حتى تستخدم هذه الميزة 🔐", "Sign in with Google or Apple to use this 🔐")));
+    toast(noApple(why || L("سجّل دخولك بقوقل أو أبل علشان تستخدم هذي الميزة 🔐 والمحادثة مع فزعة تقدر تستخدمها بدون حساب", "Sign in with Google or Apple to use this 🔐 You can chat with Fazaa without an account")));
     return true;
   }
   const closeSheetsSafe = () => $$(".sheet.on").forEach(x => x.classList.remove("on"));
@@ -7988,6 +7989,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     }, delay);
   }
   function openMoney() {
+    if (needSignin()) return;
     if (!moneyOn) { toast(L("التزاماتك الشهرية قريباً 🙏 تقدر الآن تسجلها تذكير شهري", "Monthly commitments are coming soon 🙏 for now add them as a monthly reminder")); return; } billEdit = null; moneyMode = ""; go("money"); drawMoney(); loadMoney(); }
   let smsLinked = null;
   async function checkSmsLinked() { try { const r = await api("/sms", { method: "POST", body: "{}" }); smsLinked = !!r.last_hit; } catch { smsLinked = false; } if ($("#v-money").classList.contains("on") && !moneyMode && !billEdit) drawMoney(); }
@@ -10451,7 +10453,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v421".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v422".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

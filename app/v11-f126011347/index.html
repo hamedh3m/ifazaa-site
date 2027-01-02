@@ -2204,7 +2204,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button type="button" class="ob-back" id="ob-back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="ob-prog" id="ob-prog" aria-hidden="true"></div>
     <button class="lang-t" type="button" id="onb-lang" lang="en">English</button>
-    <button type="button" class="ob-skip" id="ob-skip" data-en="Skip">تخطَّ</button>
+    <button type="button" class="ob-skip" id="ob-skip" hidden data-en="Skip">تخطَّ</button>
   </div>
   <div class="ob-s" data-k="clock">
     <h1 data-en="Leave the details<br>to Fazaa">اترك التفاصيل<br>على فزعة</h1>
@@ -8583,7 +8583,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v424".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v425".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();

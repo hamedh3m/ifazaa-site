@@ -2587,7 +2587,7 @@ window.addEventListener("pagehide",mark);setInterval(function(){if(!document.hid
     <button type="button" class="ob-back" id="ob-back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="ob-prog" id="ob-prog" aria-hidden="true"></div>
     <button class="lang-t" type="button" id="onb-lang" lang="en">English</button>
-    <button type="button" class="ob-skip" id="ob-skip" data-en="Skip">تخطَّ</button>
+    <button type="button" class="ob-skip" id="ob-skip" hidden data-en="Skip">تخطَّ</button>
   </div>
   <div class="ob-s" data-k="clock">
     <h1 data-en="Leave the details<br>to Fazaa">اترك التفاصيل<br>على فزعة</h1>
@@ -9977,8 +9977,8 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     $("#step2").hidden = !last; $("#step2").classList.toggle("on", last);
     $("#ob-prog").innerHTML = OB.list.map((_, n) => `<i class="${n < OB.i ? "d" : n === OB.i ? "on" : ""}"></i>`).join("");
     $("#ob-back").classList.toggle("off", OB.i === 0);
-    $("#onb-lang").hidden = OB.i !== 0; $("#ob-skip").hidden = OB.i === 0 || last || OB.i >= OB.list.indexOf("theme");   // حامد 2 يناير: الشرح يتخطى، والإعدادات والموقع لا
-    $("#ob-later").hidden = k !== "push"; $("#ob-terms").hidden = !last;
+    $("#onb-lang").hidden = OB.i !== 0; $("#ob-skip").hidden = true;   // حامد 3 يناير: ما فيه تخطي في البداية أبداً، يشوف كل الشاشات
+    $("#ob-later").hidden = true; $("#ob-terms").hidden = !last;
     $("#onb-go").textContent = k === "push" ? L("فعّل التنبيهات", "Turn on notifications") : k === "loc" ? L("اسمح بالموقع", "Allow location") : last ? L("كمّل بدون حساب", "Continue without an account") : L("التالي", "Next");
     $("#onb-go").classList.toggle("ob-guestb", last);
     if (k === "theme") { const cur = (() => { try { return themeOf(); } catch { return "dark"; } })(); $$("[data-obth]").forEach(b => b.setAttribute("aria-pressed", b.dataset.obth === cur)); }
@@ -10024,7 +10024,6 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
     setTimeout(() => type(h, t1, () => type(sb, t2)), 1500);
   }
   $("#ob-back").onclick = () => obGo(OB.i - 1);
-  $("#ob-skip").onclick = () => obGo(Math.max(OB.i + 1, OB.list.indexOf("theme")));
   $$("[data-obth]").forEach(b => b.onclick = () => { try { localStorage.setItem("fz-theme", b.dataset.obth); } catch {} try { applyTheme(); qsSync(); } catch {} $$("[data-obth]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
   $("#ob-later").onclick = () => { if (OB.list[OB.i] === "loc") S.locAsked = true; else S.pushAsked = true; save(); obGo(OB.i + 1); };
   $("#onb-go").onclick = () => {
@@ -10036,7 +10035,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   };
   (() => { let x0 = 0, y0 = 0; const o = $("#onb");
     o.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    o.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) || OB.list[OB.i] === "name") return; const fwd = EN ? dx < 0 : dx > 0; if (fwd && OB.list[OB.i] !== "push" && OB.list[OB.i] !== "loc") obGo(OB.i + 1); else if (!fwd) obGo(OB.i - 1); }, { passive: true });
+    o.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) || OB.list[OB.i] === "name") return; const fwd = EN ? dx < 0 : dx > 0; if (fwd && OB.list[OB.i] !== "push" && OB.list[OB.i] !== "loc" && OB.list[OB.i] !== "theme") obGo(OB.i + 1); else if (!fwd) obGo(OB.i - 1); }, { passive: true });
   })();
   $("#onb-name").addEventListener("keydown", e => { if (e.key === "Enter") $("#onb-go").click(); });
 
@@ -10477,7 +10476,7 @@ const primeBox = (t) => `<div class="care-box"><h3>⭐ ${L("ميزة برايم"
   if (NATIVE) { if (S.pushOn) nativePush(false).catch(() => {}); setTimeout(pushCheck, 8000); setTimeout(mergeCheck, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(pushCheck, 1500); }); }
   else if (pushOK && Notification.permission === "granted") addEventListener("load", () => subscribePush(false).catch(() => {}));
   // التطبيق (آيفون/أندرويد) يفتح الصفحة من الكاش أحياناً: نتأكد من آخر نسخة ونحدّث لحالنا
-  const APPV = "fazaa-app-v424".slice(10);      // لازم يطابق رقم sw.js
+  const APPV = "fazaa-app-v425".slice(10);      // لازم يطابق رقم sw.js
   async function freshCheck() {
     try {
       const t = await (await fetch("/app/sw.js?t=" + Date.now(), { cache: "no-store" })).text();
